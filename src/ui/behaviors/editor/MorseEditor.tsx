@@ -15,7 +15,7 @@ import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
 import { Button, SectionLabel } from "../../kit";
-import { SlotPicker } from "../../keymap/ActionEditor";
+import { SlotPicker } from "../../keymap/SlotPicker";
 import { morseProfileSummary } from "../../morse-profile";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
