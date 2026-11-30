@@ -26,6 +26,8 @@ export interface GraphSource {
   macroCount: number;
   /** The tap-hold profile slots that hold a profile. */
   profileSlots: number[];
+  /** How many profile slots the keyboard has; absent when that is not known. */
+  profileCount?: number;
 }
 
 export interface Reference {
