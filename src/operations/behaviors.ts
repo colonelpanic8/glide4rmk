@@ -52,7 +52,7 @@ function takenNames(image: KeyboardImage, labels: BehaviorLabels, kind: Behavior
 }
 
 /** Puts a behavior in a slot with its name and description, the name made free among its kind. */
-function placed(
+export function placed(
   image: KeyboardImage,
   labels: BehaviorLabels,
   facts: OperationFacts,

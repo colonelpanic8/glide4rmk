@@ -30,7 +30,7 @@ import { CanvasPill } from "./CanvasPill";
 import { CarriedKey } from "./CarriedKey";
 import { useKeyMoves } from "./useKeyMoves";
 import { useKeySelection } from "./useKeySelection";
-import { selectionShowing } from "../../model/key-selection";
+import { selectedKeys, selectionShowing } from "../../model/key-selection";
 import { useLightView } from "./lightView";
 import { LightsButton } from "./LightsButton";
 import { beginStroke } from "../draft/useHistory";
@@ -46,6 +46,7 @@ import {
 
 import { useCapabilities } from "../use-capabilities";
 import { useKeyText } from "../useKeyText";
+import { useTerms } from "../terms";
 import { keysOnLayer, useHoveredBehavior } from "../behaviors/hoveredBehavior";
 
 export function KeymapCenter() {
@@ -79,7 +80,8 @@ export function KeymapCenter() {
       (entry) => entry.layer === state.uiLayer && entry.device_id === deviceId,
     )?.mode ?? pointingDevices.find((entry) => entry.device_id === deviceId)?.mode;
 
-  const runClipboard = useKeyClipboard(latestStateRef, moves.setMessage);
+  const clipboard = useKeyClipboard(latestStateRef, moves.setMessage);
+  const term = useTerms();
 
   // The layer's staged scene, previewed under the legends so bindings and
   // lighting can be judged together; the Key Lighting tab paints it.
@@ -180,11 +182,18 @@ export function KeymapCenter() {
     return { led: color ? cssEmissiveRgb(color) : undefined, anim: shown.kind === "color" && effect ? effectAnim(effect) : undefined };
   }
 
+  // The keys Copy in a key's menu takes: the selection when the key is in it, else the key.
+  const copiedWith = (key: KeyView) => {
+    const chosen = selectedKeys(state.selection);
+    return chosen.some((each) => each.row === key.row && each.col === key.col) ? chosen : [key];
+  };
+
   // The key's quick menu, as in GLIDE: what it is, its light's colour on a
   // board that stores lights, then copy, paste and clear.
   const keyMenuItems = (key: KeyView): MenuEntry[] => {
     const bound = layer?.[key.row * cols + key.col] ?? "No";
     const led = lights.writable ? key.ledId : undefined;
+    const copying = copiedWith(key).length;
     const light: MenuEntry[] =
       led === undefined
         ? []
@@ -192,8 +201,12 @@ export function KeymapCenter() {
     return [
       { heading: `${keyAddressLabel(key)} · ${keyText.describe(bound)}` },
       ...light,
-      { id: "copy", label: "Copy key", hint: appShortcut("C", detectOs()) },
-      { id: "paste", label: "Paste", hint: appShortcut("V", detectOs()) },
+      { id: "copy", label: copying > 1 ? term("clip.copyMany", { count: copying }) : term("clip.copyOne"), hint: appShortcut("C", detectOs()) },
+      {
+        id: "paste",
+        label: clipboard.copied > 1 ? term("clip.pasteMany", { count: clipboard.copied }) : term("clip.pasteOne"),
+        hint: appShortcut("V", detectOs()),
+      },
       { id: "details", label: "Show details…" },
       "-",
       {
@@ -307,7 +320,8 @@ export function KeymapCenter() {
           onAction={(id) => {
             const target = keyMenu.key;
             const selection = { type: "key" as const, row: target.row, col: target.col };
-            if (id === "copy" || id === "paste") runClipboard(id, selection);
+            if (id === "copy") clipboard.run(id, copiedWith(target).length > 1 ? selectionShowing(state.selection, target) : selection);
+            else if (id === "paste") clipboard.run(id, selection);
             else if (id === "details") setDetails({ key: target, layer: state.uiLayer });
             else if (id === "transparent") void io.setKey(state.uiLayer, target.row, target.col, "Transparent");
             else if (id === "clear") void io.setKey(state.uiLayer, target.row, target.col, "No");

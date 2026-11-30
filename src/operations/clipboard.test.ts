@@ -16,6 +16,7 @@ describe("copy/paste policy", () => {
     expect(planClipboardAction("copy", selection, 0, board)).toEqual({
       kind: "copy",
       target: { layer: 0, row: 0, col: 1, action: enter },
+      keys: [{ layer: 0, row: 0, col: 1, action: enter }],
     });
     expect(planClipboardAction("paste", selection, 0, board).kind).toBe("paste");
   });
@@ -42,5 +43,17 @@ describe("copy/paste policy", () => {
     expect(
       pasteStillTargets(target, { ...board, writing: () => true }),
     ).toBe(false);
+  });
+
+  it("copies every selected key, the last selected the target", () => {
+    const plan = planClipboardAction("copy", { type: "key", row: 0, col: 1, more: [{ row: 0, col: 0 }] }, 0, board);
+    expect(plan.kind === "copy" && plan.keys.map(({ col, action }) => [col, action])).toEqual([[0, "No"], [1, enter]]);
+  });
+
+  it("drops a paste when a key it lands on has a write in flight", () => {
+    const target = { layer: 0, row: 0, col: 1, action: enter };
+    const busy = { ...board, writing: ({ col }: KeyPlace) => col === 0 };
+    expect(pasteStillTargets(target, busy)).toBe(true);
+    expect(pasteStillTargets(target, busy, [{ row: 0, col: 0 }])).toBe(false);
   });
 });
