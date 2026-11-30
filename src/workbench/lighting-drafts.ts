@@ -33,7 +33,7 @@ export function layerSceneCells(
 
 /** The draft a layer's lights are edited in, seeded from `scenes` until the
  *  layer is first touched. */
-export function lightingDraftFor(state: WorkbenchState, layer: number): Record<number, LightingOverlayCell> {
+export function lightingDraftFor(state: Pick<WorkbenchState, "layerDrafts" | "scenes">, layer: number): Record<number, LightingOverlayCell> {
   return state.layerDrafts[layer] ?? layerSceneCells(state.scenes, layer);
 }
 

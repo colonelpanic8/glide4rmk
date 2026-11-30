@@ -5,6 +5,8 @@ import type { KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
 import type { KeyView } from "../../model/keyboard";
 import { WorkbenchContext } from "../state";
 import { KeyHoverCard } from "./KeyHoverCard";
+import { speak, VOICES } from "../../test/voices";
+import { termFor } from "../terms";
 
 const key = { row: 0, col: 1, address: "LH-C5R1" } as unknown as KeyView;
 
@@ -27,10 +29,11 @@ describe("key hover card", () => {
     expect(html).toContain("Key · A");
   });
 
-  it("splits a tap-hold into tapped and held", () => {
+  it.each(VOICES)("splits a tap-hold into tapped and held, in the %s voice", (voice) => {
+    speak(voice);
     const html = card({ TapHold: [{ Key: { Hid: "A" } }, { LayerOn: 1 }, 255] } as unknown as KeyAction);
-    expect(html).toContain("When tapped");
-    expect(html).toContain("When held");
+    expect(html).toContain(termFor("slot.tap", voice));
+    expect(html).toContain(termFor("slot.hold", voice));
   });
 
   it("counts the combos the key is part of", () => {

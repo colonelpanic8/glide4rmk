@@ -1,7 +1,7 @@
 // The keyboard on the keymap screen: the layer heading, the canvas with its
-// selection, drag-to-move, copy and paste, the key quick menu and the hover
-// card. Keys are edited below it (KeyEditor.tsx); trackpads and encoders in
-// SideInspector.tsx. Several keys can be selected (useKeySelection.ts): the
+// selection, drag-to-move, copy and paste, the key quick menu, the hover card
+// and a key's details (KeyDetails.tsx). Keys are edited below it
+// (KeyEditor.tsx); trackpads and encoders in SideInspector.tsx. Several keys can be selected (useKeySelection.ts): the
 // last one is the key the editor, the quick menu, copy and paste work on.
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -25,6 +25,7 @@ import { isDark } from "../../model/lighting/effect";
 import { RowMenu, type MenuEntry } from "../RowMenu";
 import { KeyHoverCard } from "./KeyHoverCard";
 import { KeyMenuLight } from "./KeyMenuLight";
+import { KeyDetails } from "./KeyDetails";
 import { CanvasPill } from "./CanvasPill";
 import { CarriedKey } from "./CarriedKey";
 import { useKeyMoves } from "./useKeyMoves";
@@ -61,6 +62,7 @@ export function KeymapCenter() {
   const moves = useKeyMoves();
   const { drag, keyboardMove } = moves;
   const [keyMenu, setKeyMenu] = useState<{ x: number; y: number; key: KeyView } | null>(null);
+  const [details, setDetails] = useState<{ key: KeyView; layer: number } | null>(null);
   const [hovered, setHovered] = useState<KeyView | null>(null);
   const latestStateRef = useRef(state);
   useEffect(() => {
@@ -192,6 +194,7 @@ export function KeymapCenter() {
       ...light,
       { id: "copy", label: "Copy key", hint: appShortcut("C", detectOs()) },
       { id: "paste", label: "Paste", hint: appShortcut("V", detectOs()) },
+      { id: "details", label: "Show details…" },
       "-",
       {
         id: "transparent",
@@ -305,11 +308,13 @@ export function KeymapCenter() {
             const target = keyMenu.key;
             const selection = { type: "key" as const, row: target.row, col: target.col };
             if (id === "copy" || id === "paste") runClipboard(id, selection);
+            else if (id === "details") setDetails({ key: target, layer: state.uiLayer });
             else if (id === "transparent") void io.setKey(state.uiLayer, target.row, target.col, "Transparent");
             else if (id === "clear") void io.setKey(state.uiLayer, target.row, target.col, "No");
           }}
         />
       )}
+      {details && <KeyDetails keyView={details.key} layer={details.layer} onClose={() => setDetails(null)} />}
     </div>
   );
 }
