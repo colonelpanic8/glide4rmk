@@ -14,7 +14,7 @@ import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
 import { SectionLabel } from "../../kit";
-import { SlotPicker } from "../../keymap/ActionEditor";
+import { SlotPicker } from "../../keymap/SlotPicker";
 import { ModGrid } from "../../keymap/ModGrid";
 import { StateBitsEditor } from "../../advanced/bits";
 import { modifierLook } from "../../keyface/modifiers";
