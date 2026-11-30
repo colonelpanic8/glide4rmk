@@ -22,14 +22,17 @@ import {
   copyKeys,
   pasteStillTargets,
   planClipboardAction,
+  readClip,
   type ClipboardBoard,
 } from "../../operations";
-import { parseKeyClip, sameClip, serializeKeyClip } from "../../model/clip";
+import { sameClip, serializeKeyClip } from "../../model/clip";
 import type { MatrixPlace } from "../../model/key-grid";
 import { selectedKeys, selectionWith } from "../../model/key-selection";
 import { showToast } from "../messages/store";
-import { keyClipboard, useHeldClip, type HeldClip } from "./clipStore";
-import { keyClipboardShortcut } from "./clipboardShortcut";
+import { heldKeys, heldOf, magicClipboard, useHeldClip, type HeldClip } from "../clipboard/clipStore";
+import { pasteBlocked } from "../clipboard/clipBar";
+import { clipboardText, putOnClipboard } from "../clipboard/useMagicClipboard";
+import { inClipList, keyClipboardShortcut } from "./clipboardShortcut";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
 
@@ -77,17 +80,22 @@ export function useKeyClipboard(
     if (plan.kind === "copy") {
       const clip = copyKeys(wantOf(snapshot), { board, cols, labels: snapshot.labels }, layer, plan.keys);
       const text = serializeKeyClip(clip);
-      keyClipboard.copied(clip, text, plan.keys.map(({ row, col }) => ({ row, col })));
-      if (!navigator.clipboard?.writeText) {
-        showToast("Copied within GLIDE4RMK; system clipboard access is unavailable.");
-        return true;
-      }
-      void navigator.clipboard.writeText(text).catch(() => showToast("Copied within GLIDE4RMK; the browser did not allow system clipboard access."));
+      magicClipboard.copied(heldKeys(clip, text, plan.keys.map(({ row, col }) => ({ row, col }))));
+      putOnClipboard(text);
       return true;
     }
 
     const paste = async (text: string | null) => {
-      const clip = text === null ? null : parseKeyClip(text);
+      const read = text === null ? null : readClip(text);
+      if (typeof read === "string") {
+        report(read);
+        return;
+      }
+      if (read && read.kind !== "keys") {
+        report(pasteBlocked(heldOf(read, text as string), "keys", term));
+        return;
+      }
+      const clip = read?.clip;
       if (!clip) {
         report("The clipboard does not contain GLIDE4RMK keys.");
         return;
@@ -104,7 +112,7 @@ export function useKeyClipboard(
         report(result.message);
         return;
       }
-      keyClipboard.pasted(clip, text as string, landed?.ok ? landed.keys : [{ row, col }]);
+      magicClipboard.pasted(heldKeys(clip, text as string, landed?.ok ? landed.keys : [{ row, col }]));
       if (landed?.ok && landed.keys.length > 1) {
         dispatch({ type: "select", selection: selectionWith(null, landed.keys, "add") });
         showToast(term("clip.pasted", { count: landed.keys.length, layer: keyText.layer(layer) }), { tone: "ok" });
@@ -112,16 +120,7 @@ export function useKeyClipboard(
         showToast(`Pasted ${keyText.describe(clip.keys[0].action)} to ${keyText.layer(layer)}, r${row} c${col}.`, { tone: "ok" });
       }
     };
-    // The text this workbench copied, for a browser that does not let the page read the clipboard.
-    const kept = () => keyClipboard.get()?.text ?? null;
-    if (!navigator.clipboard?.readText) {
-      void paste(kept());
-      return true;
-    }
-    void navigator.clipboard.readText().then(
-      (text) => paste(text),
-      () => paste(kept()),
-    );
+    void clipboardText().then(paste);
     return true;
   };
   const runRef = useRef(run);
@@ -132,7 +131,7 @@ export function useKeyClipboard(
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const shortcut = keyClipboardShortcut(event);
-      if (shortcut === null || window.getSelection()?.isCollapsed === false) return;
+      if (shortcut === null || window.getSelection()?.isCollapsed === false || inClipList(event.target)) return;
       if (runRef.current(shortcut, latestStateRef.current.selection)) event.preventDefault();
     };
     window.addEventListener("keydown", onKeyDown);
@@ -141,11 +140,11 @@ export function useKeyClipboard(
 
   const selection = state.selection?.type === "key" ? state.selection : null;
   const selectionCopied =
-    held !== null &&
+    held?.kind === "keys" &&
     selection !== null &&
     sameClip(copyKeys(wantOf(state), { board, cols, labels: state.labels }, state.uiLayer, selectedKeys(selection)), held.clip);
   const pasteTargets = (): MatrixPlace[] => {
-    if (!held || !selection || !clipFits(held.clip, board)) return [];
+    if (held?.kind !== "keys" || !selection || !clipFits(held.clip, board)) return [];
     const landed = clipLanding(held.clip, boardGrid(board, state, cols), selection);
     return landed.ok ? landed.keys : [];
   };

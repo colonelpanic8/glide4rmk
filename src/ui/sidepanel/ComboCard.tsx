@@ -3,7 +3,7 @@
 // (as a list row) how many keys it has. A warning says what it lacks. A combo
 // stored once per layer is one card with a chip per layer.
 
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import type { ComboDefinition, KeyAction } from "../../model/action-types";
 import { actionThrough, comboHasKey, comboLayer, comboNeeds, comboOutput, comboTriggerCount } from "../../model/combos";
 import { MiniBoard } from "../canvas/MiniBoard";
@@ -12,6 +12,7 @@ import { layerName } from "../layer-names";
 import { useWorkbench } from "../state";
 import { cx } from "../kit";
 import { MoreIcon, WarningIcon } from "../icons";
+import { PICKED } from "../clipboard/listKeys";
 import { useKeyText } from "../useKeyText";
 
 function warningOf(combo: ComboDefinition, twins: number): string | null {
@@ -32,6 +33,7 @@ export function ComboCard({
   twins,
   view,
   open,
+  picked = false,
   menuOpen,
   onOpen,
   onMenu,
@@ -44,8 +46,10 @@ export function ComboCard({
   twins: number;
   view: "cards" | "list";
   open: boolean;
+  /** Picked for Copy (Ctrl/⌘-click): tinted as every list tints it. */
+  picked?: boolean;
   menuOpen: boolean;
-  onOpen: () => void;
+  onOpen: (event: MouseEvent) => void;
   onMenu: (event: React.MouseEvent<HTMLElement>) => void;
   rowProps: object;
 }) {
@@ -65,7 +69,9 @@ export function ComboCard({
       data-testid="combo-row"
       className={cx(
         "group relative flex flex-col gap-2 rounded-xl border p-2 transition-all duration-200",
-        open
+        picked
+          ? PICKED
+          : open
           ? "border-accent bg-raised shadow-sm"
           : menuOpen
             ? "border-line-strong bg-panel"
@@ -76,6 +82,7 @@ export function ComboCard({
         <button
           type="button"
           aria-current={open ? "true" : undefined}
+          aria-pressed={picked || undefined}
           onClick={onOpen}
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 pl-1 text-left"
         >

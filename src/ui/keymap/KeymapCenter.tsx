@@ -3,7 +3,7 @@
 // and a key's details (KeyDetails.tsx). Keys are edited below it
 // (KeyEditor.tsx); trackpads and encoders in SideInspector.tsx. Several keys can be selected (useKeySelection.ts): the
 // last one is the key the editor, the quick menu, copy and paste work on. Over the canvas, the clipboard bar
-// (ClipboardBar.tsx) above the pill; pointing at its Paste outlines the keys a paste would overwrite.
+// (ui/clipboard/ClipboardBar.tsx) above the pill; pointing at its Paste outlines the keys a paste would overwrite.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -28,7 +28,9 @@ import { KeyHoverCard } from "./KeyHoverCard";
 import { KeyMenuLight } from "./KeyMenuLight";
 import { KeyDetails } from "./KeyDetails";
 import { CanvasPill } from "./CanvasPill";
-import { ClipboardBar } from "./ClipboardBar";
+import { ClipboardBar } from "../clipboard/ClipboardBar";
+import { pasteBlocked, pasteLabel } from "../clipboard/clipBar";
+import { useMagicClipboard } from "../clipboard/useMagicClipboard";
 import { CarriedKey } from "./CarriedKey";
 import { useKeyMoves } from "./useKeyMoves";
 import { useKeySelection } from "./useKeySelection";
@@ -83,6 +85,7 @@ export function KeymapCenter() {
     )?.mode ?? pointingDevices.find((entry) => entry.device_id === deviceId)?.mode;
 
   const clipboard = useKeyClipboard(latestStateRef, moves.setMessage);
+  const magic = useMagicClipboard();
   const term = useTerms();
   const [pastePreview, setPastePreview] = useState(false);
   const pasteTargets = useMemo(
@@ -203,6 +206,7 @@ export function KeymapCenter() {
     const bound = layer?.[key.row * cols + key.col] ?? "No";
     const led = lights.writable ? key.ledId : undefined;
     const copying = copiedWith(key).length;
+    const held = clipboard.held;
     const light: MenuEntry[] =
       led === undefined
         ? []
@@ -211,11 +215,13 @@ export function KeymapCenter() {
       { heading: `${keyAddressLabel(key)} · ${keyText.describe(bound)}` },
       ...light,
       { id: "copy", label: copying > 1 ? term("clip.copyMany", { count: copying }) : term("clip.copyOne"), hint: appShortcut("C", detectOs()) },
-      {
-        id: "paste",
-        label: (clipboard.held?.count ?? 0) > 1 ? term("clip.pasteMany", { count: clipboard.held?.count ?? 0 }) : term("clip.pasteOne"),
-        hint: appShortcut("V", detectOs()),
-      },
+      held && held.kind !== "keys"
+        ? { id: "paste", label: pasteLabel(held.kind, held.count, term), disabled: true, reason: pasteBlocked(held, "keys", term) ?? undefined }
+        : {
+            id: "paste",
+            label: (held?.count ?? 0) > 1 ? term("clip.pasteMany", { count: held?.count ?? 0 }) : term("clip.pasteOne"),
+            hint: appShortcut("V", detectOs()),
+          },
       { id: "details", label: "Show details…" },
       "-",
       {
@@ -241,7 +247,11 @@ export function KeymapCenter() {
                 selected={selectedKeys(state.selection).length}
                 copied={clipboard.selectionCopied}
                 onCopy={() => clipboard.run("copy", state.selection)}
-                onPaste={() => clipboard.run("paste", state.selection)}
+                onPaste={() => {
+                  const held = clipboard.held;
+                  if (held?.kind === "keys") clipboard.run("paste", state.selection);
+                  else if (held) void magic.paste(held.kind);
+                }}
                 onPreview={setPastePreview}
               />
             )}

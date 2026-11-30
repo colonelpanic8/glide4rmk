@@ -1,7 +1,7 @@
 // The side panel's combo list, as in GLIDE: Create Combo, a search and a
 // layer filter, then the combos as cards (a small keyboard with their keys)
 // or as a list. A combo stored once per layer shows once, with its layers. Clicking one (or Create) opens it in Focus Mode; its ⋮ menu
-// edits or deletes it.
+// edits, copies, pastes or deletes it. Ctrl/⌘-click picks several to copy; Ctrl/⌘ C and V in the list copy and paste.
 
 import { useState, useSyncExternalStore } from "react";
 import { comboGroups, comboIsEmpty, comboOutput, comboTriggerCount, comboTwins, groupLayers } from "../../model/combos";
@@ -17,6 +17,11 @@ import { PlusIcon } from "../icons";
 import { RowMenu, useRowMenu } from "../RowMenu";
 import { ComboCard } from "./ComboCard";
 import { useKeyText } from "../useKeyText";
+import { useMagicClipboard } from "../clipboard/useMagicClipboard";
+import { usePick } from "../clipboard/usePick";
+import { ListPaste, PickBar } from "../clipboard/ListClipboard";
+import { onClipKeys } from "../clipboard/listKeys";
+import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
 
 type View = "cards" | "list";
 const comboView = createSetting<View>(SETTING_KEYS.comboView, (raw) => (raw === "list" ? "list" : "cards"));
@@ -47,6 +52,8 @@ export function ComboList() {
   const { bundle, state, dispatch, io } = useWorkbench();
   const term = useTerms();
   const menu = useRowMenu<number>();
+  const magic = useMagicClipboard();
+  const pick = usePick<number>();
   const view = useSyncExternalStore(comboView.subscribe, comboView.get, comboView.get);
   const [query, setQuery] = useState("");
   const [layerFilter, setLayerFilter] = useState<number | null>(null);
@@ -70,6 +77,19 @@ export function ComboList() {
     );
   const focus = (index: number) => dispatch({ type: "select", selection: { type: "combo", index } });
 
+  /** Copies these combos with every slot each is stored in (one per layer). */
+  const copy = (leaders: readonly number[]) => {
+    if (leaders.length === 0) return;
+    magic.copyCombos(leaders.map((index) => groups.find((group) => group.includes(index)) ?? [index]));
+    if (pick.picked.size > 0) pick.markCopied();
+  };
+  const pasteBlock = pasteBlocked(magic.held, "combos", term);
+  const paste = () => {
+    pick.clear();
+    if (pasteBlock === null) void magic.paste("combos");
+    else showToast(pasteBlock, { tone: "danger" });
+  };
+
   /** Deletes the combo on every layer it is on, as one change. */
   const remove = (index: number) => {
     const slots = groups.find((group) => group.includes(index)) ?? [index];
@@ -83,7 +103,7 @@ export function ComboList() {
     return <p className="px-1 text-small leading-relaxed text-faint">This keyboard has no combos.</p>;
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div data-clip-list className="flex flex-col gap-2" onKeyDown={onClipKeys(() => copy(pick.picked.size > 0 ? [...pick.picked] : editing !== null ? [editing] : []), paste)}>
       <Button
         onClick={() => focus(free)}
         disabled={free === -1}
@@ -119,6 +139,8 @@ export function ComboList() {
           </div>
         </>
       )}
+      <ListPaste kind="combos" onPaste={paste} />
+      <PickBar kind="combos" count={pick.picked.size} copied={pick.copied} onCopy={() => copy([...pick.picked])} onClear={pick.clear} />
       {used === 0 && editing === null && (
         <p className="px-1 pt-2 text-small leading-relaxed text-faint">
           No combos yet. A combo does something when several keys are pressed together.
@@ -133,9 +155,10 @@ export function ComboList() {
           layers={groupLayers(state.combos, slots) ?? [undefined]}
           twins={comboTwins(state.combos, index).length}
           view={view}
-          open={editing !== null && slots.includes(editing)}
+          open={editing !== null && slots.includes(editing) && pick.picked.size === 0}
+          picked={pick.isPicked(index)}
           menuOpen={menu.openFor === index}
-          onOpen={() => focus(index)}
+          onOpen={(event) => pick.click(event, index, () => focus(index))}
           onMenu={(event) => menu.openFrom(event, index)}
           rowProps={menu.rowProps(index)}
         />
@@ -145,10 +168,19 @@ export function ComboList() {
           x={menu.at.x}
           y={menu.at.y}
           label={`Combo C${menu.at.id}`}
-          items={[{ id: "edit", label: "Edit on the keyboard" }, "-", { id: "delete", label: "Delete", danger: true }]}
+          items={[
+            { id: "edit", label: "Edit on the keyboard" },
+            "-",
+            { id: "copy", label: copyLabel("combos", pick.rowsFor(menu.at.id).length, term) },
+            { id: "paste", label: listPasteLabel(magic.held, "combos", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },
+            "-",
+            { id: "delete", label: "Delete", danger: true },
+          ]}
           onAction={(id) => {
             if (!menu.at) return;
             if (id === "edit") focus(menu.at.id);
+            else if (id === "copy") copy(pick.rowsFor(menu.at.id));
+            else if (id === "paste") paste();
             else if (id === "delete") remove(menu.at.id);
           }}
           onClose={menu.close}

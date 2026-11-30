@@ -5,7 +5,9 @@
 import { setKeys, swapKeys } from "./keys";
 import { pasteKeys } from "./paste-keys";
 import { setKeyTiming } from "./key-timing";
-import { addLayer, deleteLayer, duplicateLayer, moveLayer, renameLayer } from "./layers";
+import { addLayer, deleteLayer, moveLayer, renameLayer } from "./layers";
+import { pasteLayers } from "./paste-layers";
+import { pasteCombos } from "./paste-combos";
 import { setTimingProfile } from "./timing-profiles";
 import { clearLayerLights, setBatteryBar, setConnectionKey, setKeyEffects, setKeyLight } from "./lighting";
 import { setMagicLayer } from "./magic-layer";
@@ -15,7 +17,6 @@ import {
   createBehavior,
   deleteBehavior,
   deleteUnusedBehaviors,
-  duplicateBehavior,
   pasteBehaviors,
   renameBehavior,
   setBehavior,
@@ -36,7 +37,6 @@ const NAMED = {
   rename_layer: renameLayer,
   move_layer: moveLayer,
   delete_layer: deleteLayer,
-  duplicate_layer: duplicateLayer,
   set_key_light: setKeyLight,
   set_key_effects: setKeyEffects,
   clear_layer_lights: clearLayerLights,
@@ -48,11 +48,12 @@ const NAMED = {
   update_behavior: setBehavior,
   set_timing_profile: setTimingProfile,
   rename_behavior: renameBehavior,
-  duplicate_behavior: duplicateBehavior,
   delete_behavior: deleteBehavior,
   delete_unused_behaviors: deleteUnusedBehaviors,
   paste_behaviors: pasteBehaviors,
   paste_keys: pasteKeys,
+  paste_layers: pasteLayers,
+  paste_combos: pasteCombos,
 } as const;
 
 /** GLIDE4RMK's first names, still run until ADR 0031 retires them; never listed. */

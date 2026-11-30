@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { KeyClip } from "../../model/clip";
 import { termFor, type TermId, type TermValues } from "../terms";
-import { clipBarWords, pictureKeys } from "./clipBar";
-import type { HeldClip } from "./clipStore";
+import { clipBarWords, listPasteLabel, pasteBlocked, pictureKeys } from "./clipBar";
+import { heldKeys, type HeldClip } from "./clipStore";
 
 const term = (id: TermId, values?: TermValues) => termFor(id, "friendly", values);
 const clip = (count: number, behaviors = 0): KeyClip => ({
@@ -10,12 +10,9 @@ const clip = (count: number, behaviors = 0): KeyClip => ({
   keys: Array.from({ length: count }, (_, col) => ({ place: { row: 0, col }, action: "No" as const })),
   behaviors: Array.from({ length: behaviors }, (_, slot) => ({ kind: "macros" as const, slot, value: [], name: "", description: "" })),
 });
-const held = (count: number, behaviors = 0): HeldClip => ({
-  clip: clip(count, behaviors),
-  text: "",
-  count,
-  keys: Array.from({ length: count }, (_, col) => ({ row: 2, col })),
-});
+const held = (count: number, behaviors = 0): HeldClip =>
+  heldKeys(clip(count, behaviors), "", Array.from({ length: count }, (_, col) => ({ row: 2, col })));
+const layers = (count: number): HeldClip => ({ kind: "layers", text: "", count, board: "glove80", uses: 1, names: ["Sym", "Num"].slice(0, count) });
 
 describe("what the clipboard bar says", () => {
   it("names how much is on it, with the behaviors that came along", () => {
@@ -51,5 +48,27 @@ describe("the bar's picture", () => {
   it("has none for one key (drawn as its face) or keys from another board", () => {
     expect(pictureKeys(held(1), "glove80")).toBeNull();
     expect(pictureKeys(held(3), "go60")).toBeNull();
+  });
+});
+
+describe("the clipboard holding layers", () => {
+  it("names them and pastes them, never offering the keys' paste", () => {
+    expect(clipBarWords({ held: layers(2), selected: 0, copied: false }, term)).toMatchObject({
+      what: "2 layers",
+      chip: "Clipboard: 2 layers",
+      uses: "with a behavior it uses",
+      paste: "Paste 2 layers",
+      pasteReason: null,
+    });
+    expect(pictureKeys(layers(2), "glove80")).toBeNull();
+  });
+
+  it("says where it pastes when asked to paste something else, and that an empty clipboard has nothing", () => {
+    expect(pasteBlocked(layers(2), "keys", term)).toBe("The clipboard holds 2 layers: paste them under the layer list");
+    expect(pasteBlocked(layers(1), "combos", term)).toBe("The clipboard holds 1 layer: paste it under the layer list");
+    expect(pasteBlocked(layers(2), "layers", term)).toBeNull();
+    expect(pasteBlocked(null, "layers", term)).toBe("The clipboard is empty: copy something first");
+    expect(listPasteLabel(layers(2), "layers", term)).toBe("Paste 2 layers");
+    expect(listPasteLabel(layers(2), "combos", term)).toBe("Paste combo");
   });
 });

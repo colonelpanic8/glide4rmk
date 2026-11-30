@@ -1,5 +1,5 @@
 // The io's layers: the default layer, a layer's name (the rename_layer
-// operation), and the structural operations (duplicate, move, delete). Those
+// operation), and the structural operations (paste, move, delete). Those
 // are operations (ADR 0019) on what you want after a fresh read, which brings
 // every encoder and the layer state the rewrite needs; their result is one
 // commit, sent at once in Live (all or nothing) and on Send in Draft.
@@ -16,7 +16,7 @@ import { busyOf } from "../model/busy-state";
 
 type LayerIo = Pick<
   WorkbenchIo,
-  "setDefaultLayer" | "renameLayer" | "duplicateLayer" | "moveLayer" | "deleteLayer" | "refreshLayerState"
+  "setDefaultLayer" | "renameLayer" | "pasteLayers" | "moveLayer" | "deleteLayer" | "refreshLayerState"
 >;
 
 /** A layer operation on an image, by name and input. */
@@ -80,10 +80,10 @@ export function layerIo(context: IoContext): LayerIo {
       const facts = { ...factsOf(getState(), context), activeLayers: activeLayers.filter((layer) => layer !== image.defaultLayer) };
       const result = operation(image, facts);
       if (!result.ok) return rejectLayerOperation(result.message);
-      const applied = await commitImage(context, result.image, { layerOrder: result.layerOrder });
+      const applied = await commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } });
       if (!applied.ok) return rejectLayerOperation(applied.message);
       dispatch({ type: "layerOperationDone" });
-      return applied;
+      return result.notes ? { ...applied, notes: result.notes } : applied;
     } catch (error) {
       return rejectLayerOperation(errorMessage(error));
     }
@@ -105,8 +105,8 @@ export function layerIo(context: IoContext): LayerIo {
       const result = await applyOperation(context, "rename_layer", { layer, name });
       return result.ok || result.guarded ? result : rejectLayerOperation(result.message);
     },
-    duplicateLayer(layer) {
-      return runLayerStructure((image, facts) => runOperation("duplicate_layer", image, { layer }, facts));
+    pasteLayers(text) {
+      return runLayerStructure((image, facts) => runOperation("paste_layers", image, { text }, facts));
     },
     moveLayer(layer, to) {
       return runLayerStructure((image, facts) => runOperation("move_layer", image, { layer, to }, facts));

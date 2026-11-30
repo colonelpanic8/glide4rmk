@@ -111,8 +111,9 @@ describe("setting, renaming and duplicating", () => {
     expect(run("rename_behavior", { kind: "profiles", slot: 0, name: "x".repeat(33) }, withProfile)).toMatchObject({ ok: false });
   });
 
-  it("duplicates into a free slot under a free name", () => {
-    const result = ok(run("duplicate_behavior", { kind: "morse", slot: 1 }, image(), facts(named("morse", 1, "Home"))));
+  it("pastes a copy into its own keyboard in a free slot under a free name: that is duplicating", () => {
+    const text = behaviorsAsText([{ kind: "morse", value: morse("B"), name: "Home", description: "", slot: 1 }]);
+    const result = ok(run("paste_behaviors", { text }, image(), facts(named("morse", 1, "Home"))));
     expect(result.image.morse[2]).toEqual(morse("B"));
     expect(result.labels?.morse[2].name).toBe("Home 2");
   });

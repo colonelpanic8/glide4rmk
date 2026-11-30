@@ -10,6 +10,7 @@ import { MoreIcon } from "../icons";
 import { usageBadge, type LibraryRow } from "./library";
 import { rowKey } from "./all-behaviors";
 import { hoverHandlers, hoveredBehavior } from "./hoveredBehavior";
+import { PICKED } from "../clipboard/listKeys";
 
 function RenameBox({ row, onRename, onDone }: { row: LibraryRow; onRename: (name: string) => Promise<boolean>; onDone: () => void }) {
   const [name, setName] = useState(row.named ? row.name : "");
@@ -39,6 +40,7 @@ function RenameBox({ row, onRename, onDone }: { row: LibraryRow; onRename: (name
 export function BehaviorRow({
   row,
   renaming,
+  picked = false,
   menuOpen,
   onOpen,
   onMenu,
@@ -47,8 +49,10 @@ export function BehaviorRow({
 }: {
   row: LibraryRow;
   renaming: boolean;
+  /** Picked for Copy (Ctrl/⌘-click): tinted as every list tints it. */
+  picked?: boolean;
   menuOpen: boolean;
-  onOpen: () => void;
+  onOpen: (event: MouseEvent<HTMLElement>) => void;
   onMenu: (event: MouseEvent<HTMLElement>) => void;
   onRename: (name: string) => Promise<boolean>;
   onRenameDone: () => void;
@@ -58,13 +62,13 @@ export function BehaviorRow({
   // A row that goes away while hovered (deleted, the list closed) takes its lit keys with it.
   useEffect(() => () => hoveredBehavior.leave(id), [id]);
   return (
-    <div {...hoverHandlers({ id, places: row.places })} className="group flex items-center gap-2 rounded-lg border border-line bg-raised px-3 py-2 hover:border-warn/40">
+    <div {...hoverHandlers({ id, places: row.places })} className={cx("group flex items-center gap-2 rounded-lg border px-3 py-2", picked ? PICKED : "border-line bg-raised hover:border-warn/40")}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex w-full items-center gap-2">
           {renaming ? (
             <RenameBox row={row} onRename={onRename} onDone={onRenameDone} />
           ) : (
-            <button type="button" onClick={onOpen} className={cx("min-w-0 flex-1 cursor-pointer truncate text-left text-body font-semibold", row.named ? "text-ink" : "text-mute")}>
+            <button type="button" aria-pressed={picked || undefined} onClick={onOpen} className={cx("min-w-0 flex-1 cursor-pointer truncate text-left text-body font-semibold", row.named ? "text-ink" : "text-mute")}>
               {row.name}
             </button>
           )}

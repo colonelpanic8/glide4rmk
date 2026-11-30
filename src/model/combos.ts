@@ -187,7 +187,7 @@ export function comboTwins(combos: readonly ComboDefinition[], index: number): n
 }
 
 /** What a combo is apart from its layer: its kind, its keys in any order and its action. */
-function comboShape(definition: ComboDefinition): string {
+export function comboShape(definition: ComboDefinition): string {
   const keys = comboIsActions(definition)
     ? definition.Actions.actions.map((action) => JSON.stringify(action))
     : definition.Positions.positions.map((p) => `${p.row}:${p.col}`);

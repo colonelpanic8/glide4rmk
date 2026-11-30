@@ -123,12 +123,6 @@ describe("layers", () => {
     });
   });
 
-  it("duplicates a layer under a free name", () => {
-    const result = run("duplicate_layer", { layer: 2 });
-    expect(result.ok && result.image.metadata[3]).toEqual({ occupied: true, name: "Sym copy" });
-    expect(result.ok && result.image.layers[3]).toEqual(image().layers[2]);
-  });
-
   it("needs layer names on the keyboard", () => {
     expect(run("move_layer", { layer: 1, to: 2 }, { ...image(), metadata: [] })).toEqual({
       ok: false,

@@ -17,6 +17,7 @@ import { AllBehaviorsRow } from "./AllBehaviorsRow";
 import { allRows, LIBRARY_KINDS, type LibraryRow } from "./library";
 import { isNarrowed, nextSort, NO_QUERY, queryRows, rowKey, type RowQuery, type UsageFilter } from "./all-behaviors";
 import { WordingPill } from "../WordingPill";
+import { clipWhat, copyLabel, listPasteLabel, pasteBlocked, pasteLabel } from "../clipboard/clipBar";
 
 const FILTERS: { value: UsageFilter; label: string }[] = [
   { value: "everything", label: "Everything" },
@@ -84,6 +85,7 @@ export function AllBehaviors() {
   const input = useLibraryInput();
   const { kinds } = useBehaviorKinds();
   const actions = useBehaviorActions();
+  const term = useTerms();
   const [query, setQuery] = useState<RowQuery>(NO_QUERY);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const menu = useRowMenu<string>();
@@ -99,6 +101,7 @@ export function AllBehaviors() {
     setPicked(next);
   };
   const atRow = menu.at ? all.find((row) => rowKey(row) === menu.at?.id) : undefined;
+  const pasteBlock = pasteBlocked(actions.held, "behaviors", term);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -107,11 +110,7 @@ export function AllBehaviors() {
           <Segmented items={FILTERS} value={query.filter} onChange={(filter) => setQuery({ ...query, filter })} layout="fit" />
           <div className="flex-1" />
           <WordingPill />
-          {actions.clip && (
-            <Button onClick={() => void actions.paste()}>
-              Paste {actions.clip.count}
-            </Button>
-          )}
+          {actions.held?.kind === "behaviors" && <Button onClick={() => void actions.paste()}>{pasteLabel("behaviors", actions.held.count, term)}</Button>}
           <NewMenu onNew={(kind) => actions.open(kind, "new")} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -166,7 +165,7 @@ export function AllBehaviors() {
           </Button>
           <div className="flex-1" />
           <Button disabled={chosen.length === 0} reason="Select behaviors first" onClick={() => actions.copy(chosen)}>
-            Copy{chosen.length > 0 ? ` ${chosen.length}` : ""}
+            {chosen.length > 0 ? term("clip.copyPicked", { what: clipWhat("behaviors", chosen.length, term) }) : term("clip.copyChosen")}
           </Button>
           <Button
             variant="danger"
@@ -183,8 +182,20 @@ export function AllBehaviors() {
           x={menu.at.x}
           y={menu.at.y}
           label={atRow.name}
-          items={[{ id: "open", label: "Open in editor" }, { id: "copy", label: "Copy" }, "-", { id: "delete", label: "Delete", danger: true }]}
-          onAction={(id) => (id === "open" ? actions.open(atRow.kind, atRow.index) : id === "copy" ? actions.copy([atRow]) : void actions.remove(atRow))}
+          items={[
+            { id: "open", label: "Open in editor" },
+            "-",
+            { id: "copy", label: copyLabel("behaviors", picked.has(rowKey(atRow)) ? chosen.length : 1, term) },
+            { id: "paste", label: listPasteLabel(actions.held, "behaviors", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },
+            "-",
+            { id: "delete", label: "Delete", danger: true },
+          ]}
+          onAction={(id) => {
+            if (id === "open") actions.open(atRow.kind, atRow.index);
+            else if (id === "copy") actions.copy(picked.has(rowKey(atRow)) ? chosen : [atRow]);
+            else if (id === "paste") void actions.paste();
+            else void actions.remove(atRow);
+          }}
           onClose={menu.close}
         />
       )}
