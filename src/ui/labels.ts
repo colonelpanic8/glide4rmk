@@ -12,6 +12,7 @@ import type {
 import { activeLocale, characterFor, keycapCharacter } from "./locale";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../model/morse";
 import { slotsOf } from "../model/key-slots";
+import { modifierOfKey } from "../model/modifier-keys";
 import type { FacePart } from "./keyface/keyFace";
 import { chordText, modifierText, withModifierText } from "./keyface/modifiers";
 import type { Os } from "./preferences";
@@ -26,11 +27,6 @@ export interface TextContext {
 const NO_MODIFIERS: ModifierCombination = {
   left_ctrl: false, left_shift: false, left_alt: false, left_gui: false,
   right_ctrl: false, right_shift: false, right_alt: false, right_gui: false,
-};
-/** The modifier keys, as the modifier each one holds. */
-const MODIFIER_KEYS: Partial<Record<HidKeyCode, keyof ModifierCombination>> = {
-  LCtrl: "left_ctrl", LShift: "left_shift", LAlt: "left_alt", LGui: "left_gui",
-  RCtrl: "right_ctrl", RShift: "right_shift", RAlt: "right_alt", RGui: "right_gui",
 };
 
 /** Compact keycap symbols for HID codes that deserve better than their name. */
@@ -122,7 +118,7 @@ const HID_SYMBOLS: Partial<Record<HidKeyCode, string>> = {
 };
 
 export function hidLabel(code: HidKeyCode, os: Os): string {
-  const held = MODIFIER_KEYS[code];
+  const held = modifierOfKey(code);
   return held ? modifierText({ ...NO_MODIFIERS, [held]: true }, os) : capLabel(code);
 }
 
@@ -322,7 +318,7 @@ function shiftedOnTop(action: Action): string | undefined {
 function heldModifiers(action: Action): ModifierCombination | null {
   if (typeof action !== "object") return null;
   if ("Modifier" in action) return action.Modifier;
-  const held = "Key" in action && "Hid" in action.Key ? MODIFIER_KEYS[action.Key.Hid] : undefined;
+  const held = "Key" in action && "Hid" in action.Key ? modifierOfKey(action.Key.Hid) : undefined;
   return held ? { ...NO_MODIFIERS, [held]: true } : null;
 }
 

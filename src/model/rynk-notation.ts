@@ -3,16 +3,9 @@
 // where no layout file can be written (a board without document tools), and as
 // a short form of what the keyboard holds. Pure.
 
-const MODIFIER_NAMES: Record<string, string> = {
-  left_ctrl: "LCtrl",
-  left_shift: "LShift",
-  left_alt: "LAlt",
-  left_gui: "LGui",
-  right_ctrl: "RCtrl",
-  right_shift: "RShift",
-  right_alt: "RAlt",
-  right_gui: "RGui",
-};
+import { KEY_OF_MODIFIER } from "./modifier-keys";
+
+const MODIFIER_NAMES: Record<string, string> = KEY_OF_MODIFIER;
 
 /** A record of booleans named by `names`, written as the ones that are set. */
 function flags(value: Record<string, unknown>, names: Record<string, string>): string | null {
