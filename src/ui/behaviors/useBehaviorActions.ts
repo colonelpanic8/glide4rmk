@@ -1,5 +1,6 @@
 // What a behavior row can do, the same in the library lists and All your
-// behaviors (ADR 0020): open it, rename it, copy, paste, delete (asking first
+// behaviors (ADR 0020): open it, rename it, copy and paste (the Magic
+// Clipboard, ui/clipboard/), delete (asking first
 // when something still uses it) and delete the unused. Each change is an
 // operation through `io.apply`.
 
@@ -10,7 +11,7 @@ import { valueOf, type CopiedBehavior } from "../../operations";
 import { wantOf } from "../../workbench/draft/want";
 import type { SiteTarget } from "../../workbench/usage";
 import type { BehaviorFocus } from "./focus";
-import { setBehaviorClip, useBehaviorClip } from "./clip";
+import { useMagicClipboard } from "../clipboard/useMagicClipboard";
 import { openBehaviorEditor } from "./editor/store";
 import { stillUsedText, type LibraryKind, type LibraryRow } from "./library";
 
@@ -18,7 +19,7 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function useBehaviorActions() {
   const { state, dispatch, io } = useWorkbench();
-  const clip = useBehaviorClip();
+  const magic = useMagicClipboard();
   const report = (done: { ok: boolean; message?: string }, text: string) =>
     showToast(done.ok ? text : (done.message ?? "Nothing was changed"), { tone: done.ok ? "ok" : "danger" });
 
@@ -56,15 +57,10 @@ export function useBehaviorActions() {
     });
   };
 
-  const copy = (rows: readonly LibraryRow[]) => {
-    const kept = setBehaviorClip(copied(rows));
-    showToast(`Copied ${count(kept.count, "behavior")}: Paste adds ${kept.count === 1 ? "it" : "them"} to any keyboard`, { tone: "ok" });
-  };
+  /** Puts the rows on the Magic Clipboard: the bar shows them, and Paste adds them to any keyboard. */
+  const copy = (rows: readonly LibraryRow[]) => magic.copyBehaviors(copied(rows));
 
-  const paste = async () => {
-    if (!clip) return;
-    report(await io.apply("paste_behaviors", { text: clip.text }), `Pasted ${count(clip.count, "behavior")}`);
-  };
+  const paste = () => magic.paste("behaviors");
 
   const remove = async (row: LibraryRow) => {
     if (row.uses) {
@@ -99,5 +95,5 @@ export function useBehaviorActions() {
     report(await io.apply("delete_unused_behaviors", { items }), `${count(unused.length, "unused behavior")} deleted`);
   };
 
-  return { clip, goTo, open, rename, copy, paste, remove, deleteUnused };
+  return { held: magic.held, goTo, open, rename, copy, paste, remove, deleteUnused };
 }

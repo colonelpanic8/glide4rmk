@@ -47,7 +47,8 @@ import { busyOf } from "../model/busy-state";
  *  can anything else that keeps a workbench. */
 export type WorkbenchDispatch = (action: WorkbenchAction) => void;
 
-export type IoWriteResult = { ok: true } | { ok: false; message: string; guarded?: true }; // guarded: Guard said no (ADR 0011)
+// guarded: Guard said no (ADR 0011). notes: what an operation says the person should look at (renamed, skipped …).
+export type IoWriteResult = { ok: true; notes?: string[] } | { ok: false; message: string; guarded?: true };
 /** A send's result; `waiting`, when changes still wait in the draft after it: how
  *  many, read from the state as it is then (a screen's own copy may not have caught up). */
 export type SendOutcome = IoWriteResult & { waiting?: number };
@@ -79,7 +80,8 @@ export interface WorkbenchIo {
   setEncoder(layer: number, id: number, action: EncoderAction): void;
   setDefaultLayer(layer: number): void;
   renameLayer(layer: number, name: string): Promise<IoWriteResult>;
-  duplicateLayer(layer: number): Promise<IoWriteResult>;
+  /** Pastes copied layers after the last one (the paste_layers operation), on a fresh read as moving a layer is. */
+  pasteLayers(text: string): Promise<IoWriteResult>;
   moveLayer(layer: number, to: number): Promise<IoWriteResult>;
   deleteLayer(layer: number): Promise<IoWriteResult>;
   refreshLayerState(): void;

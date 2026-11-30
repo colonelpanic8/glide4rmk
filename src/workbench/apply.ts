@@ -93,5 +93,7 @@ export function applyOperation<Name extends OperationName>(context: IoContext, n
   const state = context.getState();
   const result = runOperation(name, wantOf(state), input, factsOf(state, context));
   if (!result.ok) return Promise.resolve({ ok: false, message: result.message });
-  return commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } });
+  return commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } }).then((done) =>
+    done.ok && result.notes ? { ...done, notes: result.notes } : done,
+  );
 }

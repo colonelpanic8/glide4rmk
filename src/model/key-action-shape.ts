@@ -140,3 +140,37 @@ export function isFork(value: unknown): boolean {
   return isObject(value) && Object.keys(value).length === Object.keys(FORK_FIELDS).length &&
     Object.entries(FORK_FIELDS).every(([field, check]) => check(value[field]));
 }
+
+// What a copied layer or combo holds besides keys, checked the same way.
+
+const fields = (shape: Record<string, Check>): Check => (value) =>
+  isObject(value) && Object.keys(value).length === Object.keys(shape).length && Object.entries(shape).every(([field, check]) => check(value[field]));
+const mask: Check = (value) => count(value) && (value as number) <= 0xffffffff;
+const byte: Check = (value) => count(value) && (value as number) <= 0xff;
+const list = (each: Check, least = 0): Check => (value) => Array.isArray(value) && value.length >= least && value.every(each);
+
+/** Whether `value` is an encoder's two actions. */
+export const isEncoderAction: Check = fields({ clockwise: isKeyAction, counter_clockwise: isKeyAction });
+
+const position = fields({ row: byte, col: byte });
+
+/** Whether `value` is a combo, by its keys' actions or by their places. */
+export function isComboDefinition(value: unknown): boolean {
+  if (!isObject(value) || Object.keys(value).length !== 1) return false;
+  if ("Actions" in value) return fields({ actions: list(isKeyAction), output: isKeyAction, layers: mask })(value.Actions);
+  return "Positions" in value && fields({ positions: list(position), output: isKeyAction, layers: mask })(value.Positions);
+}
+
+const rgb = fields({ r: byte, g: byte, b: byte });
+const EFFECTS: Record<string, Check> = {
+  Solid: fields({ color: rgb }),
+  Blink: fields({ color: rgb, period_ms: count, phase_ms: count, duty: count }),
+  Breathe: fields({ color: rgb, period_ms: count, phase_ms: count, step_ms: count }),
+};
+
+/** Whether `value` is a lighting effect: a colour, blinking or breathing. */
+export function isLightingEffect(value: unknown): boolean {
+  if (!isObject(value) || Object.keys(value).length !== 1) return false;
+  const [tag] = Object.keys(value);
+  return EFFECTS[tag]?.(value[tag]) ?? false;
+}

@@ -138,22 +138,6 @@ export const renameBehavior: Operation<BehaviorPlace & { name: string; descripti
   },
 };
 
-export const duplicateBehavior: Operation<BehaviorPlace> = {
-  name: "duplicate_behavior",
-  description: "Copies a behavior into the first free slot of its kind, with its name made free.",
-  inputs: [KIND_FIELD, SLOT_FIELD],
-  run(image, { kind, slot }, facts) {
-    const value = valueOf(image, kind, slot);
-    if (!value) return failed(`There is no ${KIND_WORD[kind]} ${slot}`);
-    const to = freeSlot(image, kind, facts);
-    if (to === null) return failed(`Every ${KIND_WORD[kind]} slot is in use`);
-    const name = behaviorName(image, facts.labels, { kind, slot });
-    const description = labelAt(facts.labels, kind, slot)?.description ?? "";
-    const next = placed(image, facts.labels, facts, { kind, value } as AnyBehavior, to, name, description);
-    return typeof next === "string" ? failed(next) : done(next.image, next.labels);
-  },
-};
-
 /** Clears slots and their labels; nothing when a slot is empty already. */
 function cleared(image: KeyboardImage, labels: BehaviorLabels, facts: OperationFacts, places: readonly BehaviorPlace[]): OperationResult {
   let next = image;

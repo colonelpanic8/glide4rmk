@@ -52,6 +52,7 @@ The table is built from each record's `# NNNN. Title` and `**Status:**` line by 
 | [0043](0043-pasted-keys-keep-their-shape-and-what-they-use.md) | Pasted keys keep their shape and what they use | Accepted |
 | [0044](0044-a-paste-is-checked-whole.md) | A paste is checked whole | Accepted |
 | [0045](0045-the-clipboard-bar-reads-a-workbench-store.md) | The clipboard bar reads a workbench store | Accepted |
+| [0046](0046-one-magic-clipboard-for-everything.md) | One Magic Clipboard for everything, and Duplicate is Copy and Paste | Accepted |
 <!-- /adr-index -->
 
 The glossary is in [../glossary.md](../glossary.md).

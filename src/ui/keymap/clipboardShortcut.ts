@@ -1,5 +1,6 @@
-// Which keystrokes are the key clipboard's: Ctrl or Command with C or V, never
-// while a text field has the focus.
+// Which keystrokes are the clipboard's: Ctrl or Command with C or V, never
+// while a text field has the focus. In a list that copies its own rows (layers,
+// combos, behaviors: `data-clip-list`) they are the list's, not the canvas's.
 
 /** Clipboard shortcuts belong to the canvas, never to a text-editing control. */
 export function isTextEditingTarget(target: EventTarget | null): boolean {
@@ -22,4 +23,10 @@ export function keyClipboardShortcut(
   if (event.key.toLowerCase() === "c" && !event.shiftKey) return "copy";
   if (event.key.toLowerCase() === "v" && !event.shiftKey) return "paste";
   return null;
+}
+
+/** A list that copies and pastes its own rows has the focus. */
+export function inClipList(target: EventTarget | null): boolean {
+  const element = target as { closest?: (selector: string) => unknown } | null;
+  return Boolean(element?.closest?.("[data-clip-list]"));
 }

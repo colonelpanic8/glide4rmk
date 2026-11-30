@@ -33,7 +33,7 @@ What this buys, concretely:
  operations/    named changes, image in, image out: the catalog Flows call (and WebMCP will); `describe`; `flows/`, the .flows contract
    │
  sync/          the write path: read, plan the difference, write, read back
- layers/        layer structure: rewrite plans for move, delete, duplicate
+ layers/        layer structure: rewrite plans for move and delete
  config/        layout files in and out
  domain/        the reference graph (who refers to what) and Guard's rules
  model/         plain data and pure functions: keys, slots, macros, lighting, boards
@@ -117,7 +117,7 @@ Where a new piece of code goes is one question: what does it need? Only data: `m
 
 ### What goes through the write path, and what does not
 
-Through `sync/` (fresh read, three-way check, only the difference, read back): Send; every commit (operations, `io.writeKeys`, layer move, delete and duplicate, imports) in Live; Undo and Redo in Live; Live's own send.
+Through `sync/` (fresh read, three-way check, only the difference, read back): Send; every commit (operations, `io.writeKeys`, layer move, delete and paste, imports) in Live; Undo and Redo in Live; Live's own send.
 
 Not yet:
 

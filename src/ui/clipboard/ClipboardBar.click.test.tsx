@@ -12,7 +12,7 @@ import { isDisabled, mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
 import { getMessages, resetMessages } from "../messages/store";
 import { termFor, type Wording } from "../terms";
-import { KeymapCenter } from "./KeymapCenter";
+import { KeymapCenter } from "../keymap/KeymapCenter";
 
 let clipboard = "";
 beforeEach(() => {

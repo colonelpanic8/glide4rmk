@@ -5,7 +5,6 @@ import type {
   PointingConfig,
 } from "../vendor/rynk-wasm/rynk_wasm";
 import {
-  planLayerDuplicate,
   planLayerRewrite,
   type LayerRewriteSnapshot,
 } from "./management";
@@ -197,35 +196,6 @@ describe("layer rewrite planning", () => {
     input.compiledScenes = [{ layer: 1, led_id: 0, effect: {} as never }];
     expect(() => planLayerRewrite(input, { type: "move", layer: 1, to: 2 })).toThrow(
       /fixed by a compiled lighting scene/,
-    );
-  });
-
-  it("duplicates into the first vacant slot and retargets self references", () => {
-    const input = snapshot();
-    input.runtimeConditionalScenes[0].cell.conditions.layer = { layer: 1, active: true };
-    const plan = planLayerDuplicate(input, 1, "Nav copy", 10);
-    expect(plan.metadata[3]).toEqual({ occupied: true, name: "Nav copy" });
-    expect(plan.layers[3][0]).toEqual({ Single: { LayerToggle: 3 } });
-    expect(plan.encoders[3][0].clockwise).toEqual({ LayerModTap: [3, "LShift", "A"] });
-    expect(plan.scenes.at(-1)?.layer).toBe(3);
-    expect(plan.runtimeConditionalScenes.at(-1)?.cell.conditions.layer?.layer).toBe(3);
-    expect(plan.wakeLayers & (1 << 3)).not.toBe(0);
-  });
-
-  it("rejects duplicates that cannot reproduce compiled layer behavior", () => {
-    const input = snapshot();
-    input.compiledScenes = [{ layer: 1, led_id: 0, effect: {} as never }];
-    expect(() => planLayerDuplicate(input, 1, "Nav copy", 10)).toThrow(
-      /cannot duplicate it losslessly/,
-    );
-  });
-
-  it("rejects duplicate names and conditional-table overflow", () => {
-    const input = snapshot();
-    expect(() => planLayerDuplicate(input, 1, "Base", 10)).toThrow(/already in use/);
-    input.runtimeConditionalScenes[0].cell.conditions.layer = { layer: 1, active: true };
-    expect(() => planLayerDuplicate(input, 1, "Nav copy", 10, 1)).toThrow(
-      /conditional lighting capacity 1/,
     );
   });
 });

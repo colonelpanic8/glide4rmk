@@ -80,17 +80,12 @@ export function BehaviorLibrary({ kinds }: { kinds: LibraryKind[] }) {
           <PlusIcon size={12} /> Create {one.toLowerCase()}
         </Button>
       )}
-      {actions.clip && (
-        <Button onClick={() => void actions.paste()} className="w-full border-dashed border-accent-deep py-2 font-semibold text-accent">
-          Paste {actions.clip.count} behavior{actions.clip.count === 1 ? "" : "s"}
-        </Button>
-      )}
       {all.length > 0 && (
         <TextInput type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label={`Search ${term(LIBRARY_KINDS[kind].term)}`} />
       )}
       {all.length === 0 && <p className="px-1 pt-1 text-small text-faint">None created yet.</p>}
       {all.length > 0 && rows.length === 0 && <p className="px-1 pt-1 text-small text-faint">None match your search.</p>}
-      <BehaviorRows rows={rows} />
+      <BehaviorRows rows={rows} withPaste />
     </div>
   );
 }

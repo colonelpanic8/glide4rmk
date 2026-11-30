@@ -1,12 +1,13 @@
 // The clipboard bar over the keymap canvas, as GLIDE's (ui/keyMenu.jsx
-// ClipboardBar): what is on the key clipboard (one key drawn as its face,
-// several as a small picture of the board with the copied keys lit), the
-// keyboard it came from, Copy for the selected keys or Copied when they are
-// what is on it, Paste (pointing at it outlines where the keys land), Clear
+// ClipboardBar): what is on the Magic Clipboard (one key drawn as its face,
+// several as a small picture of the board with the copied keys lit; layers,
+// combos and behaviors by count, with a list of their names), the keyboard it
+// came from, Copy for the selected keys or Copied when they are what is on it,
+// Paste naming what it pastes (pointing at it outlines where keys land), Clear
 // clipboard and close. Closed, it is a chip that still says what is on it,
 // with its own Clear. Its words: clipBar.ts; what it holds: clipStore.ts.
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { profileById } from "../../model/boards/profiles";
 import type { KeyboardModel } from "../../model/keyboard";
@@ -20,7 +21,7 @@ import { Button, cx } from "../kit";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import { clipBarWords, pictureKeys } from "./clipBar";
-import { keyClipboard, useClipBarClosed, type HeldClip } from "./clipStore";
+import { magicClipboard, useClipBarClosed, type HeldClip } from "./clipStore";
 
 const SHELL = "flex items-center rounded-full border border-line-strong bg-panel/90 shadow-lg backdrop-blur";
 const ICON_BUTTON = "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-mute hover:bg-hover hover:text-ink";
@@ -50,11 +51,40 @@ function ClipPicture({ held, model, height }: { held: HeldClip; model: KeyboardM
       </span>
     );
   }
-  if (held.count > 1) return null;
+  if (held.kind !== "keys" || held.count > 1) return null;
   return (
     <span data-testid="clip-face" className="block shrink-0 rounded-md border border-line-strong bg-cap" style={{ height, width: height }}>
       <KeyPreview glyph={keyFace(held.clip.keys[0].action, state.morse, face)} />
     </span>
+  );
+}
+
+/** ▾: the names of what is on it, in a small list under the bar. */
+function NamesList({ names }: { names: readonly string[] }) {
+  const term = useTerms();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={term("clip.names")}
+        aria-expanded={open}
+        title={term("clip.names")}
+        onClick={() => setOpen((shown) => !shown)}
+        className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-mute hover:bg-hover hover:text-ink"
+      >
+        <ChevronDownIcon size={11} />
+      </button>
+      {open && (
+        <ul data-testid="clip-names" className="absolute top-full left-3 z-30 mt-1 max-h-48 min-w-40 overflow-y-auto rounded-lg border border-line-strong bg-panel p-1.5 text-small text-ink shadow-lg">
+          {names.map((name, i) => (
+            <li key={i} className="truncate rounded px-2 py-1">
+              {name}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -67,7 +97,7 @@ export function ClipboardBar({ held, selected, copied, onCopy, onPaste, onPrevie
   useEffect(() => {
     if (closed) onPreview(false);
   }, [closed, onPreview]);
-  const from = held.clip.board === null ? null : (profileById(held.clip.board)?.name ?? null);
+  const from = held.board === null ? null : (profileById(held.board)?.name ?? null);
 
   if (closed) {
     return (
@@ -76,14 +106,14 @@ export function ClipboardBar({ held, selected, copied, onCopy, onPaste, onPrevie
           type="button"
           data-testid="clip-chip"
           title={term("clip.open")}
-          onClick={() => keyClipboard.setClosed(false)}
+          onClick={() => magicClipboard.setClosed(false)}
           className="flex cursor-pointer items-center gap-2 text-body font-semibold text-ink"
         >
           <ClipPicture held={held} model={bundle.model} height={18} />
           {words.chip}
           <ChevronDownIcon size={12} className="text-mute" />
         </button>
-        <button type="button" aria-label={term("clip.clear")} title={term("clip.clear")} onClick={keyClipboard.clear} className={ICON_BUTTON}>
+        <button type="button" aria-label={term("clip.clear")} title={term("clip.clear")} onClick={magicClipboard.clear} className={ICON_BUTTON}>
           <TrashIcon size={14} />
         </button>
       </span>
@@ -91,11 +121,12 @@ export function ClipboardBar({ held, selected, copied, onCopy, onPaste, onPrevie
   }
 
   return (
-    <div data-testid="clip-bar" className={cx(SHELL, "max-w-full gap-2.5 py-1 pr-1 pl-3 text-body text-ink")}>
+    <div data-testid="clip-bar" className={cx(SHELL, "relative max-w-full gap-2.5 py-1 pr-1 pl-3 text-body text-ink")}>
       <ClipPicture held={held} model={bundle.model} height={30} />
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate font-semibold">{words.what}</span>
+          {held.kind !== "keys" && <NamesList names={held.names} />}
           {from && (
             <span data-testid="clip-board" className="shrink-0 rounded-full border border-line-strong px-1.5 text-caption font-semibold text-mute">
               {from}
@@ -105,7 +136,7 @@ export function ClipboardBar({ held, selected, copied, onCopy, onPaste, onPrevie
         {words.uses && <span className="truncate text-caption text-mute max-sm:hidden">{words.uses}</span>}
       </span>
       <span className="h-6 w-px shrink-0 bg-line-strong" />
-      {copied && selected > 0 ? (
+      {copied && selected > 0 && held.kind === "keys" ? (
         <span data-testid="clip-copied" className="flex h-7 shrink-0 items-center gap-1 px-1 text-small font-semibold text-accent">
           {term("clip.barCopied")}
         </span>
@@ -130,10 +161,10 @@ export function ClipboardBar({ held, selected, copied, onCopy, onPaste, onPrevie
       >
         {words.paste}
       </Button>
-      <button type="button" aria-label={term("clip.clear")} title={term("clip.clear")} onClick={keyClipboard.clear} className={cx(ICON_BUTTON, "hover:text-danger")}>
+      <button type="button" aria-label={term("clip.clear")} title={term("clip.clear")} onClick={magicClipboard.clear} className={cx(ICON_BUTTON, "hover:text-danger")}>
         <TrashIcon size={15} />
       </button>
-      <button type="button" aria-label={term("clip.close")} title={term("clip.close")} onClick={() => keyClipboard.setClosed(true)} className={ICON_BUTTON}>
+      <button type="button" aria-label={term("clip.close")} title={term("clip.close")} onClick={() => magicClipboard.setClosed(true)} className={ICON_BUTTON}>
         <CloseIcon size={13} />
       </button>
     </div>

@@ -13,10 +13,10 @@ import type { AnyBehavior } from "./behavior-slots";
 export type CopiedBehavior = AnyBehavior & { name: string; description: string; slot?: number };
 
 // The app's former name: a format already copied and pasted, never renamed.
-const MARK = "rynkbench.behaviors";
+export const BEHAVIORS_MARK = "rynkbench.behaviors";
 
 export function behaviorsAsText(items: readonly CopiedBehavior[]): string {
-  return JSON.stringify({ format: MARK, version: 1, items }, null, 2);
+  return JSON.stringify({ format: BEHAVIORS_MARK, version: 1, items }, null, 2);
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
@@ -29,7 +29,7 @@ export function behaviorsFromText(text: string): CopiedBehavior[] | string {
   } catch {
     return "The clipboard holds no behaviors";
   }
-  if (!isObject(raw) || raw.format !== MARK || !Array.isArray(raw.items)) return "The clipboard holds no behaviors";
+  if (!isObject(raw) || raw.format !== BEHAVIORS_MARK || !Array.isArray(raw.items)) return "The clipboard holds no behaviors";
   const items: CopiedBehavior[] = [];
   for (const item of raw.items) {
     if (!isObject(item) || !BEHAVIOR_KINDS.includes(item.kind as BehaviorKind) || !behaviorFits(item.kind as BehaviorKind, item.value)) {

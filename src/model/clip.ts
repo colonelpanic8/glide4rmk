@@ -12,8 +12,8 @@ import { BEHAVIOR_KINDS, type BehaviorKind } from "./behavior-labels";
 import type { RelativePlace } from "./key-grid";
 
 // The app's former name: a format others have on their clipboard, never renamed.
-const KEY_CLIP_KIND = "rynkbench/key-action";
-const KEYS_CLIP_KIND = "rynkbench/keys";
+export const KEY_CLIP_KIND = "rynkbench/key-action";
+export const KEYS_CLIP_KIND = "rynkbench/keys";
 
 /** A behavior the copied keys use, as it was where it was copied from. */
 export interface ClipBehavior {
@@ -90,33 +90,49 @@ function behaviorOf(raw: unknown): ClipBehavior | null {
   };
 }
 
-/** What a clipboard text holds, or null when it holds no keys (another app's
- *  text, another version, an action the keyboard cannot store). */
-export function parseKeyClip(text: string): KeyClip | null {
-  let parsed: unknown;
+/** The behaviors a clip carries, or null when one has no shape. */
+export function parseClipBehaviors(raw: unknown): ClipBehavior[] | null {
+  if (!Array.isArray(raw)) return null;
+  const behaviors: ClipBehavior[] = [];
+  for (const each of raw) {
+    const behavior = behaviorOf(each);
+    if (!behavior) return null;
+    behaviors.push(behavior);
+  }
+  return behaviors;
+}
+
+/** A clipboard text as JSON, or null when it is not an object. */
+export function clipObject(text: string): Record<string, unknown> | null {
   try {
-    parsed = JSON.parse(text);
+    const parsed: unknown = JSON.parse(text);
+    return isObject(parsed) ? parsed : null;
   } catch {
     return null;
   }
-  if (!isObject(parsed)) return null;
+}
+
+/** What a clipboard text holds, or null when it holds no keys (another app's
+ *  text, another version, an action the keyboard cannot store). */
+export function parseKeyClip(text: string): KeyClip | null {
+  const parsed = clipObject(text);
+  return parsed && keyClipOf(parsed);
+}
+
+/** The keys a parsed clip holds, or null. */
+export function keyClipOf(parsed: Record<string, unknown>): KeyClip | null {
   if (parsed.kind === KEY_CLIP_KIND && parsed.version === 1) {
     return isKeyAction(parsed.action) ? { board: null, keys: [{ place: { row: 0, col: 0 }, action: parsed.action as KeyAction }], behaviors: [] } : null;
   }
-  if (parsed.kind !== KEYS_CLIP_KIND || parsed.version !== 2 || !Array.isArray(parsed.keys) || !Array.isArray(parsed.behaviors)) return null;
+  if (parsed.kind !== KEYS_CLIP_KIND || parsed.version !== 2 || !Array.isArray(parsed.keys)) return null;
   const keys: ClipKey[] = [];
   for (const raw of parsed.keys) {
     const place = isObject(raw) ? placeOf(raw.place) : null;
     if (!place || !isKeyAction(raw.action)) return null;
     keys.push({ place, action: raw.action as KeyAction });
   }
-  const behaviors: ClipBehavior[] = [];
-  for (const raw of parsed.behaviors) {
-    const behavior = behaviorOf(raw);
-    if (!behavior) return null;
-    behaviors.push(behavior);
-  }
-  if (keys.length === 0) return null;
+  const behaviors = parseClipBehaviors(parsed.behaviors);
+  if (!behaviors || keys.length === 0) return null;
   return { board: typeof parsed.board === "string" ? parsed.board : null, keys, behaviors };
 }
 

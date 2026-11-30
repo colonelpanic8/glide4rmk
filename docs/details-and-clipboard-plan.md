@@ -19,7 +19,7 @@ Each is its own small PR with a builder test on TailorKey; the window (`ui/keyma
 
 ### What GLIDE's does that GLIDE4RMK's does not
 
-GLIDE4RMK copies **the selected keys on one board** (the gestures in `ui/keymap/useKeyClipboard.ts`, the plan in `operations/clipboard.ts`, the text in `model/clip.ts`, the shape in `model/key-grid.ts`, the paste `paste_keys`; ADR 0043): JSON `rynkbench/keys` v2 on the system clipboard with the behaviors the keys use, a copy kept in the page when the browser refuses; v1 one-key clips still paste. Behaviors copy and paste as text in All your behaviors (`ui/behaviors/clip.ts`, operation `paste_behaviors`, `operations/behavior-text.ts`). GLIDE's adds (the first two and the clipboard bar now for keys on the same board):
+GLIDE4RMK copies **the selected keys on one board** (the gestures in `ui/keymap/useKeyClipboard.ts`, the plan in `operations/clipboard.ts`, the text in `model/clip.ts`, the shape in `model/key-grid.ts`, the paste `paste_keys`; ADR 0043): JSON `rynkbench/keys` v2 on the system clipboard with the behaviors the keys use, a copy kept in the page when the browser refuses; v1 one-key clips still paste. Behaviors copy and paste as text in All your behaviors (`ui/behaviors/clip.ts`, operation `paste_behaviors`, `operations/behavior-text.ts`). GLIDE's adds (all of it now on the same board, but Paste style):
 
 - **Groups of keys that keep their shape**: the top-left copied key lands on the key you paste on, every other keeps its row and column distance; thumbs go to the same thumb on the right hand; Glove80 ↔ Go60 both ways; all or nothing when a key would land off the keyboard; the pasted keys are selected after.
 - **Everything the keys use travels with them**: behaviors and the behaviors those use. Into the same layout they are reused; into another, compared deep and reused only when identical, else copied under a free name.
@@ -51,7 +51,7 @@ GLIDE4RMK copies **the selected keys on one board** (the gestures in `ui/keymap/
 2. ~~**The key clipboard leaves `ui/`.** The clip format and its parsing to `model/clip.ts`; the plan (what a copy takes, where a paste lands, whether it still targets the key) to `operations/clipboard.ts` beside `operations/keys.ts`; `useKeyClipboard` keeps the gestures and calls `io`. No change anyone sees (`docs/architecture-review.md`, duplicated logic).~~ #61.
 3. ~~**Several keys, same board**: clip v2, `paste_keys` with the behaviors they use, shape kept, all or nothing, pasted keys selected. Ctrl/⌘ C and V and the key menu say how many. The behaviors go with the slot mappers `paste_behaviors` uses (ADR 0042); a pasted timing profile brings its hold-trigger positions, which a behaviors paste still leaves behind.~~ #62, ADR 0043.
 4. **Another board's keys**: rows by name and thumbs by the boards' map; the refusals GLIDE words.
-5. **Combos**: Copy in a combo row's menu and the combo card; `paste_combos`; a copy into its own layout opens the editor.
-6. **Layers**: Copy in the layer menu; `paste_layers` onto a vacant layer, with the combos only on it.
+5. ~~**Combos**: Copy in a combo row's menu and the combo card; `paste_combos`; a copy into its own layout opens the editor.~~ #65, ADR 0046.
+6. ~~**Layers**: Copy in the layer menu; `paste_layers` onto a vacant layer, with the combos only on it.~~ #65, ADR 0046; with behaviors on the same clipboard, groups in the lists, and Duplicate replaced by Copy and Paste.
 7. ~~**The clipboard bar** and the paste-target outline.~~ #64, ADR 0045.
 8. **Paste style** (lights only).

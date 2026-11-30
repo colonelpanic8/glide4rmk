@@ -1,9 +1,8 @@
-// Layers: add, rename, move, delete and duplicate, with every reference to a layer
+// Layers: add, rename, move and delete (a copy is Copy and Paste, `paste-layers.ts`), with every reference to a layer
 // rewritten (layers/management.ts plans them). Pure.
 
 import type { KeyboardImage } from "../sync/image";
 import {
-  planLayerDuplicate,
   planLayerRewrite,
   type LayerRewrite,
   type LayerRewriteSnapshot,
@@ -64,29 +63,6 @@ export const deleteLayer: Operation<{ layer: number }> = {
   description: "Deletes a layer; the layers above it move down one slot.",
   inputs: [layerField],
   run: (image, { layer }, facts) => structural({ type: "delete", layer })(image, facts),
-};
-
-/** "Nav copy", or "Nav copy 2" when that name is taken. */
-export function copyName(image: KeyboardImage, layer: number): string | null {
-  const baseName = image.metadata[layer]?.name;
-  if (!baseName) return null;
-  const existing = new Set(image.metadata.filter((slot) => slot.occupied).map((slot) => slot.name));
-  let name = `${baseName} copy`;
-  for (let suffix = 2; existing.has(name); suffix += 1) name = `${baseName} copy ${suffix}`;
-  return name;
-}
-
-export const duplicateLayer: Operation<{ layer: number; name?: string }> = {
-  name: "duplicate_layer",
-  description: "Copies a layer, with its lighting, into the next free slot.",
-  inputs: [layerField, { name: "name", kind: "string", optional: true, description: "The copy's name; \"<name> copy\" when left out." }],
-  run(image, { layer, name }, facts) {
-    const named = name ?? copyName(image, layer);
-    if (named === null) return failed(`layer ${layer} is not occupied`);
-    return restructure(image, facts, (snapshot) =>
-      planLayerDuplicate(snapshot, layer, named, facts.sceneCapacity, facts.ruleCapacity),
-    );
-  },
 };
 
 /** Why a layer cannot have this name, or null; `own` is the layer being renamed. */

@@ -1,6 +1,7 @@
 // The left side panel, as in GLIDE: the keymap's contents as lists. Layers
-// (pick one, and from its ⋮ menu or a right-click: rename, duplicate, move,
-// make default, delete) and Combos (ComboList.tsx; a row opens Focus Mode), and
+// (pick one, and from its ⋮ menu or a right-click: rename, copy, paste, move,
+// delete; Ctrl/⌘-click picks several to copy, Ctrl/⌘ C and V in the list copy
+// and paste) and Combos (ComboList.tsx; a row opens Focus Mode), and
 // under them the way into the Behavior Library (behaviors/BehaviorLibrary.tsx).
 // The panel never edits a key; it chooses what the canvas and the editor show.
 
@@ -19,6 +20,11 @@ import { ComboList } from "./ComboList";
 import { BehaviorLibrary, LibraryEntry } from "../behaviors/BehaviorLibrary";
 import type { LibraryKind } from "../behaviors/library";
 import { useRowDrag } from "./useRowDrag";
+import { useMagicClipboard } from "../clipboard/useMagicClipboard";
+import { usePick } from "../clipboard/usePick";
+import { ListPaste, PickBar } from "../clipboard/ListClipboard";
+import { onClipKeys, PICKED } from "../clipboard/listKeys";
+import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
 
 /** GLIDE's drop line (its .drop-line-before/after): where a dragged layer lands,
  *  a 3 px accent line with a glow in the gap above or below the row. */
@@ -62,6 +68,9 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
   const capabilities = useCapabilities();
   const menu = useRowMenu<number>();
   const rows = useRowDrag((from, to) => void io.moveLayer(from, to));
+  const term = useTerms();
+  const magic = useMagicClipboard();
+  const pick = usePick<number>();
   const [renaming, setRenaming] = useState<number | null>(null);
   const [name, setName] = useState("");
   // A layer added or removed elsewhere ends a rename; a refreshed copy of the
@@ -117,17 +126,30 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
     });
   };
 
+  const copy = (slots: readonly number[]) => {
+    magic.copyLayers(slots);
+    if (pick.picked.size > 0) pick.markCopied();
+  };
+  const held = magic.held;
+  const noRoom =
+    held?.kind === "layers" && layers.length + held.count > numLayers
+      ? term("clip.noRoom", { used: layers.length, count: held.count, max: numLayers })
+      : null;
+  const pasteBlock = block ?? pasteBlocked(held, "layers", term) ?? noRoom;
+  const paste = () => {
+    pick.clear();
+    if (pasteBlock === null) void magic.paste("layers");
+    else showToast(pasteBlock, { tone: "danger" });
+  };
+
   const items = (layer: number): MenuEntry[] => {
     const position = layers.indexOf(layer);
     return [
       { id: "rename", label: "Rename", disabled: !canRename, reason: "This keyboard does not store layer names" },
       "-",
-      {
-        id: "duplicate",
-        label: "Duplicate",
-        disabled: block !== null || layers.length >= numLayers,
-        reason: block ?? `All ${numLayers} layers are in use`,
-      },
+      { id: "copy", label: copyLabel("layers", pick.rowsFor(layer).length, term) },
+      { id: "paste", label: listPasteLabel(magic.held, "layers", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },
+      "-",
       {
         id: "up",
         label: "Move up",
@@ -155,16 +177,20 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
     if (id === "rename") {
       setName(layerName(state.layerMetadata, layer));
       setRenaming(layer);
-    } else if (id === "duplicate") void io.duplicateLayer(layer);
+    } else if (id === "copy") copy(pick.rowsFor(layer));
+    else if (id === "paste") paste();
     else if (id === "up") void io.moveLayer(layer, layer - 1);
     else if (id === "down") void io.moveLayer(layer, layer + 1);
     else if (id === "delete") remove(layer);
   };
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-clip-list className="flex flex-col gap-1.5" onKeyDown={onClipKeys(() => copy(pick.picked.size > 0 ? [...pick.picked] : [state.uiLayer]), paste)}>
+      <PickBar kind="layers" count={pick.picked.size} copied={pick.copied} onCopy={() => copy([...pick.picked])} onClear={pick.clear} />
       {layers.map((layer) => {
-        const active = layer === state.uiLayer;
+        const picked = pick.isPicked(layer);
+        // While rows are picked the active layer drops its own highlight.
+        const active = layer === state.uiLayer && pick.picked.size === 0;
         const label = layerName(state.layerMetadata, layer);
         if (renaming === layer) {
           return (
@@ -203,7 +229,9 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
               rows.edge(layer) && DROP_LINE,
               rows.edge(layer) === "top" && "before:-top-1.5",
               rows.edge(layer) === "bottom" && "before:-bottom-1.5",
-              active
+              picked
+                ? PICKED
+                : active
                 ? "border-accent bg-raised shadow-sm"
                 : menu.openFor === layer
                   ? "border-line-strong bg-panel"
@@ -223,10 +251,13 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
             <button
               type="button"
               aria-current={active ? "true" : undefined}
-              onClick={() => {
-                dispatch({ type: "uiLayer", layer });
-                onPicked?.();
-              }}
+              aria-pressed={pick.picked.size > 0 ? picked : undefined}
+              onClick={(event) =>
+                pick.click(event, layer, () => {
+                  dispatch({ type: "uiLayer", layer });
+                  onPicked?.();
+                })
+              }
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-2.5 pl-1.5 pr-1 text-left"
             >
               <span className="w-4 shrink-0 text-right font-mono text-caption text-faint">{layer}</span>
@@ -264,6 +295,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
           onClose={menu.close}
         />
       )}
+      <ListPaste kind="layers" onPaste={paste} blocked={block ?? noRoom} />
       {busy.layerError && (
         <p role="alert" className="mt-1 px-1 text-small leading-relaxed text-danger">
           {busy.layerError}
