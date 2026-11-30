@@ -64,8 +64,9 @@ export function ListedLayers({
   );
 }
 
-export function ListedBehaviors({ group, onPick }: { group: TileGroup | null; onPick: (tile: Tile) => void }) {
-  const [all, setAll] = useState(false);
+export function ListedBehaviors({ group, picked, onPick }: { group: TileGroup | null; picked?: string | null; onPick: (tile: Tile) => void }) {
+  // A picked behavior past the first few shows them all.
+  const [all, setAll] = useState(() => (group?.tiles.findIndex((tile) => tile.id === picked) ?? -1) >= FIRST_BEHAVIORS);
   if (!group || group.tiles.length === 0) return null;
   const shown = all ? group.tiles : group.tiles.slice(0, FIRST_BEHAVIORS);
   return (
@@ -73,7 +74,7 @@ export function ListedBehaviors({ group, onPick }: { group: TileGroup | null; on
       <Caption>Your behaviors</Caption>
       <div className="flex flex-wrap gap-1.5">
         {shown.map((tile) => (
-          <TileButton key={tile.id} tile={tile} compact onPick={onPick} />
+          <TileButton key={tile.id} tile={tile} compact on={tile.id === picked} onPick={onPick} />
         ))}
       </div>
       {group.tiles.length > FIRST_BEHAVIORS && (

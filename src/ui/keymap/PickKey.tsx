@@ -240,7 +240,7 @@ export function PickKey({
   };
 
   // The value being edited, and opening on it when what is edited changes.
-  const picked = tileFor([...groups.main, ...groups.more], current);
+  const picked = tileFor([...groups.main, ...groups.more, ...(listedBehaviors ? [listedBehaviors] : [])], current);
   const pickedInMore = picked !== null && groups.more.includes(picked.group);
   // A fresh object each time, so the scroll runs even when nothing else re-renders.
   const [scrollTo, setScrollTo] = useState<{ id: string } | null>(null);
@@ -329,7 +329,7 @@ export function PickKey({
         {searching && found.length === 0 && <p className="py-6 text-center text-body text-faint">Nothing matches “{query}”.</p>}
         <div className={cx("flex flex-col", compact ? "gap-3" : "gap-4")}>
           {!searching && listsGroup(offer, "layers") && <ListedLayers layers={layers} offered={offered} onPick={pick} />}
-          {!searching && <ListedBehaviors group={listedBehaviors} onPick={pick} />}
+          {!searching && <ListedBehaviors group={listedBehaviors} picked={picked?.tile.id} onPick={pick} />}
           {found.map((group) => (
             <section key={group.id + group.name} data-group={group.id} className="flex flex-col gap-2">
               <h3

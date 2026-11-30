@@ -93,6 +93,7 @@ export const TERMS = {
   "fork.held": { technical: "matched", friendly: "held" },
   "fork.sends": { technical: "it sends", friendly: "it sends" },
   "fork.otherwise": { technical: "otherwise", friendly: "otherwise" },
+  "fork.wholeBinding": { technical: "Now {binding}. A pick replaces it.", friendly: "Now {binding}. Pick something to replace it." },
   "fork.more": { technical: "Other conditions", friendly: "More conditions" },
   "fork.pickHeld": { technical: "Pick a modifier to match", friendly: "Pick the modifier to hold" },
   // History, in the top bar.
