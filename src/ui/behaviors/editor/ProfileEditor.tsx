@@ -1,5 +1,5 @@
 // The tap-hold profile editor in the editor shell (ADR 0020): its name, kept
-// on the keyboard, and its timing.
+// on the keyboard, and its timing, in a window sized to them (`fit`).
 
 import { useState } from "react";
 import type { MorseProfile } from "../../../model/action-types";
@@ -49,6 +49,7 @@ export function ProfileEditor({ focus, onClose }: { focus: BehaviorFocus; onClos
       problem={profileNameProblem(name, others)}
       onApply={() => apply(draft, name)}
       onClose={onClose}
+      fit
     >
       <TimingFields value={draft} onChange={setDraft} />
     </EditorShell>
