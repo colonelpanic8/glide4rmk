@@ -2,7 +2,8 @@
 // selection, drag-to-move, copy and paste, the key quick menu, the hover card
 // and a key's details (KeyDetails.tsx). Keys are edited below it
 // (KeyEditor.tsx); trackpads and encoders in SideInspector.tsx. Several keys can be selected (useKeySelection.ts): the
-// last one is the key the editor, the quick menu, copy and paste work on.
+// last one is the key the editor, the quick menu, copy and paste work on. Over the canvas, the clipboard bar
+// (ClipboardBar.tsx) above the pill; pointing at its Paste outlines the keys a paste would overwrite.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -27,6 +28,7 @@ import { KeyHoverCard } from "./KeyHoverCard";
 import { KeyMenuLight } from "./KeyMenuLight";
 import { KeyDetails } from "./KeyDetails";
 import { CanvasPill } from "./CanvasPill";
+import { ClipboardBar } from "./ClipboardBar";
 import { CarriedKey } from "./CarriedKey";
 import { useKeyMoves } from "./useKeyMoves";
 import { useKeySelection } from "./useKeySelection";
@@ -82,6 +84,12 @@ export function KeymapCenter() {
 
   const clipboard = useKeyClipboard(latestStateRef, moves.setMessage);
   const term = useTerms();
+  const [pastePreview, setPastePreview] = useState(false);
+  const pasteTargets = useMemo(
+    () => new Set(pastePreview ? clipboard.pasteTargets().map(({ row, col }) => `${row},${col}`) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pastePreview, clipboard.held, state.selection, state.uiLayer],
+  );
 
   // The layer's staged scene, previewed under the legends so bindings and
   // lighting can be judged together; the Key Lighting tab paints it.
@@ -152,6 +160,7 @@ export function KeymapCenter() {
       inSelection: among && !selected,
       highlight: dropTarget,
       usedBy: usedKeys?.has(`${key.row},${key.col}`) ?? false,
+      pasteTarget: pasteTargets.has(`${key.row},${key.col}`),
       lifted,
       special: highlightSpecial && action !== undefined ? specialKind(action, face) : undefined,
       pending: pending?.status === "pending",
@@ -204,7 +213,7 @@ export function KeymapCenter() {
       { id: "copy", label: copying > 1 ? term("clip.copyMany", { count: copying }) : term("clip.copyOne"), hint: appShortcut("C", detectOs()) },
       {
         id: "paste",
-        label: clipboard.copied > 1 ? term("clip.pasteMany", { count: clipboard.copied }) : term("clip.pasteOne"),
+        label: (clipboard.held?.count ?? 0) > 1 ? term("clip.pasteMany", { count: clipboard.held?.count ?? 0 }) : term("clip.pasteOne"),
         hint: appShortcut("V", detectOs()),
       },
       { id: "details", label: "Show details…" },
@@ -224,7 +233,21 @@ export function KeymapCenter() {
       <BoardWell
         model={bundle.model}
         flush
-        top={<CanvasPill message={moves.status() ?? moves.message} />}
+        top={
+          <div className="flex flex-col items-center gap-2">
+            {clipboard.held && (
+              <ClipboardBar
+                held={clipboard.held}
+                selected={selectedKeys(state.selection).length}
+                copied={clipboard.selectionCopied}
+                onCopy={() => clipboard.run("copy", state.selection)}
+                onPaste={() => clipboard.run("paste", state.selection)}
+                onPreview={setPastePreview}
+              />
+            )}
+            <CanvasPill message={moves.status() ?? moves.message} hint={!clipboard.held} />
+          </div>
+        }
         tools={
           <>
             {hovered && !drag && <KeyHoverCard keyView={hovered} />}

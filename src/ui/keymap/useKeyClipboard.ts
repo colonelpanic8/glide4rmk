@@ -2,11 +2,14 @@
 // and inside GLIDE4RMK otherwise. Copy takes every selected key with the
 // behaviors they use; paste lands the top-left copied key on the key pasted
 // on, as one change (`paste_keys`), and selects the pasted keys. The Ctrl/⌘ C
-// and V shortcuts and the key quick menu run the same steps. The plan is
-// `operations/clipboard.ts`, the clip's text `model/clip.ts`; this keeps the
-// gestures and the system clipboard, and pastes through `io`.
+// and V shortcuts, the key quick menu and the clipboard bar run the same
+// steps. The plan is `operations/clipboard.ts`, the clip's text
+// `model/clip.ts`, what this workbench holds `clipStore.ts`; this keeps the
+// gestures and the system clipboard, and pastes through `io`. The bar shows
+// what was copied and a paste ends in a toast; only a refusal goes to the
+// canvas pill, until the next copy or paste.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { MutableRefObject } from "react";
 
 import { useWorkbench } from "../state";
@@ -21,8 +24,11 @@ import {
   planClipboardAction,
   type ClipboardBoard,
 } from "../../operations";
-import { parseKeyClip, serializeKeyClip } from "../../model/clip";
-import { selectionWith } from "../../model/key-selection";
+import { parseKeyClip, sameClip, serializeKeyClip } from "../../model/clip";
+import type { MatrixPlace } from "../../model/key-grid";
+import { selectedKeys, selectionWith } from "../../model/key-selection";
+import { showToast } from "../messages/store";
+import { keyClipboard, useHeldClip, type HeldClip } from "./clipStore";
 import { keyClipboardShortcut } from "./clipboardShortcut";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
@@ -36,28 +42,31 @@ function clipboardBoard(state: WorkbenchState, cols: number): ClipboardBoard {
 export interface KeyClipboard {
   /** Copies or pastes for a selection; returns whether it acted. */
   run: (shortcut: "copy" | "paste", selection: WorkbenchState["selection"]) => boolean;
-  /** How many keys this page last copied; 0 before any copy. */
-  copied: number;
+  /** What this workbench last copied or pasted. */
+  held: HeldClip | null;
+  /** The selected keys are what is on the clipboard. */
+  selectionCopied: boolean;
+  /** The keys a paste on the selection would overwrite; none when it would not land. */
+  pasteTargets: () => MatrixPlace[];
 }
 
 /** The step that copies or pastes for a selection, and the keyboard shortcuts. */
 export function useKeyClipboard(
   latestStateRef: MutableRefObject<WorkbenchState>,
-  report: (message: string) => void,
+  report: (message: string | null) => void,
 ): KeyClipboard {
   const keyText = useKeyText();
   const term = useTerms();
-  const { bundle, io, dispatch } = useWorkbench();
+  const { bundle, state, io, dispatch } = useWorkbench();
   const cols = bundle.caps.num_cols;
   const board = bundle.boardProfile?.id ?? null;
-  // The last copy's text, for a browser that does not let the page read the clipboard.
-  const localClipboardRef = useRef<string | null>(null);
-  const [copied, setCopied] = useState(0);
+  const held = useHeldClip();
 
   const run = (shortcut: "copy" | "paste", selection: WorkbenchState["selection"]): boolean => {
     const snapshot = latestStateRef.current;
     const plan = planClipboardAction(shortcut, selection, snapshot.uiLayer, clipboardBoard(snapshot, cols));
     if (plan.kind === "ignore") return false;
+    report(null);
     if (plan.kind === "blocked") {
       report(plan.message);
       return true;
@@ -68,20 +77,12 @@ export function useKeyClipboard(
     if (plan.kind === "copy") {
       const clip = copyKeys(wantOf(snapshot), { board, cols, labels: snapshot.labels }, layer, plan.keys);
       const text = serializeKeyClip(clip);
-      localClipboardRef.current = text;
-      setCopied(clip.keys.length);
-      const done =
-        clip.keys.length === 1
-          ? `Copied ${keyText.describe(clip.keys[0].action)} from ${keyText.layer(layer)}, r${plan.keys[0].row} c${plan.keys[0].col}.`
-          : term("clip.copied", { count: clip.keys.length, layer: keyText.layer(layer) });
+      keyClipboard.copied(clip, text, plan.keys.map(({ row, col }) => ({ row, col })));
       if (!navigator.clipboard?.writeText) {
-        report("Copied within GLIDE4RMK; system clipboard access is unavailable.");
+        showToast("Copied within GLIDE4RMK; system clipboard access is unavailable.");
         return true;
       }
-      void navigator.clipboard.writeText(text).then(
-        () => report(done),
-        () => report("Copied within GLIDE4RMK; the browser did not allow system clipboard access."),
-      );
+      void navigator.clipboard.writeText(text).catch(() => showToast("Copied within GLIDE4RMK; the browser did not allow system clipboard access."));
       return true;
     }
 
@@ -103,20 +104,23 @@ export function useKeyClipboard(
         report(result.message);
         return;
       }
+      keyClipboard.pasted(clip, text as string, landed?.ok ? landed.keys : [{ row, col }]);
       if (landed?.ok && landed.keys.length > 1) {
         dispatch({ type: "select", selection: selectionWith(null, landed.keys, "add") });
-        report(term("clip.pasted", { count: landed.keys.length, layer: keyText.layer(layer) }));
+        showToast(term("clip.pasted", { count: landed.keys.length, layer: keyText.layer(layer) }), { tone: "ok" });
       } else {
-        report(`Pasted ${keyText.describe(clip.keys[0].action)} to ${keyText.layer(layer)}, r${row} c${col}.`);
+        showToast(`Pasted ${keyText.describe(clip.keys[0].action)} to ${keyText.layer(layer)}, r${row} c${col}.`, { tone: "ok" });
       }
     };
+    // The text this workbench copied, for a browser that does not let the page read the clipboard.
+    const kept = () => keyClipboard.get()?.text ?? null;
     if (!navigator.clipboard?.readText) {
-      void paste(localClipboardRef.current);
+      void paste(kept());
       return true;
     }
     void navigator.clipboard.readText().then(
       (text) => paste(text),
-      () => paste(localClipboardRef.current),
+      () => paste(kept()),
     );
     return true;
   };
@@ -135,5 +139,16 @@ export function useKeyClipboard(
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [latestStateRef]);
 
-  return { run, copied };
+  const selection = state.selection?.type === "key" ? state.selection : null;
+  const selectionCopied =
+    held !== null &&
+    selection !== null &&
+    sameClip(copyKeys(wantOf(state), { board, cols, labels: state.labels }, state.uiLayer, selectedKeys(selection)), held.clip);
+  const pasteTargets = (): MatrixPlace[] => {
+    if (!held || !selection || !clipFits(held.clip, board)) return [];
+    const landed = clipLanding(held.clip, boardGrid(board, state, cols), selection);
+    return landed.ok ? landed.keys : [];
+  };
+
+  return { run, held, selectionCopied, pasteTargets };
 }

@@ -1,6 +1,7 @@
 // The pill at the top of the keymap canvas, as in GLIDE: what is happening
 // (a move under way, what a move or paste did) or, until dismissed, how to use
 // the canvas, in words for a mouse or a finger. Dismissing the hint is remembered in this browser.
+// With something on the clipboard the bar takes the hint's place, as in GLIDE; messages still show.
 
 import { useSyncExternalStore } from "react";
 import { createSetting, SETTING_KEYS } from "../settings";
@@ -17,9 +18,9 @@ function touchScreen(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches === true;
 }
 
-export function CanvasPill({ message }: { message: string | null }) {
+export function CanvasPill({ message, hint = true }: { message: string | null; hint?: boolean }) {
   const dismissed = useSyncExternalStore(hintDismissed.subscribe, hintDismissed.get, hintDismissed.get);
-  if (!message && dismissed) return null;
+  if (!message && (dismissed || !hint)) return null;
   return (
     <div
       aria-live="polite"
