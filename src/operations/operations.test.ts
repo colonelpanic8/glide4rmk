@@ -196,7 +196,7 @@ describe("Guard's view of an image", () => {
     const input = guardInputOf({ ...image(), morseProfiles: [null, { index: 1 } as never] }, 2);
     expect(input).toEqual({
       defaultLayer: 0,
-      source: { layers: image().layers, cols: 2, combos: [], morse: [], forks: [], macroCount: 0, profileSlots: [1] },
+      source: { layers: image().layers, cols: 2, combos: [], morse: [], forks: [], macroCount: 0, profileSlots: [1], profileCount: 2 },
     });
   });
 });

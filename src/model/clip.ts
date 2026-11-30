@@ -7,7 +7,7 @@
 // layout. Pure.
 
 import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
-import { isKeyAction } from "./key-action-shape";
+import { isFork, isKeyAction, isMacroOps, isMorse, isMorseProfile } from "./key-action-shape";
 import { BEHAVIOR_KINDS, type BehaviorKind } from "./behavior-labels";
 import type { RelativePlace } from "./key-grid";
 
@@ -43,17 +43,18 @@ export interface KeyClip {
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const isIndex = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 
-/** Whether a value has the shape its kind stores (enough to be written, not a full check). */
+/** Whether a value is a behavior of its kind, every part of it: a pasted text
+ *  is not trusted, and Guard judges references, not shapes. */
 export function behaviorFits(kind: BehaviorKind, value: unknown): boolean {
   switch (kind) {
     case "macros":
-      return Array.isArray(value) && value.length > 0;
+      return isMacroOps(value);
     case "morse":
-      return isObject(value) && Array.isArray(value.actions) && value.actions.length > 0 && isObject(value.profile);
+      return isMorse(value);
     case "forks":
-      return isObject(value) && "trigger" in value && "positive_output" in value && "negative_output" in value;
+      return isFork(value);
     case "profiles":
-      return isObject(value);
+      return isMorseProfile(value);
   }
 }
 

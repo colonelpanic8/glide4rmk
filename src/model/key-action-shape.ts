@@ -76,3 +76,67 @@ export function isKeyAction(value: unknown): boolean {
   const [tag] = Object.keys(value);
   return KEY_ACTION_VARIANTS[tag]?.(value[tag]) ?? false;
 }
+
+// Behaviors, checked as whole as keys are: what a clipboard text or a caller
+// that is not TypeScript gives is stored only when every part has its shape.
+
+const u16: Check = (value) => count(value) && (value as number) <= 0xffff;
+const flags = (fields: readonly string[]): Check => (value) =>
+  isObject(value) && Object.keys(value).length === fields.length && fields.every((field) => typeof value[field] === "boolean");
+const MORSE_MODES = new Set(["PermissiveHold", "HoldOnOtherPress", "Normal", "TapUnlessInterrupted"]);
+const PROFILE_FIELDS: Record<string, Check> = {
+  unilateral_tap: (value) => typeof value === "boolean",
+  opposite_hand_hold: (value) => typeof value === "boolean",
+  enable_flow_tap: (value) => typeof value === "boolean",
+  retro_tap: (value) => typeof value === "boolean",
+  hold_trigger_on_release: (value) => typeof value === "boolean",
+  mode: (value) => typeof value === "string" && MORSE_MODES.has(value),
+  hold_timeout_ms: u16,
+  gap_timeout_ms: u16,
+  quick_tap_timeout_ms: u16,
+  prior_idle_time_ms: u16,
+};
+
+/** Whether `value` is a tap-hold profile: known fields only, each unset or of its kind. */
+export function isMorseProfile(value: unknown): boolean {
+  return isObject(value) && Object.entries(value).every(([field, set]) => field in PROFILE_FIELDS && (set === undefined || set === null || PROFILE_FIELDS[field](set)));
+}
+
+/** Whether `value` is a tap pattern: a profile and at least one pattern with its action. */
+export function isMorse(value: unknown): boolean {
+  if (!isObject(value) || Object.keys(value).some((field) => field !== "profile" && field !== "actions")) return false;
+  const pattern: Check = (each) => u16(each) && (each as number) >= 1;
+  return isMorseProfile(value.profile) && Array.isArray(value.actions) && value.actions.length > 0 && value.actions.every(tuple(pattern, isAction));
+}
+
+const MACRO_OPS: Record<string, Check> = { Tap: isAction, Press: isAction, Release: isAction, Delay: u16, Char: (value) => count(value) && (value as number) <= 0x10ffff };
+
+/** Whether `value` is a macro: at least one step, each of its kind. */
+export function isMacroOps(value: unknown): boolean {
+  return Array.isArray(value) && value.length > 0 && value.every((op) => {
+    if (op === "PauseForRelease") return true;
+    if (!isObject(op) || Object.keys(op).length !== 1) return false;
+    const [tag] = Object.keys(op);
+    return MACRO_OPS[tag]?.(op[tag]) ?? false;
+  });
+}
+
+const STATE_BITS = { modifiers: modifiers, leds: flags(["num_lock", "caps_lock", "scroll_lock", "compose", "kana"]), mouse: flags([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `button${n}`)) };
+const stateBits: Check = (value) =>
+  isObject(value) && Object.keys(value).length === 3 && Object.entries(STATE_BITS).every(([field, check]) => check(value[field]));
+const FORK_FIELDS: Record<string, Check> = {
+  trigger: isKeyAction,
+  negative_output: isKeyAction,
+  positive_output: isKeyAction,
+  match_any: stateBits,
+  match_none: stateBits,
+  kept_modifiers: modifiers,
+  bindable: (value) => typeof value === "boolean",
+  layers: (value) => count(value) && (value as number) <= 0xffffffff,
+};
+
+/** Whether `value` is a fork, every field of its kind. */
+export function isFork(value: unknown): boolean {
+  return isObject(value) && Object.keys(value).length === Object.keys(FORK_FIELDS).length &&
+    Object.entries(FORK_FIELDS).every(([field, check]) => check(value[field]));
+}
