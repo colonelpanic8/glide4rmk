@@ -140,10 +140,10 @@ export function mapKeyActionLayers(
 
 /** A slot a binding can name: a macro it runs, a tap pattern it hands over
  *  to, a tap-hold profile it uses. */
-export type SlotKind = "macro" | "morse" | "profile";
+export type SlotRefKind = "macro" | "morse" | "profile";
 
 /** Gives the slot a reference should name instead; the same index keeps it. */
-export type SlotChange = (kind: SlotKind, index: number) => number;
+export type SlotChange = (kind: SlotRefKind, index: number) => number;
 
 /** The same action with the macro it runs passed through `change`. */
 export function mapActionSlots(action: Action, change: SlotChange): Action {
