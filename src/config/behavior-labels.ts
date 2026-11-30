@@ -1,20 +1,22 @@
 // Behavior labels in a TOML layout file (ADR 0020). The format names each
-// `[[macro]]`, `[[morse]]` and `[[fork]]` table, the n-th table being slot n;
-// the names the renderer makes up (`morse 3`) are not labels. A description is
+// `[[macro]]`, `[[morse]]`, `[[fork]]` and `[[combo]]` table, the n-th table
+// being slot n (an empty slot is written too); the names the renderer makes up
+// (`morse 3`, `combo 3`) are not labels. A combo has a name only (ADR 0048). A description is
 // a `# ` comment line right under its table's header, since the format rejects
 // unknown fields; other tools ignore it. Profiles keep their names in the file
 // already. Pure text work on the renderer's output.
 
-import { noLabels, withLabel, type BehaviorKind, type BehaviorLabels } from "../model/behavior-labels";
+import { noLabels, withLabel, type BehaviorLabels, type LabelKind } from "../model/behavior-labels";
 
-const TABLES: Record<string, Exclude<BehaviorKind, "profiles">> = { "[[macro]]": "macros", "[[morse]]": "morse", "[[fork]]": "forks" };
-const MADE_UP = /^(macro|morse|fork) \d+$/;
+type TableKind = Exclude<LabelKind, "profiles">;
+const TABLES: Record<string, TableKind> = { "[[macro]]": "macros", "[[morse]]": "morse", "[[fork]]": "forks", "[[combo]]": "combos" };
+const MADE_UP = /^(macro|morse|fork|combo) \d+$/;
 const NAME = /^name\s*=\s*(".*")\s*$/;
 const DESCRIPTION = /^# (.*)$/;
 const isHeader = (line: string) => line.trimStart().startsWith("[");
 
 interface Table {
-  kind: Exclude<BehaviorKind, "profiles">;
+  kind: TableKind;
   slot: number;
   /** The header's line, and the line after the table's last. */
   start: number;
@@ -65,7 +67,7 @@ export function withTomlLabels(text: string, labels: BehaviorLabels): string {
   let at = 0;
   for (const table of tablesOf(lines)) {
     out.push(...lines.slice(at, table.start + 1));
-    const label = labels[table.kind][table.slot];
+    const label = labels[table.kind]?.[table.slot];
     let body = lines.slice(table.start + 1, table.end);
     if (DESCRIPTION.test(body[0] ?? "")) body = body.slice(1);
     if (label?.name) body = body.filter((line) => !NAME.test(line.trim()));

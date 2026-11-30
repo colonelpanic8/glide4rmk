@@ -37,7 +37,7 @@ function FocusPill({ focus }: { focus: ComboFocus }) {
       )}
       {focus.twins.length > 0 && (
         <span data-testid="combo-twin" className="flex items-center gap-1 font-semibold text-warn">
-          <WarningIcon size={12} /> Same keys as {focus.twins.map((i) => `C${i}`).join(", ")}
+          <WarningIcon size={12} /> Same keys as {focus.twinTitles.join(", ")}
         </span>
       )}
       <span className="flex gap-2">

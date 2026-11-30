@@ -1,11 +1,12 @@
 // The side panel's combo list, as in GLIDE: Create Combo, a search and a
 // layer filter, then the combos as cards (a small keyboard with their keys)
 // or as a list. A combo stored once per layer shows once, with its layers. Clicking one (or Create) opens it in Focus Mode; its ⋮ menu
-// edits, copies, pastes or deletes it. Ctrl/⌘-click picks several to copy; Ctrl/⌘ C and V in the list copy and paste.
+// edits, renames (in the card, ADR 0048), copies, pastes or deletes it. Ctrl/⌘-click picks several to copy; Ctrl/⌘ C and V in the list copy and paste.
 
 import { useState, useSyncExternalStore } from "react";
 import { comboGroups, comboIsEmpty, comboOutput, comboTriggerCount, comboTwins, groupLayers } from "../../model/combos";
 import { emptyCombo } from "../../model/slots";
+import { comboTitle, labelAt } from "../../model/behavior-labels";
 
 import { layerName } from "../layer-names";
 import { showToast } from "../messages/store";
@@ -57,6 +58,8 @@ export function ComboList() {
   const view = useSyncExternalStore(comboView.subscribe, comboView.get, comboView.get);
   const [query, setQuery] = useState("");
   const [layerFilter, setLayerFilter] = useState<number | null>(null);
+  const [renaming, setRenaming] = useState<number | null>(null);
+  const title = (index: number) => comboTitle(state.labels, index);
   const capacity = bundle.caps.max_combos;
   const editing = state.selection?.type === "combo" ? state.selection.index : null;
   const used = state.combos.filter((combo) => !comboIsEmpty(combo)).length;
@@ -73,7 +76,10 @@ export function ComboList() {
     })
     .filter(
       ({ combo, slots }) =>
-        !needle || `${slots.map((slot) => `c${slot}`).join(" ")} ${keyText.describe(comboOutput(combo))}`.toLowerCase().includes(needle),
+        !needle ||
+        `${slots.map((slot) => `c${slot}`).join(" ")} ${labelAt(state.labels, "combos", slots[0])?.name ?? ""} ${keyText.describe(comboOutput(combo))}`
+          .toLowerCase()
+          .includes(needle),
     );
   const focus = (index: number) => dispatch({ type: "select", selection: { type: "combo", index } });
 
@@ -90,13 +96,18 @@ export function ComboList() {
     else showToast(pasteBlock, { tone: "danger" });
   };
 
+  const rename = async (index: number, name: string) => {
+    const result = await io.apply("rename_combo", { slot: index, name });
+    if (result.ok) setRenaming(null);
+  };
+
   /** Deletes the combo on every layer it is on, as one change. */
   const remove = (index: number) => {
     const slots = groups.find((group) => group.includes(index)) ?? [index];
-    const before = slots.map((slot) => ({ slot, combo: state.combos[slot] }));
+    const before = slots.map((slot) => ({ slot, combo: state.combos[slot], name: labelAt(state.labels, "combos", slot)?.name ?? "" }));
     if (editing !== null && slots.includes(editing)) dispatch({ type: "select", selection: null });
     void io.apply("set_combos", { combos: slots.map((slot) => ({ slot, combo: emptyCombo() })) });
-    showToast(`Combo C${index} deleted`, { action: { label: "Undo", run: () => void io.apply("set_combos", { combos: before }) } });
+    showToast(`Combo ${title(index)} deleted`, { action: { label: "Undo", run: () => void io.apply("set_combos", { combos: before }) } });
   };
 
   if (capacity === 0) {
@@ -118,7 +129,7 @@ export function ComboList() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by action or number (C3)"
+            placeholder="Search by name, action or number (C3)"
             aria-label="Search combos"
           />
           <div className="flex gap-2">
@@ -151,6 +162,10 @@ export function ComboList() {
         <ComboCard
           key={index}
           index={index}
+          name={labelAt(state.labels, "combos", index)?.name ?? ""}
+          renaming={renaming === index}
+          onRename={(name) => void rename(index, name)}
+          onRenameEnd={() => setRenaming(null)}
           combo={combo}
           layers={groupLayers(state.combos, slots) ?? [undefined]}
           twins={comboTwins(state.combos, index).length}
@@ -167,9 +182,10 @@ export function ComboList() {
         <RowMenu
           x={menu.at.x}
           y={menu.at.y}
-          label={`Combo C${menu.at.id}`}
+          label={`Combo ${title(menu.at.id)}`}
           items={[
             { id: "edit", label: "Edit on the keyboard" },
+            { id: "rename", label: "Rename" },
             "-",
             { id: "copy", label: copyLabel("combos", pick.rowsFor(menu.at.id).length, term) },
             { id: "paste", label: listPasteLabel(magic.held, "combos", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },
@@ -179,6 +195,7 @@ export function ComboList() {
           onAction={(id) => {
             if (!menu.at) return;
             if (id === "edit") focus(menu.at.id);
+            else if (id === "rename") setRenaming(menu.at.id);
             else if (id === "copy") copy(pick.rowsFor(menu.at.id));
             else if (id === "paste") paste();
             else if (id === "delete") remove(menu.at.id);
