@@ -3,7 +3,9 @@
 // first, then its patterns, steps or outputs); the selected card's editor on
 // the right; Cancel and Apply at the foot. Nothing is written while you edit:
 // Apply is one operation. Leaving with changes asks first. On a phone the
-// cards come first and a card opens full screen with Back. The host
+// cards come first and a card opens full screen with Back. An editor with
+// little in it (a profile's timing) asks to `fit`: the window is as tall as
+// its content, up to the same limit, and narrower. The host
 // (BehaviorEditorHost) draws it on the page's body.
 
 import { useEffect, useRef, useState } from "react";
@@ -42,6 +44,8 @@ export interface EditorShellProps {
   /** Applies; true when done, so the window closes. */
   onApply: () => Promise<boolean>;
   onClose: () => void;
+  /** As tall as what is in it (up to the usual height), and narrower: for an editor with a few fields. */
+  fit?: boolean;
   children: ReactNode;
 }
 
@@ -71,7 +75,7 @@ function Card({ card, selected, onSelect }: { card: EditorCard; selected: boolea
 }
 
 export function EditorShell(props: EditorShellProps) {
-  const { subtitle, name, onName, namePlaceholder, cards, selected, onSelect, add, list, dirty, problem, onApply, onClose, children } = props;
+  const { subtitle, name, onName, namePlaceholder, cards, selected, onSelect, add, list, dirty, problem, onApply, onClose, fit = false, children } = props;
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const leave = async () => {
@@ -99,7 +103,14 @@ export function EditorShell(props: EditorShellProps) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-well/80 backdrop-blur-md sm:p-4">
-      <div role="dialog" aria-label={subtitle} className="flex h-dvh w-full flex-col overflow-hidden border-line bg-panel shadow-2xl sm:h-[86dvh] sm:w-[min(96vw,960px)] sm:rounded-2xl sm:border">
+      <div
+        role="dialog"
+        aria-label={subtitle}
+        className={cx(
+          "flex h-dvh w-full flex-col overflow-hidden border-line bg-panel shadow-2xl sm:rounded-2xl sm:border",
+          fit ? "sm:h-auto sm:max-h-[86dvh] sm:w-[min(96vw,720px)]" : "sm:h-[86dvh] sm:w-[min(96vw,960px)]",
+        )}
+      >
         <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-3 sm:px-6">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <TextInput value={name} onChange={(event) => onName(event.target.value)} placeholder={namePlaceholder} aria-label="Name" className="max-w-sm text-title font-semibold" />

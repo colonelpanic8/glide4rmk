@@ -34,6 +34,9 @@ describe("the behavior editors", () => {
     const html = renderInWorkbench(<ProfileEditor focus={0} onClose={() => {}} />, { state: { morseProfiles: profiles } });
     expect(html).toContain('value="Fast"');
     expect(html).toContain("Hold timeout");
+    // Sized to its few fields, not the full window the other editors use.
+    expect(html).toContain("sm:h-auto");
+    expect(html).not.toContain("sm:h-[86dvh]");
     expect(profileNameProblem(" ", [])).toBe("A profile needs a name");
     expect(profileNameProblem("slow", ["Slow"])).toBe("Another profile is called slow");
     expect(profileNameProblem("x".repeat(33), [])).toMatch(/at most 32/);
