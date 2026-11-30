@@ -24,8 +24,8 @@ What GLIDE4RMK took from GLIDE, feature by feature: GLIDE's files (in `moosylog/
 | `operations` | Operations | `dev/core/operations.js` | `src/operations/catalog.ts` | unknown | — |
 | `board-geometry` | Glove80 and Go60 geometry | `dev/core/boards/boards.generated.js` `dev/boards` | `src/model/boards` `src/session/mock/glove80.ts` `src/session/offline/go60.ts` | a685f3d | #44 |
 | `flow-mirror-halves` | Mirror halves Flow | `dev/flows/shared/mirror-halves.flows` | `flows/shared/mirror-halves.flows` `src/model/boards/key-groups.ts` | 0e41d34 | #36 |
-| `wording` | Two voices, Friendly \| ZMK pill | `dev/core/zmk/terms.js` `dev/ui/hooks.js` | `src/ui/terms.ts` `src/ui/WordingPill.tsx` `src/architecture/wording.ts` | 8ae7bab | feat/wording-everywhere |
-| `key-details` | Key details (Show details…) | `dev/ui/keyDetails.jsx` `dev/core/zmk/keyReport.js` | `src/ui/keymap/KeyDetails.tsx` `src/ui/keymap/keyDetailsText.ts` `src/workbench/key-report.ts` `src/workbench/key-report-file.ts` | 49f3102 | feat/key-details |
+| `wording` | Two voices, Friendly \| ZMK pill | `dev/core/zmk/terms.js` `dev/ui/hooks.js` | `src/ui/terms.ts` `src/ui/WordingPill.tsx` `src/architecture/wording.ts` | 8ae7bab | #57 |
+| `key-details` | Key details (Show details…) | `dev/ui/keyDetails.jsx` `dev/core/zmk/keyReport.js` | `src/ui/keymap/KeyDetails.tsx` `src/ui/keymap/keyDetailsText.ts` `src/workbench/key-report.ts` `src/workbench/key-report-file.ts` | 49f3102 | #58 |
 
 ## Not ported yet
 

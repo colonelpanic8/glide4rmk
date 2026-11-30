@@ -27,4 +27,4 @@ What GLIDE has that GLIDE4RMK does not yet, one row per feature, in the order to
 
 ## Order
 
-1–2 are built (`feat/wording-everywhere`, `feat/key-details`). Then 3, 4 and 5, which are small and shown on every visit; 6 as each screen is touched. 7 one Flow at a time, as people ask. 8 before 10, so a printed sheet has the key colours. 9 after the layer list returns (todo 20). 13 in the steps of its plan. 14–18 when the earlier ones are in.
+1–2 are built (#57, #58). Then 3, 4 and 5, which are small and shown on every visit; 6 as each screen is touched. 7 one Flow at a time, as people ask. 8 before 10, so a printed sheet has the key colours. 9 after the layer list returns (todo 20). 13 in the steps of its plan. 14–18 when the earlier ones are in.
