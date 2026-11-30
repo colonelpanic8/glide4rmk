@@ -1,26 +1,24 @@
 // Copy and paste of one key's binding, on the system clipboard when the
 // browser allows it and inside GLIDE4RMK otherwise. The Ctrl/⌘ C and V
-// shortcuts and the key quick menu run the same steps; the planning itself is
-// pure (keyManipulation.ts).
+// shortcuts and the key quick menu run the same steps. The plan is
+// `operations/clipboard.ts`, the clip's text `model/clip.ts`; this keeps the
+// gestures and the system clipboard, and pastes through `io`.
 
 import { useEffect, useRef } from "react";
 import type { MutableRefObject } from "react";
 import type { KeyAction } from "../../model/action-types";
 
 import { useWorkbench } from "../state";
-import { type WorkbenchState } from "../../workbench";
-import {
-  keyClipboardShortcut,
-  parseKeyActionClipboard,
-  pasteStillTargets,
-  planClipboardAction,
-  serializeKeyAction,
-  type ClipboardBoard,
-} from "./keyManipulation";
+import { keyPendingId, type WorkbenchState } from "../../workbench";
+import { pasteStillTargets, planClipboardAction, type ClipboardBoard } from "../../operations";
+import { parseKeyActionClipboard, serializeKeyAction } from "../../model/clip";
+import { keyClipboardShortcut } from "./clipboardShortcut";
 import { useKeyText } from "../useKeyText";
 
 function clipboardBoard(state: WorkbenchState, cols: number): ClipboardBoard {
-  return { layers: state.layers, cols, pending: state.pending };
+  const writing = ({ layer, row, col }: { layer: number; row: number; col: number }) =>
+    state.pending[keyPendingId(layer, row, col)]?.status === "pending";
+  return { layers: state.layers, cols, writing };
 }
 
 /** Returns the step that copies or pastes for a selection, and listens for
