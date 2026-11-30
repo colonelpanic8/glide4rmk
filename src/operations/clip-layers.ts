@@ -7,7 +7,7 @@
 
 import type { ComboDefinition, KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
 import { mapKeyActionLayers, mapKeyActionSlots, type SlotChange } from "../domain";
-import type { BehaviorLabels } from "../model/behavior-labels";
+import { comboTitle, isMadeUpComboTitle, type BehaviorLabels } from "../model/behavior-labels";
 import type { ClipCombo, ComboClip, LayerClip } from "../model/clip-groups";
 import { comboIsActions, comboIsEmpty, comboMask, comboOutput, comboWithMask, EVERY_LAYER } from "../model/combos";
 import type { KeyboardImage } from "../sync/image";
@@ -33,7 +33,10 @@ export function mapComboActions(combo: ComboDefinition, change: (action: KeyActi
     : { Positions: { ...combo.Positions, output: change(combo.Positions.output) } };
 }
 
-const clipCombo = (image: KeyboardImage, slot: number): ClipCombo => ({ combo: image.combos[slot], label: `C${slot}` });
+const clipCombo = (image: KeyboardImage, labels: BehaviorLabels, slot: number): ClipCombo => ({ combo: image.combos[slot], label: comboTitle(labels, slot) });
+
+/** The name a pasted combo takes from its clip: none for a made-up title (C3). */
+export const clipComboName = ({ label }: ClipCombo): string | undefined => (isMadeUpComboTitle(label) ? undefined : label);
 
 /** The layers at these slots as the clipboard holds them. */
 export function copyLayers(image: KeyboardImage, facts: CopyFacts, slots: readonly number[]): LayerClip {
@@ -51,7 +54,7 @@ export function copyLayers(image: KeyboardImage, facts: CopyFacts, slots: readon
     const mask = comboMask(combo);
     if (comboIsEmpty(combo) || mask === EVERY_LAYER || mask === 0) return [];
     const on = Array.from({ length: 32 }, (_, layer) => layer).filter((layer) => ((mask >>> layer) & 1) === 1);
-    return on.every((layer) => copied.has(layer)) ? [clipCombo(image, slot)] : [];
+    return on.every((layer) => copied.has(layer)) ? [clipCombo(image, facts.labels, slot)] : [];
   });
   const actions = [
     ...layers.flatMap((layer) => [...layer.keys, ...layer.encoders.flatMap((encoder) => [encoder.clockwise, encoder.counter_clockwise])]),
@@ -66,7 +69,7 @@ export function copyCombos(image: KeyboardImage, facts: CopyFacts, groups: reado
   const combos = groups.map((slots) => {
     const masks = slots.map((slot) => comboMask(image.combos[slot]));
     const mask = masks.includes(EVERY_LAYER) ? EVERY_LAYER : masks.reduce((all, one) => (all | one) >>> 0, 0);
-    return { combo: comboWithMask(image.combos[slots[0]], mask), label: `C${slots[0]}` };
+    return { combo: comboWithMask(image.combos[slots[0]], mask), label: comboTitle(facts.labels, slots[0]) };
   });
   return {
     board: facts.board,

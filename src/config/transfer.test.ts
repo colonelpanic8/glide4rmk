@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { initSync } from "../vendor/moergo-config-wasm/moergo_config_wasm";
-import { readImport } from "./transfer";
+import { layersThatDoNotFit, readImport } from "./transfer";
 import { RUNTIME_EFFECTS_CONDITIONS } from "../session/lighting-features";
 import type { ExtensionCatalog } from "./document";
 import { renderDocument, snapshotFromState } from "./document";
@@ -277,4 +277,26 @@ it("round-trips layer conditions through the browser configuration codec", async
   } finally {
     await session.close();
   }
+});
+
+describe("a file with more layers than the keyboard holds", () => {
+  const file = (names: Array<string | undefined>) => ({
+    layers: names.map(() => []),
+    layer_names: names.map((name) => ({ name: name ?? "", occupied: true })),
+  });
+
+  it("fits when the keyboard holds as many", () => {
+    expect(layersThatDoNotFit(file(["Base", "Lower"]), 2)).toBeNull();
+  });
+
+  it("names the layers past the limit and says how many to delete", () => {
+    expect(layersThatDoNotFit(file(["Base", "Lower", "Mouse", undefined]), 2)).toBe(
+      "Nothing was imported: this keyboard holds 2 layers and the file has 4, so Mouse (2) and layer 3 do not fit. " +
+        "Delete 2 layers from the file (open it without the keyboard, delete them and save), then import it again.",
+    );
+  });
+
+  it("speaks of one layer as one", () => {
+    expect(layersThatDoNotFit(file(["Base", "Magic"]), 1)).toContain("so Magic (1) does not fit. Delete 1 layer from the file (open it without the keyboard, delete it and save)");
+  });
 });

@@ -46,3 +46,19 @@ describe("labels in a TOML file", () => {
     expect(labelsFromToml('[[fork]]\nname = "Comma"\ntrigger = "Comma"\n').forks).toEqual({ 0: { name: "Comma", description: "" } });
   });
 });
+
+describe("a combo's name in a TOML file (ADR 0048)", () => {
+  const COMBOS = `[[combo]]\nname = "combo 0"\npositions = []\n\n[[combo]]\nname = "combo 1"\npositions = []\n`;
+
+  it("goes in its [[combo]] table, the n-th being slot n, and reads back", () => {
+    const labels = withLabel(noLabels(), "combos", 1, { name: "Escape", description: "" });
+    const text = withTomlLabels(COMBOS, labels);
+    expect(text).toContain('name = "combo 0"');
+    expect(text).toContain('[[combo]]\nname = "Escape"\npositions = []');
+    expect(labelsFromToml(text)).toEqual(labels);
+  });
+
+  it("is none when the renderer made it up", () => {
+    expect(labelsFromToml(COMBOS)).toEqual(noLabels());
+  });
+});

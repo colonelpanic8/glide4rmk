@@ -43,7 +43,7 @@ import { busyOf } from "../model/busy-state";
 import { useTerms } from "./terms";
 import { getLocaleId, subscribeLocale } from "./locale";
 import { areaOfSection, areasFor, sectionTerm, type Area, type AreaId, type SectionId } from "./areas";
-import { DocumentTransferContext, useDocumentTransfer } from "./transfer-actions";
+import { DocumentTransferContext, useDocumentTransfer, type OpenFile } from "./transfer-actions";
 import { endWorkbench } from "./workbench-store";
 /** The sections of the current area, when it has more than one. */
 function SectionTabs({
@@ -152,18 +152,21 @@ function SectionView({ section }: { section: SectionId }) {
 }
 
 /** Shares the workbench's one document transfer with the top bar's Open, Save and name. */
-function DocumentTransferProvider({ children }: { children: ReactNode }) {
-  const transfer = useDocumentTransfer();
+function DocumentTransferProvider({ children, openFile }: { children: ReactNode; openFile?: OpenFile }) {
+  const transfer = useDocumentTransfer(openFile);
   return <DocumentTransferContext value={transfer}>{children}</DocumentTransferContext>;
 }
 
 export function Workbench({
   bundle,
   onClose,
+  onOpenFile,
   onUnexpectedDisconnect,
 }: {
   bundle: ConnectedBundle;
   onClose: () => void;
+  /** Opens a file in place of this one, as the start menu does: Open uses it when no keyboard is connected. */
+  onOpenFile?: OpenFile;
   onUnexpectedDisconnect: (session: ConnectedBundle["session"]) => void;
 }) {
   const reducer = useMemo(
@@ -299,7 +302,7 @@ export function Workbench({
 
   return (
     <WorkbenchContext value={ctx}>
-      <DocumentTransferProvider>
+      <DocumentTransferProvider openFile={onOpenFile}>
       <DraftKeeper />
       <LabelKeeper />
       <ModulesKeeper />
