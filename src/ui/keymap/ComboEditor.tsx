@@ -1,14 +1,13 @@
 // The panel below the keyboard while a combo is open in Focus Mode, as in
-// GLIDE: the combo's action as slots (On Tap, On Hold) and the layer it works
+// GLIDE: the combo's action as slots (On Tap, On Hold) and the layers it works
 // on; the tabs fill the active slot. Its keys are picked on the canvas.
 
 import { useEffect, useState } from "react";
 import type { Action } from "../../model/action-types";
-import { comboLayer, comboOutput } from "../../model/combos";
+import { comboOutput } from "../../model/combos";
 import { planSlotWrites, putSlot, slotsOf, swapSlots, withProfile, type Slot } from "../../model/key-slots";
 
 import { layerName } from "../layer-names";
-import { SectionLabel } from "../kit";
 import { useWorkbench } from "../state";
 import { keyFace } from "../keyface/keyFace";
 import { useFaceContext } from "../keyface/useFaceContext";
@@ -20,34 +19,20 @@ import { isTapPattern, type Pick } from "./pickKey";
 import { SlotList } from "./SlotList";
 import { ProfileSelect } from "./ProfileSelect";
 import { SwitchLayer, type LayerKind } from "./SwitchLayer";
+import { ComboLayerPicker } from "./ComboLayerPicker";
 import type { ComboFocus } from "./useComboFocus";
 import { useKeyText } from "../useKeyText";
 
 function LayerChoice({ focus }: { focus: ComboFocus }) {
   const { bundle, state } = useWorkbench();
-  const own = comboLayer(focus.combo);
-  const several = focus.layers.length > 0;
   return (
-    <label className="flex flex-col gap-1">
-      <SectionLabel>Works on</SectionLabel>
-      <select
-        value={several ? "several" : (own ?? "")}
-        onChange={(event) => void focus.setLayer(event.target.value === "" ? undefined : Number(event.target.value))}
-        className="rounded-lg border border-line bg-raised px-2 py-1.5 text-body text-ink"
-      >
-        {several && (
-          <option value="several" disabled>
-            {focus.layers.map((layer) => layerName(state.layerMetadata, layer)).join(", ")}
-          </option>
-        )}
-        <option value="">Every layer</option>
-        {Array.from({ length: bundle.caps.num_layers }, (_, layer) => (
-          <option key={layer} value={layer}>
-            {layerName(state.layerMetadata, layer)} only
-          </option>
-        ))}
-      </select>
-    </label>
+    <ComboLayerPicker
+      layers={focus.layers}
+      numLayers={bundle.caps.num_layers}
+      nameOf={(layer) => layerName(state.layerMetadata, layer)}
+      onToggle={(layer) => void focus.toggleLayer(layer)}
+      onEveryLayer={(on) => void focus.setEveryLayer(on)}
+    />
   );
 }
 

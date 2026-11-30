@@ -99,7 +99,9 @@ describe("the combo list", () => {
   it("edits a combo stored once per layer as one combo, naming its layers", () => {
     const on = (layer: number): ComboDefinition => ({ Positions: { positions: [{ row: 1, col: 0 }, { row: 1, col: 1 }], output: ESC, layers: 1 << layer } });
     const html = render(<Focus />, [on(0), emptyCombo(), on(1)], 2);
-    expect(html).toMatch(/<option value="several" disabled="" selected="">[^<]+, [^<]+<\/option>/);
+    const picker = html.slice(html.indexOf('data-testid="combo-layers"'));
+    expect(picker.match(/aria-pressed="true"/g)).toHaveLength(2);
+    expect(picker).not.toMatch(/type="checkbox" checked=""/);
     expect(render(<ComboList />, [on(0), emptyCombo(), on(1)], 2).match(/data-testid="combo-row"/g)).toHaveLength(1);
   });
 
