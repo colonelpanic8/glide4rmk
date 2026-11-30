@@ -9,6 +9,7 @@ import { KEY_OF_MODIFIER } from "../../model/modifier-keys";
 import type { EditorTab } from "./editorTabs";
 import { LAYER_ACTION_KINDS, type LayerKind } from "./layer-kinds";
 import type { Pick, Tile, TileGroup } from "./pickTiles";
+import { MODIFIER_ORDER, type Modifier } from "../keyface/modifiers";
 
 /** The value of `slot` on a key with these slots: a tap pattern or Transparent is the whole key. */
 export function slotValue(slots: KeySlots, slot: Slot): Pick | null {
@@ -70,4 +71,14 @@ export function tileFor(groups: readonly TileGroup[], value: Pick | null): { gro
   };
   const near = nearest(value);
   return find(value) ?? (near ? find(near) : null);
+}
+
+/** The modifier chips that show a key with modifiers (Alt+F4: Alt, on the
+ *  left), as GLIDE arms them for the value being edited; null for any other value. */
+export function chipsFor(value: Pick | null): { side: "left" | "right"; armed: Modifier[] } | null {
+  const pair = record(value)?.KeyWithModifier as [unknown, Record<string, boolean>] | undefined;
+  if (!pair) return null;
+  const on = (side: "left" | "right") => MODIFIER_ORDER.filter((modifier) => pair[1][`${side}_${modifier}`]);
+  const side = on("right").length > on("left").length ? "right" : "left";
+  return { side, armed: on(side) };
 }

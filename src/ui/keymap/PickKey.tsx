@@ -43,7 +43,7 @@ import {
   type TileGroup,
 } from "./pickKey";
 import { GroupTiles } from "./TileButtons";
-import { tileFor } from "./pickCurrent";
+import { chipsFor, samePick, tileFor } from "./pickCurrent";
 import { ListedBehaviors, ListedLayers } from "./PickListed";
 
 function armedModifiers(side: "left" | "right", armed: ReadonlySet<Modifier>): ModifierCombination {
@@ -198,7 +198,10 @@ export function PickKey({
     const list = scroller.current;
     if (!list) return;
     const sections = [...list.querySelectorAll<HTMLElement>("[data-group]")];
-    const top = sections.filter((section) => section.offsetTop - 8 <= list.scrollTop).at(-1) ?? sections[0];
+    // The group across the middle of the list (the top one at the start): what
+    // the picker opened on is centred, so its group's chip is the one lit.
+    const line = list.scrollTop === 0 ? 0 : list.scrollTop + list.clientHeight / 2;
+    const top = sections.filter((section) => section.offsetTop - 8 <= line).at(-1) ?? sections[0];
     setInView(top?.dataset.group ?? null);
   };
 
@@ -245,7 +248,12 @@ export function PickKey({
   // A fresh object each time, so the scroll runs even when nothing else re-renders.
   const [scrollTo, setScrollTo] = useState<{ id: string } | null>(null);
   useEffect(() => {
-    if (follow === undefined || !picked) return;
+    if (follow === undefined) return;
+    // A character that needs Shift is its own tile; only a key with modifiers no tile is arms the chips.
+    const chips = picked && current !== null && samePick(picked.tile.action, current) ? null : chipsFor(current);
+    setSide(chips?.side ?? "left");
+    setArmed(new Set(chips?.armed ?? []));
+    if (!picked) return;
     setQuery("");
     if (pickedInMore) setShowMore(true);
     setScrollTo({ id: picked.tile.id });

@@ -61,3 +61,16 @@ describe("the tap pattern editor's picker", () => {
     expect(cards(page)[1].textContent).toContain("F4");
   });
 });
+
+describe("a key with modifiers in the picker", () => {
+  const withAlt: Morse = { ...emptyMorse(), actions: [[2, { KeyWithModifier: ["F4", { ...noModifiers(), left_alt: true }] } as Action]] } as Morse;
+  const chip = (page: Mounted, word: string) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] button[aria-pressed]")].find((one) => one.title.startsWith(`${word}:`));
+
+  it("borders the key and lights its modifier's chip", async () => {
+    const page = await mountWorkbench(<MorseEditor focus={0} onClose={() => {}} />, { board: { ...glove80Board, seedMorse: [withAlt] }, mode: "draft" });
+    await page.click(cards(page)[1]);
+    expect(page.page.querySelector('[data-tile="key:F4"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(chip(page, "Alt")?.getAttribute("aria-pressed")).toBe("true");
+    expect(chip(page, "Ctrl")?.getAttribute("aria-pressed")).toBe("false");
+  });
+});
