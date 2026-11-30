@@ -9,11 +9,14 @@ import {
   comboLayers,
   comboNeeds,
   comboTwins,
+  comboAsOne,
   comboWithLayer,
   groupLayers,
   layerMask,
+  maskOfLayers,
   newPositionCombo,
   toggleComboKey,
+  toggleComboLayer,
 } from "./combos";
 import { emptyCombo } from "./slots";
 
@@ -133,5 +136,44 @@ describe("layer masks", () => {
     expect("Positions" in top && top.Positions.layers).toBe(2 ** 31);
     expect(comboLayers(top)).toEqual([31]);
     expect(comboLayers(newPositionCombo())).toBeUndefined();
+  });
+});
+
+describe("a combo on several layers", () => {
+  const keys: Array<[number, number]> = [[0, 1], [0, 2]];
+
+  it("makes a mask of the layers named, and every layer when they name each one", () => {
+    expect(maskOfLayers([0, 2], 5)).toBe(0b101);
+    expect(maskOfLayers([4, 0, 1, 2, 3], 5)).toBe(EVERY_LAYER);
+    expect(maskOfLayers([1, 7], 5)).toBe(0b10);
+  });
+
+  it("turns a layer on and off, keeping the others", () => {
+    const one = toggleComboLayer(places(0, ...keys), 3, 5, 0);
+    expect(comboLayers(one)).toEqual([0, 3]);
+    expect(comboLayers(toggleComboLayer(one, 0, 5, 0))).toEqual([3]);
+  });
+
+  it("goes from every layer to every layer but one, and back", () => {
+    const four = toggleComboLayer(places(undefined, ...keys), 4, 5, 0);
+    expect(comboLayers(four)).toEqual([0, 1, 2, 3]);
+    expect(comboLayers(toggleComboLayer(four, 4, 5, 0))).toBeUndefined();
+  });
+
+  it("never ends on no layer", () => {
+    expect(comboLayers(toggleComboLayer(places(2, ...keys), 2, 5, 1))).toEqual([1]);
+  });
+
+  it("stores a combo kept once per layer as one, freeing its copies", () => {
+    const combos = [places(0, ...keys), places(1, ...keys), places(3, ...keys), places(undefined, [1, 1], [1, 2])];
+    const writes = comboAsOne(combos, 1, 5, emptyCombo());
+    expect(writes.map(({ slot }) => slot)).toEqual([1, 0, 2]);
+    expect(comboLayers(writes[0].combo)).toEqual([0, 1, 3]);
+    expect(writes.slice(1).map(({ combo }) => combo)).toEqual([emptyCombo(), emptyCombo()]);
+  });
+
+  it("stores copies on every layer as a combo on every layer", () => {
+    const combos = Array.from({ length: 3 }, (_, layer) => places(layer, ...keys));
+    expect(comboLayers(comboAsOne(combos, 0, 3, emptyCombo())[0].combo)).toBeUndefined();
   });
 });

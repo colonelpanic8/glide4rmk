@@ -79,6 +79,27 @@ export function comboWithLayer(
   return comboWithMask(definition, layerMask(layer));
 }
 
+/** The mask for these layers of a keyboard with `numLayers`: every layer when
+ *  they name each one, so the combo also works on a layer added later. */
+export function maskOfLayers(layers: readonly number[], numLayers: number): number {
+  const own = [...new Set(layers)].filter((layer) => layer >= 0 && layer < numLayers);
+  if (numLayers > 0 && own.length === numLayers) return EVERY_LAYER;
+  return own.reduce((mask, layer) => (mask | (1 << layer)) >>> 0, 0);
+}
+
+/** The combo with `layer` turned on or off. A combo on every layer goes to
+ *  every layer but that one; one never ends on no layer (it keeps `fallback`). */
+export function toggleComboLayer(
+  definition: ComboDefinition,
+  layer: number,
+  numLayers: number,
+  fallback: number,
+): ComboDefinition {
+  const current = comboLayers(definition) ?? Array.from({ length: numLayers }, (_, n) => n);
+  const next = current.includes(layer) ? current.filter((one) => one !== layer) : [...current, layer];
+  return comboWithMask(definition, maskOfLayers(next.length > 0 ? next : [fallback], numLayers));
+}
+
 export function samePosition(a: MatrixPosition, b: MatrixPosition): boolean {
   return a.row === b.row && a.col === b.col;
 }
@@ -207,6 +228,21 @@ export function groupLayers(combos: readonly ComboDefinition[], slots: readonly 
     layers.push(...own);
   }
   return [...new Set(layers)].sort((a, b) => a - b);
+}
+
+/** A combo stored in `slots` (the one at `index` and its copies on other
+ *  layers) as one combo in the slot at `index`, on all their layers; the copies
+ *  are emptied, which frees their slots. */
+export function comboAsOne(
+  combos: readonly ComboDefinition[],
+  index: number,
+  numLayers: number,
+  empty: ComboDefinition,
+): { slot: number; combo: ComboDefinition }[] {
+  const slots = [index, ...comboCopies(combos, index)];
+  const layers = groupLayers(combos, slots);
+  const mask = layers === undefined ? EVERY_LAYER : maskOfLayers(layers, numLayers);
+  return slots.map((slot) => ({ slot, combo: slot === index ? comboWithMask(combos[index], mask) : empty }));
 }
 
 /** The other slots of the combo at `index` (its copies on other layers). */

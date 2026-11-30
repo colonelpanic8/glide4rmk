@@ -31,7 +31,10 @@ import {
   comboWithLayer,
   comboWithOutput,
   samePosition,
+  toggleComboLayer,
 } from "../../model/combos";
+import { ComboLayerPicker } from "../keymap/ComboLayerPicker";
+import { layerName } from "../layer-names";
 import { useKeyText } from "../useKeyText";
 
 function TriggerChip({ action, onRemove }: { action: KeyAction; onRemove: () => void }) {
@@ -318,29 +321,13 @@ export function CombosTab({
               )}
             </div>
 
-            <label className="flex items-center justify-between gap-3 text-body text-mute">
-              Only on layer
-              <select
-                value={(comboLayers(draft)?.length ?? 0) > 1 ? "several" : (comboLayer(draft) ?? "any")}
-                onChange={(e) => setDraft(comboWithLayer(
-                  draft,
-                  e.target.value === "any" ? undefined : Number(e.target.value),
-                ))}
-                className="rounded-lg border border-line bg-well px-2 py-1 text-body text-ink"
-              >
-                {(comboLayers(draft)?.length ?? 0) > 1 && (
-                  <option value="several" disabled>
-                    Layers {comboLayers(draft)?.join(", ")}
-                  </option>
-                )}
-                <option value="any">Any layer</option>
-                {Array.from({ length: caps.num_layers }, (_, n) => (
-                  <option key={n} value={n}>
-                    Layer {n}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <ComboLayerPicker
+              layers={comboLayers(draft)}
+              numLayers={caps.num_layers}
+              nameOf={(layer) => layerName(state.layerMetadata, layer)}
+              onToggle={(layer) => setDraft(toggleComboLayer(draft, layer, caps.num_layers, state.uiLayer))}
+              onEveryLayer={(on) => setDraft(comboWithLayer(draft, on ? undefined : state.uiLayer))}
+            />
 
             <div className="text-small text-faint">
               Chord window: {state.behavior ? `${state.behavior.combo_timeout_ms} ms` : "—"} ·{" "}

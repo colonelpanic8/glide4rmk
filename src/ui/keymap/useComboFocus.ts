@@ -1,24 +1,24 @@
 // The combo open in Focus Mode and what can be done to it: add or remove a
-// key, change its action or layer, finish, or discard it. Each change is
+// key, change its action or layers, finish, or discard it. Each change is
 // written at once, like a key edit. A combo stored once per layer is one
-// combo: a change to its keys or action reaches every copy, as one change. The
-// canvas pill and the combo editor below the keyboard share this.
+// combo: its first change stores it once, on all its layers, which frees the
+// copies' slots. The canvas pill and the combo editor below the keyboard share
+// this.
 
 import type { KeyAction } from "../../model/action-types";
 import {
-  comboCopies,
+  comboAsOne,
   comboIsEmpty,
   comboLayer,
-  comboMask,
+  comboLayers,
   comboNeeds,
   comboTriggerCount,
   comboTwins,
   comboWithLayer,
-  comboWithMask,
   comboWithOutput,
-  groupLayers,
   newPositionCombo,
   toggleComboKey,
+  toggleComboLayer,
 } from "../../model/combos";
 import { emptyCombo } from "../../model/slots";
 import { showToast } from "../messages/store";
@@ -29,19 +29,23 @@ export function useComboFocus() {
   const index = state.selection?.type === "combo" ? state.selection.index : null;
   if (index === null) return null;
 
+  const numLayers = bundle.caps.num_layers;
   const stored = state.combos[index];
-  const combo = stored && !comboIsEmpty(stored) ? stored : newPositionCombo();
+  const inUse = stored !== undefined && !comboIsEmpty(stored);
+  const asOne = inUse ? comboAsOne(state.combos, index, numLayers, emptyCombo()) : [{ slot: index, combo: newPositionCombo() }];
+  const combo = asOne[0].combo;
   const maxKeys = bundle.caps.max_combo_keys;
-  const copies = comboCopies(state.combos, index);
-  const slots = [index, ...copies];
-  /** The change on this slot and on each copy, each keeping its own layers. */
-  const write = (next: typeof combo) =>
-    copies.length === 0
-      ? io.setSlot("combos", index, next)
-      : io.apply("set_combos", { combos: slots.map((slot) => ({ slot, combo: comboWithMask(next, comboMask(state.combos[slot])) })) });
-  const layers = groupLayers(state.combos, slots) ?? [];
-  const removeAll = () => io.apply("set_combos", { combos: slots.map((slot) => ({ slot, combo: emptyCombo() })) });
+  const copies = asOne.length - 1;
+  /** The change, in this slot; a combo still stored once per layer becomes one combo first. */
+  const write = async (next: typeof combo) => {
+    if (copies === 0) return io.setSlot("combos", index, next);
+    const result = await io.apply("set_combos", { combos: asOne.map((entry) => (entry.slot === index ? { slot: index, combo: next } : entry)) });
+    if (result.ok) showToast(`${copies} combo ${copies === 1 ? "slot" : "slots"} freed: this combo is now stored once, on all its layers`);
+    return result;
+  };
   const close = () => dispatch({ type: "select", selection: null });
+  /** The layer the combo's keys are shown on: its own, else the one in view. */
+  const layer = comboLayer(combo) ?? state.uiLayer;
 
   return {
     index,
@@ -50,10 +54,9 @@ export function useComboFocus() {
     keys: comboTriggerCount(combo),
     needs: comboNeeds(combo),
     twins: comboTwins(state.combos, index),
-    /** The layers of a combo on several layers; empty when it is on one, or on every layer. */
-    layers: layers.length > 1 ? layers : [],
-    /** The layer the combo's keys are shown on: its own, else the one in view. */
-    layer: comboLayer(combo) ?? state.uiLayer,
+    /** The layers it works on, lowest first; undefined when it works on every layer. */
+    layers: comboLayers(combo),
+    layer,
 
     toggle(key: { row: number; col: number }, action: KeyAction) {
       const result = toggleComboKey(combo, key, action, maxKeys);
@@ -65,13 +68,10 @@ export function useComboFocus() {
       );
     },
     setOutput: (output: KeyAction) => write(comboWithOutput(combo, output)),
-    /** One layer, or every layer: the copies on other layers go, as one change. */
-    setLayer: (layer: number | undefined) =>
-      copies.length === 0
-        ? io.setSlot("combos", index, comboWithLayer(combo, layer))
-        : io.apply("set_combos", {
-          combos: [{ slot: index, combo: comboWithLayer(combo, layer) }, ...copies.map((slot) => ({ slot, combo: emptyCombo() }))],
-        }),
+    /** Turn one layer on or off; ticking every layer is every layer. */
+    toggleLayer: (one: number) => write(toggleComboLayer(combo, one, numLayers, state.uiLayer)),
+    /** Every layer, or only the layer in view. */
+    setEveryLayer: (on: boolean) => write(comboWithLayer(combo, on ? undefined : state.uiLayer)),
 
     /** Close Focus Mode. A combo left without keys is removed, so it does not hold a slot unseen. */
     done() {
@@ -85,9 +85,9 @@ export function useComboFocus() {
     /** Remove the combo; the toast can put it back. */
     discard() {
       close();
-      if (!stored || comboIsEmpty(stored)) return;
-      const before = slots.map((slot) => ({ slot, combo: state.combos[slot] }));
-      void removeAll();
+      if (!inUse) return;
+      const before = asOne.map(({ slot }) => ({ slot, combo: state.combos[slot] }));
+      void io.apply("set_combos", { combos: asOne.map(({ slot }) => ({ slot, combo: emptyCombo() })) });
       showToast("Combo discarded", { action: { label: "Undo", run: () => void io.apply("set_combos", { combos: before }) } });
     },
   };
