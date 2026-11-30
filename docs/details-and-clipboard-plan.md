@@ -51,7 +51,7 @@ GLIDE4RMK copies **the selected keys on one board** (the gestures in `ui/keymap/
 2. ~~**The key clipboard leaves `ui/`.** The clip format and its parsing to `model/clip.ts`; the plan (what a copy takes, where a paste lands, whether it still targets the key) to `operations/clipboard.ts` beside `operations/keys.ts`; `useKeyClipboard` keeps the gestures and calls `io`. No change anyone sees (`docs/architecture-review.md`, duplicated logic).~~ #61.
 3. ~~**Several keys, same board**: clip v2, `paste_keys` with the behaviors they use, shape kept, all or nothing, pasted keys selected. Ctrl/⌘ C and V and the key menu say how many. The behaviors go with the slot mappers `paste_behaviors` uses (ADR 0042); a pasted timing profile brings its hold-trigger positions, which a behaviors paste still leaves behind.~~ #62, ADR 0043.
 4. **Another board's keys**: rows by name and thumbs by the boards' map; the refusals GLIDE words.
-5. ~~**Combos**: Copy in a combo row's menu and the combo card; `paste_combos`; a copy into its own layout opens the editor.~~ PRNUM, ADR 0046.
-6. ~~**Layers**: Copy in the layer menu; `paste_layers` onto a vacant layer, with the combos only on it.~~ PRNUM, ADR 0046; with behaviors on the same clipboard, groups in the lists, and Duplicate replaced by Copy and Paste.
+5. ~~**Combos**: Copy in a combo row's menu and the combo card; `paste_combos`; a copy into its own layout opens the editor.~~ #65, ADR 0046.
+6. ~~**Layers**: Copy in the layer menu; `paste_layers` onto a vacant layer, with the combos only on it.~~ #65, ADR 0046; with behaviors on the same clipboard, groups in the lists, and Duplicate replaced by Copy and Paste.
 7. ~~**The clipboard bar** and the paste-target outline.~~ #64, ADR 0045.
 8. **Paste style** (lights only).
