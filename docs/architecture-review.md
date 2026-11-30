@@ -39,7 +39,7 @@ Everything else in the first review's answers still holds and is not repeated he
 | Session setup without Nix | WASM branch 1 s, `npm ci` 3 s | |
 | CI Checks run | 9 min, of which **6.5 min Nix WASM build**; 64 runs in the last week (push and pull_request both), 308 runner minutes | |
 | Deploy | 1 min (WASM cached), no tests | |
-| Over 500 lines | `session/link-session.ts` 1,513, `session/mock/board.ts` 1,499, `ui/lighting/ConditionalRulesPanel.tsx` 1,059, `session/mock/glove80.ts` 625, `ui/keymap/ActionEditor.tsx` 562 (all on the list) | |
+| Over 500 lines | `session/link-session.ts` 1,513, `session/mock/board.ts` 1,499, `ui/lighting/ConditionalRulesPanel.tsx` 1,059, `session/mock/glove80.ts` 625 (all on the list) | |
 | Boundary baseline | 20 `ui/` files import the wire package; probing baseline empty (but it only watches 7 lighting fields) | |
 | Most imported | `ui/kit.tsx` 84, `ui/state.tsx` 81 (`useWorkbench` in 94 places), `ui/icons.tsx` 45, `model/action-types.ts` 38, `session/types.ts` 34 | |
 | Most imports | `ui/keymap/KeymapCenter.tsx` 34, `ui/Workbench.tsx` 33, `ui/keymap/KeyEditor.tsx` 28 | |

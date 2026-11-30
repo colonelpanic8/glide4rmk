@@ -12,7 +12,8 @@ import type {
 import { activeLocale, characterFor, keycapCharacter } from "./locale";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../model/morse";
 import { slotsOf } from "../model/key-slots";
-import { modifierOfKey } from "../model/modifier-keys";
+import { heldModifiers, modifierOfKey } from "../model/modifier-keys";
+import { noModifiers } from "../model/slots";
 import type { FacePart } from "./keyface/keyFace";
 import { chordText, modifierText, withModifierText } from "./keyface/modifiers";
 import type { Os } from "./preferences";
@@ -23,11 +24,6 @@ export interface TextContext {
   os: Os;
   names?: LayerNames;
 }
-
-const NO_MODIFIERS: ModifierCombination = {
-  left_ctrl: false, left_shift: false, left_alt: false, left_gui: false,
-  right_ctrl: false, right_shift: false, right_alt: false, right_gui: false,
-};
 
 /** Compact keycap symbols for HID codes that deserve better than their name. */
 const HID_SYMBOLS: Partial<Record<HidKeyCode, string>> = {
@@ -119,7 +115,7 @@ const HID_SYMBOLS: Partial<Record<HidKeyCode, string>> = {
 
 export function hidLabel(code: HidKeyCode, os: Os): string {
   const held = modifierOfKey(code);
-  return held ? modifierText({ ...NO_MODIFIERS, [held]: true }, os) : capLabel(code);
+  return held ? modifierText({ ...noModifiers(), [held]: true }, os) : capLabel(code);
 }
 
 /** A key as its keycap reads under the locale; a modifier key by its name
@@ -312,14 +308,6 @@ function shiftedOnTop(action: Action): string | undefined {
   if (typeof key !== "object" || !("Hid" in key)) return undefined;
   const shifted = characterFor(activeLocale(), key.Hid, true);
   return shifted !== null && shifted !== capLabel(key.Hid) ? shifted : undefined;
-}
-
-/** The modifiers a Modifier action or a modifier key holds, else null. */
-function heldModifiers(action: Action): ModifierCombination | null {
-  if (typeof action !== "object") return null;
-  if ("Modifier" in action) return action.Modifier;
-  const held = "Key" in action && "Hid" in action.Key ? modifierOfKey(action.Key.Hid) : undefined;
-  return held ? { ...NO_MODIFIERS, [held]: true } : null;
 }
 
 /** `morse` is the keyboard's morse table: a key whose entry is tap, hold and

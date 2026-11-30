@@ -13,7 +13,8 @@ import {
   keyAtPosition,
   keyHoverTitle,
 } from "../key-address";
-import { ActionEditor, SlotPicker } from "../keymap/ActionEditor";
+import { ActionEditor } from "../keymap/ActionEditor";
+import { SlotPicker } from "../keymap/SlotPicker";
 import { useWorkbench } from "../state";
 import { same } from "../../model/deep-equal";
 import { emptyCombo } from "../../model/slots";
