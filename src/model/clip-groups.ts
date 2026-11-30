@@ -34,7 +34,7 @@ export interface ClipLayer {
 export interface ClipCombo {
   /** Its layers are the copied keyboard's: read them through `layerNames`. */
   combo: ComboDefinition;
-  /** How the list named it ("C3"). */
+  /** How the list named it: its name, else C and its slot ("C3"); a name is pasted with it. */
   label: string;
 }
 

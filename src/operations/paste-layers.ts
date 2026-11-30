@@ -10,12 +10,13 @@
 import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
 import type { SlotChange } from "../domain";
 import type { BehaviorLabels } from "../model/behavior-labels";
+import { withPastedName } from "./combos";
 import { clipObject } from "../model/clip";
 import { LAYERS_CLIP_KIND, layerClipOf, type ClipLayer, type LayerClip } from "../model/clip-groups";
 import { comboIsEmpty, comboMask, comboShape, comboTwins, comboWithMask, EVERY_LAYER } from "../model/combos";
 import type { KeyboardImage } from "../sync/image";
 import { carried } from "./clip-behaviors";
-import { layerMover, pastedAction, pastedCombo } from "./clip-layers";
+import { clipComboName, layerMover, pastedAction, pastedCombo } from "./clip-layers";
 import { boardMismatch, plural } from "./clip-words";
 import { failed, type Operation, type OperationFacts, type OperationResult } from "./types";
 
@@ -115,7 +116,9 @@ function placed(start: KeyboardImage, facts: OperationFacts, clip: LayerClip, us
   if (emptied > 0) notes.push(`${plural(emptied, "key")} named a layer this keyboard does not have, so ${emptied === 1 ? "it was" : "they were"} emptied.`);
 
   const combos = [...image.combos];
-  for (const { combo, label } of clip.combos) {
+  let named = labels;
+  for (const clipped of clip.combos) {
+    const { combo, label } = clipped;
     const pasted = pastedCombo(combo, slots, layers);
     if (!pasted) continue;
     const same = combos.findIndex((own) => !comboIsEmpty(own) && comboMask(own) !== EVERY_LAYER && comboShape(own) === comboShape(pasted));
@@ -129,7 +132,7 @@ function placed(start: KeyboardImage, facts: OperationFacts, clip: LayerClip, us
     if (comboTwins(combos, free).length > 0) {
       combos[free] = start.combos[free];
       notes.push(`Combo ${label} was skipped: its keys already do something else there.`);
-    }
+    } else named = withPastedName(named, free, clipComboName(clipped));
   }
-  return { ok: true, image: { ...image, combos }, labels, notes: [`Pasted ${plural(names.length, "layer")} (${names.join(", ")}).`, ...notes] };
+  return { ok: true, image: { ...image, combos }, labels: named, notes: [`Pasted ${plural(names.length, "layer")} (${names.join(", ")}).`, ...notes] };
 }

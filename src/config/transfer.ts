@@ -56,11 +56,8 @@ interface ImportArgs {
 export function readImport({ text, bundle, state, catalog }: ImportArgs): LayoutImport {
   boardForTarget(bundle.info, bundle.caps.num_rows, bundle.caps.num_cols);
   const { format, snapshot: sourceSnapshot, notes: parseNotes } = parseDocument(text, catalog, bundle.topology);
-  if (sourceSnapshot.layers.length > bundle.caps.num_layers) {
-    throw new Error(
-      `Layout has ${sourceSnapshot.layers.length} layers; this keyboard supports ${bundle.caps.num_layers}`,
-    );
-  }
+  const tooMany = layersThatDoNotFit(sourceSnapshot, bundle.caps.num_layers);
+  if (tooMany) throw new Error(tooMany);
   const converted = transferSnapshot(
     sourceSnapshot,
     bundle.caps.num_rows,
@@ -83,6 +80,30 @@ export function readImport({ text, bundle, state, catalog }: ImportArgs): Layout
     onto: (current, want, pointingUnread) =>
       layoutOnto(snapshot, want, { caps: bundle.caps, state: current, pointingUnread }),
   };
+}
+
+/** Why a file's layers do not fit a keyboard that holds `limit`, naming the
+ *  ones past it and what to do; null when they fit. Only a connected keyboard
+ *  has a limit: a file opened without one opens on its own board, with all its
+ *  layers (ui/transfer-actions.ts). */
+export function layersThatDoNotFit(
+  snapshot: Pick<RuntimeSnapshot, "layers" | "layer_names">,
+  limit: number,
+): string | null {
+  const count = snapshot.layers.length;
+  if (count <= limit) return null;
+  const extra = count - limit;
+  const names = snapshot.layers.slice(limit).map((_, offset) => {
+    const index = limit + offset;
+    const name = snapshot.layer_names?.[index]?.name?.trim();
+    return name ? `${name} (${index})` : `layer ${index}`;
+  });
+  const listed = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  const them = extra === 1 ? "it" : "them";
+  return (
+    `Nothing was imported: this keyboard holds ${limit} layers and the file has ${count}, so ${listed} ${extra === 1 ? "does" : "do"} not fit. ` +
+    `Delete ${extra} layer${extra === 1 ? "" : "s"} from the file (open it without the keyboard, delete ${them} and save), then import it again.`
+  );
 }
 
 /** Check device-specific limits before an import changes anything. */

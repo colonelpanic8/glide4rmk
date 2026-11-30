@@ -15,6 +15,7 @@ import type { BoardSpec } from "../session/mock/board";
 import type { RynkSession } from "../session/types";
 import { ledNodesOf, type WorkbenchIo } from "../workbench";
 import { guardIo, guardJudge } from "../ui/guard/guardIo";
+import type { OpenFile } from "../ui/transfer-actions";
 import { MountHost } from "./mount-host";
 import { openTestWorkbench, type TestFixture, type TestWorkbench, type TestWorkbenchOptions } from "./harness";
 
@@ -22,7 +23,10 @@ import { openTestWorkbench, type TestFixture, type TestWorkbench, type TestWorkb
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /** What to mount on: a simulated board (or a session), or a layout file; and the mode. */
-export type MountOptions = Omit<TestWorkbenchOptions, "io"> & ({ board: BoardSpec | RynkSession } | TestFixture);
+export type MountOptions = Omit<TestWorkbenchOptions, "io"> & ({ board: BoardSpec | RynkSession } | TestFixture) & {
+  /** What Open does without a keyboard, as the app's shell gives it (App.tsx). */
+  openFile?: OpenFile;
+};
 
 /** Modifier keys held during a press, a click or a key. */
 export interface Held {
@@ -117,7 +121,7 @@ export async function mountWorkbench(node: ReactNode, options: MountOptions): Pr
   });
   const io = guardIo(bench.io, bench.bundle, bench.state);
   const tree = mount(
-    <MountHost bench={bench} io={io}>
+    <MountHost bench={bench} io={io} openFile={options.openFile}>
       {node}
     </MountHost>,
   );

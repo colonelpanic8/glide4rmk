@@ -10,7 +10,9 @@ import { clipObject } from "../model/clip";
 import { COMBOS_CLIP_KIND, comboClipOf } from "../model/clip-groups";
 import { comboIsEmpty, comboShape, comboTwins } from "../model/combos";
 import { carried } from "./clip-behaviors";
-import { layerMover, pastedCombo } from "./clip-layers";
+import { clipComboName, layerMover, pastedCombo } from "./clip-layers";
+import { withPastedName } from "./combos";
+import { comboTitle } from "../model/behavior-labels";
 import { boardMismatch, plural } from "./clip-words";
 import { failed, type Operation } from "./types";
 
@@ -28,7 +30,7 @@ export const pasteCombos: Operation<{ text: string }> = {
     const carry = carried(image, facts, clip.behaviors, true);
     if (typeof carry === "string") return failed(`Nothing was pasted: ${carry}.`);
     const layers = layerMover(clip.layerNames, new Map(), carry.image);
-    const pasted = clip.combos.map(({ combo, label }) => ({ label, combo: pastedCombo(combo, carry.change, layers) }));
+    const pasted = clip.combos.map((clipped) => ({ label: clipped.label, name: clipComboName(clipped), combo: pastedCombo(clipped.combo, carry.change, layers) }));
     const here = (combo: NonNullable<(typeof pasted)[number]["combo"]>) => carry.image.combos.some((own) => !comboIsEmpty(own) && comboShape(own) === comboShape(combo));
     const own = pasted.filter(({ combo }) => combo !== null && here(combo));
     if (own.length > 0 && pasted.length > 1) {
@@ -38,7 +40,8 @@ export const pasteCombos: Operation<{ text: string }> = {
     const combos = [...carry.image.combos];
     const notes: string[] = [];
     const added: string[] = [];
-    for (const { label, combo } of pasted) {
+    let labels = carry.labels;
+    for (const { label, name, combo } of pasted) {
       if (combo === null) {
         notes.push(`Combo ${label} was skipped: none of its layers, or a layer it turns on, is on this keyboard.`);
         continue;
@@ -51,9 +54,10 @@ export const pasteCombos: Operation<{ text: string }> = {
         notes.push(`Combo ${label} was skipped: its keys already do something on its layers.`);
         continue;
       }
-      added.push(`C${free}`);
+      labels = withPastedName(labels, free, name);
+      added.push(comboTitle(labels, free));
     }
     if (added.length === 0) return failed(`Nothing was pasted. ${notes.join(" ")}`);
-    return { ok: true, image: { ...carry.image, combos }, labels: carry.labels, notes: [`Pasted ${plural(added.length, "combo")} (${added.join(", ")}).`, ...notes] };
+    return { ok: true, image: { ...carry.image, combos }, labels, notes: [`Pasted ${plural(added.length, "combo")} (${added.join(", ")}).`, ...notes] };
   },
 };
