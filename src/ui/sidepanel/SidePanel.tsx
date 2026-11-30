@@ -3,7 +3,9 @@
 // delete; Ctrl/⌘-click picks several to copy, Ctrl/⌘ C and V in the list copy
 // and paste) and Combos (ComboList.tsx; a row opens Focus Mode), and
 // under them the way into the Behavior Library (behaviors/BehaviorLibrary.tsx).
-// The panel never edits a key; it chooses what the canvas and the editor show.
+// The panel never edits a key; it chooses what the canvas and the editor show:
+// Layers closes a combo open in Focus Mode, as Done does, so the canvas shows
+// the layer again.
 
 import { useEffect, useState } from "react";
 import { layerName } from "../layer-names";
@@ -17,6 +19,7 @@ import { cx } from "../kit";
 import { GripIcon, MoreIcon } from "../icons";
 import { RowMenu, useRowMenu, type MenuEntry } from "../RowMenu";
 import { ComboList } from "./ComboList";
+import { useComboFocus } from "../keymap/useComboFocus";
 import { BehaviorLibrary, LibraryEntry } from "../behaviors/BehaviorLibrary";
 import type { LibraryKind } from "../behaviors/library";
 import { useRowDrag } from "./useRowDrag";
@@ -310,7 +313,9 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
 export function SidePanel({ onPicked, libraryKinds = [] }: { onPicked?: () => void; libraryKinds?: LibraryKind[] }) {
   const [list, setList] = useState<List>("layers");
   const [library, setLibrary] = useState(false);
+  const combo = useComboFocus();
   const pick = (next: List) => {
+    if (next === "layers") combo?.done();
     setList(next);
     setLibrary(false);
   };
