@@ -157,7 +157,7 @@ export function pickKeyGroups(
     {
       id: "toggles",
       name: "Toggle keys",
-      chip: "Toggle",
+      chip: termFor("pick.toggleChip", board.wording ?? DEFAULT_WORDING),
       tiles: present([
         keyTile("CapsLock", "Caps Lock"),
         keyTile("NumLock", "Num Lock"),

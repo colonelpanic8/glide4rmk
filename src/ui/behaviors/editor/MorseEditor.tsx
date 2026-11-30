@@ -81,7 +81,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
           <ActionCap action={action} size="lg" />
           <span className="flex min-w-0 flex-col">
             <span className="font-mono text-title tracking-wide text-accent">{morsePatternGlyph(pattern)}</span>
-            <span className="truncate text-small font-normal text-mute">{keyText.label(action) || "nothing yet"}</span>
+            <span className="truncate text-small font-normal text-mute">{keyText.label(action) || term("action.none")}</span>
           </span>
         </span>
       ),

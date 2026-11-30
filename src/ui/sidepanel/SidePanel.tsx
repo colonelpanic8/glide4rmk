@@ -148,7 +148,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
   const items = (layer: number): MenuEntry[] => {
     const position = layers.indexOf(layer);
     return [
-      { id: "rename", label: "Rename", disabled: !canRename, reason: "This keyboard does not store layer names" },
+      { id: "rename", label: term("menu.rename"), disabled: !canRename, reason: "This keyboard does not store layer names" },
       "-",
       { id: "copy", label: copyLabel("layers", pick.rowsFor(layer).length, term) },
       { id: "paste", label: listPasteLabel(magic.held, "layers", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },

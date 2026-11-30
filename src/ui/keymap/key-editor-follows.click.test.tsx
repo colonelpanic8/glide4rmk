@@ -50,7 +50,7 @@ describe("the key editor follows the selected key", () => {
     expect(openTab(page)).toContain("Switch Layer");
     const layers = [...page.page.querySelectorAll('button[aria-pressed="true"]')].map((one) => one.textContent);
     expect(layers).toContain("7Lower");
-    expect(page.shows("The layer is on while the key is held")).toBe(true);
+    expect(page.shows("LayerOn: the layer is active while the key is held")).toBe(true);
   });
 
   it("shows a hold-tap key's tap, then its hold when On Hold is picked", async () => {

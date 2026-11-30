@@ -58,7 +58,7 @@ describe("Open, with no keyboard connected", () => {
     expect(openFile).not.toHaveBeenCalled();
     expect(page.state().layers[0][0]).toEqual(key("A"));
     await choose(page, tailorKey());
-    const go = [...page.page.querySelectorAll("dialog button, [role=dialog] button")].find((button) => button.textContent === "Open");
+    const go = [...page.page.querySelectorAll("dialog button, [role=dialog] button")].find((button) => button.textContent === "Open the file");
     await page.click(go!);
     expect(openFile).toHaveBeenCalledOnce();
   });

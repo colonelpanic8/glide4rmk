@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { cx } from "../kit";
 import { LAYER_ACTION_KINDS, layerAction, type LayerActionKind } from "./layer-kinds";
+import { useTerms } from "../terms";
 import { actionTile, type Tile, type TileGroup } from "./pickTiles";
 import { TileButton } from "./TileButtons";
 
@@ -26,6 +27,7 @@ export function ListedLayers({
   offered: (tile: Tile) => boolean;
   onPick: (tile: Tile) => void;
 }) {
+  const term = useTerms();
   const [kind, setKind] = useState<LayerActionKind>("LayerOn");
   const how = LAYER_ACTION_KINDS.find((option) => option.id === kind);
   const tiles = layers
@@ -36,26 +38,26 @@ export function ListedLayers({
     <section data-group="layers" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Caption>Layers</Caption>
-        <div role="radiogroup" aria-label="How it switches" className="flex flex-wrap rounded-lg border border-line bg-raised p-0.5">
+        <div role="radiogroup" aria-label={term("layerKind.how")} className="flex flex-wrap rounded-lg border border-line bg-raised p-0.5">
           {LAYER_ACTION_KINDS.map((option) => (
             <button
               key={option.id}
               type="button"
               role="radio"
               aria-checked={kind === option.id}
-              title={option.hint}
+              title={term(option.hint)}
               onClick={() => setKind(option.id)}
               className={cx(
                 "cursor-pointer rounded-md px-2 py-0.5 text-small font-semibold transition-colors",
                 kind === option.id ? "bg-accent-fill text-on-accent" : "text-mute hover:text-ink",
               )}
             >
-              {option.label}
+              {term(option.label)}
             </button>
           ))}
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5" title={how?.hint}>
+      <div className="flex flex-wrap gap-1.5" title={how ? term(how.hint) : undefined}>
         {tiles.map((tile) => (
           <TileButton key={tile.id} tile={tile} compact onPick={onPick} />
         ))}

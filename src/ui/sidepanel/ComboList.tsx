@@ -107,7 +107,7 @@ export function ComboList() {
     const before = slots.map((slot) => ({ slot, combo: state.combos[slot], name: labelAt(state.labels, "combos", slot)?.name ?? "" }));
     if (editing !== null && slots.includes(editing)) dispatch({ type: "select", selection: null });
     void io.apply("set_combos", { combos: slots.map((slot) => ({ slot, combo: emptyCombo() })) });
-    showToast(`Combo ${title(index)} deleted`, { action: { label: "Undo", run: () => void io.apply("set_combos", { combos: before }) } });
+    showToast(term("combo.deleted", { name: title(index) }), { action: { label: "Undo", run: () => void io.apply("set_combos", { combos: before }) } });
   };
 
   if (capacity === 0) {
@@ -184,8 +184,8 @@ export function ComboList() {
           y={menu.at.y}
           label={`Combo ${title(menu.at.id)}`}
           items={[
-            { id: "edit", label: "Edit on the keyboard" },
-            { id: "rename", label: "Rename" },
+            { id: "edit", label: term("combo.edit") },
+            { id: "rename", label: term("menu.rename") },
             "-",
             { id: "copy", label: copyLabel("combos", pick.rowsFor(menu.at.id).length, term) },
             { id: "paste", label: listPasteLabel(magic.held, "combos", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },

@@ -55,7 +55,7 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
           <span className="flex min-w-0 flex-col">
             <span>{term(label)}</span>
             <span className="truncate text-small font-normal text-mute">
-              {id === "positive_output" ? `${keyText.glyph(draft[id]).text || "nothing yet"}${held ? ` · ${held}` : ""}` : keyText.glyph(draft[id]).text || "nothing yet"}
+              {id === "positive_output" ? `${keyText.glyph(draft[id]).text || term("action.none")}${held ? ` · ${held}` : ""}` : keyText.glyph(draft[id]).text || term("action.none")}
             </span>
           </span>
         </span>

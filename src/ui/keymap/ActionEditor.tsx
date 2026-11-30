@@ -21,7 +21,7 @@ import { useKeyText } from "../useKeyText";
 import { LAYER_ACTION_KINDS, layerAction, type LayerActionKind } from "./layer-kinds";
 import { layerChoice } from "./pickCurrent";
 import { PICKED_TILE } from "./pickTiles";
-import { termFor, useWording, type TermId } from "../terms";
+import { termFor, useTerms, useWording, type TermId } from "../terms";
 
 type Tab =
   | "keys"
@@ -76,7 +76,8 @@ function LayerPicker({
   current?: { kind: LayerActionKind; layer: number } | null;
 }) {
   const [kind, setKind] = useState<LayerActionKind>(current?.kind ?? "LayerOn");
-  const hint = LAYER_ACTION_KINDS.find((k) => k.id === kind)?.hint;
+  const term = useTerms();
+  const hint = term(LAYER_ACTION_KINDS.find((k) => k.id === kind)!.hint);
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-1.5">
@@ -92,7 +93,7 @@ function LayerPicker({
                 : "border-line text-mute hover:border-line-strong hover:text-ink",
             )}
           >
-            {k.label}
+            {term(k.label)}
           </button>
         ))}
       </div>

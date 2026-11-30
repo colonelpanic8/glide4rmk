@@ -7,23 +7,33 @@
 // round-trips and can be cleared or replaced; Guard judges it as before.
 
 import type { Action } from "../../model/action-types";
+import type { TermId } from "../terms";
 
 export type LayerKind = "LayerOn" | "HoldTap" | "OneShotLayer" | "LayerToggle" | "LayerToggleOnly";
 
 /** A way of switching that is one action (not "hold layer, tap key", which is a whole key). */
 export type LayerActionKind = Exclude<LayerKind, "HoldTap">;
 
-export const LAYER_KINDS: ReadonlyArray<{ id: LayerKind; label: string; hint: string }> = [
-  { id: "LayerOn", label: "While held", hint: "The layer is on while the key is held" },
-  { id: "HoldTap", label: "Hold layer, tap key", hint: "Held: the layer. Tapped: a key you pick next" },
-  { id: "OneShotLayer", label: "Next key only", hint: "The layer is on for the next key press" },
-  { id: "LayerToggle", label: "Toggle", hint: "Each press turns the layer on or off" },
-  { id: "LayerToggleOnly", label: "Switch to", hint: "Turns the layer on and every other off" },
+/** A way of switching, with its name and hint in the app's two voices (terms.ts). */
+export interface LayerKindOption<K extends LayerKind = LayerKind> {
+  id: K;
+  label: TermId;
+  hint: TermId;
+}
+
+const option = <K extends LayerKind>(id: K): LayerKindOption<K> => ({ id, label: `layerKind.${id}`, hint: `layerKind.${id}.hint` });
+
+export const LAYER_KINDS: ReadonlyArray<LayerKindOption> = [
+  option("LayerOn"),
+  option("HoldTap"),
+  option("OneShotLayer"),
+  option("LayerToggle"),
+  option("LayerToggleOnly"),
 ];
 
 /** The ways a single action can switch a layer: for a behavior's slot or a macro step. */
 export const LAYER_ACTION_KINDS = LAYER_KINDS.filter(
-  (kind): kind is { id: LayerActionKind; label: string; hint: string } => kind.id !== "HoldTap",
+  (kind): kind is LayerKindOption<LayerActionKind> => kind.id !== "HoldTap",
 );
 
 export function layerAction(kind: LayerActionKind, layer: number): Action {
