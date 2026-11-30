@@ -8,6 +8,7 @@ import type { Pick } from "../../keymap/pickKey";
 import { clampDelay, type MacroStep, type SendKind } from "../../../model/macros";
 import { withSendKind } from "../../../model/macro-draft";
 import { useKeyText } from "../../useKeyText";
+import { useTerms } from "../../terms";
 import { PickKey } from "../../keymap/PickKey";
 import { Segmented, TextInput } from "../../kit";
 
@@ -36,11 +37,12 @@ export function kindTone(kind: MacroStep["kind"]): string {
 /** A step in short: its kind word and what it sends. */
 export function useStepText(): (step: MacroStep) => { kind: string; body: string } {
   const keyText = useKeyText();
+  const term = useTerms();
   return (step) => {
     const kind = KIND_WORD[step.kind];
     switch (step.kind) {
       case "text":
-        return { kind, body: step.text ? `“${step.text}”` : "nothing yet" };
+        return { kind, body: step.text ? `“${step.text}”` : term("action.none") };
       case "delay":
         return { kind, body: `${step.ms} ms` };
       case "letGo":

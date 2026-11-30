@@ -35,10 +35,10 @@ describe("Pick Key", () => {
     };
     const allow = (pick: unknown) => !(typeof pick === "object" && pick !== null && "TriggerMacro" in pick && pick.TriggerMacro === 1);
     const html = renderInWorkbench(<PickKey compact scope="slot" offer={{ layers: true, behaviors: true }} allow={allow} onPick={() => {}} />, { state });
-    for (const text of ["Layers", "While held", "Lower", "Your behaviors", "Macro 0", ">A<"]) expect(html).toContain(text);
+    for (const text of ["Layers", "Momentary (MO)", "Lower", "Your behaviors", "Macro 0", ">A<"]) expect(html).toContain(text);
     expect(html).not.toContain("Macro 1");
     const plain = renderInWorkbench(<PickKey compact scope="slot" onPick={() => {}} />, { state });
     expect(plain).not.toContain("Your behaviors");
-    expect(plain).not.toContain("While held");
+    expect(plain).not.toContain("Momentary (MO)");
   });
 });

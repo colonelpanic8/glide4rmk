@@ -14,6 +14,7 @@ import type { ImportedLayout, LayoutImport } from "../config/transfer";
 import { documentAdapterFor } from "../config/adapters";
 import { draftEditCount, pointingDraftDirty } from "../workbench";
 import { useWorkbench } from "./state";
+import { useTerms } from "./terms";
 import { labelsFromToml } from "../config/behavior-labels";
 import { modulesFromFile } from "../config/add-ons";
 import { errorReport } from "./TransferReport";
@@ -74,6 +75,7 @@ export interface DocumentTransfer {
 
 export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
   const { bundle, state, io } = useWorkbench();
+  const term = useTerms();
   const offline = bundle.session.kind === "offline";
   const documentTools = bundle.boardProfile?.documents;
   const adapter = documentAdapterFor(documentTools);
@@ -107,16 +109,16 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
   const openInstead = async (file: File, open: OpenFile) => {
     const edited = state.history.past.length > 0;
     if (edited && !(await askConfirm({
-      title: `Open ${file.name}?`,
-      body: `It takes the place of ${workspaceName}. Changes since you opened it are lost unless you saved them.`,
-      confirmLabel: "Open",
+      title: term("file.openAsk", { name: file.name }),
+      body: term("file.openReplaces", { name: workspaceName }),
+      confirmLabel: term("file.openConfirm"),
     }))) return;
     setPhase("importing");
     setReport(null);
     try {
       await open(file);
     } catch (error) {
-      setReport(errorReport(`Could not open ${file.name}`, error));
+      setReport(errorReport(term("file.couldNotOpen", { name: file.name }), error));
     } finally {
       setPhase(null);
     }

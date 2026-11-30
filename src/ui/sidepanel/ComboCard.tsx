@@ -14,6 +14,7 @@ import { cx } from "../kit";
 import { MoreIcon, WarningIcon } from "../icons";
 import { PICKED } from "../clipboard/listKeys";
 import { useKeyText } from "../useKeyText";
+import { useTerms } from "../terms";
 
 function warningOf(combo: ComboDefinition, twins: number): string | null {
   const needs = comboNeeds(combo);
@@ -28,6 +29,7 @@ function LayerChip({ children }: { children: ReactNode }) {
 
 /** The combo's name, edited in its card: Enter keeps it, Escape or leaving puts it back. */
 function RenameField({ name, index, onRename, onEnd }: { name: string; index: number; onRename: (name: string) => void; onEnd: () => void }) {
+  const term = useTerms();
   const [value, setValue] = useState(name);
   return (
     <form
@@ -41,7 +43,7 @@ function RenameField({ name, index, onRename, onEnd }: { name: string; index: nu
         value={value}
         maxLength={40}
         placeholder={`C${index}`}
-        aria-label="Combo name"
+        aria-label={term("combo.name")}
         onChange={(event) => setValue(event.target.value)}
         onBlur={onEnd}
         onKeyDown={(event) => {

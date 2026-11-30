@@ -9,9 +9,9 @@ Where each screen stands with the two voices of the app's words (`src/ui/terms.t
 | Screen | Files | Voice | Not in the table yet | The RMK voice could show |
 | --- | --- | --- | --- | --- |
 | Top bar | `ui/TopBar.tsx` | Uses | — | — |
-| Side panel (layers, combos) | `ui/sidepanel/` | Partly (Copy, Paste and the pick bar use it) | "Layers" heading, combo card words ("Trigger keys"), the combo menu's Rename and its "Combo name" field | a combo's `[[combo]]` fragment from the layout file |
+| Side panel (layers, combos) | `ui/sidepanel/` | Partly (Copy, Paste, the pick bar, Rename and the combo menu use it; Delete stays a plain word, as it is also a key's name) | "Layers" heading, combo card words ("Trigger keys") | a combo's `[[combo]]` fragment from the layout file |
 | Keymap: canvas, key menu, hover card, Key details | `ui/keymap/KeymapCenter.tsx`, `KeyHoverCard.tsx`, `KeyDetails.tsx` | Partly (hover card, Key details, the clipboard bar and the menu's Copy and Paste use it) | menu items (Same as layer below, Clear key, Show details) | the hover card could show the key's layout-file token, as Key details' RMK view does |
-| Key editor | `ui/keymap/KeyEditor.tsx`, `ActionEditor.tsx`, `SlotPicker.tsx`, `SlotList.tsx`, `KeyBehavior.tsx` | Uses (tabs, behavior line, timing) | slot names in the slot list (the terms `slot.*` exist); Switch Layer's ways to switch (`layer-kinds.ts`, shared with the slot picker; "make default" is never offered) | the binding in layout-file text under the slots; RMK's action names (`MT`, `LT`, `TH`, `TD`) beside each behavior |
+| Key editor | `ui/keymap/KeyEditor.tsx`, `ActionEditor.tsx`, `SlotPicker.tsx`, `SlotList.tsx`, `KeyBehavior.tsx` | Uses (tabs, behavior line, timing, Switch Layer's ways to switch: RMK's names such as Momentary (MO) in the technical voice, GLIDE's in the friendly one) | slot names in the slot list (the terms `slot.*` exist) | the binding in layout-file text under the slots; RMK's action names (`MT`, `LT`, `TH`, `TD`) beside each behavior |
 | Key picker | `ui/keymap/PickKey.tsx`, `pickKey.ts`, `pickCurrent.ts` (no words: which tab and tile show the key) | Uses (Device group, kind names) | group names that are the same in both voices | each tile's keycode (`KC_BSPC`) as a hint |
 | Tap timing panel | `ui/keymap/TimingPanel.tsx`, `ProfileSelect.tsx` | Uses | — | the profile's layout-file keys (`hold_timeout`, `gap_timeout`) |
 | RGB Lighting tab | `ui/keymap/KeyLightFields.tsx`, `LayerLighting.tsx`, `LightsButton.tsx` | Partly | light kinds (Off, Color, Layer below, Status light), Custom timing words | LED index; effect ids and HSV wire values |
@@ -30,7 +30,7 @@ Where each screen stands with the two voices of the app's words (`src/ui/terms.t
 | Connection chip | `ui/draft/ConnectionChip.tsx` | Uses | the two mode sentences | the transport (`webhid`, `ble`) |
 | Flows | `ui/flows/` | Plain | — | the operations a Flow returned, by name, before they run |
 | Settings | `ui/SettingsPanel.tsx` | Uses | — | — |
-| Open, Save, connect screen, transfer report | `ui/FileMenus.tsx`, `ConnectScreen.tsx`, `TransferReport.tsx` | Plain | — | the format's own name (MoErgo TOML, Layout Editor JSON) is already shown |
+| Open, Save, connect screen, transfer report | `ui/FileMenus.tsx`, `ConnectScreen.tsx`, `TransferReport.tsx`, `transfer-actions.ts` | Plain (Open's question and its failure use terms) | — | the format's own name (MoErgo TOML, Layout Editor JSON) is already shown |
 | Guard and messages | `ui/guard/`, `ui/messages/` | Plain | messages that name a part pass its name in | — |
 
 ## Next

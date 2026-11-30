@@ -26,7 +26,7 @@ export function BehaviorRows({ rows, withPaste = false }: { rows: readonly Libra
   const pasteBlock = pasteBlocked(actions.held, "behaviors", term);
   const rowActions = (row: LibraryRow): MenuEntry[] => [
     { id: "open", label: "Open in editor" },
-    { id: "rename", label: "Rename" },
+    { id: "rename", label: term("menu.rename") },
     "-",
     { id: "copy", label: copyLabel("behaviors", pick.rowsFor(rowKey(row)).length, term) },
     { id: "paste", label: listPasteLabel(actions.held, "behaviors", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },

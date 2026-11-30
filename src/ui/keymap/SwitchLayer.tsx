@@ -10,6 +10,7 @@ import { layerName } from "../layer-names";
 
 import { cx } from "../kit";
 import { LAYER_KINDS, type LayerKind } from "./layer-kinds";
+import { useTerms } from "../terms";
 import { PICKED_TILE } from "./pickTiles";
 
 export type { LayerKind } from "./layer-kinds";
@@ -29,6 +30,7 @@ export function SwitchLayer({
   current?: { kind: LayerKind; layer: number } | null;
 }) {
   const { state } = useWorkbench();
+  const term = useTerms();
   const [kind, setKind] = useState<LayerKind>(current?.kind ?? "LayerOn");
   const layers = (state.layerMetadata ?? [])
     .map((metadata, index) => ({ index, occupied: metadata.occupied }))
@@ -46,11 +48,11 @@ export function SwitchLayer({
               kind === option.id ? "border-accent bg-accent-dim/40 text-accent" : "border-line text-mute hover:text-ink",
             )}
           >
-            {option.label}
+            {term(option.label)}
           </button>
         ))}
       </div>
-      <p className="text-small text-faint">{LAYER_KINDS.find((option) => option.id === kind)?.hint}</p>
+      <p className="text-small text-faint">{term(LAYER_KINDS.find((option) => option.id === kind)!.hint)}</p>
       <div className="flex flex-wrap gap-1.5">
         {layers.map((layer) => (
           <button

@@ -59,6 +59,7 @@ export const TERMS = {
   "ble.profiles": { technical: "BLE profiles", friendly: "Bluetooth profiles" },
   "ble.profile": { technical: "Profile", friendly: "Bluetooth profile" },
   // The key picker: its tabs that are not one word in both voices (ActionEditor), and its group of keys that control the keyboard.
+  "pick.toggleChip": { technical: "Toggle", friendly: "Toggle" },
   "pick.keys": { technical: "Keys", friendly: "Keys" },
   "pick.mods": { technical: "Mods", friendly: "Modifiers" },
   "keys.device": { technical: "Device", friendly: "Keyboard" },
@@ -80,6 +81,33 @@ export const TERMS = {
   // What a key is bound to, in the key editor's behavior line.
   "behavior.tapHold": { technical: "Tap-hold", friendly: "Tap or hold" },
   "behavior.layerModTap": { technical: "Layer-mod-tap", friendly: "Layer and modifier on hold" },
+  // Row menus in the lists (layers, combos, behaviors). Delete stays a plain word: it is also a key's name.
+  "menu.rename": { technical: "Rename", friendly: "Rename" },
+  "combo.edit": { technical: "Edit on the keyboard", friendly: "Edit on the keyboard" },
+  "combo.name": { technical: "Combo name", friendly: "Combo name" },
+  "combo.deleted": { technical: "Combo {name} deleted", friendly: "Combo {name} deleted" },
+  // A slot or output with nothing in it yet.
+  "action.none": { technical: "nothing yet", friendly: "nothing yet" },
+  // How a key switches a layer (ui/keymap/layer-kinds.ts): RMK's names, and GLIDE's words.
+  "layerKind.LayerOn": { technical: "Momentary (MO)", friendly: "While held" },
+  "layerKind.LayerOn.hint": { technical: "LayerOn: the layer is active while the key is held", friendly: "The layer is on while the key is held" },
+  "layerKind.HoldTap": { technical: "Layer-tap (LT)", friendly: "Hold layer, tap key" },
+  "layerKind.HoldTap.hint": { technical: "TapHold with LayerOn on hold: pick the tap next", friendly: "Held: the layer. Tapped: a key you pick next" },
+  "layerKind.OneShotLayer": { technical: "One-shot (OSL)", friendly: "Next key only" },
+  "layerKind.OneShotLayer.hint": { technical: "OneShotLayer: active for the next key press", friendly: "The layer is on for the next key press" },
+  "layerKind.LayerToggle": { technical: "Toggle (TG)", friendly: "Toggle" },
+  "layerKind.LayerToggle.hint": { technical: "LayerToggle: each press turns the layer on or off", friendly: "Each press turns the layer on or off" },
+  "layerKind.LayerToggleOnly": { technical: "To layer (TO)", friendly: "Switch to" },
+  "layerKind.LayerToggleOnly.hint": { technical: "LayerToggleOnly: this layer on, every other off", friendly: "Turns the layer on and every other off" },
+  "layerKind.how": { technical: "Layer action", friendly: "How it switches" },
+  // Open with a layout open and no keyboard (ui/transfer-actions.ts, ADR 0047).
+  "file.openAsk": { technical: "Open {name}?", friendly: "Open {name}?" },
+  "file.openReplaces": {
+    technical: "It takes the place of {name}. Changes since you opened it are lost unless you saved them.",
+    friendly: "It takes the place of {name}. Changes since you opened it are lost unless you saved them.",
+  },
+  "file.openConfirm": { technical: "Open the file", friendly: "Open the file" },
+  "file.couldNotOpen": { technical: "Could not open {name}", friendly: "Could not open {name}" },
   // A fork's parts: RMK's words, and plain ones.
   "fork.trigger": { technical: "Trigger", friendly: "Key" },
   "fork.negative": { technical: "Negative output", friendly: "Normally" },
