@@ -1,6 +1,10 @@
 // Document import/export orchestration (the top bar's Open, Save and name):
 // an import becomes one commit through the io, the retained source text an
 // export reuses as its template, and the phrasing of the result report.
+// Without a keyboard there is nothing to import into: Open opens the file in
+// place of the open one, as the start menu does (`OpenFile`), so the open
+// file's layer count never limits the next file. With a keyboard, its own
+// limits stand (config/transfer.ts, layersThatDoNotFit).
 
 import { createContext, useContext, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
@@ -49,6 +53,9 @@ function importReport(
   };
 }
 
+/** Opens a file in place of the open one, on its own board; throws when it cannot. */
+export type OpenFile = (file: File) => Promise<void>;
+
 export interface DocumentTransfer {
   /** Which direction is running, or null when idle. */
   phase: "importing" | "exporting" | "migrating" | null;
@@ -65,7 +72,7 @@ export interface DocumentTransfer {
   exportFile: (format: ConfigFormat) => Promise<void>;
 }
 
-export function useDocumentTransfer(): DocumentTransfer {
+export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
   const { bundle, state, io } = useWorkbench();
   const offline = bundle.session.kind === "offline";
   const documentTools = bundle.boardProfile?.documents;
@@ -97,10 +104,32 @@ export function useDocumentTransfer(): DocumentTransfer {
     );
   };
 
+  const openInstead = async (file: File, open: OpenFile) => {
+    const edited = state.history.past.length > 0;
+    if (edited && !(await askConfirm({
+      title: `Open ${file.name}?`,
+      body: `It takes the place of ${workspaceName}. Changes since you opened it are lost unless you saved them.`,
+      confirmLabel: "Open",
+    }))) return;
+    setPhase("importing");
+    setReport(null);
+    try {
+      await open(file);
+    } catch (error) {
+      setReport(errorReport(`Could not open ${file.name}`, error));
+    } finally {
+      setPhase(null);
+    }
+  };
+
   const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+    if (offline && openFile) {
+      await openInstead(file, openFile);
+      return;
+    }
     try {
       requireDocumentTools();
     } catch (error) {
