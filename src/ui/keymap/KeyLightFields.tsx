@@ -17,6 +17,7 @@ import { EffectTimingFields } from "../lighting/EffectEditor";
 import { LED_PRESETS } from "../../model/lighting/color";
 import { cx } from "../kit";
 import type { KeyLights } from "./useKeyLights";
+import { useTerms } from "../terms";
 
 const [RED, , , GREEN] = LED_PRESETS;
 
@@ -152,6 +153,7 @@ export function KeyLightFields({ light, lights, keys, onChange, onTyping }: {
   // Custom was picked, or a number typed, for these keys (the tab mounts the
   // fields afresh for each): the numbers stay open even while they match a named speed.
   const [numbers, setNumbers] = useState(false);
+  const term = useTerms();
   const color = (value: LightingRgb8 | null, pick: (next: LightingRgb8 | null) => void, darkTitle?: string) => (
     <ColorChoice
       value={value}
@@ -239,7 +241,7 @@ export function KeyLightFields({ light, lights, keys, onChange, onTyping }: {
         </>
       )}
       {light.kind === "bluetooth" && (
-        <Field label="Profile">
+        <Field label={term("ble.profile")}>
           <div className="flex flex-col gap-2">
             <Segments
               options={Array.from({ length: Math.max(lights.bleProfiles, light.profile + 1) }, (_, slot) => ({ id: slot, label: String(slot + 1) }))}

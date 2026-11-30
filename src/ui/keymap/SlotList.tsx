@@ -12,6 +12,7 @@ import { cx } from "../kit";
 import { GearIcon, GripIcon, TrashIcon } from "../icons";
 import { useKeyText } from "../useKeyText";
 import { useRowDrag } from "../sidepanel/useRowDrag";
+import { useTerms } from "../terms";
 
 const SLOTS: readonly Slot[] = ["tap", "hold", "doubleTap"];
 
@@ -53,6 +54,7 @@ function SlotRow({
   onClear: () => void;
 }) {
   const keyText = useKeyText();
+  const term = useTerms();
   const empty = value === "No";
   return (
     <div
@@ -99,8 +101,8 @@ function SlotRow({
           type="button"
           onClick={gear.onToggle}
           aria-pressed={gear.open}
-          aria-label="Timing"
-          title="Timing"
+          aria-label={term("morse.timing")}
+          title={term("morse.timing")}
           className={cx(
             "mr-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded border",
             gear.open ? "border-accent bg-accent-fill text-on-accent" : "border-line-strong text-mute hover:text-ink",

@@ -17,6 +17,7 @@ import { DiagnosticsCard } from "./DiagnosticsCard";
 import { FirmwareUpdateCard } from "./FirmwareUpdateCard";
 import { MatrixTester } from "./MatrixTester";
 import { SplitLatencyCard } from "./SplitLatencyCard";
+import { useTerms } from "../terms";
 
 const CONNECTION_LABEL: Record<string, string> = {
   Usb: "USB",
@@ -29,6 +30,7 @@ function hex4(n: number): string {
 
 export function DeviceMode() {
   const { bundle } = useWorkbench();
+  const term = useTerms();
   const device = useDevice();
   const { info, caps, protocol, build, lightingCaps } = bundle;
   const bluetooth = useCapability("bluetooth");
@@ -83,7 +85,7 @@ export function DeviceMode() {
               </Row>
               <Row label="Layers">{caps.num_layers}</Row>
               <Row label="Encoders">{caps.num_encoders}</Row>
-              <Row label="Combos">{caps.max_combos}</Row>
+              <Row label={term("section.combos")}>{caps.max_combos}</Row>
               <Row label="Macro space">{caps.macro_space_size} B</Row>
               <Row label="LEDs">
                 {lightingCaps ? lightingCaps.led_count : "—"}

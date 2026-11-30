@@ -16,6 +16,7 @@ import { useBehaviorActions } from "./useBehaviorActions";
 import { AllBehaviorsRow } from "./AllBehaviorsRow";
 import { allRows, LIBRARY_KINDS, type LibraryRow } from "./library";
 import { isNarrowed, nextSort, NO_QUERY, queryRows, rowKey, type RowQuery, type UsageFilter } from "./all-behaviors";
+import { WordingPill } from "../WordingPill";
 
 const FILTERS: { value: UsageFilter; label: string }[] = [
   { value: "everything", label: "Everything" },
@@ -105,6 +106,7 @@ export function AllBehaviors() {
         <div className="flex flex-wrap items-center gap-2">
           <Segmented items={FILTERS} value={query.filter} onChange={(filter) => setQuery({ ...query, filter })} layout="fit" />
           <div className="flex-1" />
+          <WordingPill />
           {actions.clip && (
             <Button onClick={() => void actions.paste()}>
               Paste {actions.clip.count}

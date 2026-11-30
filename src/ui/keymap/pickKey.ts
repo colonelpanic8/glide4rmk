@@ -26,6 +26,7 @@ import { noModifiers } from "../../model/slots";
 import { pickedHidAction } from "./actions";
 import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "./action-catalog";
 import { moreGroups } from "./pickKeyMore";
+import { DEFAULT_WORDING, termFor, type Wording } from "../terms";
 
 export { isTapPattern, type Pick, type Tile, type TileGroup } from "./pickTiles";
 export { allBehaviorTiles, behaviorEntries, behaviorTiles, layerTiles, searchTiles, type BehaviorEntry } from "./pickSearch";
@@ -101,7 +102,7 @@ const present = (tiles: Array<Tile | null>) => tiles.filter((tile): tile is Tile
 /** The groups, in the order most people need them, then All keys. */
 export function pickKeyGroups(
   locale: KeyboardLocale,
-  board: { userActions?: readonly { id: number; label: string; hint?: string }[]; os?: Os } = {},
+  board: { userActions?: readonly { id: number; label: string; hint?: string }[]; os?: Os; wording?: Wording } = {},
 ): { main: TileGroup[]; more: TileGroup[] } {
   const chars = characterGroups(locale);
   const os = board.os ?? "win";
@@ -219,8 +220,8 @@ export function pickKeyGroups(
     },
     {
       id: "device",
-      name: "Device",
-      chip: "Device",
+      name: termFor("keys.device", board.wording ?? DEFAULT_WORDING),
+      chip: termFor("keys.device", board.wording ?? DEFAULT_WORDING),
       tiles: [
         ...cluster(
           "Bluetooth & USB",

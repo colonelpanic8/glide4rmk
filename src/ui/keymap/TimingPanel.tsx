@@ -12,7 +12,7 @@ import { withProfile } from "../../model/key-slots";
 import { same } from "../../model/deep-equal";
 import { labelAt, namesOf } from "../../model/behavior-labels";
 import { useWorkbench } from "../state";
-import { useTerms, useWording } from "../terms";
+import { termFor, useTerms, useWording } from "../terms";
 import { showToast } from "../messages/store";
 import { Button } from "../kit";
 import { ProfileSelect } from "./ProfileSelect";
@@ -48,7 +48,7 @@ export function TimingPanel({
   const { source } = timing;
   const name =
     source.kind === "profile" ? source.name : source.kind === "morse" ? (labelAt(state.labels, "morse", source.index)?.name ?? "") : "";
-  const kind = LIBRARY_KINDS[source.kind === "morse" ? "morse" : "profiles"].one[wording];
+  const kind = termFor(LIBRARY_KINDS[source.kind === "morse" ? "morse" : "profiles"].one, wording);
   const copies = source.kind === "default" || (shared && onlyThisKey);
   const tapHold = typeof action === "object" && "TapHold" in action ? action.TapHold : null;
   const taken = source.kind === "morse" ? namesOf(state.labels, "morse") : state.morseProfiles.map((entry) => entry.name);
@@ -66,7 +66,7 @@ export function TimingPanel({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-accent/40 bg-raised p-3" aria-label="Timing">
+    <div className="flex flex-col gap-3 rounded-xl border border-accent/40 bg-raised p-3" aria-label={term("morse.timing")}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-body font-semibold text-ink">{term("morse.timing")}</span>
         <span className="truncate font-mono text-small text-mute">{name || "Keyboard default"}</span>

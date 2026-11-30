@@ -1,0 +1,39 @@
+# Wording on every screen
+
+Where each screen stands with the two voices of the app's words (`src/ui/terms.ts`, ADR 0006 and 0040), and where the RMK voice could show more, as GLIDE's ZMK voice shows DTS. Screens are listed as `ui/areas.ts` and the top bar open them. A screen moves its words into the table when it is next worked on; the guard (`src/architecture/wording.ts`) keeps a word the table already holds from being written into any screen.
+
+**Uses** — every app word comes from `useTerms`. **Partly** — the table's words come from it, but the screen has headings or sentences of its own that name a part and are not terms yet. **Plain** — no word of the screen names one of the app's parts in a way the voices would say differently; nothing to move.
+
+## Screens
+
+| Screen | Files | Voice | Not in the table yet | The RMK voice could show |
+| --- | --- | --- | --- | --- |
+| Top bar | `ui/TopBar.tsx` | Uses | — | — |
+| Side panel (layers, combos) | `ui/sidepanel/` | Partly | "Layers" heading, combo card words ("Trigger keys") | a combo's `[[combo]]` fragment from the layout file |
+| Keymap: canvas, key menu, hover card | `ui/keymap/KeymapCenter.tsx`, `KeyHoverCard.tsx` | Partly | menu items (Copy key, Same as layer below, Clear key) | the key's matrix row and column, its action as the layout file writes it (`MT(KC_A, LGui, hrm_pinky)`); Key details (`docs/details-and-clipboard-plan.md`) |
+| Key editor | `ui/keymap/KeyEditor.tsx`, `ActionEditor.tsx`, `SlotList.tsx`, `KeyBehavior.tsx` | Uses (tabs, behavior line, timing) | slot names (Tap, Hold, Double tap) | the binding in layout-file text under the slots; RMK's action names (`MT`, `LT`, `TH`, `TD`) beside each behavior |
+| Key picker | `ui/keymap/PickKey.tsx`, `pickKey.ts` | Uses (Device group, kind names) | group names that are the same in both voices | each tile's keycode (`KC_BSPC`) as a hint |
+| Tap timing panel | `ui/keymap/TimingPanel.tsx`, `ProfileSelect.tsx` | Uses | — | the profile's layout-file keys (`hold_timeout`, `gap_timeout`) |
+| RGB Lighting tab | `ui/keymap/KeyLightFields.tsx`, `LayerLighting.tsx`, `LightsButton.tsx` | Partly | light kinds (Off, Color, Layer below, Status light), Custom timing words | LED index; effect ids and HSV wire values |
+| Behavior Library and All your behaviors | `ui/behaviors/` | Uses | — | the slot number and kind as Rynk names it (`Morse 3`) is already the RMK voice |
+| Behavior editors (macro, tap pattern, fork, profile) | `ui/behaviors/editor/` | Uses | macro step words (Tap, Press, Release, Text, Wait) | a Visual \| layout file switch in the header, as GLIDE's Visual \| DTS |
+| Combos (Advanced) | `ui/advanced/CombosTab.tsx` | Partly | "Trigger keys", "Output", "Layers and combos" | the combo's `[[combo]]` fragment |
+| Transforms (Quick changes) | `ui/advanced/TransformsTab.tsx` | Partly | each transform's name and description | the operation's name (`swap_keys`) and its inputs, as Flows call it |
+| Profiles | `ui/ProfilesMode.tsx` | Uses | "Positional hold triggers", "Name" | the profile's layout-file keys |
+| Device | `ui/device/` | Partly | card headings (Identity, Output, Firmware update, Session diagnostics, Matrix tester, Split link latency) | the capability record's field names (`max_combos`, `num_ble_profiles`) next to each fact |
+| Live view | `ui/live/` | Uses | "Layer stack" | the active-layer bitmask and modifier byte as Rynk reports them |
+| Layout properties → Details | `ui/properties/DetailsSection.tsx` | Uses | "Halves", "Layers" | the capability record's field names |
+| Layout properties → Firmware options, Add-ons | `ui/properties/FirmwareOptions.tsx`, `AddOnsSection.tsx`, `ModulesKeeper.tsx` | Plain | — | each option's key in the layout file |
+| Layout properties → RGB Lighting, Effects | `ui/properties/LightingSection.tsx`, `EffectsSection.tsx`, `EffectGallery.tsx`, `LayerLightingSettings.tsx` | Partly | "Lighting output", "Effect", "Over it" | effect ids, palette ids, scene counts as the firmware gives them |
+| Lighting rules (Advanced) | `ui/lighting/ConditionalRulesPanel.tsx`, `FirmwareRulesPanel.tsx`, `StatusSetupsInFlows.tsx` | Partly (cell, Bluetooth profile, setups) | condition names (Layer condition, Connection) | the rule's predicate as encoded (`ble_state`, `led_id`) — the cell already says LED |
+| Review & send | `ui/draft/ReviewWindow.tsx` | Partly | "Keys on …", "Lock and battery lights", "Keyboard settings" | the planned writes, item by item (`set_keymap` row 3), as `planSync` makes them |
+| Connection chip | `ui/draft/ConnectionChip.tsx` | Uses | the two mode sentences | the transport (`webhid`, `ble`) |
+| Flows | `ui/flows/` | Plain | — | the operations a Flow returned, by name, before they run |
+| Settings | `ui/SettingsPanel.tsx` | Uses | — | — |
+| Open, Save, connect screen, transfer report | `ui/FileMenus.tsx`, `ConnectScreen.tsx`, `TransferReport.tsx` | Plain | — | the format's own name (MoErgo TOML, Layout Editor JSON) is already shown |
+| Guard and messages | `ui/guard/`, `ui/messages/` | Plain | messages that name a part pass its name in | — |
+
+## Next
+
+- Move the "Not in the table yet" words in as each screen is worked on; start with the key editor's slot names and the macro step words, which are what GLIDE's table holds first.
+- The RMK voice's extra column needs one shared piece: a key's action, a combo or a behavior as the layout file writes it. Key details builds it for keys first (`docs/details-and-clipboard-plan.md`); the key editor and the combo card can then show the same text.

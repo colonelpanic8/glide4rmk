@@ -18,6 +18,7 @@ import { PickKey } from "./PickKey";
 import { isTapPattern } from "./pickKey";
 import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "./action-catalog";
 import { useKeyText } from "../useKeyText";
+import { termFor, useWording, type TermId } from "../terms";
 
 type Tab =
   | "keys"
@@ -30,13 +31,6 @@ type Tab =
   | "system"
   | "lighting";
 
-const BASE_TABS: Array<{ id: Tab; label: string }> = [
-  { id: "keys", label: "Keys" },
-  { id: "mods", label: "Mods" },
-  { id: "layers", label: "Layers" },
-  { id: "behavior", label: "Behavior" },
-  { id: "advanced", label: "Tap-hold" },
-];
 
 function Keycap({
   children,
@@ -394,13 +388,21 @@ export function ActionEditor({
   const [oneShot, setOneShot] = useState(false);
   const os = useOs();
 
+  const wording = useWording();
   const tabs = useMemo(() => {
-    const out = [...BASE_TABS];
-    if (bundle.caps.macro_space_size > 0) out.push({ id: "macros", label: "Macros" });
-    if (bundle.caps.max_morses > 0) out.push({ id: "morse", label: "Morse" });
+    const term = (id: TermId) => termFor(id, wording);
+    const out: Array<{ id: Tab; label: string }> = [
+      { id: "keys", label: term("pick.keys") },
+      { id: "mods", label: term("pick.mods") },
+      { id: "layers", label: "Layers" },
+      { id: "behavior", label: "Behavior" },
+      { id: "advanced", label: term("behavior.tapHold") },
+    ];
+    if (bundle.caps.macro_space_size > 0) out.push({ id: "macros", label: term("section.macros") });
+    if (bundle.caps.max_morses > 0) out.push({ id: "morse", label: term("section.morse") });
     out.push({ id: "system", label: "System" }, { id: "lighting", label: "Lighting" });
     return out;
-  }, [bundle.caps.macro_space_size, bundle.caps.max_morses]);
+  }, [bundle.caps.macro_space_size, bundle.caps.max_morses, wording]);
 
   const boardLightingActions = useMemo(() => {
     const actions: Array<{ action: number; label: string; hint: string }> = [];

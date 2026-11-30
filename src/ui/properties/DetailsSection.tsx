@@ -10,6 +10,7 @@ import { useSharedDocumentTransfer } from "../transfer-actions";
 import { TextInput } from "../kit";
 import { closeProperties } from "./store";
 import { AddOnsSection } from "./AddOnsSection";
+import { useTerms } from "../terms";
 
 const LABEL = "mt-4 mb-1.5 block text-small font-semibold text-mute";
 
@@ -24,6 +25,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 
 export function DetailsSection() {
   const { bundle } = useWorkbench();
+  const term = useTerms();
   const { workspaceName, renameWorkspace, migrationTarget, previewMigration } = useSharedDocumentTransfer();
   const [name, setName] = useState(workspaceName);
   const caps = bundle.caps;
@@ -53,7 +55,7 @@ export function DetailsSection() {
       />
       <p className="mt-1 text-small text-faint">Saving the layout uses this name for the file.</p>
 
-      <span className={LABEL}>Keyboard</span>
+      <span className={LABEL}>{term("layout.keyboard")}</span>
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-body font-semibold text-ink">{keyboard}</span>
         {migrationTarget && (
@@ -80,11 +82,11 @@ export function DetailsSection() {
       <span className={LABEL}>What this keyboard holds</span>
       <div className="rounded-xl border border-line bg-raised px-3 py-1">
         <Fact label="Layers">{caps.num_layers}</Fact>
-        <Fact label="Combos">{caps.max_combos}</Fact>
-        {caps.max_morses > 0 && <Fact label="Tap patterns (morse)">{caps.max_morses}</Fact>}
-        {caps.max_macros > 0 && <Fact label="Macros">{caps.max_macros}</Fact>}
-        {caps.max_forks > 0 && <Fact label="Forks">{caps.max_forks}</Fact>}
-        {bluetooth && <Fact label="Bluetooth profiles">{bluetooth.slots}</Fact>}
+        <Fact label={term("section.combos")}>{caps.max_combos}</Fact>
+        {caps.max_morses > 0 && <Fact label={term("section.morse")}>{caps.max_morses}</Fact>}
+        {caps.max_macros > 0 && <Fact label={term("section.macros")}>{caps.max_macros}</Fact>}
+        {caps.max_forks > 0 && <Fact label={term("section.forks")}>{caps.max_forks}</Fact>}
+        {bluetooth && <Fact label={term("ble.profiles")}>{bluetooth.slots}</Fact>}
         {caps.is_split && <Fact label="Halves">{caps.num_split_peripherals + 1}</Fact>}
       </div>
     </div>

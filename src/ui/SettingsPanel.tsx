@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 import { LOCALES, getLocaleId, setLocaleId, subscribeLocale } from "./locale";
 import { setTheme, useTheme } from "./theme";
 import { themeList } from "./theme/themes";
-import { setWording, useWording } from "./terms";
+import { WORDING_CHOICES, setWording, useSavedWording, useTerms } from "./terms";
 import { PREFERENCES, detectOs, resetPreferences, usePreference, type Os } from "./preferences";
 import { modifierLook } from "./keyface/modifiers";
 import type { Setting as Stored } from "./settings";
@@ -154,7 +154,8 @@ function ThemeChoice() {
 }
 
 export function SettingsBody() {
-  const wording = useWording();
+  const wording = useSavedWording();
+  const term = useTerms();
   const localeId = useSyncExternalStore(subscribeLocale, getLocaleId, getLocaleId);
   const symbol = (text: string) => <span className="text-title leading-none">{text}</span>;
   return (
@@ -178,16 +179,13 @@ export function SettingsBody() {
         </Setting>
         <Setting
           label="Terminology"
-          info="Friendly: plain words, like Tap patterns. Technical: RMK's and Rynk's own terms, like Morse."
+          info="Friendly: plain words, like Tap patterns. RMK: RMK's and Rynk's own terms, like Morse. A screen's Friendly | RMK pill changes it until you close the keyboard."
         >
           <Choices
             label="Terminology"
             value={wording}
             onPick={setWording}
-            options={[
-              { value: "friendly", label: "Friendly" },
-              { value: "technical", label: "Technical" },
-            ]}
+            options={WORDING_CHOICES.map(({ value, label }) => ({ value, label }))}
           />
         </Setting>
         <Setting
@@ -230,14 +228,14 @@ export function SettingsBody() {
           </select>
         </Setting>
       </Section>
-      <Section title="Keyboard">
+      <Section title={term("area.device")}>
         <Setting label="RGB Apply" info="Where Apply sends lights, brightness and effects: straight to the keyboard, in Draft too, or into the draft for Send.">
           <PreferenceChoices
             label="RGB Apply"
             setting={PREFERENCES.realtimeLighting}
             options={[
-              { value: true, label: "Keyboard" },
-              { value: false, label: "Draft" },
+              { value: true, label: term("area.device") },
+              { value: false, label: term("send.draft") },
             ]}
           />
         </Setting>

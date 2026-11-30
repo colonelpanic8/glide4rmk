@@ -5,13 +5,25 @@
 //
 // Technical is today's wording and the default. The friendly names are
 // proposals, meant to be edited here and nowhere else.
+//
+// Two layers decide the voice, as GLIDE's Terminology does (ADR 0040): Settings
+// saves the default, and a Friendly | RMK pill on a screen (WordingPill.tsx)
+// changes it for every screen while this keyboard or file is open, never saved.
+// Saving a default in Settings ends the pill's choice.
 
 import { useSyncExternalStore } from "react";
 import { SETTING_KEYS, createSetting } from "./settings";
+import { createWorkbenchStore } from "./workbench-store";
 
 export type Wording = "technical" | "friendly";
 
 export const DEFAULT_WORDING: Wording = "technical";
+
+/** The two voices, as Settings and the pill name them. */
+export const WORDING_CHOICES: ReadonlyArray<{ value: Wording; label: string; title: string }> = [
+  { value: "friendly", label: "Friendly", title: "Plain words, like Tap patterns" },
+  { value: "technical", label: "RMK", title: "RMK's and Rynk's own terms, like Morse" },
+];
 
 export interface Term {
   technical: string;
@@ -33,6 +45,25 @@ export const TERMS = {
   "section.device": { technical: "Device", friendly: "Keyboard" },
   "section.usage": { technical: "All your behaviors", friendly: "All your behaviors" },
   "section.live": { technical: "Live", friendly: "Live view" },
+  // One of a library kind: "New tap pattern", "Fork 3".
+  "kind.macro": { technical: "Macro", friendly: "Macro" },
+  "kind.morse": { technical: "Morse", friendly: "Tap pattern" },
+  "kind.fork": { technical: "Fork", friendly: "Conditional key" },
+  "kind.profile": { technical: "Profile", friendly: "Tap timing" },
+  // When changes reach the keyboard (ADR 0010): the app's own words, the same in both voices.
+  "send.draft": { technical: "Draft", friendly: "Draft" },
+  "send.live": { technical: "Live", friendly: "Live" },
+  // The keyboard a layout is for (Layout properties → Details).
+  "layout.keyboard": { technical: "Keyboard", friendly: "Keyboard" },
+  // Bluetooth host slots: RMK calls them profiles, which are not tap-timing profiles.
+  "ble.profiles": { technical: "BLE profiles", friendly: "Bluetooth profiles" },
+  "ble.profile": { technical: "Profile", friendly: "Bluetooth profile" },
+  // The key picker: its tabs that are not one word in both voices (ActionEditor), and its group of keys that control the keyboard.
+  "pick.keys": { technical: "Keys", friendly: "Keys" },
+  "pick.mods": { technical: "Mods", friendly: "Modifiers" },
+  "keys.device": { technical: "Device", friendly: "Keyboard" },
+  // A conditional lighting rule's cell: the LED in RMK's words, the key in plain ones.
+  "lighting.ruleKey": { technical: "LED", friendly: "Key" },
   // Tap timing (a tap pattern's own, a profile's): RMK's words, and plain ones.
   "timing.mode": { technical: "Mode", friendly: "When a hold wins" },
   "timing.hold": { technical: "Hold timeout", friendly: "Hold after" },
@@ -40,7 +71,9 @@ export const TERMS = {
   "timing.unilateral": { technical: "Unilateral tap", friendly: "Same hand types the tap" },
   "timing.flow": { technical: "Flow tap", friendly: "Fast typing types the tap" },
   "timing.idle": { technical: "Flow-tap prior idle", friendly: "Typing pause before a hold" },
-  "timing.retro": { technical: "Retro tap", friendly: "Tap when released alone" },
+  "timing.quickTap": { technical: "Quick-tap timeout", friendly: "Tap again to repeat within" },
+  "timing.oppositeHold": { technical: "Hold only for opposite hand", friendly: "Hold only with the other hand" },
+  "timing.retro":{ technical: "Retro tap", friendly: "Tap when released alone" },
   "timing.release": { technical: "Hold trigger on release", friendly: "Decide on release" },
   "morse.timing": { technical: "Timing", friendly: "Timing" },
   "morse.does": { technical: "Action", friendly: "Does" },
@@ -84,21 +117,45 @@ export function termFor(id: TermId, wording: Wording, values?: TermValues): stri
 }
 
 const wordingSetting = createSetting(SETTING_KEYS.wording, normalizeWording);
+/** A pill's choice while this workbench is open; null: the saved default. */
+const sessionWording = createWorkbenchStore<Wording | null>(null);
 
+/** The voice screens speak in: a pill's choice, else the saved default. */
 export function getWording(): Wording {
+  return sessionWording.get() ?? wordingSetting.get();
+}
+
+/** The default saved in Settings. */
+export function getSavedWording(): Wording {
   return wordingSetting.get();
 }
 
 export function subscribeWording(listener: () => void): () => void {
-  return wordingSetting.subscribe(listener);
+  const saved = wordingSetting.subscribe(listener);
+  const session = sessionWording.subscribe(listener);
+  return () => {
+    saved();
+    session();
+  };
 }
 
+/** Saves the default (Settings), which ends a pill's choice. */
 export function setWording(wording: Wording): void {
+  sessionWording.set(null);
   wordingSetting.set(wording);
 }
 
+/** A pill's choice: every screen follows it until the workbench ends or a default is saved. */
+export function setSessionWording(wording: Wording): void {
+  sessionWording.set(wording === wordingSetting.get() ? null : wording);
+}
+
 export function useWording(): Wording {
-  return useSyncExternalStore(subscribeWording, getWording, () => DEFAULT_WORDING);
+  return useSyncExternalStore(subscribeWording, getWording, getWording);
+}
+
+export function useSavedWording(): Wording {
+  return useSyncExternalStore(subscribeWording, getSavedWording, getSavedWording);
 }
 
 /** The lookup screens use: `const term = useTerms(); term("mode.keymap")`,

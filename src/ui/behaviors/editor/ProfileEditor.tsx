@@ -7,7 +7,7 @@ import { emptyMorseProfile } from "../../../model/slots";
 import { same } from "../../../model/deep-equal";
 import { PROFILE_NAME_MAX } from "../../../operations";
 import { useWorkbench } from "../../state";
-import { useTerms, useWording } from "../../terms";
+import { termFor, useTerms, useWording } from "../../terms";
 import { morseProfileSummary } from "../../morse-profile";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
@@ -33,7 +33,7 @@ export function ProfileEditor({ focus, onClose }: { focus: BehaviorFocus; onClos
   const [draft, setDraft] = useState<MorseProfile>(() => structuredClone(original));
   const [name, setName] = useState(entry?.name ?? "");
   const apply = useApply("profiles", slot);
-  const one = LIBRARY_KINDS.profiles.one[wording];
+  const one = termFor(LIBRARY_KINDS.profiles.one, wording);
   const others = state.morseProfiles.filter((profile) => profile.index !== slot).map((profile) => profile.name);
 
   return (

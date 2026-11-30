@@ -35,6 +35,7 @@ A browser workbench for RMK/Rynk keyboards (Glove80, Go60 and plain RMK boards):
 - Text only in the named sizes: `text-caption` 10, `small` 11, `body` 12, `ui` 13, `title` 15, `heading` 20, `display` 30 (`ui/theme/typography.test.ts`). Fonts: Inter, JetBrains Mono (`src/assets/fonts`).
 - Files at most 500 lines (`src/architecture/file-size.test.ts`); a few older ones are listed and may only shrink. Split by job, not by size.
 - Less text: a control that explains itself needs no hint. Messages lead with the consequence.
+- The app's own words come from `useTerms` (`ui/terms.ts`), never written into a screen (`src/architecture/wording.ts`). A screen you touch moves its words in and is checked in both voices (`VOICES`, `speak` from `src/test/voices.ts`); `docs/wording.md` lists what is left.
 
 ## Tests
 - What a screen shows: render it in a test workbench, `renderInWorkbench(<Screen />, { bundle, state })` or `testWorkbench(…)` from `src/test/workbench.tsx`. Overrides are typed; do not cast a whole context. For a realistic board use a real bundle (`openBundle`, `workbench/open.ts`, on the offline Glove80).
@@ -52,4 +53,4 @@ A browser workbench for RMK/Rynk keyboards (Glove80, Go60 and plain RMK boards):
 ## Docs
 - `docs/ARCHITECTURE.md` — the layers and how a change flows (no line counts: they drift). `docs/todo.md` — what is left, cheapest first: strike an item in the PR that does it, with the PR's number; no log of what shipped.
 - `docs/glide-parity.md` — what came from GLIDE (`moosylog/glide-src`), feature by feature, with the GLIDE commit last ported; `scripts/glide-since.sh <feature>` prints what GLIDE changed since. Update the row when you port.
-- `docs/ux-brief.md` — the UX brief (areas, flows, principles). `docs/adr/` — decisions, newest last; on a conflict in its README's table, take either side and run `npm run docs`. `docs/glossary.md` — words. `docs/sync.md` — how writing to the keyboard works.
+- `docs/ux-brief.md` — the UX brief (areas, flows, principles). `docs/wording.md` — each screen and the two voices. `docs/adr/` — decisions, newest last; on a conflict in its README's table, take either side and run `npm run docs`. `docs/glossary.md` — words. `docs/sync.md` — how writing to the keyboard works.
