@@ -10,8 +10,8 @@ Where each screen stands with the two voices of the app's words (`src/ui/terms.t
 | --- | --- | --- | --- | --- |
 | Top bar | `ui/TopBar.tsx` | Uses | — | — |
 | Side panel (layers, combos) | `ui/sidepanel/` | Partly | "Layers" heading, combo card words ("Trigger keys") | a combo's `[[combo]]` fragment from the layout file |
-| Keymap: canvas, key menu, hover card | `ui/keymap/KeymapCenter.tsx`, `KeyHoverCard.tsx` | Partly | menu items (Copy key, Same as layer below, Clear key) | the key's matrix row and column, its action as the layout file writes it (`MT(KC_A, LGui, hrm_pinky)`); Key details (`docs/details-and-clipboard-plan.md`) |
-| Key editor | `ui/keymap/KeyEditor.tsx`, `ActionEditor.tsx`, `SlotList.tsx`, `KeyBehavior.tsx` | Uses (tabs, behavior line, timing) | slot names (Tap, Hold, Double tap) | the binding in layout-file text under the slots; RMK's action names (`MT`, `LT`, `TH`, `TD`) beside each behavior |
+| Keymap: canvas, key menu, hover card, Key details | `ui/keymap/KeymapCenter.tsx`, `KeyHoverCard.tsx`, `KeyDetails.tsx` | Partly (hover card and Key details use it) | menu items (Copy key, Same as layer below, Clear key, Show details) | the hover card could show the key's layout-file token, as Key details' RMK view does |
+| Key editor | `ui/keymap/KeyEditor.tsx`, `ActionEditor.tsx`, `SlotList.tsx`, `KeyBehavior.tsx` | Uses (tabs, behavior line, timing) | slot names in the slot list (the terms `slot.*` exist) | the binding in layout-file text under the slots; RMK's action names (`MT`, `LT`, `TH`, `TD`) beside each behavior |
 | Key picker | `ui/keymap/PickKey.tsx`, `pickKey.ts` | Uses (Device group, kind names) | group names that are the same in both voices | each tile's keycode (`KC_BSPC`) as a hint |
 | Tap timing panel | `ui/keymap/TimingPanel.tsx`, `ProfileSelect.tsx` | Uses | — | the profile's layout-file keys (`hold_timeout`, `gap_timeout`) |
 | RGB Lighting tab | `ui/keymap/KeyLightFields.tsx`, `LayerLighting.tsx`, `LightsButton.tsx` | Partly | light kinds (Off, Color, Layer below, Status light), Custom timing words | LED index; effect ids and HSV wire values |
@@ -35,5 +35,5 @@ Where each screen stands with the two voices of the app's words (`src/ui/terms.t
 
 ## Next
 
-- Move the "Not in the table yet" words in as each screen is worked on; start with the key editor's slot names and the macro step words, which are what GLIDE's table holds first.
-- The RMK voice's extra column needs one shared piece: a key's action, a combo or a behavior as the layout file writes it. Key details builds it for keys first (`docs/details-and-clipboard-plan.md`); the key editor and the combo card can then show the same text.
+- Move the "Not in the table yet" words in as each screen is worked on; start with the key editor's slot names and the macro step words, which are what GLIDE's table holds first. A word that is also a plain word elsewhere (Tap, Hold, Pause, Release, Lighting) gets a technical text of its own (Tap action), or every other use of the word would have to ask for the term too.
+- The RMK voice's extra column needs one shared piece: a key's action, a combo or a behavior as the layout file writes it. Key details has it for keys (`workbench/key-report-file.ts`, ADR 0041); the key editor and the combo card can show the same text.

@@ -90,7 +90,7 @@ Seams missing or misplaced: layout notes as one value (item 1); `want` stored, n
 
 - **Layering:** sound and enforced; the open edges are the 20 wire-type imports on the baseline (shrink when touched), `openBundle` in `ui/` (item 7) and screens dispatching edits (P5).
 - **Files over budget:** five, all listed; `ConditionalRulesPanel.tsx` is the only screen that matters (P5).
-- **Duplicated logic:** less than before. Left: key-clipboard planning in `ui/keymap/keyManipulation.ts` beside `operations/keys.ts`; library rows in `ui/behaviors/library.ts` beside `workbench/usage.ts`. Move each when next touched.
+- **Duplicated logic:** less than before. Left: key-clipboard planning in `ui/keymap/keyManipulation.ts` beside `operations/keys.ts` (second PR of `docs/details-and-clipboard-plan.md`); library rows in `ui/behaviors/library.ts` beside `workbench/usage.ts`. Move each when next touched.
 - **State shape:** the main debt (P2).
 - **Write path:** as `ARCHITECTURE.md` lists, plus screen `dispatch` (P5).
 - **Naming with GLIDE:** close (Guard, `askConfirm`, `showToast`, Flows, the type scale). Different without reason: operation names (item 11); `io.apply` vs GLIDE's `runOperation` + `pushHistory` is a real difference (GLIDE4RMK writes to a keyboard) and fine.

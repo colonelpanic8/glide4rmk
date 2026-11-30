@@ -99,6 +99,13 @@ export const TERMS = {
     technical: "{board} status setups in Flows",
     friendly: "Status lights for your {board}, in Flows",
   },
+  // A key's slots (key editor, hover card, Key details) and the parts of its report (ADR 0041).
+  "slot.tap": { technical: "Tap action", friendly: "When tapped" },
+  "slot.hold": { technical: "Hold action", friendly: "When held" },
+  "slot.doubleTap": { technical: "Double-tap action", friendly: "When pressed twice" },
+  "details.uses": { technical: "Uses", friendly: "Uses" },
+  "details.reachedFrom": { technical: "Activated by", friendly: "Reached from" },
+  "details.light": { technical: "RGB", friendly: "Key light" },
 } as const satisfies Record<string, Term>;
 
 export type TermId = keyof typeof TERMS;

@@ -38,6 +38,7 @@ function Places({ places, onPlace }: { places: SiteRef[]; onPlace: (place: SiteR
 
 function Details({ row, onDescription, onPlace, onThing }: { row: LibraryRow } & Pick<RowHandlers, "onDescription" | "onPlace" | "onThing">) {
   const [description, setDescription] = useState(row.description);
+  const term = useTerms();
   const commit = () => {
     if (description.trim() !== row.description) onDescription(description);
   };
@@ -62,7 +63,7 @@ function Details({ row, onDescription, onPlace, onThing }: { row: LibraryRow } &
       )}
       {row.refersTo.length > 0 && (
         <div className="flex gap-2">
-          <span className="w-16 shrink-0 text-mute">Uses</span>
+          <span className="w-16 shrink-0 text-mute">{term("details.uses")}</span>
           <span className="flex flex-wrap gap-x-2 gap-y-0.5">
             {row.refersTo.map((thing) =>
               thing.behavior ? (
