@@ -54,6 +54,7 @@ The table is built from each record's `# NNNN. Title` and `**Status:**` line by 
 | [0045](0045-the-clipboard-bar-reads-a-workbench-store.md) | The clipboard bar reads a workbench store | Accepted |
 | [0046](0046-one-magic-clipboard-for-everything.md) | One Magic Clipboard for everything, and Duplicate is Copy and Paste | Accepted |
 | [0047](0047-open-without-a-keyboard-opens-the-file.md) | Open without a keyboard opens the file in place of the open one | Accepted |
+| [0048](0048-a-combo-name-is-a-label.md) | A combo's name is a label, kept with the layout | Accepted |
 <!-- /adr-index -->
 
 The glossary is in [../glossary.md](../glossary.md).

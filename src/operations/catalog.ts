@@ -12,7 +12,7 @@ import { setTimingProfile } from "./timing-profiles";
 import { clearLayerLights, setBatteryBar, setConnectionKey, setKeyEffects, setKeyLight } from "./lighting";
 import { setMagicLayer } from "./magic-layer";
 import { applyTransform } from "./transform";
-import { setCombos } from "./combos";
+import { renameCombo, setCombos } from "./combos";
 import {
   createBehavior,
   deleteBehavior,
@@ -33,6 +33,7 @@ const NAMED = {
   swap_keys: swapKeys,
   set_key_timing: setKeyTiming,
   set_combos: setCombos,
+  rename_combo: renameCombo,
   add_layer: addLayer,
   rename_layer: renameLayer,
   move_layer: moveLayer,

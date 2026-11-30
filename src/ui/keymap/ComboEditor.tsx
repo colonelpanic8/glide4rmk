@@ -68,7 +68,7 @@ export function ComboEditor({ focus, size }: { focus: ComboFocus; size: number }
     <>
       <EditorHeading
         glyph={keyFace(output, state.morse, faceContext)}
-        title={`Combo C${focus.index}`}
+        title={`Combo ${focus.title}`}
         detail={`${focus.keys} of ${focus.maxKeys} keys pressed together`}
         onDone={focus.done}
         doneLabel="Done editing this combo"
