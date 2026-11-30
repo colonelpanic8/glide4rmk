@@ -52,7 +52,7 @@ export function useBehaviorActions() {
       if (!value) return [];
       const name = row.named ? row.name : "";
       const description = labelAt(state.labels, row.kind, row.index)?.description ?? "";
-      return [{ kind: row.kind, value, name, description } as CopiedBehavior];
+      return [{ kind: row.kind, value, name, description, slot: row.index } as CopiedBehavior];
     });
   };
 

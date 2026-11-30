@@ -48,6 +48,7 @@ The table is built from each record's `# NNNN. Title` and `**Status:**` line by 
 | [0039](0039-a-combo-on-the-layers-chosen.md) | A combo is one combo, on the layers chosen | Accepted |
 | [0040](0040-wording-on-every-screen.md) | The app's words on every screen, and a Friendly \| RMK pill | Accepted |
 | [0041](0041-key-details.md) | Key details: one report, three views | Accepted |
+| [0042](0042-pasted-behaviors-keep-their-references.md) | Pasted behaviors keep their references | Accepted |
 <!-- /adr-index -->
 
 The glossary is in [../glossary.md](../glossary.md).

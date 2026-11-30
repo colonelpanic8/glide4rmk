@@ -8,7 +8,7 @@
 // protocol's actions; the rest of the layer is free of it, and a test keeps it
 // that way. When the domain gets types of its own, this file is what changes.
 
-import type { Action, ComboDefinition, Fork, KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, ComboDefinition, Fork, KeyAction, MacroOp, Morse } from "../vendor/rynk-wasm/rynk_wasm";
 import { comboIsEmpty, comboLayers } from "../model/combos";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../model/morse";
 import { forkIsEmpty } from "../model/slots";
@@ -136,6 +136,61 @@ export function mapKeyActionLayers(
     return { LayerModTap: [change(layer, undefined), modifier, key] };
   }
   return keyAction;
+}
+
+/** A slot a binding can name: a macro it runs, a tap pattern it hands over
+ *  to, a tap-hold profile it uses. */
+export type SlotRefKind = "macro" | "morse" | "profile";
+
+/** Gives the slot a reference should name instead; the same index keeps it. */
+export type SlotChange = (kind: SlotRefKind, index: number) => number;
+
+/** The same action with the macro it runs passed through `change`. */
+export function mapActionSlots(action: Action, change: SlotChange): Action {
+  if (typeof action === "string" || !("TriggerMacro" in action)) return action;
+  return { TriggerMacro: change("macro", action.TriggerMacro) };
+}
+
+/** The same key binding with every slot it names passed through `change`:
+ *  the macros its actions run, its tap pattern, its tap-hold profile (the
+ *  default profile is no slot, so it stays). */
+export function mapKeyActionSlots(keyAction: KeyAction, change: SlotChange): KeyAction {
+  if (typeof keyAction === "string") return keyAction;
+  if ("Single" in keyAction) return { Single: mapActionSlots(keyAction.Single, change) };
+  if ("Tap" in keyAction) return { Tap: mapActionSlots(keyAction.Tap, change) };
+  if ("TapHold" in keyAction) {
+    const [tap, hold, profile] = keyAction.TapHold;
+    const mappedProfile = profile === DEFAULT_TAP_HOLD_PROFILE ? profile : change("profile", profile);
+    return { TapHold: [mapActionSlots(tap, change), mapActionSlots(hold, change), mappedProfile] };
+  }
+  if ("Morse" in keyAction) return { Morse: change("morse", keyAction.Morse) };
+  return keyAction;
+}
+
+/** A tap pattern with the macros its actions run passed through `change`. */
+export function mapMorseSlots(morse: Morse, change: SlotChange): Morse {
+  return { ...morse, actions: morse.actions.map(([pattern, action]) => [pattern, mapActionSlots(action, change)]) };
+}
+
+/** A fork with the slots its trigger and outputs name passed through `change`. */
+export function mapForkSlots(fork: Fork, change: SlotChange): Fork {
+  return {
+    ...fork,
+    trigger: mapKeyActionSlots(fork.trigger, change),
+    negative_output: mapKeyActionSlots(fork.negative_output, change),
+    positive_output: mapKeyActionSlots(fork.positive_output, change),
+  };
+}
+
+/** A macro with the macros its steps run passed through `change`. */
+export function mapMacroSlots(ops: readonly MacroOp[], change: SlotChange): MacroOp[] {
+  return ops.map((op) => {
+    if (typeof op === "string") return op;
+    if ("Tap" in op) return { Tap: mapActionSlots(op.Tap, change) };
+    if ("Press" in op) return { Press: mapActionSlots(op.Press, change) };
+    if ("Release" in op) return { Release: mapActionSlots(op.Release, change) };
+    return op;
+  });
 }
 
 function activates(layer: number): Reference {

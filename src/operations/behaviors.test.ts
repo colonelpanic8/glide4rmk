@@ -166,6 +166,18 @@ describe("copy and paste", () => {
     expect(result.image.macroOps).toEqual([macro]);
   });
 
+  it("points pasted behaviors that use one another at their new slots", () => {
+    const runs: CopiedBehavior[] = [
+      { kind: "morse", value: { ...emptyMorse(), actions: [[2, { TriggerMacro: 7 } as Morse["actions"][number][1]]] }, name: "", description: "", slot: 1 },
+      { kind: "macros", value: macro, name: "", description: "", slot: 7 },
+    ];
+    const text = behaviorsAsText(runs);
+    expect(JSON.parse(text).items.map((item: CopiedBehavior) => item.slot)).toEqual([1, 7]);
+    const result = ok(run("paste_behaviors", { text }));
+    expect(result.image.morse[2].actions).toEqual([[2, { TriggerMacro: 0 }]]);
+    expect(result.image.macroOps).toEqual([macro]);
+  });
+
   it("changes nothing when they do not all fit, or the text holds none", () => {
     const full = { ...image(), morse: [morse("A"), morse("B")] };
     expect(run("paste_behaviors", { text: behaviorsAsText(copied) }, full)).toEqual({ ok: false, message: "No free tap pattern slot for Home" });
