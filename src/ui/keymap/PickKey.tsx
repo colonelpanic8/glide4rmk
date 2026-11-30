@@ -153,6 +153,7 @@ export function PickKey({
   allow,
   current = null,
   follow,
+  fill = false,
 }: {
   onPick: (pick: Pick) => void;
   disabled?: boolean;
@@ -168,6 +169,8 @@ export function PickKey({
   current?: Pick | null;
   /** What is being edited (a key and slot, a step): when it changes, the picker opens on `current`. */
   follow?: string;
+  /** Compact, yet as tall as its place: a behavior editor's picker fills the pane it is in. */
+  fill?: boolean;
 }) {
   const { bundle, state } = useWorkbench();
   const os = useOs();
@@ -262,7 +265,7 @@ export function PickKey({
       inert={disabled}
       className={cx(
         "flex min-h-0 flex-col",
-        compact ? "max-h-80 gap-2" : "flex-1 gap-2.5",
+        compact ? cx("gap-2", fill ? "flex-1" : "max-h-80") : "flex-1 gap-2.5",
         disabled && "pointer-events-none opacity-40",
       )}
     >

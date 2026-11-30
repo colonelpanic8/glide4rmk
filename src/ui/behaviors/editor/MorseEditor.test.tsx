@@ -25,6 +25,6 @@ describe("the tap pattern editor", () => {
   it("starts a new one with a tap to fill in, in the app's voice", () => {
     const html = renderInWorkbench(<MorseEditor focus="new" onClose={() => {}} />, parts);
     expect(html).toContain("New morse");
-    expect(html).toContain("● does nothing yet");
+    expect(html).toMatch(/●<\/span><span[^>]*>nothing yet/);
   });
 });
