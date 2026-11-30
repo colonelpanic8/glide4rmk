@@ -16,7 +16,7 @@ Where each screen stands with the two voices of the app's words (`src/ui/terms.t
 | Tap timing panel | `ui/keymap/TimingPanel.tsx`, `ProfileSelect.tsx` | Uses | — | the profile's layout-file keys (`hold_timeout`, `gap_timeout`) |
 | RGB Lighting tab | `ui/keymap/KeyLightFields.tsx`, `LayerLighting.tsx`, `LightsButton.tsx` | Partly | light kinds (Off, Color, Layer below, Status light), Custom timing words | LED index; effect ids and HSV wire values |
 | Behavior Library and All your behaviors | `ui/behaviors/` | Uses | — | the slot number and kind as Rynk names it (`Morse 3`) is already the RMK voice |
-| Behavior editors (macro, tap pattern, fork, profile) | `ui/behaviors/editor/` | Uses | macro step words (Tap, Press, Release, Text, Wait) | a Visual \| layout file switch in the header, as GLIDE's Visual \| DTS |
+| Behavior editors (macro, tap pattern, fork, profile) | `ui/behaviors/editor/` (a pattern's action as a key face: `ActionCap.tsx`) | Uses | macro step words (Tap, Press, Release, Text, Wait) | a Visual \| layout file switch in the header, as GLIDE's Visual \| DTS |
 | Combos (Advanced) | `ui/advanced/CombosTab.tsx` | Partly | "Trigger keys", "Output", "Layers and combos" | the combo's `[[combo]]` fragment |
 | Transforms (Quick changes) | `ui/advanced/TransformsTab.tsx` | Partly | each transform's name and description | the operation's name (`swap_keys`) and its inputs, as Flows call it |
 | Profiles | `ui/ProfilesMode.tsx` | Uses | "Positional hold triggers", "Name" | the profile's layout-file keys |

@@ -19,6 +19,8 @@ import { isTapPattern } from "./pickKey";
 import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "./action-catalog";
 import { useKeyText } from "../useKeyText";
 import { LAYER_ACTION_KINDS, layerAction, type LayerActionKind } from "./layer-kinds";
+import { layerChoice } from "./pickCurrent";
+import { PICKED_TILE } from "./pickTiles";
 import { termFor, useWording, type TermId } from "../terms";
 
 type Tab =
@@ -55,9 +57,7 @@ function Keycap({
         "flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md border px-1.5 font-mono text-body",
         "transition-all duration-120 active:translate-y-px",
         wide && "px-2.5",
-        active
-          ? "border-accent bg-accent-dim/40 text-accent"
-          : "border-line bg-raised text-ink hover:border-line-strong hover:bg-hover",
+        active ? PICKED_TILE : "border-line bg-raised text-ink hover:border-line-strong hover:bg-hover",
       )}
     >
       {children}
@@ -68,11 +68,14 @@ function Keycap({
 function LayerPicker({
   numLayers,
   onPick,
+  current = null,
 }: {
   numLayers: number;
   onPick: (action: Action) => void;
+  /** The layer switch being edited: it opens on its way, with its layer bordered. */
+  current?: { kind: LayerActionKind; layer: number } | null;
 }) {
-  const [kind, setKind] = useState<LayerActionKind>("LayerOn");
+  const [kind, setKind] = useState<LayerActionKind>(current?.kind ?? "LayerOn");
   const hint = LAYER_ACTION_KINDS.find((k) => k.id === kind)?.hint;
   return (
     <div className="flex flex-col gap-3">
@@ -96,7 +99,7 @@ function LayerPicker({
       <div className="text-small text-faint">{hint}</div>
       <div className="flex flex-wrap gap-1.5">
         {Array.from({ length: numLayers }, (_, n) => (
-          <Keycap key={n} wide onClick={() => onPick(layerAction(kind, n))}>
+          <Keycap key={n} wide active={current?.kind === kind && current.layer === n} onClick={() => onPick(layerAction(kind, n))}>
             L{n}
           </Keycap>
         ))}
@@ -106,19 +109,29 @@ function LayerPicker({
 }
 
 /** Mini action picker for tap-hold slots — also reused by the advanced
- *  editors (morse pattern actions) that commit a bare `Action`. */
+ *  editors (morse pattern actions) that commit a bare `Action`. It opens on
+ *  `current`: its tab, with its tile, modifiers or layer marked (give it a
+ *  `key` per thing edited, so another one opens on its own). */
 export function SlotPicker({
   numLayers,
   onPick,
+  current = null,
+  fill = false,
 }: {
   numLayers: number;
   onPick: (action: Action) => void;
+  /** The action being edited. */
+  current?: Action | null;
+  /** As tall as its place (a behavior editor's pane), rather than capped. */
+  fill?: boolean;
 }) {
-  const [tab, setTab] = useState<"keys" | "mods" | "layers">("keys");
-  const [mods, setMods] = useState<ModifierCombination>(noModifiers);
+  const held = current !== null && typeof current === "object" && "Modifier" in current ? current.Modifier : null;
+  const layer = layerChoice(current, "tap");
+  const [tab, setTab] = useState<"keys" | "mods" | "layers">(held ? "mods" : layer ? "layers" : "keys");
+  const [mods, setMods] = useState<ModifierCombination>(held ?? noModifiers());
   const os = useOs();
   return (
-    <div className="flex flex-col gap-2.5 rounded-lg border border-line-soft bg-well/60 p-2.5">
+    <div className={cx("flex flex-col gap-2.5 rounded-lg border border-line-soft bg-well/60 p-2.5", fill && "min-h-0 flex-1")}>
       <div className="flex gap-1">
         {(["keys", "mods", "layers"] as const).map((t) => (
           <button
@@ -137,7 +150,10 @@ export function SlotPicker({
       {tab === "keys" && (
         <PickKey
           compact
+          fill={fill}
           scope="slot"
+          current={current}
+          follow=""
           onPick={(pick) => {
             // A slot's picker offers actions only (pickKey.ts narrowTo).
             if (pick !== "Transparent" && !isTapPattern(pick)) onPick(pick);
@@ -156,7 +172,9 @@ export function SlotPicker({
           </Button>
         </div>
       )}
-      {tab === "layers" && <LayerPicker numLayers={numLayers} onPick={onPick} />}
+      {tab === "layers" && (
+        <LayerPicker numLayers={numLayers} onPick={onPick} current={layer && layer.kind !== "HoldTap" ? { kind: layer.kind, layer: layer.layer } : null} />
+      )}
     </div>
   );
 }

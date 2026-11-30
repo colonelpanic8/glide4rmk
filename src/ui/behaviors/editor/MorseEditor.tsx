@@ -1,5 +1,8 @@
 // The tap pattern (morse) editor in the editor shell (ADR 0020): the entry's
-// timing first, then one card per pattern of taps and holds with what it does.
+// timing first, then one card per pattern of taps and holds with what it does,
+// drawn as a key face so the patterns read at a glance. A pattern's picker
+// opens on its action (its tab, scrolled to it, bordered) and fills the pane:
+// the window keeps the shell's size, and the keys get the room.
 
 import { useState } from "react";
 import type { Action, Morse } from "../../../model/action-types";
@@ -18,6 +21,7 @@ import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
 import { EditorShell, type EditorCard } from "./EditorShell";
 import { TimingFields } from "./TimingFields";
+import { ActionCap } from "./ActionCap";
 import { useApply } from "./useApply";
 
 function PatternEditor({ elements, action, onElements, onAction }: { elements: MorseElement[]; action: Action; onElements: (next: MorseElement[]) => void; onAction: (next: Action) => void }) {
@@ -26,7 +30,7 @@ function PatternEditor({ elements, action, onElements, onAction }: { elements: M
   const { bundle } = useWorkbench();
   const full = elements.length >= MAX_MORSE_ELEMENTS;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex items-center gap-2">
         <span className="min-h-9 flex-1 rounded-lg border border-line bg-well px-3 py-1.5 font-mono text-title tracking-wide text-accent">{morsePatternGlyph(elementsToPattern(elements))}</span>
         <Button disabled={elements.length <= 1} reason="A pattern needs a tap or a hold" onClick={() => onElements(elements.slice(0, -1))} aria-label="Remove the last">
@@ -44,7 +48,7 @@ function PatternEditor({ elements, action, onElements, onAction }: { elements: M
       <SectionLabel>
         {term("morse.does")}: <span className="font-mono normal-case tracking-normal text-ink">{keyText.label(action) || "nothing"}</span>
       </SectionLabel>
-      <SlotPicker numLayers={bundle.caps.num_layers} onPick={onAction} />
+      <SlotPicker numLayers={bundle.caps.num_layers} onPick={onAction} current={action} fill />
     </div>
   );
 }
@@ -72,8 +76,15 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
     { id: "timing", title: term("morse.timing"), sub: morseProfileSummary(draft.profile) },
     ...draft.actions.map(([pattern, action], index) => ({
       id: `p${index}`,
-      title: <span className="font-mono tracking-wide text-accent">{morsePatternGlyph(pattern)}</span>,
-      sub: keyText.label(action) || "nothing yet",
+      title: (
+        <span className="flex items-center gap-2.5">
+          <ActionCap action={action} size="lg" />
+          <span className="flex min-w-0 flex-col">
+            <span className="font-mono text-title tracking-wide text-accent">{morsePatternGlyph(pattern)}</span>
+            <span className="truncate text-small font-normal text-mute">{keyText.label(action) || "nothing yet"}</span>
+          </span>
+        </span>
+      ),
       onRemove: () => remove(index),
     })),
   ];
