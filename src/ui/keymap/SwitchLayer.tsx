@@ -1,5 +1,6 @@
 // Switch Layer, as in GLIDE: how the key switches (while held, hold layer and
-// tap a key, next key only, toggle, switch to, make default), then which layer.
+// tap a key, next key only, toggle, switch to), then which layer. Never "make
+// default": see layer-kinds.ts.
 
 import { useState } from "react";
 

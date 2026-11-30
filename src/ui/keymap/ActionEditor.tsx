@@ -18,6 +18,7 @@ import { PickKey } from "./PickKey";
 import { isTapPattern } from "./pickKey";
 import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "./action-catalog";
 import { useKeyText } from "../useKeyText";
+import { LAYER_ACTION_KINDS, layerAction, type LayerActionKind } from "./layer-kinds";
 import { termFor, useWording, type TermId } from "../terms";
 
 type Tab =
@@ -64,16 +65,6 @@ function Keycap({
   );
 }
 
-type LayerKind = "LayerOn" | "LayerToggle" | "DefaultLayer" | "OneShotLayer" | "LayerToggleOnly";
-
-const LAYER_KINDS: Array<{ id: LayerKind; label: string; hint: string }> = [
-  { id: "LayerOn", label: "Momentary", hint: "Active while held (MO)" },
-  { id: "LayerToggle", label: "Toggle", hint: "Tap to toggle on/off (TG)" },
-  { id: "DefaultLayer", label: "Default", hint: "Set the default layer (DF)" },
-  { id: "OneShotLayer", label: "One-shot", hint: "Active for the next key (OSL)" },
-  { id: "LayerToggleOnly", label: "To-layer", hint: "Activate this layer only (TO)" },
-];
-
 function LayerPicker({
   numLayers,
   onPick,
@@ -81,12 +72,12 @@ function LayerPicker({
   numLayers: number;
   onPick: (action: Action) => void;
 }) {
-  const [kind, setKind] = useState<LayerKind>("LayerOn");
-  const hint = LAYER_KINDS.find((k) => k.id === kind)?.hint;
+  const [kind, setKind] = useState<LayerActionKind>("LayerOn");
+  const hint = LAYER_ACTION_KINDS.find((k) => k.id === kind)?.hint;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-1.5">
-        {LAYER_KINDS.map((k) => (
+        {LAYER_ACTION_KINDS.map((k) => (
           <button
             key={k.id}
             type="button"
@@ -105,7 +96,7 @@ function LayerPicker({
       <div className="text-small text-faint">{hint}</div>
       <div className="flex flex-wrap gap-1.5">
         {Array.from({ length: numLayers }, (_, n) => (
-          <Keycap key={n} wide onClick={() => onPick({ [kind]: n } as unknown as Action)}>
+          <Keycap key={n} wide onClick={() => onPick(layerAction(kind, n))}>
             L{n}
           </Keycap>
         ))}
