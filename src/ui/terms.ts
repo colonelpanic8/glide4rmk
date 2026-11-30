@@ -106,6 +106,13 @@ export const TERMS = {
   "details.uses": { technical: "Uses", friendly: "Uses" },
   "details.reachedFrom": { technical: "Activated by", friendly: "Reached from" },
   "details.light": { technical: "RGB", friendly: "Key light" },
+  // The key clipboard: the key menu, and what the canvas says after Ctrl or Command with C or V. {count} is two or more.
+  "clip.copyOne": { technical: "Copy binding", friendly: "Copy this key" },
+  "clip.copyMany": { technical: "Copy {count} bindings", friendly: "Copy these {count} keys" },
+  "clip.pasteOne": { technical: "Paste binding", friendly: "Paste on this key" },
+  "clip.pasteMany": { technical: "Paste {count} bindings", friendly: "Paste {count} keys here" },
+  "clip.copied": { technical: "Copied {count} bindings from {layer}.", friendly: "Copied {count} keys from {layer}." },
+  "clip.pasted": { technical: "Pasted {count} bindings on {layer}.", friendly: "Pasted {count} keys on {layer}." },
 } as const satisfies Record<string, Term>;
 
 export type TermId = keyof typeof TERMS;

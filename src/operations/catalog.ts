@@ -3,6 +3,7 @@
 // `io.apply`; nothing is registered, and nothing outside the app reaches it.
 
 import { setKeys, swapKeys } from "./keys";
+import { pasteKeys } from "./paste-keys";
 import { setKeyTiming } from "./key-timing";
 import { addLayer, deleteLayer, duplicateLayer, moveLayer, renameLayer } from "./layers";
 import { setTimingProfile } from "./timing-profiles";
@@ -51,6 +52,7 @@ const NAMED = {
   delete_behavior: deleteBehavior,
   delete_unused_behaviors: deleteUnusedBehaviors,
   paste_behaviors: pasteBehaviors,
+  paste_keys: pasteKeys,
 } as const;
 
 /** GLIDE4RMK's first names, still run until ADR 0031 retires them; never listed. */

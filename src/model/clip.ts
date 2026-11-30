@@ -1,37 +1,120 @@
-// The key clipboard's text: one key's action as versioned JSON, written on
-// Copy and read on Paste. Read back only when the action is one the keyboard
-// can store (`isKeyAction`), so nothing malformed reaches the layout. Pure.
+// The key clipboard's text, written on Copy and read on Paste. Version 2 holds
+// a group of keys, each placed relative to the top-left copied key, with the
+// behaviors they use (tap patterns, macros, profiles and what those use in
+// turn). Version 1 held one key's action; it is still read, as one key. Read
+// back only when every action is one the keyboard can store (`isKeyAction`)
+// and every behavior has its kind's shape, so nothing malformed reaches the
+// layout. Pure.
 
 import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
 import { isKeyAction } from "./key-action-shape";
+import { BEHAVIOR_KINDS, type BehaviorKind } from "./behavior-labels";
+import type { RelativePlace } from "./key-grid";
 
 // The app's former name: a format others have on their clipboard, never renamed.
 const KEY_CLIP_KIND = "rynkbench/key-action";
-const KEY_CLIP_VERSION = 1;
+const KEYS_CLIP_KIND = "rynkbench/keys";
 
-interface KeyClip {
-  kind: typeof KEY_CLIP_KIND;
-  version: typeof KEY_CLIP_VERSION;
+/** A behavior the copied keys use, as it was where it was copied from. */
+export interface ClipBehavior {
+  kind: Exclude<BehaviorKind, "forks">;
+  /** The slot it was copied from: what the keys name. */
+  slot: number;
+  value: unknown;
+  name: string;
+  description: string;
+  /** A profile's hold-trigger positions (matrix places). */
+  positions?: { row: number; col: number }[];
+}
+
+export interface ClipKey {
+  place: RelativePlace;
   action: KeyAction;
 }
 
-/** The text Copy puts on the clipboard for one key's action. */
-export function serializeKeyAction(action: KeyAction): string {
-  const clip: KeyClip = { kind: KEY_CLIP_KIND, version: KEY_CLIP_VERSION, action };
-  return JSON.stringify(clip);
+/** What the key clipboard holds. */
+export interface KeyClip {
+  /** The board it was copied on (its profile's id); null for one GLIDE4RMK does not know. */
+  board: string | null;
+  keys: ClipKey[];
+  behaviors: ClipBehavior[];
 }
 
-/** The action a clipboard text holds, or null when it holds none (another
- *  app's text, another version, an action the keyboard cannot store). */
-export function parseKeyActionClipboard(text: string): KeyAction | null {
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const isIndex = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
+
+/** Whether a value has the shape its kind stores (enough to be written, not a full check). */
+export function behaviorFits(kind: BehaviorKind, value: unknown): boolean {
+  switch (kind) {
+    case "macros":
+      return Array.isArray(value) && value.length > 0;
+    case "morse":
+      return isObject(value) && Array.isArray(value.actions) && value.actions.length > 0 && isObject(value.profile);
+    case "forks":
+      return isObject(value) && "trigger" in value && "positive_output" in value && "negative_output" in value;
+    case "profiles":
+      return isObject(value);
+  }
+}
+
+/** The text Copy puts on the clipboard. */
+export function serializeKeyClip(clip: KeyClip): string {
+  return JSON.stringify({ kind: KEYS_CLIP_KIND, version: 2, ...clip });
+}
+
+/** The version 1 text: one key's action, as clips copied before groups have it. */
+export function serializeKeyAction(action: KeyAction): string {
+  return JSON.stringify({ kind: KEY_CLIP_KIND, version: 1, action });
+}
+
+function placeOf(raw: unknown): RelativePlace | null {
+  if (!isObject(raw)) return null;
+  if ("thumb" in raw) return isIndex(raw.thumb) && (raw.side === "same" || raw.side === "other") ? { thumb: raw.thumb, side: raw.side } : null;
+  return Number.isInteger(raw.row) && Number.isInteger(raw.col) ? { row: raw.row as number, col: raw.col as number } : null;
+}
+
+function behaviorOf(raw: unknown): ClipBehavior | null {
+  if (!isObject(raw) || !isIndex(raw.slot)) return null;
+  const kind = raw.kind as ClipBehavior["kind"];
+  if (!BEHAVIOR_KINDS.includes(kind) || (kind as BehaviorKind) === "forks" || !behaviorFits(kind, raw.value)) return null;
+  const positions = Array.isArray(raw.positions) ? raw.positions.filter((p) => isObject(p) && isIndex(p.row) && isIndex(p.col)) : undefined;
+  if (positions && positions.length !== (raw.positions as unknown[]).length) return null;
+  return {
+    kind,
+    slot: raw.slot,
+    value: raw.value,
+    name: typeof raw.name === "string" ? raw.name : "",
+    description: typeof raw.description === "string" ? raw.description : "",
+    ...(positions ? { positions: positions.map((p) => ({ row: p.row as number, col: p.col as number })) } : {}),
+  };
+}
+
+/** What a clipboard text holds, or null when it holds no keys (another app's
+ *  text, another version, an action the keyboard cannot store). */
+export function parseKeyClip(text: string): KeyClip | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
     return null;
   }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
-  const clip = parsed as Record<string, unknown>;
-  if (clip.kind !== KEY_CLIP_KIND || clip.version !== KEY_CLIP_VERSION) return null;
-  return isKeyAction(clip.action) ? (clip.action as KeyAction) : null;
+  if (!isObject(parsed)) return null;
+  if (parsed.kind === KEY_CLIP_KIND && parsed.version === 1) {
+    return isKeyAction(parsed.action) ? { board: null, keys: [{ place: { row: 0, col: 0 }, action: parsed.action as KeyAction }], behaviors: [] } : null;
+  }
+  if (parsed.kind !== KEYS_CLIP_KIND || parsed.version !== 2 || !Array.isArray(parsed.keys) || !Array.isArray(parsed.behaviors)) return null;
+  const keys: ClipKey[] = [];
+  for (const raw of parsed.keys) {
+    const place = isObject(raw) ? placeOf(raw.place) : null;
+    if (!place || !isKeyAction(raw.action)) return null;
+    keys.push({ place, action: raw.action as KeyAction });
+  }
+  const behaviors: ClipBehavior[] = [];
+  for (const raw of parsed.behaviors) {
+    const behavior = behaviorOf(raw);
+    if (!behavior) return null;
+    behaviors.push(behavior);
+  }
+  if (keys.length === 0) return null;
+  return { board: typeof parsed.board === "string" ? parsed.board : null, keys, behaviors };
 }
