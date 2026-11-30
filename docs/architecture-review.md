@@ -20,7 +20,7 @@ The first review's plan (its full text is in this file's history, at `f4f5f7d`; 
 From the first review's other findings:
 
 - **`ui/state.tsx` does three jobs:** done.
-- **Domain logic in `ui/`:** mostly done. Pure files in `ui/` are now 4,376 lines, mostly presentation; four are not: `ui/bundle.ts` (357, opening a keyboard: `openBundle`), `ui/keymap/keyManipulation.ts` (237, the clipboard plan), `ui/behaviors/library.ts` (195, usage rows), `ui/live/compositor.ts` (136). `openBundle` matters most: 11 core test files and `test/tailorkey.ts` import it from `ui/` (item 7).
+- **Domain logic in `ui/`:** mostly done. Pure files in `ui/` are now 4,376 lines, mostly presentation; three are not: `ui/bundle.ts` (357, opening a keyboard: `openBundle`), `ui/behaviors/library.ts` (195, usage rows), `ui/live/compositor.ts` (136). `openBundle` matters most: 11 core test files and `test/tailorkey.ts` import it from `ui/` (item 7).
 - **Module-level state:** contained but not solved. `ui/workbench-end.ts` ends 5 stores by hand; `ui/` has 11 stores written the same way by hand (item 9).
 - **Bulk changes bypass the write path:** transforms done (operations); the rule panels, presets and direct Live writes remain (P5).
 - **Screens without render tests:** every screen renders on every simulated board. None is clicked (P3).
@@ -90,7 +90,7 @@ Seams missing or misplaced: layout notes as one value (item 1); `want` stored, n
 
 - **Layering:** sound and enforced; the open edges are the 20 wire-type imports on the baseline (shrink when touched), `openBundle` in `ui/` (item 7) and screens dispatching edits (P5).
 - **Files over budget:** five, all listed; `ConditionalRulesPanel.tsx` is the only screen that matters (P5).
-- **Duplicated logic:** less than before. Left: key-clipboard planning in `ui/keymap/keyManipulation.ts` beside `operations/keys.ts` (second PR of `docs/details-and-clipboard-plan.md`); library rows in `ui/behaviors/library.ts` beside `workbench/usage.ts`. Move each when next touched.
+- **Duplicated logic:** less than before. The key clipboard's plan is `operations/clipboard.ts` and its text `model/clip.ts` (#61); its key-action check is `model/key-action-shape.ts`, the one `set_keys` uses. Left: library rows in `ui/behaviors/library.ts` beside `workbench/usage.ts`. Move when next touched.
 - **State shape:** the main debt (P2).
 - **Write path:** as `ARCHITECTURE.md` lists, plus screen `dispatch` (P5).
 - **Naming with GLIDE:** close (Guard, `askConfirm`, `showToast`, Flows, the type scale). Different without reason: operation names (item 11); `io.apply` vs GLIDE's `runOperation` + `pushHistory` is a real difference (GLIDE4RMK writes to a keyboard) and fine.

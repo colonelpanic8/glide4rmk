@@ -5,6 +5,8 @@ export { catalog, FORMER_NAMES, OPERATIONS, runOperation } from "./catalog";
 export { checkInput } from "./inputs";
 export { guardInputOf } from "./guard-input";
 export type { KeyPlace, KeySet } from "./keys";
+export type { ClipboardBoard, ClipboardPlan, ClipboardTarget } from "./clipboard";
+export { pasteStillTargets, planClipboardAction } from "./clipboard";
 export type { TransformChoice } from "./transform";
 export { planTransform } from "./transform";
 export type { AnyBehavior, BehaviorPlace, BehaviorValue } from "./behaviors";
