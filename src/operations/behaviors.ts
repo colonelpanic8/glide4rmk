@@ -2,11 +2,21 @@
 // delete the unused, paste. Each changes the image and, where names go with
 // the slot, the labels, as one change. Pure.
 
-import { attributedEdges, behaviorUse, buildGraph, slotRef, type BehaviorUse } from "../domain";
+import {
+  attributedEdges,
+  behaviorUse,
+  buildGraph,
+  mapForkSlots,
+  mapMacroSlots,
+  mapMorseSlots,
+  slotRef,
+  type BehaviorUse,
+  type SlotChange,
+} from "../domain";
 import { BEHAVIOR_KINDS, freeName, labelAt, namesOf, withLabel, type BehaviorKind, type BehaviorLabels } from "../model/behavior-labels";
 import type { KeyboardImage } from "../sync/image";
 import { guardInputOf } from "./guard-input";
-import { behaviorsFromText } from "./behavior-text";
+import { behaviorsFromText, type CopiedBehavior } from "./behavior-text";
 import {
   freeSlot,
   KIND_WORD,
@@ -201,19 +211,59 @@ export const deleteUnusedBehaviors: Operation<{ items?: readonly BehaviorPlace[]
   },
 };
 
+/** The slot each copied behavior lands in, in order, or why they do not all fit. */
+function pastedSlots(image: KeyboardImage, items: readonly CopiedBehavior[], facts: OperationFacts): number[] | string {
+  const taken = new Map<BehaviorKind, Set<number>>(BEHAVIOR_KINDS.map((kind) => [kind, new Set<number>()]));
+  const slots: number[] = [];
+  for (const item of items) {
+    const slot = freeSlot(image, item.kind, facts, taken.get(item.kind));
+    if (slot === null) return `No free ${KIND_WORD[item.kind]} slot for ${item.name || `a ${KIND_WORD[item.kind]}`}`;
+    taken.get(item.kind)?.add(slot);
+    slots.push(slot);
+  }
+  return slots;
+}
+
+/** Points a reference to a copied behavior at the slot its copy lands in; any other reference stays. */
+function movedTo(items: readonly CopiedBehavior[], slots: readonly number[]): SlotChange {
+  const moved = new Map<string, number>();
+  items.forEach((item, i) => {
+    if (item.kind === "forks" || item.slot === undefined) return;
+    const key = `${REF_KIND[item.kind]}:${item.slot}`;
+    if (!moved.has(key)) moved.set(key, slots[i]);
+  });
+  return (kind, index) => moved.get(`${kind}:${index}`) ?? index;
+}
+
+/** A copied behavior's value with the slots it names passed through `change`. */
+function remapped(item: CopiedBehavior, change: SlotChange): AnyBehavior {
+  switch (item.kind) {
+    case "macros":
+      return { kind: item.kind, value: mapMacroSlots(item.value, change) };
+    case "morse":
+      return { kind: item.kind, value: mapMorseSlots(item.value, change) };
+    case "forks":
+      return { kind: item.kind, value: mapForkSlots(item.value, change) };
+    case "profiles":
+      return item;
+  }
+}
+
 export const pasteBehaviors: Operation<{ text: string }> = {
   name: "paste_behaviors",
-  description: "Adds copied behaviors, each in a free slot of its kind under a free name; nothing when they do not all fit.",
+  description:
+    "Adds copied behaviors, each in a free slot of its kind under a free name, those that use one another pointed at the new slots; nothing when they do not all fit.",
   inputs: [{ name: "text", kind: "string", description: "Behaviors as Copy writes them." }],
   run(image, { text }, facts) {
     const items = behaviorsFromText(text);
     if (typeof items === "string") return failed(items);
+    const slots = pastedSlots(image, items, facts);
+    if (typeof slots === "string") return failed(slots);
+    const change = movedTo(items, slots);
     let next = image;
     let labels = facts.labels;
-    for (const item of items) {
-      const slot = freeSlot(next, item.kind, facts);
-      if (slot === null) return failed(`No free ${KIND_WORD[item.kind]} slot for ${item.name || `a ${KIND_WORD[item.kind]}`}`);
-      const after = placed(next, labels, facts, item, slot, item.name, item.description);
+    for (const [i, item] of items.entries()) {
+      const after = placed(next, labels, facts, remapped(item, change), slots[i], item.name, item.description);
       if (typeof after === "string") return failed(after);
       ({ image: next, labels } = after);
     }
