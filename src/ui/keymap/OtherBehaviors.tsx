@@ -17,6 +17,7 @@ import { useLibraryInput } from "../behaviors/useLibrary";
 import { cx, Segmented } from "../kit";
 import { SearchIcon } from "../icons";
 import type { Pick } from "./pickKey";
+import { PICKED_TILE } from "./pickTiles";
 
 /** One behavior as a tile: its name, a line under it, and what it puts on the key. */
 interface BehaviorTile {
@@ -131,8 +132,8 @@ export function OtherBehaviors({
                       title={tile.detail}
                       aria-pressed={isOn(current, tile.pick)}
                       className={cx(
-                        "flex h-14 w-52 cursor-pointer flex-col items-start justify-center gap-0.5 overflow-hidden rounded-lg border px-3 text-left transition-all duration-150 hover:-translate-y-px hover:border-line-strong hover:bg-hover",
-                        isOn(current, tile.pick) ? "border-accent bg-accent-dim/40" : "border-line bg-raised",
+                        "flex h-14 w-52 cursor-pointer flex-col items-start justify-center gap-0.5 overflow-hidden rounded-lg border px-3 text-left transition-all duration-150 hover:-translate-y-px",
+                        isOn(current, tile.pick) ? PICKED_TILE : "border-line bg-raised hover:border-line-strong hover:bg-hover",
                       )}
                     >
                       <span className="max-w-full truncate font-mono text-body font-semibold text-ink">{tile.name}</span>

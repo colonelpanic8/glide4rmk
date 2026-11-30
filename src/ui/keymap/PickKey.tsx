@@ -2,9 +2,11 @@
 // them) that go with the next key, a search that also finds layers and your
 // behaviors (Enter picks the first result), quick links to the groups, and
 // every key RMK has in its group (pickKey.ts). The same picker, compact, fills
-// a behavior's slot, a macro step or a pointing key (`scope`).
+// a behavior's slot, a macro step or a pointing key (`scope`). The value being
+// edited (`current`) is bordered, and each time `follow` changes (another key,
+// slot or step) the picker opens on it: All keys when it is there, scrolled to it.
 
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import type { Action, HidKeyCode, ModifierCombination } from "../../model/action-types";
 import { decodeMacros, macroPreview } from "../../model/macros";
@@ -41,6 +43,7 @@ import {
   type TileGroup,
 } from "./pickKey";
 import { GroupTiles } from "./TileButtons";
+import { tileFor } from "./pickCurrent";
 import { ListedBehaviors, ListedLayers } from "./PickListed";
 
 function armedModifiers(side: "left" | "right", armed: ReadonlySet<Modifier>): ModifierCombination {
@@ -148,6 +151,8 @@ export function PickKey({
   compact = false,
   offer = {},
   allow,
+  current = null,
+  follow,
 }: {
   onPick: (pick: Pick) => void;
   disabled?: boolean;
@@ -159,6 +164,10 @@ export function PickKey({
   offer?: PickOffer;
   /** Whether the caller takes this pick (a macro step never runs its own macro). */
   allow?: (pick: Pick) => boolean;
+  /** The value being edited: its tile is bordered. */
+  current?: Pick | null;
+  /** What is being edited (a key and slot, a step): when it changes, the picker opens on `current`. */
+  follow?: string;
 }) {
   const { bundle, state } = useWorkbench();
   const os = useOs();
@@ -226,6 +235,27 @@ export function PickKey({
     setLit(id);
     window.setTimeout(() => setLit(null), 900);
   };
+
+  // The value being edited, and opening on it when what is edited changes.
+  const picked = tileFor([...groups.main, ...groups.more], current);
+  const pickedInMore = picked !== null && groups.more.includes(picked.group);
+  // A fresh object each time, so the scroll runs even when nothing else re-renders.
+  const [scrollTo, setScrollTo] = useState<{ id: string } | null>(null);
+  useEffect(() => {
+    if (follow === undefined || !picked) return;
+    setQuery("");
+    if (pickedInMore) setShowMore(true);
+    setScrollTo({ id: picked.tile.id });
+    // Only what is edited moves the picker, never the value changing under a pick.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [follow]);
+  useLayoutEffect(() => {
+    const list = scroller.current;
+    if (!list || !scrollTo) return;
+    const tile = list.querySelector<HTMLElement>(`[data-tile="${CSS.escape(scrollTo.id)}"]`);
+    if (!tile) return;
+    list.scrollTo({ top: Math.max(0, tile.offsetTop - (list.clientHeight - tile.offsetHeight) / 2) });
+  }, [scrollTo, showMore]);
 
   return (
     <div
@@ -308,7 +338,7 @@ export function PickKey({
               >
                 {group.name}
               </h3>
-              <GroupTiles group={group} compact={compact} onPick={pick} />
+              <GroupTiles group={group} compact={compact} picked={picked?.tile.id} onPick={pick} />
             </section>
           ))}
           {!searching && moreCount > 0 && (

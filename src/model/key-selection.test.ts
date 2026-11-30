@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Selection } from "./workbench-state";
-import { ledsOf, secondaryPress, selectedKeys, selectGesture, selectionExtended, selectionShowing, selectionWith } from "./key-selection";
+import { keyInDirection, ledsOf, secondaryPress, selectedKeys, selectGesture, selectionExtended, selectionShowing, selectionStepped, selectionWith } from "./key-selection";
 
 const at = (row: number, col: number) => ({ row, col });
 const one: Selection = { type: "key", row: 0, col: 0 };
@@ -69,5 +69,30 @@ describe("the keys selected on the keymap", () => {
     expect(secondaryPress({ ...click, ctrlKey: true }, false)).toBe(false);
     expect(secondaryPress({ ...click, metaKey: true }, true)).toBe(false);
     expect(secondaryPress({ ...click, button: 2 }, false)).toBe(true);
+  });
+});
+
+describe("walking the selection with the arrow keys", () => {
+  // Two rows of three, the second shifted half a key to the right, and a thumb key turned and set apart.
+  const at = (row: number, col: number, x: number, y: number) => ({ row, col, shape: { rect: { x, y } } });
+  const board = [at(0, 0, 0, 0), at(0, 1, 1, 0), at(0, 2, 2, 0), at(1, 0, 0.5, 1), at(1, 1, 1.5, 1), at(1, 2, 2.5, 1), at(2, 0, 4, 3)];
+
+  it("goes to the nearest key that way, straight on before off to the side", () => {
+    expect(keyInDirection(board, { row: 0, col: 1 }, "right")).toMatchObject({ row: 0, col: 2 });
+    expect(keyInDirection(board, { row: 0, col: 1 }, "down")).toMatchObject({ row: 1, col: 0 });
+    expect(keyInDirection(board, { row: 1, col: 2 }, "up")).toMatchObject({ row: 0, col: 2 });
+  });
+
+  it("stops at the board's edge", () => {
+    expect(keyInDirection(board, { row: 0, col: 0 }, "left")).toBeNull();
+    expect(keyInDirection(board, { row: 0, col: 0 }, "up")).toBeNull();
+  });
+
+  it("selects the key alone, or adds it with Shift, and starts on the first key", () => {
+    const one: Selection = { type: "key", row: 0, col: 0 };
+    expect(selectionStepped(one, board, "right", false)).toEqual({ type: "key", row: 0, col: 1 });
+    expect(selectionStepped(one, board, "right", true)).toEqual({ type: "key", row: 0, col: 1, more: [{ row: 0, col: 0 }] });
+    expect(selectionStepped(one, board, "left", false)).toBe(one);
+    expect(selectionStepped(null, board, "down", false)).toEqual({ type: "key", row: 0, col: 0 });
   });
 });

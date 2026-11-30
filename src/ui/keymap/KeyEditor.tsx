@@ -7,6 +7,9 @@
 // macros and tap patterns, one-shot modifiers), and Key Lighting, with the
 // lighting keys that show their own state at its foot. With several keys
 // selected it edits the last one; only Key Lighting reaches all.
+// As in GLIDE, it follows the selection: another key (clicked, moved to by
+// keyboard, or on another layer) or another slot opens the tab its value
+// belongs to, with that value's tile bordered and scrolled to (pickCurrent.ts).
 
 import { useEffect, useMemo, useState } from "react";
 import type { Action, KeyAction } from "../../model/action-types";
@@ -37,6 +40,7 @@ import { useEditorTabs, type EditorTab } from "./editorTabs";
 import { LayerLighting } from "./LayerLighting";
 
 import { PickKey } from "./PickKey";
+import { layerChoice, slotValue, tabFor } from "./pickCurrent";
 import { isTapPattern, type Pick } from "./pickKey";
 import { SlotList } from "./SlotList";
 import { KeyBehavior } from "./KeyBehavior";
@@ -56,24 +60,33 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   const [timingOpen, setTimingOpen] = useState(false);
   const selection = state.selection?.type === "key" ? state.selection : null;
   const selectionId = selection ? `${state.uiLayer}:${selection.row}:${selection.col}` : null;
+  const cols = bundle.caps.num_cols;
+  const action: KeyAction | null = selection ? (state.layers[state.uiLayer]?.[selection.row * cols + selection.col] ?? "No") : null;
+  const slots = action === null ? null : slotsOf(action, state.morse);
+  const value = slots === null ? null : slotValue(slots, slot);
+  // Another key starts on its tap, with its timing closed.
   useEffect(() => {
     setSlot("tap");
     setTimingOpen(false);
   }, [selectionId]);
+  // Another key or slot opens the tab its value is picked in.
+  const follow = selectionId === null ? undefined : `${selectionId}:${slot}`;
+  useEffect(() => {
+    if (follow !== undefined) setTab((open) => (open === "lighting" ? open : tabFor(value, slot)));
+    // Only what is edited moves the tab, never the value changing under a pick.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [follow]);
   const uses = useMemo(() => morseUses(state.layers), [state.layers]);
 
   const tabs = useEditorTabs(true);
-  if (!selection) return <IdleKeyEditor size={size} tabs={tabs} tab={tab} onTab={setTab} />;
+  if (!selection || action === null || slots === null) return <IdleKeyEditor size={size} tabs={tabs} tab={tab} onTab={setTab} />;
 
   const { row, col } = selection;
-  const cols = bundle.caps.num_cols;
   const layer = state.uiLayer;
-  const action: KeyAction = state.layers[layer]?.[row * cols + col] ?? "No";
   const pending = state.pending[keyPendingId(layer, row, col)];
   const staged = isDrafted(state, { kind: "key", layer, offset: row * cols + col });
   const key = bundle.model.keys.find((candidate) => candidate.row === row && candidate.col === col);
   const addressable = key ?? { row, col };
-  const slots = slotsOf(action, state.morse);
   const commit = (next: KeyAction) => io.setKey(layer, row, col, next);
   /** Writes the morse entry (when the plan has one) before the key, and stops at the first failure. */
   const apply = async (next: SlotValues | "Transparent") => {
@@ -208,8 +221,8 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
 
   return (
     <EditorPanel size={size} side={side} tabs={tabs} tab={tab} onTab={setTab}>
-      {tab === "pick" && <PickKey onPick={fill} disabled={false} />}
-      {tab === "layer" && <SwitchLayer onPick={pickLayer} disabled={false} />}
+      {tab === "pick" && <PickKey onPick={fill} disabled={false} current={value} follow={follow} />}
+      {tab === "layer" && <SwitchLayer key={follow} onPick={pickLayer} disabled={false} current={layerChoice(value, slot)} />}
       {tab === "behaviors" && <OtherBehaviors onPick={fill} current={action} />}
       {tab === "lighting" && (
         <LayerLighting ledId={key?.ledId} />

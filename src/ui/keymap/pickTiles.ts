@@ -31,6 +31,10 @@ export interface TileGroup {
   tiles: Tile[];
 }
 
+/** A tile that is the value being edited, as GLIDE's `btn-active-hollow`: the
+ *  selection colour's border over a tint of it, with a soft glow. */
+export const PICKED_TILE = "border-select bg-select/15 text-ink shadow-[0_0_12px_var(--color-accent-dim)] hover:bg-select/25";
+
 export const LETTER_CODES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("") as HidKeyCode[];
 export const DIGIT_CODES: HidKeyCode[] = ["Kc1", "Kc2", "Kc3", "Kc4", "Kc5", "Kc6", "Kc7", "Kc8", "Kc9", "Kc0"];
 export const PUNCTUATION_CODES: HidKeyCode[] = [

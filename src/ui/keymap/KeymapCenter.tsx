@@ -2,7 +2,7 @@
 // selection, drag-to-move, copy and paste, the key quick menu, the hover card
 // and a key's details (KeyDetails.tsx). Keys are edited below it
 // (KeyEditor.tsx); trackpads and encoders in SideInspector.tsx. Several keys can be selected (useKeySelection.ts): the
-// last one is the key the editor, the quick menu, copy and paste work on. Over the canvas, the clipboard bar
+// last one is the key the editor, the quick menu, copy and paste work on; arrow keys walk it (useArrowKeys.ts). Over the canvas, the clipboard bar
 // (ui/clipboard/ClipboardBar.tsx) above the pill; pointing at its Paste outlines the keys a paste would overwrite.
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -33,6 +33,7 @@ import { pasteBlocked, pasteLabel } from "../clipboard/clipBar";
 import { useMagicClipboard } from "../clipboard/useMagicClipboard";
 import { CarriedKey } from "./CarriedKey";
 import { useKeyMoves } from "./useKeyMoves";
+import { useArrowKeys } from "./useArrowKeys";
 import { useKeySelection } from "./useKeySelection";
 import { selectedKeys, selectionShowing } from "../../model/key-selection";
 import { useLightView } from "./lightView";
@@ -98,6 +99,7 @@ export function KeymapCenter() {
   // lighting can be judged together; the Key Lighting tab paints it.
   const light = useLightView();
   const chosen = useKeySelection(light.selecting ? "many" : null);
+  useArrowKeys();
 
   const keyboardActivateKey = (key: KeyView, event: React.KeyboardEvent) => {
     if (event.key === "Escape") return moves.keyboardStep(key, event);

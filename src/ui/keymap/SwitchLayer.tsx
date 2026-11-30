@@ -9,6 +9,7 @@ import { layerName } from "../layer-names";
 
 import { cx } from "../kit";
 import { LAYER_KINDS, type LayerKind } from "./layer-kinds";
+import { PICKED_TILE } from "./pickTiles";
 
 export type { LayerKind } from "./layer-kinds";
 
@@ -16,9 +17,18 @@ export type { LayerKind } from "./layer-kinds";
 /* Switch Layer                                                        */
 /* ------------------------------------------------------------------ */
 
-export function SwitchLayer({ onPick, disabled }: { onPick: (kind: LayerKind, layer: number) => void; disabled: boolean }) {
+export function SwitchLayer({
+  onPick,
+  disabled,
+  current = null,
+}: {
+  onPick: (kind: LayerKind, layer: number) => void;
+  disabled: boolean;
+  /** How the slot being edited switches a layer now: it opens on that way, with the layer bordered. */
+  current?: { kind: LayerKind; layer: number } | null;
+}) {
   const { state } = useWorkbench();
-  const [kind, setKind] = useState<LayerKind>("LayerOn");
+  const [kind, setKind] = useState<LayerKind>(current?.kind ?? "LayerOn");
   const layers = (state.layerMetadata ?? [])
     .map((metadata, index) => ({ index, occupied: metadata.occupied }))
     .filter((layer) => layer.occupied);
@@ -45,8 +55,14 @@ export function SwitchLayer({ onPick, disabled }: { onPick: (kind: LayerKind, la
           <button
             key={layer.index}
             type="button"
+            aria-pressed={current?.kind === kind && current.layer === layer.index}
             onClick={() => onPick(kind, layer.index)}
-            className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-raised px-3 text-body font-semibold text-ink transition-all hover:-translate-y-px hover:border-line-strong hover:bg-hover"
+            className={cx(
+              "flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 text-body font-semibold text-ink transition-all hover:-translate-y-px",
+              current?.kind === kind && current.layer === layer.index
+                ? PICKED_TILE
+                : "border-line bg-raised hover:border-line-strong hover:bg-hover",
+            )}
           >
             <span className="font-mono text-caption text-faint">{layer.index}</span>
             {layerName(state.layerMetadata, layer.index)}

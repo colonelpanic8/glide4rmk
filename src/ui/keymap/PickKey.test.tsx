@@ -3,7 +3,8 @@ import type { MacroOp } from "../../model/action-types";
 import { renderInWorkbench } from "../../test/workbench";
 import { PickKey, PickKeycode } from "./PickKey";
 
-const chips = (html: string) => (html.match(/aria-pressed=/g) ?? []).length;
+/** The modifier chips (each says to click it, then a key). */
+const chips = (html: string) => (html.match(/: click it, then a key"/g) ?? []).length;
 
 describe("Pick Key", () => {
   it("offers modifier chips and counts the keys under All keys", () => {

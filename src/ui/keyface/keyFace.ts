@@ -10,6 +10,8 @@ import type { Os } from "../preferences";
 import { KEY_ICON_DATA, type KeyIconName } from "./keyIconData";
 import { chordLook, chordText } from "./modifiers";
 import type { SpecialKey } from "../theme/themes";
+import { modifierOfKey } from "../../model/modifier-keys";
+import { noModifiers } from "../../model/slots";
 
 /** One piece of a face: a picture or a little text, laid out in a row. */
 export type FacePart = { icon: KeyIconName } | { text: string };
@@ -125,20 +127,14 @@ function chordFace(action: Action, ctx: FaceContext): { chord: FacePart[]; key: 
   return { chord: looks.map((m) => (m.icon ? icon(m.icon) : text(m.word))), key: hidLabel(key, ctx.os) };
 }
 
-const MODIFIER_KEYS: Record<string, keyof ModifierCombination> = {
-  LCtrl: "left_ctrl", LShift: "left_shift", LAlt: "left_alt", LGui: "left_gui",
-  RCtrl: "right_ctrl", RShift: "right_shift", RAlt: "right_alt", RGui: "right_gui",
-};
 
 /** The modifiers an action holds: a Modifier action, or a modifier key (LShift …). */
 function modifiersOf(action: Action | undefined): ModifierCombination | undefined {
   if (typeof action !== "object") return undefined;
   if ("Modifier" in action) return action.Modifier;
   if (!("Key" in action) || typeof action.Key !== "object" || !("Hid" in action.Key)) return undefined;
-  const held = MODIFIER_KEYS[action.Key.Hid];
-  if (!held) return undefined;
-  const none = Object.fromEntries(Object.values(MODIFIER_KEYS).map((name) => [name, false]));
-  return { ...none, [held]: true } as ModifierCombination;
+  const held = modifierOfKey(action.Key.Hid);
+  return held ? { ...noModifiers(), [held]: true } : undefined;
 }
 
 /** keyActionGlyph, with the pictures and per-OS modifiers the canvas draws. */

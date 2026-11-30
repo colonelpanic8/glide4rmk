@@ -86,3 +86,54 @@ export function selectGesture(choosing: "one" | "many" | null, held: Held, apple
   if (choosing === "many" || togglesSelection(held, apple)) return "toggle";
   return held.shiftKey ? "extend" : null;
 }
+
+export type Direction = "left" | "right" | "up" | "down";
+
+const STEP: Record<Direction, [number, number]> = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+
+/** The key an arrow walks to from `from`, as in GLIDE: the nearest whose centre
+ *  lies that way, preferring one straight on over one off to the side (centres
+ *  in key units, as the board's layout gives them); null at the board's edge. */
+export function keyInDirection<K extends KeyPlace & { shape: { rect: { x: number; y: number } } }>(
+  keys: readonly K[],
+  from: KeyPlace,
+  direction: Direction,
+): K | null {
+  const start = keys.find((key) => same(key, from));
+  if (!start) return null;
+  const [dx, dy] = STEP[direction];
+  let best: K | null = null;
+  let bestScore = Infinity;
+  for (const key of keys) {
+    if (key === start) continue;
+    const vx = key.shape.rect.x - start.shape.rect.x;
+    const vy = key.shape.rect.y - start.shape.rect.y;
+    const along = vx * dx + vy * dy;
+    const across = Math.abs(vx * dy - vy * dx);
+    // Behind, level with it, or too far off to the side.
+    if (along < 0.15 || across > along * 1.5) continue;
+    const score = along + 2.5 * across;
+    if (score < bestScore) {
+      bestScore = score;
+      best = key;
+    }
+  }
+  return best;
+}
+
+/** The selection after an arrow: the key that way alone, or with Shift added to the selection. */
+export function selectionStepped<K extends KeyPlace & { shape: { rect: { x: number; y: number } } }>(
+  selection: Selection | null,
+  keys: readonly K[],
+  direction: Direction,
+  extend: boolean,
+): Selection | null {
+  if (selection?.type !== "key") {
+    const first = keys[0];
+    return first ? selectionOf([first]) : selection;
+  }
+  const to = keyInDirection(keys, selection, direction);
+  if (!to) return selection;
+  const place = { row: to.row, col: to.col };
+  return extend ? selectionWith(selection, [place], "add") ?? selection : selectionOf([place]);
+}
