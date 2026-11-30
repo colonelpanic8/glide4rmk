@@ -13,3 +13,23 @@ export function forkProblem(fork: Fork): string | null {
   if (!anyStateBits(fork.match_any)) return "Pick what makes it change";
   return null;
 }
+
+export type ModifierGroup = "ctrl" | "alt" | "shift" | "gui";
+
+/** The modifier groups a fork's "with … held" names, as GLIDE's mod-morph
+ *  does: a group is either side ("Shift"), or one side when only one is set. */
+export function heldGroups(bits: StateBits): Array<{ group: ModifierGroup; side: "both" | "left" | "right" }> {
+  const groups: ModifierGroup[] = ["ctrl", "alt", "shift", "gui"];
+  return groups.flatMap((group) => {
+    const left = bits.modifiers[`left_${group}`];
+    const right = bits.modifiers[`right_${group}`];
+    if (!left && !right) return [];
+    return [{ group, side: left && right ? ("both" as const) : left ? ("left" as const) : ("right" as const) }];
+  });
+}
+
+/** The bits with a group held on either side, or not at all. */
+export function withHeldGroup(bits: StateBits, group: ModifierGroup, on: boolean): StateBits {
+  return { ...bits, modifiers: { ...bits.modifiers, [`left_${group}`]: on, [`right_${group}`]: on } };
+}
+

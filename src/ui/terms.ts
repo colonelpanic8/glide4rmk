@@ -87,6 +87,14 @@ export const TERMS = {
   "fork.match": { technical: "Match any", friendly: "While any of these" },
   "fork.suppress": { technical: "Match none", friendly: "Unless any of these" },
   "fork.keep": { technical: "Kept modifiers", friendly: "Keep held" },
+  // The fork's sentence: "When you press [key] with [Shift] held, it sends [this], otherwise [that]."
+  "fork.whenPress": { technical: "When the trigger", friendly: "When you press" },
+  "fork.withHeld": { technical: "is pressed with", friendly: "with" },
+  "fork.held": { technical: "matched", friendly: "held" },
+  "fork.sends": { technical: "it sends", friendly: "it sends" },
+  "fork.otherwise": { technical: "otherwise", friendly: "otherwise" },
+  "fork.more": { technical: "Other conditions", friendly: "More conditions" },
+  "fork.pickHeld": { technical: "Pick a modifier to match", friendly: "Pick the modifier to hold" },
   // History, in the top bar.
   "history.covers": { technical: "Undo covers every change, in Draft and Live.", friendly: "Undo takes back any change, one at a time." },
   // Review & send: what is on the keyboard already.

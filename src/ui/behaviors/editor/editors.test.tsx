@@ -22,10 +22,10 @@ describe("the behavior editors", () => {
     for (const text of ["Add to this macro", "Type text", "Add a step first"]) expect(html).toContain(text);
   });
 
-  it("a fork: the fork first, then its key and what it becomes, in the app's voice", () => {
+  it("a fork: its key, what it becomes and what it sends otherwise, as a sentence, in the app's voice", () => {
     const fork: Fork = { ...emptyFork(), trigger: key("Dot"), positive_output: key("Semicolon") };
     const html = renderInWorkbench(<ForkEditor focus={0} onClose={() => {}} />, { state: { forks: [fork] } });
-    for (const text of ["Trigger", "Negative output", "Positive output", "Match any"]) expect(html).toContain(text);
+    for (const text of ["Trigger", "Negative output", "Positive output", "When the trigger", "Other conditions"]) expect(html).toContain(text);
     expect(renderInWorkbench(<ForkEditor focus="new" onClose={() => {}} />, {})).toContain("Pick the key it changes");
   });
 
