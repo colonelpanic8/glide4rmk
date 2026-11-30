@@ -53,5 +53,5 @@ GLIDE4RMK copies **the selected keys on one board** (the gestures in `ui/keymap/
 4. **Another board's keys**: rows by name and thumbs by the boards' map; the refusals GLIDE words.
 5. **Combos**: Copy in a combo row's menu and the combo card; `paste_combos`; a copy into its own layout opens the editor.
 6. **Layers**: Copy in the layer menu; `paste_layers` onto a vacant layer, with the combos only on it.
-7. **The clipboard bar** and the paste-target outline.
+7. ~~**The clipboard bar** and the paste-target outline.~~ #64, ADR 0045.
 8. **Paste style** (lights only).
