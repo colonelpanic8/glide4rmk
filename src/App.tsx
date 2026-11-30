@@ -107,32 +107,51 @@ export default function App() {
     setAttempt(null);
   }, []);
 
+  /** A layout file (or a new one) opened on its own board, without a keyboard. */
+  const loadOffline = useCallback(async (file?: File): Promise<ConnectedBundle> => {
+    const { openOfflineDocument } = await import("./session/offline/document");
+    await initConfigWasm();
+    const sourceText = file ? await file.text() : null;
+    const opened = openOfflineDocument(sourceText);
+    try {
+      const loaded = await openBundle(opened.session);
+      loaded.workspace = {
+        name: file?.name ?? "untitled-glove80.toml",
+        sourceText,
+        format: opened.parsed?.format ?? "toml",
+      };
+      return loaded;
+    } catch (error) {
+      await opened.session.close().catch(() => {});
+      throw error;
+    }
+  }, []);
+
   const openOffline = useCallback(
     async (file?: File) => {
       setNotice(null);
       setOfflineBusy(true);
-      let session: RynkSession | null = null;
       try {
-        const { openOfflineDocument } = await import("./session/offline/document");
-        await initConfigWasm();
-        const sourceText = file ? await file.text() : null;
-        const opened = openOfflineDocument(sourceText);
-        session = opened.session;
-        const loaded = await openBundle(session);
-        loaded.workspace = {
-          name: file?.name ?? "untitled-glove80.toml",
-          sourceText,
-          format: opened.parsed?.format ?? "toml",
-        };
-        adopt(loaded, null);
+        adopt(await loadOffline(file), null);
       } catch (error) {
-        await session?.close().catch(() => {});
         setNotice(`Could not open configuration: ${errorMessage(error)}`);
       } finally {
         setOfflineBusy(false);
       }
     },
-    [adopt],
+    [adopt, loadOffline],
+  );
+
+  /** Open, with a file open and no keyboard: the file replaces it, as from the
+   *  start menu, so the open file's layers never limit the next one. A failure
+   *  throws to the workbench, which reports it and keeps the open file. */
+  const reopenOffline = useCallback(
+    async (file: File) => {
+      const previous = bundleRef.current;
+      adopt(await loadOffline(file), null);
+      await previous?.session.close().catch(() => {});
+    },
+    [adopt, loadOffline],
   );
 
   const unexpectedDisconnect = useCallback(
@@ -210,6 +229,7 @@ export default function App() {
           key={connectionId}
           bundle={bundle}
           onClose={close}
+          onOpenFile={reopenOffline}
           onUnexpectedDisconnect={unexpectedDisconnect}
         />
         {reconnectAttempt && (
