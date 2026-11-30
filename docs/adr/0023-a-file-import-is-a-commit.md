@@ -1,6 +1,6 @@
 # 0023. A file import is a commit
 
-**Status:** Accepted. Completes ADR 0019's "imports stop suspending and clearing the history", as a direct commit rather than an operation in the catalog.
+**Status:** Accepted. Completes ADR 0019's "imports stop suspending and clearing the history", as a direct commit rather than an operation in the catalog. Narrowed by ADR 0047: without a keyboard, Open opens the file instead.
 
 ## Context
 
