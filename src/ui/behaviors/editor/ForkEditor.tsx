@@ -15,6 +15,7 @@ import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
 import { SectionLabel } from "../../kit";
 import { SlotPicker } from "../../keymap/SlotPicker";
+import type { Pick } from "../../keymap/pickKey";
 import { ModGrid } from "../../keymap/ModGrid";
 import { StateBitsEditor } from "../../advanced/bits";
 import { modifierLook } from "../../keyface/modifiers";
@@ -25,10 +26,14 @@ import { ActionCap } from "./ActionCap";
 import { FORK_PARTS, ForkSentence, type ForkPart } from "./ForkSentence";
 import { useApply } from "./useApply";
 
-/** The one action a fork's key or output is, for the picker; null for a whole binding it cannot show. */
-function oneAction(binding: KeyAction): Action | null {
-  if (binding === "No") return "No";
-  return typeof binding === "object" && "Single" in binding ? binding.Single : null;
+/** What the picker shows for a fork's key or output: one action, Same as layer
+ *  below or a tap pattern; null for a binding it has no tile for (a tap-hold). */
+function pickOf(binding: KeyAction): Pick | null {
+  if (binding === "No" || binding === "Transparent") return binding;
+  if (typeof binding !== "object") return null;
+  if ("Single" in binding) return binding.Single;
+  if ("Morse" in binding) return { Morse: binding.Morse };
+  return null;
 }
 
 export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: () => void }) {
@@ -83,7 +88,19 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
     >
       <ForkSentence fork={draft} selected={part} onSelect={setSelected} onChange={edit} />
       {part ? (
-        <SlotPicker key={part} numLayers={bundle.caps.num_layers} current={oneAction(draft[part])} fill onPick={(action) => setPart(part, action)} />
+        <>
+          {pickOf(draft[part]) === null && (
+            <p className="text-small text-mute">{term("fork.wholeBinding", { binding: keyText.describe(draft[part]) })}</p>
+          )}
+          <SlotPicker
+            key={part}
+            numLayers={bundle.caps.num_layers}
+            current={pickOf(draft[part])}
+            fill
+            onPick={(action) => setPart(part, action)}
+            onWholeKey={(pick) => edit({ ...draft, [part]: pick })}
+          />
+        </>
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">

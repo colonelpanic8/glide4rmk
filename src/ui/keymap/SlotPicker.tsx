@@ -13,7 +13,7 @@ import { ModGrid } from "./ModGrid";
 import { noModifiers } from "../../model/slots";
 import { Button, cx } from "../kit";
 import { PickKey } from "./PickKey";
-import { isTapPattern } from "./pickKey";
+import { isTapPattern, type Pick } from "./pickKey";
 import { LAYER_ACTION_KINDS, layerAction, type LayerActionKind } from "./layer-kinds";
 import { layerChoice } from "./pickCurrent";
 import { PICKED_TILE } from "./pickTiles";
@@ -100,13 +100,17 @@ export function LayerPicker({
 export function SlotPicker({
   numLayers,
   onPick,
+  onWholeKey,
   current = null,
   fill = false,
 }: {
   numLayers: number;
   onPick: (action: Action) => void;
-  /** The action being edited. */
-  current?: Action | null;
+  /** Where a whole key fits (a fork's key or output): Keys also offers Same as
+   *  layer below and your tap patterns, and picking one comes here. */
+  onWholeKey?: (pick: "Transparent" | { Morse: number }) => void;
+  /** The value being edited: an action, or a whole key where one fits. */
+  current?: Pick | null;
   /** As tall as its place (a behavior editor's pane), rather than capped. */
   fill?: boolean;
 }) {
@@ -136,12 +140,14 @@ export function SlotPicker({
         <PickKey
           compact
           fill={fill}
-          scope="slot"
+          scope={onWholeKey ? "key" : "slot"}
+          offer={onWholeKey ? { behaviors: true } : undefined}
           current={current}
           follow=""
           onPick={(pick) => {
-            // A slot's picker offers actions only (pickKey.ts narrowTo).
-            if (pick !== "Transparent" && !isTapPattern(pick)) onPick(pick);
+            // A slot's picker offers actions only (pickKey.ts narrowTo); a whole key goes to its own place.
+            if (pick === "Transparent" || isTapPattern(pick)) onWholeKey?.(pick);
+            else onPick(pick);
           }}
         />
       )}

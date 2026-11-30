@@ -4,8 +4,8 @@
 // [that]". Each key opens the picker on its value; the modifiers are chips.
 
 import { describe, expect, it } from "vitest";
-import type { Action, Fork } from "../../../model/action-types";
-import { emptyFork, noModifiers } from "../../../model/slots";
+import type { Action, Fork, Morse } from "../../../model/action-types";
+import { emptyFork, emptyMorse, noModifiers } from "../../../model/slots";
 import { glove80Board } from "../../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../../test/mount";
 import { VOICES, speak } from "../../../test/voices";
@@ -57,5 +57,32 @@ describe("the fork editor", () => {
   it("names one side when only one is set", async () => {
     const page = await open({ ...fork, match_any: { ...fork.match_any, modifiers: { ...noModifiers(), right_alt: true } } });
     expect(chip(page, "Right Alt").getAttribute("aria-pressed")).toBe("true");
+  });
+});
+
+describe("a fork's key or output that is a whole key", () => {
+  const tapPattern = { ...emptyMorse(), actions: [[2, { Key: { Hid: "A" } }]] } as Morse;
+  const openWith = (seed: Fork) =>
+    mountWorkbench(<ForkEditor focus={0} onClose={() => {}} />, { board: { ...glove80Board, seedForks: [seed], seedMorse: [tapPattern, tapPattern] }, mode: "draft" });
+
+  it("shows a tap pattern bordered among your behaviors, and picking another sets it", async () => {
+    const page = await openWith({ ...fork, trigger: { Morse: 0 } });
+    expect(page.page.querySelector('[data-tile="morse:0"]')?.getAttribute("aria-pressed")).toBe("true");
+    await page.click(page.page.querySelector<HTMLElement>('[data-tile="morse:1"]')!);
+    await page.click(page.button(/^Apply/));
+    await page.until(() => JSON.stringify(page.state().forks[0].trigger) === JSON.stringify({ Morse: 1 }), "the fork applied");
+  });
+
+  it("offers Same as layer below for what it sends otherwise", async () => {
+    const page = await open();
+    await page.click(sentence(page).querySelectorAll<HTMLElement>("button[aria-pressed]")[6]);
+    await page.click(page.page.querySelector<HTMLElement>('[data-tile="transparent"]')!);
+    expect(page.page.querySelector('[data-tile="transparent"]')?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("says what a binding it has no tile for is, before a pick replaces it", async () => {
+    const page = await openWith({ ...fork, positive_output: { TapHold: [{ Key: { Hid: "A" } }, { LayerOn: 1 }, 0] } as Fork["positive_output"] });
+    await page.click(sentence(page).querySelectorAll<HTMLElement>("button[aria-pressed]")[5]);
+    expect(page.shows(/A pick replaces it|Pick something to replace it/)).toBe(true);
   });
 });
