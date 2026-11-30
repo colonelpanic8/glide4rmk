@@ -29,6 +29,7 @@ function sideOf(state: WorkbenchState, cols: number, layers: KeyAction[][]): Gua
       forks: state.forks,
       macroCount: decodeMacros(state.macroOps).length,
       profileSlots: state.morseProfiles.map((entry) => entry.index),
+      profileCount: state.morseProfileCapacity,
     },
   };
 }

@@ -16,6 +16,7 @@ export function guardInputOf(image: KeyboardImage, cols: number): GuardInput {
       forks: image.forks,
       macroCount: decodeMacros(image.macroOps ?? []).length,
       profileSlots: (image.morseProfiles ?? []).flatMap((entry) => (entry ? [entry.index] : [])),
+      profileCount: image.morseProfiles?.length,
     },
   };
 }

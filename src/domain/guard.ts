@@ -45,9 +45,12 @@ interface GuardRule {
   find(before: Facts, after: Facts): Omit<GuardFinding, "rule" | "tier">[];
 }
 
-/** What a broken reference is judged for. Tap-hold profiles are left out: an
- *  empty profile slot has no settled meaning in the firmware yet. */
+/** What a broken reference is judged for. A tap-hold profile only past the
+ *  keyboard's profile slots: an empty slot has no settled meaning in the
+ *  firmware yet, a slot it does not have is no profile at all. */
 const JUDGED_TARGETS = new Set<RefKind>(["layer", "macro", "morse", "combo", "fork"]);
+const judged = (source: GraphSource, to: Ref): boolean =>
+  JUDGED_TARGETS.has(to.kind) || (to.kind === "profile" && source.profileCount !== undefined && to.index >= source.profileCount);
 
 const edgeKey = (from: Ref, to: Ref) => `${refKey(from)}>${refKey(to)}`;
 
@@ -70,7 +73,7 @@ export const GUARD_RULES: Record<GuardRuleId, GuardRule> = {
       const known = new Set(dangling(before.graph).map((edge) => edgeKey(edge.from, edge.to)));
       return bySubject(
         dangling(after.graph)
-          .filter((edge) => JUDGED_TARGETS.has(edge.to.kind) && !known.has(edgeKey(edge.from, edge.to)))
+          .filter((edge) => judged(after.source, edge.to) && !known.has(edgeKey(edge.from, edge.to)))
           .map((edge) => ({ subject: edge.to, place: edge.from })),
       );
     },

@@ -76,4 +76,17 @@ describe("Guard", () => {
     const after = side([[mo(9), key("C")], [key("B"), "No"]]);
     expect(judgeChange(before, after).map((f) => f.tier)).toEqual(["stop", "ask"]);
   });
+
+  it("stops a key naming a profile slot the keyboard does not have, and leaves an empty one alone", () => {
+    const tapHold = (profile: number): KeyAction => ({ TapHold: [{ Key: { Hid: "A" } }, "No", profile] }) as KeyAction;
+    const slots = { profileSlots: [0], profileCount: 4 };
+    const before = side([[key("A"), "No"]], slots);
+    expect(judgeChange(before, side([[tapHold(4), "No"]], slots))).toEqual([
+      { rule: "broken-reference", tier: "stop", subject: slotRef("profile", 4), places: [cellRef(0, 0)] },
+    ]);
+    expect(judgeChange(before, side([[tapHold(2), "No"]], slots))).toEqual([]);
+    expect(judgeChange(before, side([[tapHold(255), "No"]], slots))).toEqual([]);
+    // Where the number of slots is not known, a profile is not judged, as before.
+    expect(judgeChange(side([[key("A"), "No"]]), side([[tapHold(40), "No"]]))).toEqual([]);
+  });
 });
