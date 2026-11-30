@@ -4,14 +4,13 @@
 // modifiers read the way the chosen computer writes them. The text legend from
 // labels.ts stays the fallback and what lists and messages print. Pure.
 
-import type { Action, KeyAction, ModifierCombination, Morse } from "../../model/action-types";
+import type { Action, KeyAction, Morse } from "../../model/action-types";
 import { characterWithModifiers, hidLabel, keyActionGlyph, layerOf, type KeyGlyph, type LayerNames } from "../labels";
 import type { Os } from "../preferences";
 import { KEY_ICON_DATA, type KeyIconName } from "./keyIconData";
 import { chordLook, chordText } from "./modifiers";
 import type { SpecialKey } from "../theme/themes";
-import { modifierOfKey } from "../../model/modifier-keys";
-import { noModifiers } from "../../model/slots";
+import { heldModifiers } from "../../model/modifier-keys";
 
 /** One piece of a face: a picture or a little text, laid out in a row. */
 export type FacePart = { icon: KeyIconName } | { text: string };
@@ -95,7 +94,7 @@ const withIcon = (parts: FacePart[]) => (parts.some((part) => "icon" in part) ? 
 /** The picture face of one action, or undefined when its text reads best. */
 export function actionFace(action: Action, ctx: FaceContext): FacePart[] | undefined {
   if (typeof action !== "object") return undefined;
-  const mods = modifiersOf(action);
+  const mods = heldModifiers(action);
   if (mods) return withIcon(chordLook(mods, ctx.os).map((m) => (m.icon ? icon(m.icon) : text(m.word))));
   if ("Key" in action) {
     const key = action.Key;
@@ -128,15 +127,6 @@ function chordFace(action: Action, ctx: FaceContext): { chord: FacePart[]; key: 
 }
 
 
-/** The modifiers an action holds: a Modifier action, or a modifier key (LShift …). */
-function modifiersOf(action: Action | undefined): ModifierCombination | undefined {
-  if (typeof action !== "object") return undefined;
-  if ("Modifier" in action) return action.Modifier;
-  if (!("Key" in action) || typeof action.Key !== "object" || !("Hid" in action.Key)) return undefined;
-  const held = modifierOfKey(action.Key.Hid);
-  return held ? { ...noModifiers(), [held]: true } : undefined;
-}
-
 /** keyActionGlyph, with the pictures and per-OS modifiers the canvas draws. */
 export function keyFace(action: KeyAction, morse: readonly Morse[], ctx: FaceContext): KeyGlyph {
   // A tap pattern with a name reads as its name, not as its slots.
@@ -151,7 +141,7 @@ export function keyFace(action: KeyAction, morse: readonly Morse[], ctx: FaceCon
   if (tap === undefined) return glyph;
 
   const out: KeyGlyph = { ...glyph };
-  const tapMods = modifiersOf(tap);
+  const tapMods = heldModifiers(tap);
   if (tapMods) out.text = chordText(tapMods, ctx.os);
   const target = layerOf(tap);
   const face = target !== undefined && isMagic(ctx.layerNames, target) ? [icon("magic")] : actionFace(tap, ctx);
@@ -164,7 +154,7 @@ export function keyFace(action: KeyAction, morse: readonly Morse[], ctx: FaceCon
     out.chord = chord.chord;
   }
   if (hold !== undefined) {
-    const holdMods = modifiersOf(hold);
+    const holdMods = heldModifiers(hold);
     if (holdMods) out.sub = chordText(holdMods, ctx.os);
     const subFace = actionFace(hold, ctx);
     if (subFace) out.subFace = subFace;
