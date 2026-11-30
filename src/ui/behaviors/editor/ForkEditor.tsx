@@ -1,37 +1,34 @@
-// The fork editor in the editor shell (ADR 0020): the fork first (what makes
-// it change), then its key and the two things it can become.
+// The fork editor in the editor shell (ADR 0020), as GLIDE's mod-morph
+// builder: one sentence, "When you press [key] with [Shift] held, it sends
+// [this], otherwise [that]" (ForkSentence), with each key a key face that opens
+// the picker below it, and the modifiers as chips. The cards are the same three
+// keys and More conditions (LEDs, mouse buttons, what stops it, what it keeps).
 
 import { useState } from "react";
-import type { Fork, KeyAction } from "../../../model/action-types";
+import type { Action, Fork, KeyAction } from "../../../model/action-types";
 import { emptyFork } from "../../../model/slots";
 import { labelAt } from "../../../model/behavior-labels";
 import { same } from "../../../model/deep-equal";
-import { forkProblem } from "../../../model/fork-draft";
+import { forkProblem, heldGroups } from "../../../model/fork-draft";
 import { useWorkbench } from "../../state";
-import { termFor, useTerms, useWording, type TermId } from "../../terms";
+import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
 import { SectionLabel } from "../../kit";
-import { ActionEditor } from "../../keymap/ActionEditor";
+import { SlotPicker } from "../../keymap/ActionEditor";
 import { ModGrid } from "../../keymap/ModGrid";
 import { StateBitsEditor } from "../../advanced/bits";
-import { modifierText } from "../../keyface/modifiers";
-import type { Os } from "../../preferences";
+import { modifierLook } from "../../keyface/modifiers";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
 import { EditorShell, type EditorCard } from "./EditorShell";
+import { ActionCap } from "./ActionCap";
+import { FORK_PARTS, ForkSentence, type ForkPart } from "./ForkSentence";
 import { useApply } from "./useApply";
 
-type Output = "trigger" | "negative_output" | "positive_output";
-const OUTPUTS: { id: Output; term: TermId }[] = [
-  { id: "trigger", term: "fork.trigger" },
-  { id: "negative_output", term: "fork.negative" },
-  { id: "positive_output", term: "fork.positive" },
-];
-
-function whenSummary(fork: Fork, os: Os): string {
-  const leds = Object.entries(fork.match_any.leds).flatMap(([led, on]) => (on ? [led.replace("_lock", "")] : []));
-  const mouse = Object.values(fork.match_any.mouse).some(Boolean) ? ["mouse"] : [];
-  return [modifierText(fork.match_any.modifiers, os), ...leds, ...mouse].filter(Boolean).join(" · ") || "never";
+/** The one action a fork's key or output is, for the picker; null for a whole binding it cannot show. */
+function oneAction(binding: KeyAction): Action | null {
+  if (binding === "No") return "No";
+  return typeof binding === "object" && "Single" in binding ? binding.Single : null;
 }
 
 export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: () => void }) {
@@ -44,15 +41,31 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
   const ownName = slot === null ? "" : (labelAt(state.labels, "forks", slot)?.name ?? "");
   const [draft, setDraft] = useState<Fork>(() => structuredClone(original));
   const [name, setName] = useState(ownName);
-  const [selected, setSelected] = useState<string>(slot === null ? "trigger" : "fork");
+  const [selected, setSelected] = useState<string>("trigger");
   const apply = useApply("forks", slot);
   const one = termFor(LIBRARY_KINDS.forks.one, wording);
+  const held = heldGroups(draft.match_any).map(({ group }) => modifierLook(group, keyText.os).word).join(" or ");
 
   const cards: EditorCard[] = [
-    { id: "fork", title: one, sub: whenSummary(draft, keyText.os) },
-    ...OUTPUTS.map(({ id, term: label }) => ({ id, title: term(label), sub: keyText.glyph(draft[id]).text || "nothing yet" })),
+    ...FORK_PARTS.map(({ id, term: label }) => ({
+      id,
+      title: (
+        <span className="flex items-center gap-2.5">
+          <ActionCap binding={draft[id]} size="lg" />
+          <span className="flex min-w-0 flex-col">
+            <span>{term(label)}</span>
+            <span className="truncate text-small font-normal text-mute">
+              {id === "positive_output" ? `${keyText.glyph(draft[id]).text || "nothing yet"}${held ? ` · ${held}` : ""}` : keyText.glyph(draft[id]).text || "nothing yet"}
+            </span>
+          </span>
+        </span>
+      ),
+    })),
+    { id: "more", title: term("fork.more") },
   ];
-  const output = OUTPUTS.find((entry) => entry.id === selected)?.id;
+  const part = FORK_PARTS.find((entry) => entry.id === selected)?.id ?? null;
+  const edit = setDraft;
+  const setPart = (target: ForkPart, action: Action) => edit({ ...draft, [target]: { Single: action } });
 
   return (
     <EditorShell
@@ -68,23 +81,22 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
       onApply={() => apply(draft, name)}
       onClose={onClose}
     >
-      {output ? (
-        <div className="flex h-[420px] shrink-0 flex-col rounded-lg border border-line-soft bg-well/40 p-2.5">
-          <ActionEditor key={output} current={draft[output]} numLayers={bundle.caps.num_layers} onCommit={(action: KeyAction) => setDraft({ ...draft, [output]: action })} />
-        </div>
+      <ForkSentence fork={draft} selected={part} onSelect={setSelected} onChange={edit} />
+      {part ? (
+        <SlotPicker key={part} numLayers={bundle.caps.num_layers} current={oneAction(draft[part])} fill onPick={(action) => setPart(part, action)} />
       ) : (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <SectionLabel>{term("fork.match")}</SectionLabel>
-            <StateBitsEditor value={draft.match_any} onChange={(match_any) => setDraft({ ...draft, match_any })} />
+            <StateBitsEditor value={draft.match_any} onChange={(match_any) => edit({ ...draft, match_any })} />
           </div>
           <div className="flex flex-col gap-2">
             <SectionLabel>{term("fork.suppress")}</SectionLabel>
-            <StateBitsEditor value={draft.match_none} onChange={(match_none) => setDraft({ ...draft, match_none })} />
+            <StateBitsEditor value={draft.match_none} onChange={(match_none) => edit({ ...draft, match_none })} />
           </div>
           <div className="flex flex-col gap-2">
             <SectionLabel>{term("fork.keep")}</SectionLabel>
-            <ModGrid mods={draft.kept_modifiers} onChange={(kept_modifiers) => setDraft({ ...draft, kept_modifiers })} />
+            <ModGrid mods={draft.kept_modifiers} onChange={(kept_modifiers) => edit({ ...draft, kept_modifiers })} />
           </div>
         </div>
       )}
