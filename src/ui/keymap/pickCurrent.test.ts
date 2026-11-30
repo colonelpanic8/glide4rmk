@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Action } from "../../model/action-types";
 import { slotsOf } from "../../model/key-slots";
 import { noModifiers } from "../../model/slots";
-import { layerChoice, slotValue, tabFor, tileFor } from "./pickCurrent";
+import { chipsFor, layerChoice, slotValue, tabFor, tileFor } from "./pickCurrent";
 import { actionTile, keyTile, type TileGroup } from "./pickTiles";
 
 const A = { Key: { Hid: "A" } } as Action;
@@ -56,5 +56,13 @@ describe("the tile that is the value", () => {
   it("is none for a value no tile is", () => {
     expect(tileFor(groups, { LayerOn: 1 })).toBeNull();
     expect(tileFor(groups, null)).toBeNull();
+  });
+});
+
+describe("the modifier chips for the value", () => {
+  it("are a key with modifiers' modifiers, on its side", () => {
+    expect(chipsFor({ KeyWithModifier: ["F4", { ...noModifiers(), left_alt: true }] } as Action)).toEqual({ side: "left", armed: ["alt"] });
+    expect(chipsFor({ KeyWithModifier: ["A", { ...noModifiers(), right_ctrl: true, right_shift: true }] } as Action)).toEqual({ side: "right", armed: ["ctrl", "shift"] });
+    expect(chipsFor(A)).toBeNull();
   });
 });
