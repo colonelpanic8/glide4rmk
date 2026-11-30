@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 // Several keys on the clipboard, on TailorKey: select keys, copy them with
 // Ctrl or Command and C, paste them with V on another layer; they keep their
-// shape, the pasted keys are selected, and it is one Undo step. The key menu
+// shape, the pasted keys are selected, a toast says so, and it is one Undo step. The key menu
 // says how many keys it copies and pastes, in both voices.
 
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { selectedKeys } from "../../model/key-selection";
+import { getMessages } from "../messages/store";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
 import { wantOf } from "../../workbench/draft/want";
@@ -57,7 +58,7 @@ describe("copying and pasting several keys", () => {
 
     expect([at(page, 3, 1, 1), at(page, 3, 1, 2), at(page, 3, 2, 2)]).toEqual([at(page, 0, 3, 1), at(page, 0, 3, 2), at(page, 0, 4, 2)]);
     expect(selectedKeys(page.state().selection)).toEqual([{ row: 1, col: 1 }, { row: 1, col: 2 }, { row: 2, col: 2 }]);
-    expect(page.shows(termFor("clip.pasted", "technical", { count: 3, layer: "Gaming" }))).toBe(true);
+    expect(getMessages().toasts.map((toast) => toast.text)).toContain(termFor("clip.pasted", "technical", { count: 3, layer: "Gaming" }));
 
     expect(await page.bench.io.travel("undo")).toEqual({ ok: true });
     expect(wantOf(page.state()).layers).toEqual(before);

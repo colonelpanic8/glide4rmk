@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
 import { noModifiers } from "./slots";
-import { parseKeyClip, serializeKeyAction, serializeKeyClip, type KeyClip } from "./clip";
+import { parseKeyClip, sameClip, serializeKeyAction, serializeKeyClip, type KeyClip } from "./clip";
 
 const one = (text: string) => {
   const clip = parseKeyClip(text);
@@ -56,5 +56,29 @@ describe("the key clipboard's text", () => {
     expect(parseKeyClip(v2([{ place: { thumb: 1, side: "up" }, action: "No" }]))).toBeNull();
     expect(parseKeyClip(v2([{ place: { row: 0, col: 0 }, action: "No" }], [{ kind: "forks", slot: 0, value: {} }]))).toBeNull();
     expect(parseKeyClip(v2([{ place: { row: 0, col: 0 }, action: "No" }], [{ kind: "macros", slot: 0, value: [] }]))).toBeNull();
+  });
+});
+
+describe("whether two clips are the same", () => {
+  const clip: KeyClip = {
+    board: "glove80",
+    keys: [
+      { place: { row: 0, col: 0 }, action: { Morse: 2 } as KeyAction },
+      { place: { row: 1, col: 1 }, action: "Transparent" },
+    ],
+    behaviors: [{ kind: "morse", slot: 2, value: { actions: [[1, "No"]], profile: {} }, name: "dance", description: "" }],
+  };
+
+  it("is the same whatever order the keys were picked in, and after a round-trip", () => {
+    expect(sameClip(clip, { ...clip, keys: [...clip.keys].reverse() })).toBe(true);
+    expect(sameClip(clip, parseKeyClip(serializeKeyClip(clip))!)).toBe(true);
+  });
+
+  it("differs by a key, its place, a behavior or the board", () => {
+    expect(sameClip(clip, { ...clip, keys: [clip.keys[0], { place: { row: 1, col: 1 }, action: "No" }] })).toBe(false);
+    expect(sameClip(clip, { ...clip, keys: [clip.keys[0], { place: { row: 1, col: 2 }, action: "Transparent" }] })).toBe(false);
+    expect(sameClip(clip, { ...clip, behaviors: [{ ...clip.behaviors[0], name: "other" }] })).toBe(false);
+    expect(sameClip(clip, { ...clip, board: "go60" })).toBe(false);
+    expect(sameClip(clip, { ...clip, keys: [clip.keys[0]] })).toBe(false);
   });
 });

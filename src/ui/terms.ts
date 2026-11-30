@@ -113,6 +113,23 @@ export const TERMS = {
   "clip.pasteMany": { technical: "Paste {count} bindings", friendly: "Paste {count} keys here" },
   "clip.copied": { technical: "Copied {count} bindings from {layer}.", friendly: "Copied {count} keys from {layer}." },
   "clip.pasted": { technical: "Pasted {count} bindings on {layer}.", friendly: "Pasted {count} keys on {layer}." },
+  // The clipboard bar over the canvas and its closed chip. {count} is two or more.
+  "clip.one": { technical: "1 binding", friendly: "1 key" },
+  "clip.many": { technical: "{count} bindings", friendly: "{count} keys" },
+  "clip.chip": { technical: "Clipboard: {what}", friendly: "Clipboard: {what}" },
+  "clip.uses": { technical: "+{count} behaviors", friendly: "with {count} behaviors they use" },
+  "clip.usesOne": { technical: "+1 behavior", friendly: "with a behavior it uses" },
+  "clip.barCopied": { technical: "✓ Copied", friendly: "✓ Copied" },
+  "clip.barPasteOne": { technical: "Paste binding", friendly: "Paste the key" },
+  "clip.barPasteMany": { technical: "Paste {count} bindings", friendly: "Paste {count} keys" },
+  "clip.pasteWhereOne": { technical: "Select a key to paste on", friendly: "Select a key to paste on" },
+  "clip.pasteWhere": {
+    technical: "Select the key where the top-left copied binding goes",
+    friendly: "Select the key where the top-left copied key goes",
+  },
+  "clip.clear": { technical: "Clear clipboard", friendly: "Clear clipboard" },
+  "clip.close": { technical: "Close the clipboard bar", friendly: "Close the clipboard bar" },
+  "clip.open": { technical: "Show the clipboard", friendly: "Show the clipboard" },
 } as const satisfies Record<string, Term>;
 
 export type TermId = keyof typeof TERMS;

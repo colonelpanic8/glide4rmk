@@ -10,7 +10,7 @@ Where each screen stands with the two voices of the app's words (`src/ui/terms.t
 | --- | --- | --- | --- | --- |
 | Top bar | `ui/TopBar.tsx` | Uses | — | — |
 | Side panel (layers, combos) | `ui/sidepanel/` | Partly | "Layers" heading, combo card words ("Trigger keys") | a combo's `[[combo]]` fragment from the layout file |
-| Keymap: canvas, key menu, hover card, Key details | `ui/keymap/KeymapCenter.tsx`, `KeyHoverCard.tsx`, `KeyDetails.tsx` | Partly (hover card, Key details and the menu's Copy and Paste use it) | menu items (Same as layer below, Clear key, Show details) | the hover card could show the key's layout-file token, as Key details' RMK view does |
+| Keymap: canvas, key menu, hover card, Key details | `ui/keymap/KeymapCenter.tsx`, `KeyHoverCard.tsx`, `KeyDetails.tsx` | Partly (hover card, Key details, the clipboard bar and the menu's Copy and Paste use it) | menu items (Same as layer below, Clear key, Show details) | the hover card could show the key's layout-file token, as Key details' RMK view does |
 | Key editor | `ui/keymap/KeyEditor.tsx`, `ActionEditor.tsx`, `SlotList.tsx`, `KeyBehavior.tsx` | Uses (tabs, behavior line, timing) | slot names in the slot list (the terms `slot.*` exist) | the binding in layout-file text under the slots; RMK's action names (`MT`, `LT`, `TH`, `TD`) beside each behavior |
 | Key picker | `ui/keymap/PickKey.tsx`, `pickKey.ts` | Uses (Device group, kind names) | group names that are the same in both voices | each tile's keycode (`KC_BSPC`) as a hint |
 | Tap timing panel | `ui/keymap/TimingPanel.tsx`, `ProfileSelect.tsx` | Uses | — | the profile's layout-file keys (`hold_timeout`, `gap_timeout`) |

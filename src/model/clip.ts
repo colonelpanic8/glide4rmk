@@ -119,3 +119,14 @@ export function parseKeyClip(text: string): KeyClip | null {
   if (keys.length === 0) return null;
   return { board: typeof parsed.board === "string" ? parsed.board : null, keys, behaviors };
 }
+
+const byText = <T>(items: readonly T[]) => items.map((item) => JSON.stringify(item)).sort();
+
+/** Whether two clips hold the same keys in the same shape with the same
+ *  behaviors, whatever order they were picked in. */
+export function sameClip(a: KeyClip, b: KeyClip): boolean {
+  if (a.board !== b.board || a.keys.length !== b.keys.length || a.behaviors.length !== b.behaviors.length) return false;
+  const keys = [byText(a.keys), byText(b.keys)];
+  const behaviors = [byText(a.behaviors), byText(b.behaviors)];
+  return keys[0].every((key, i) => key === keys[1][i]) && behaviors[0].every((one, i) => one === behaviors[1][i]);
+}

@@ -45,6 +45,8 @@ In this order; decisions in ADR 0017 and an update of ADR 0002.
 
 33. **The Go60's fourth Bluetooth key from MoErgo JSON.** MoErgo's Go60 layouts select four profiles; the Go60's RMK firmware has three and renumbers its `USER` actions after them, so importing the factory layout puts `USER(3)` (next profile) where MoErgo had profile 4. The converter's Go60 import (`nix/patches/moergo-rmk-go60-moergo-json.patch`) should map a fourth profile to nothing, with a note, or to what MoErgo's key means on RMK.
 
+34. **Messages that stay in the canvas pill.** A move's own messages are only replaced, never cleared: "Move cancelled", "Move cancelled: the layer changed", "Wait for both keys to finish writing, then try again" and "Wait for that key to finish writing, then try again" (`ui/keymap/useKeyMoves.ts`) stay until another message takes their place; a swap by mouse and every other edit leave them. A copy or paste clears the pill (#64, ADR 0045); a move does not clear a paste's refusal. Clear the pill on the next action, or make these toasts.
+
 ## Parked
 
 31. **More RMK keyboards.** What it would take, and why the protocol decides it: `docs/more-rmk-keyboards.md`. Waits on a conversation with colonelpanic8 about upstreaming the fork's Rynk additions.

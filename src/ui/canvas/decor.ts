@@ -30,6 +30,8 @@ export interface KeyDecor {
   lifted?: boolean;
   /** Uses the behavior whose row is hovered in the library: GLIDE's pulsing usage ring. */
   usedBy?: boolean;
+  /** A paste would overwrite it (pointing at the clipboard bar's Paste): a dashed accent outline. */
+  pasteTarget?: boolean;
   /** Member of the current bulk selection. */
   inSelection?: boolean;
   /** Not paintable / not interactive right now. */

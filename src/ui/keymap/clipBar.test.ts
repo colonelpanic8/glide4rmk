@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import type { KeyClip } from "../../model/clip";
+import { termFor, type TermId, type TermValues } from "../terms";
+import { clipBarWords, pictureKeys } from "./clipBar";
+import type { HeldClip } from "./clipStore";
+
+const term = (id: TermId, values?: TermValues) => termFor(id, "friendly", values);
+const clip = (count: number, behaviors = 0): KeyClip => ({
+  board: "glove80",
+  keys: Array.from({ length: count }, (_, col) => ({ place: { row: 0, col }, action: "No" as const })),
+  behaviors: Array.from({ length: behaviors }, (_, slot) => ({ kind: "macros" as const, slot, value: [], name: "", description: "" })),
+});
+const held = (count: number, behaviors = 0): HeldClip => ({
+  clip: clip(count, behaviors),
+  text: "",
+  count,
+  keys: Array.from({ length: count }, (_, col) => ({ row: 2, col })),
+});
+
+describe("what the clipboard bar says", () => {
+  it("names how much is on it, with the behaviors that came along", () => {
+    const words = clipBarWords({ held: held(3, 2), selected: 1, copied: false }, term);
+    expect(words).toMatchObject({ what: "3 keys", chip: "Clipboard: 3 keys", uses: "with 2 behaviors they use", paste: "Paste 3 keys" });
+    expect(clipBarWords({ held: held(1, 1), selected: 1, copied: false }, term)).toMatchObject({
+      what: "1 key",
+      uses: "with a behavior it uses",
+      paste: "Paste the key",
+    });
+    expect(clipBarWords({ held: held(1), selected: 1, copied: false }, term).uses).toBeNull();
+  });
+
+  it("offers Copy for the selection unless it is what is on it", () => {
+    expect(clipBarWords({ held: held(2), selected: 2, copied: false }, term).copy).toBe("Copy these 2 keys");
+    expect(clipBarWords({ held: held(2), selected: 1, copied: false }, term).copy).toBe("Copy this key");
+    expect(clipBarWords({ held: held(2), selected: 2, copied: true }, term).copy).toBeNull();
+    expect(clipBarWords({ held: held(2), selected: 0, copied: false }, term).copy).toBeNull();
+  });
+
+  it("greys Paste with nothing selected, saying where to select", () => {
+    expect(clipBarWords({ held: held(2), selected: 0, copied: false }, term).pasteReason).toBe("Select the key where the top-left copied key goes");
+    expect(clipBarWords({ held: held(1), selected: 0, copied: false }, term).pasteReason).toBe("Select a key to paste on");
+    expect(clipBarWords({ held: held(2), selected: 1, copied: false }, term).pasteReason).toBeNull();
+  });
+});
+
+describe("the bar's picture", () => {
+  it("lights the keys copied on this board", () => {
+    expect(pictureKeys(held(3), "glove80")).toEqual(new Set(["2,0", "2,1", "2,2"]));
+  });
+
+  it("has none for one key (drawn as its face) or keys from another board", () => {
+    expect(pictureKeys(held(1), "glove80")).toBeNull();
+    expect(pictureKeys(held(3), "go60")).toBeNull();
+  });
+});

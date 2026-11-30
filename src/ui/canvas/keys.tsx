@@ -262,7 +262,7 @@ function KeyShapeImpl({
  */
 function KeyRingImpl({ view, decor }: { view: KeyView; decor: KeyDecor }) {
   const { shape } = view;
-  if (!decor.selected && !decor.highlight && !decor.inSelection && !decor.usedBy) return null;
+  if (!decor.selected && !decor.highlight && !decor.inSelection && !decor.usedBy && !decor.pasteTarget) return null;
 
   return (
     <g
@@ -297,6 +297,19 @@ function KeyRingImpl({ view, decor }: { view: KeyView; decor: KeyDecor }) {
             fill="none"
             stroke="var(--color-warn)"
             className="animate-usage-pulse"
+          />
+        )}
+        {/* where a paste would land */}
+        {decor.pasteTarget && (
+          <KeyRects
+            data-paste-target={`${view.row},${view.col}`}
+            shape={shape}
+            inset={CAP_INSET - 0.08}
+            rx={0.16}
+            fill="none"
+            stroke="var(--color-accent)"
+            strokeWidth={0.05}
+            strokeDasharray="0.1 0.07"
           />
         )}
         {/* selection ring + soft glow */}
