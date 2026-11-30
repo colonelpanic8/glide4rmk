@@ -36,6 +36,7 @@ import {
 import { ComboLayerPicker } from "../keymap/ComboLayerPicker";
 import { layerName } from "../layer-names";
 import { useKeyText } from "../useKeyText";
+import { useTerms } from "../terms";
 
 function TriggerChip({ action, onRemove }: { action: KeyAction; onRemove: () => void }) {
   const keyText = useKeyText();
@@ -92,6 +93,7 @@ export function CombosTab({
 }) {
   const keyText = useKeyText();
   const { bundle, state, io } = useWorkbench();
+  const term = useTerms();
   const caps = bundle.caps;
   const cols = caps.num_cols;
 
@@ -194,7 +196,7 @@ export function CombosTab({
 
       <InspectorShell>
         <div className="flex items-center justify-between">
-          <SectionLabel>Combos</SectionLabel>
+          <SectionLabel>{term("section.combos")}</SectionLabel>
           <span className="tnum text-small text-faint">
             {state.combos.filter((c) => !comboIsEmpty(c)).length} / {caps.max_combos} slots
           </span>

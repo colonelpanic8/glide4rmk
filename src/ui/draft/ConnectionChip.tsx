@@ -16,17 +16,19 @@ import { useEarlierDraft, useRestoreEarlier } from "./earlier";
 import { ReviewWindow } from "./ReviewWindow";
 import { useDraft } from "./useDraft";
 import { useLink } from "./link";
+import { useTerms, type TermId } from "../terms";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-const MODES = [
-  { live: false, title: "Draft", text: "Changes stay here until you send them. Best for several changes at once." },
-  { live: true, title: "Live", text: "Each change goes to the keyboard as you make it." },
+const MODES: Array<{ live: boolean; term: TermId; text: string }> = [
+  { live: false, term: "send.draft", text: "Changes stay here until you send them. Best for several changes at once." },
+  { live: true, term: "send.live", text: "Each change goes to the keyboard as you make it." },
 ];
 
 function ModeMenu({ at, onClose }: { at: DOMRect; onClose: () => void }) {
   const { bundle, io } = useWorkbench();
   const draft = useDraft();
+  const term = useTerms();
   return createPortal(
     <>
       <div className="fixed inset-0 z-50" onPointerDown={onClose} aria-hidden />
@@ -46,7 +48,7 @@ function ModeMenu({ at, onClose }: { at: DOMRect; onClose: () => void }) {
             const blocked = mode.live && !chosen && draft.size > 0;
             return (
               <button
-                key={mode.title}
+                key={mode.term}
                 type="button"
                 role="radio"
                 aria-checked={chosen}
@@ -62,7 +64,7 @@ function ModeMenu({ at, onClose }: { at: DOMRect; onClose: () => void }) {
                   {chosen && <span className="size-2 rounded-full bg-accent" />}
                 </span>
                 <span>
-                  <span className="block text-ui font-semibold text-ink">{mode.title}</span>
+                  <span className="block text-ui font-semibold text-ink">{term(mode.term)}</span>
                   <span className="block text-small text-mute">{mode.text}</span>
                 </span>
               </button>
@@ -84,6 +86,7 @@ function ModeMenu({ at, onClose }: { at: DOMRect; onClose: () => void }) {
 
 export function ConnectionChip() {
   const { bundle } = useWorkbench();
+  const term = useTerms();
   const draft = useDraft();
   const earlier = useEarlierDraft();
   const { restore, forget } = useRestoreEarlier();
@@ -115,7 +118,7 @@ export function ConnectionChip() {
           className={cx("size-2 rounded-full", link.lost ? "bg-danger" : "bg-ok shadow-[0_0_6px_var(--color-ok)]")}
           aria-hidden
         />
-        <span className="max-w-32 truncate max-lg:hidden">{bundle.info.product_name || "Keyboard"}</span>
+        <span className="max-w-32 truncate max-lg:hidden">{bundle.info.product_name || term("area.device")}</span>
         {link.lost && <span className="text-danger">not connected</span>}
         <span
           className={cx(
@@ -123,7 +126,7 @@ export function ConnectionChip() {
             draft.live ? "bg-accent-fill text-on-accent" : "bg-hover text-ink",
           )}
         >
-          {draft.live ? "Live" : "Draft"}
+          {term(draft.live ? "send.live" : "send.draft")}
         </span>
         <ChevronDownIcon size={11} className="text-mute" />
       </button>

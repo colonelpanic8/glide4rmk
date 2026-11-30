@@ -10,7 +10,7 @@ import { CloseIcon, SpinnerIcon } from "../icons";
 import type { DraftGroup } from "../../workbench/draft/changes";
 import type { LayerStructure } from "../../model/layer-structure";
 import { useDraft } from "./useDraft";
-import { useTerms } from "../terms";
+import { useTerms, type TermId } from "../terms";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const quoted = (names: readonly string[]) => names.map((name) => `“${name}”`).join(", ");
@@ -25,7 +25,7 @@ function structureText(structure: LayerStructure, count: number): { title: strin
   return { title: `Layers: ${parts.join(", ")}`, count: `${plural(count, "change")}, the moved layers' keys and lights with them` };
 }
 
-function groupText(group: DraftGroup, name: (layer: number) => string): { title: string; count: string } {
+function groupText(group: DraftGroup, name: (layer: number) => string, term: (id: TermId) => string): { title: string; count: string } {
   const on = group.layer === undefined ? "" : ` on ${name(group.layer)}`;
   switch (group.area) {
     case "keys":
@@ -33,17 +33,17 @@ function groupText(group: DraftGroup, name: (layer: number) => string): { title:
     case "encoders":
       return { title: `Encoders${on}`, count: plural(group.count, "encoder") };
     case "combos":
-      return { title: "Combos", count: plural(group.count, "combo") };
+      return { title: term("section.combos"), count: plural(group.count, "combo") };
     case "morse":
-      return { title: "Morse (tap patterns)", count: group.count === 1 ? "1 entry" : `${group.count} entries` };
+      return { title: term("section.morse"), count: group.count === 1 ? "1 entry" : `${group.count} entries` };
     case "forks":
-      return { title: "Forks", count: plural(group.count, "fork") };
+      return { title: term("section.forks"), count: plural(group.count, "fork") };
     case "lighting":
       return { title: `Lighting${on}`, count: plural(group.count, "key") };
     case "lightRules":
       return { title: "Lock and battery lights", count: plural(group.count, "key") };
     case "macros":
-      return { title: "Macros", count: "changed" };
+      return { title: term("section.macros"), count: "changed" };
     case "layers":
       return group.structure
         ? structureText(group.structure, group.count)
@@ -91,7 +91,7 @@ export function ReviewWindow({ onClose }: { onClose: () => void }) {
         {draft.groups.length > 0 && (
           <ul className="flex min-h-0 flex-col gap-1.5 overflow-y-auto">
             {draft.groups.map((group) => {
-              const text = groupText(group, name);
+              const text = groupText(group, name, term);
               return (
                 <li key={`${group.area}:${group.layer ?? ""}`} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2">
                   <span className="size-2 shrink-0 rounded-full bg-accent" aria-hidden />

@@ -1,12 +1,13 @@
-// Every screen on every simulated board, as a keyboard and as a file: the
-// whole workbench is drawn with each section open in turn, and every Layout
+// Every screen on every simulated board, as a keyboard and as a file, in both
+// voices of the app's words (src/ui/terms.ts): the whole workbench is drawn
+// with each section open in turn, and every Layout
 // properties tab (with RGB Lighting's Advanced parts) the board offers. A board
 // that lacks a surface (no RGB, no Bluetooth, no encoders) must still draw
 // every screen it has; the safety net for moving code out of `ui/`.
 
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { firmwareFactsOf, resolveCapabilities } from "../capabilities";
 import type { ConnectedBundle } from "../model/workbench-state";
 import { memorySession, mockProvider, type BoardSpec } from "../session/mock/board";
@@ -17,6 +18,7 @@ import { plain36Board } from "../session/mock/plain36";
 import { stub48Board } from "../session/mock/stub48";
 import type { RynkSession, SessionKind } from "../session/types";
 import { renderInWorkbench } from "../test/workbench";
+import { speak, VOICES } from "../test/voices";
 import { ALL_SECTIONS, areaOfSection, areasFor, sectionTerm, type SectionId } from "./areas";
 import { openBundle } from "../workbench/open";
 import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
@@ -96,42 +98,47 @@ describe.each(BOARDS)("%s", (_board, spec) => {
       await session.close();
     });
 
-    it.each(ALL_SECTIONS)("opens %s, or the keymap where the board has no such section", (section) => {
-      const areas = areasOf(bundle);
-      const area = areaOfSection(areas, section);
-      const shownArea = area ?? areas[0];
-      const shown = area ? section : "keymap";
-      const html = drawWorkbench(bundle, section);
-      const wording = getWording();
-      // The top bar has no Keymap or Behaviors button: the keymap is home, the Behavior Library opens Behaviors.
-      const inTopBar = shownArea.id !== "layout" && shownArea.id !== "behaviors";
-      expect(html.includes(`aria-current="page" title="${termFor(shownArea.term, wording)}"`)).toBe(inTopBar);
-      expect(html).toContain('data-testid="flows-open"');
-      expect(html.includes(`title="${termFor("area.layout", wording)}"`)).toBe(false);
-      expect(selectedSection(html)).toBe(shown !== "keymap" && shownArea.sections.length > 1 ? termFor(sectionTerm(shown), wording) : null);
-    });
+    describe.each(VOICES)("in the %s voice", (voice) => {
+      beforeEach(() => speak(voice));
 
-    it("offers the lights on the keymap only where the board has them", () => {
-      const html = drawWorkbench(bundle, "keymap");
-      expect(html.includes('aria-label="Lights"')).toBe(spec.capabilities.lighting_enabled);
-    });
+      it.each(ALL_SECTIONS)("opens %s, or the keymap where the board has no such section", (section) => {
+        const areas = areasOf(bundle);
+        const area = areaOfSection(areas, section);
+        const shownArea = area ?? areas[0];
+        const shown = area ? section : "keymap";
+        const html = drawWorkbench(bundle, section);
+        const wording = getWording();
+        expect(wording).toBe(voice);
+        // The top bar has no Keymap or Behaviors button: the keymap is home, the Behavior Library opens Behaviors.
+        const inTopBar = shownArea.id !== "layout" && shownArea.id !== "behaviors";
+        expect(html.includes(`aria-current="page" title="${termFor(shownArea.term, wording)}"`)).toBe(inTopBar);
+        expect(html).toContain('data-testid="flows-open"');
+        expect(html.includes(`title="${termFor("area.layout", wording)}"`)).toBe(false);
+        expect(selectedSection(html)).toBe(shown !== "keymap" && shownArea.sections.length > 1 ? termFor(sectionTerm(shown), wording) : null);
+      });
 
-    it("draws every Layout properties tab it offers", () => {
-      const capabilities = resolveCapabilities(firmwareFactsOf(bundle));
-      const parts = { bundle, state: initialWorkbenchState(bundle) };
-      const transfer = { workspaceName: "my-layout", migrationTarget: null };
-      const draw = (node: ReactNode) => renderInWorkbench(node, parts, transfer);
+      it("offers the lights on the keymap only where the board has them", () => {
+        const html = drawWorkbench(bundle, "keymap");
+        expect(html.includes('aria-label="Lights"')).toBe(spec.capabilities.lighting_enabled);
+      });
 
-      expect(draw(<DetailsSection />)).toContain('value="my-layout"');
-      expect(draw(<FirmwareOptions />)).not.toBe("");
-      const lit = capabilities.has("lighting.state");
-      expect(lit).toBe(spec.capabilities.lighting_enabled);
-      if (lit) expect(draw(<LightingSection />)).toContain('role="switch"');
-      if (capabilities.has("lighting.extension")) expect(draw(<EffectsSection />)).toContain('role="switch"');
-      // RGB Lighting's Advanced parts, which open closed.
-      if (capabilities.has("lighting.scenes")) expect(draw(<LayerLightingSettings />)).toContain("lit keys stored");
-      if (capabilities.has("lighting.rules")) draw(<ConditionalRulesPanel />);
-      if (capabilities.has("lighting.compiled")) draw(<FirmwareRulesPanel />);
+      it("draws every Layout properties tab it offers", () => {
+        const capabilities = resolveCapabilities(firmwareFactsOf(bundle));
+        const parts = { bundle, state: initialWorkbenchState(bundle) };
+        const transfer = { workspaceName: "my-layout", migrationTarget: null };
+        const draw = (node: ReactNode) => renderInWorkbench(node, parts, transfer);
+
+        expect(draw(<DetailsSection />)).toContain('value="my-layout"');
+        expect(draw(<FirmwareOptions />)).not.toBe("");
+        const lit = capabilities.has("lighting.state");
+        expect(lit).toBe(spec.capabilities.lighting_enabled);
+        if (lit) expect(draw(<LightingSection />)).toContain('role="switch"');
+        if (capabilities.has("lighting.extension")) expect(draw(<EffectsSection />)).toContain('role="switch"');
+        // RGB Lighting's Advanced parts, which open closed.
+        if (capabilities.has("lighting.scenes")) expect(draw(<LayerLightingSettings />)).toContain("lit keys stored");
+        if (capabilities.has("lighting.rules")) draw(<ConditionalRulesPanel />);
+        if (capabilities.has("lighting.compiled")) draw(<FirmwareRulesPanel />);
+      });
     });
   });
 });

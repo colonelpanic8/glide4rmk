@@ -15,19 +15,20 @@ import { emptyMorseProfile } from "../model/slots";
 import { MORSE_MODES } from "./morse-profile";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../model/morse";
 import { SaveBar, WriteStatus } from "./write-status";
+import { useTerms, type TermId } from "./terms";
 
-const NUMBER_FIELDS: Array<{ key: keyof MorseProfile; label: string }> = [
-  { key: "hold_timeout_ms", label: "Hold timeout" },
-  { key: "gap_timeout_ms", label: "Gap timeout" },
-  { key: "quick_tap_timeout_ms", label: "Quick-tap timeout" },
-  { key: "prior_idle_time_ms", label: "Prior-idle time" },
+const NUMBER_FIELDS: Array<{ key: keyof MorseProfile; term: TermId }> = [
+  { key: "hold_timeout_ms", term: "timing.hold" },
+  { key: "gap_timeout_ms", term: "timing.gap" },
+  { key: "quick_tap_timeout_ms", term: "timing.quickTap" },
+  { key: "prior_idle_time_ms", term: "timing.idle" },
 ];
-const BOOL_FIELDS: Array<{ key: keyof MorseProfile; label: string }> = [
-  { key: "unilateral_tap", label: "Unilateral tap" },
-  { key: "opposite_hand_hold", label: "Hold only for opposite hand" },
-  { key: "enable_flow_tap", label: "Flow tap" },
-  { key: "retro_tap", label: "Retro tap" },
-  { key: "hold_trigger_on_release", label: "Hold trigger on release" },
+const BOOL_FIELDS: Array<{ key: keyof MorseProfile; term: TermId }> = [
+  { key: "unilateral_tap", term: "timing.unilateral" },
+  { key: "opposite_hand_hold", term: "timing.oppositeHold" },
+  { key: "enable_flow_tap", term: "timing.flow" },
+  { key: "retro_tap", term: "timing.retro" },
+  { key: "hold_trigger_on_release", term: "timing.release" },
 ];
 
 function optionalNumber(value: string): number | undefined {
@@ -165,6 +166,7 @@ function ProfileEditor({ entry, isNew, onSaved, onDelete }: {
   onDelete: () => void;
 }) {
   const { state, io } = useWorkbench();
+  const term = useTerms();
   const { draft, setDraft, dirty: edited, reset } = useDeviceDraft(entry);
   const dirty = isNew || edited;
   const duplicateName = state.morseProfiles.some(
@@ -214,9 +216,9 @@ function ProfileEditor({ entry, isNew, onSaved, onDelete }: {
         </div>
       )}
       <div className="mt-5 grid gap-x-8 gap-y-4 md:grid-cols-2">
-              {NUMBER_FIELDS.map(({ key, label }) => (
+              {NUMBER_FIELDS.map(({ key, term: id }) => (
                 <label key={key} className="flex items-center justify-between gap-4 text-ui">
-                  <span className="text-ink">{label}</span>
+                  <span className="text-ink">{term(id)}</span>
                   <span className="flex items-center gap-1.5">
                     <TextInput
                       type="number"
@@ -258,9 +260,9 @@ function ProfileEditor({ entry, isNew, onSaved, onDelete }: {
                   ))}
                 </select>
               </label>
-              {BOOL_FIELDS.map(({ key, label }) => (
+              {BOOL_FIELDS.map(({ key, term: id }) => (
                 <label key={key} className="flex items-center justify-between gap-4 text-ui">
-                  <span className="text-ink">{label}</span>
+                  <span className="text-ink">{term(id)}</span>
                   <select
                     value={draft.profile[key] === undefined ? "" : String(draft.profile[key])}
                     onChange={(event) => {
@@ -313,6 +315,7 @@ type ProfileSelection =
 
 export function ProfilesMode() {
   const { state } = useWorkbench();
+  const term = useTerms();
   const firstIndex = state.morseProfiles[0]?.index ?? null;
   const [selection, setSelection] = useState<ProfileSelection>(
     firstIndex === null ? { kind: "default" } : { kind: "saved", index: firstIndex },
@@ -368,7 +371,7 @@ export function ProfilesMode() {
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[250px_minmax(0,1fr)]">
         <Panel className="flex min-h-[180px] flex-col overflow-hidden">
           <div className="border-b border-line-soft px-4 py-3">
-            <SectionLabel>Profiles</SectionLabel>
+            <SectionLabel>{term("section.profiles")}</SectionLabel>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
             <button

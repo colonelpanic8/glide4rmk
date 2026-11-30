@@ -38,6 +38,7 @@ import { layerName } from "../layer-names";
 import { appendRule, moveRule, newRule, removeRule, replaceRule, retargetLayer, rulesOnLayer, type Rule, type Rules } from "../../model/lighting/rules";
 import { maskHasLayer, setLayerInMask } from "../../model/lighting/wake-layers";
 import { useTextContext } from "../useKeyText";
+import { useTerms } from "../terms";
 
 const CHARGE_STATES: LightingChargeCondition[] = ["Any", "Charging", "Discharging", "Unknown"];
 const OUTPUT_MODES: LightingOutputMode[] = ["AlwaysOn", "AlwaysOff", "PoweredOnly"];
@@ -101,6 +102,7 @@ function LevelField({
 
 export function ConditionalRulesPanel() {
   const { bundle, state, dispatch, io } = useWorkbench();
+  const term = useTerms();
   const device = useDevice();
   const text = useTextContext();
   const ruleTable = useCapability("lighting.rules");
@@ -364,17 +366,13 @@ export function ConditionalRulesPanel() {
         <div className="mt-2.5 flex flex-col gap-2.5 rounded-lg border border-line bg-raised p-2.5">
           <div className="flex items-center justify-between">
             <SectionLabel>Rule {selected + 1}</SectionLabel>
-            <button
-              type="button"
-              onClick={() => setSelectedRule(null)}
-              className="cursor-pointer text-caption text-faint hover:text-mute"
-            >
+            <button type="button" onClick={() => setSelectedRule(null)} className="cursor-pointer text-caption text-faint hover:text-mute">
               close
             </button>
           </div>
 
           <label className="flex items-center justify-between gap-3 text-body text-mute">
-            Key
+            {term("lighting.ruleKey")}
             <select
               value={rule.cell.led_id}
               onChange={(e) => editCell(selected, rule, { ...rule.cell, led_id: Number(e.target.value) })}
@@ -881,7 +879,7 @@ export function ConditionalRulesPanel() {
                       onChange={(ble_state) => setConnection(rule, { ...connection, ble_state })}
                     />
                     <SlotField
-                      label="Profile"
+                      label={term("ble.profile")}
                       value={connection.profile}
                       onChange={(profile) => setConnection(rule, { ...connection, profile })}
                     />

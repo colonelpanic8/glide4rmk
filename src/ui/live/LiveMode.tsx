@@ -21,6 +21,7 @@ import { layersInMask } from "../../model/lighting/wake-layers";
 import { effectAnim, effectColor } from "../lighting/decor";
 import { useTextContext } from "../useKeyText";
 import { layerRef } from "../labels";
+import { useTerms } from "../terms";
 
 /** Wire HSV (0–255 each) → CSS color. */
 function wireHsvCss(hue: number, saturation: number, value: number): string {
@@ -141,6 +142,7 @@ function LayerStack() {
 
 export function LiveMode() {
   const { bundle, state } = useWorkbench();
+  const term = useTerms();
   const device = useDevice();
   const text = useTextContext();
   const layerNames = text.names;
@@ -246,7 +248,7 @@ export function LiveMode() {
     <>
       <div className="flex min-h-0 flex-1 flex-col gap-3 max-lg:min-h-[380px]">
         <div className="flex items-center gap-3 px-1">
-          <SectionLabel>Live view</SectionLabel>
+          <SectionLabel>{term("section.live")}</SectionLabel>
           <span
             className="animate-pop"
             title={`Active layers: ${activeLabel}. Default layer: ${state.defaultLayer}.`}
@@ -393,7 +395,7 @@ export function LiveMode() {
 
           <Panel className="p-4">
             <div className="flex items-center justify-between">
-              <SectionLabel>Device</SectionLabel>
+              <SectionLabel>{term("area.device")}</SectionLabel>
               <LockIndicators title="Host lock indicators, live from the device" />
             </div>
             <div className="mt-2 flex flex-col divide-y divide-line-soft">

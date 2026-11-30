@@ -12,7 +12,7 @@ describe("Layout properties → Details", () => {
     });
     expect(html).toContain('value="my-layout.toml"');
     expect(html).toContain("Convert to Go60…");
-    for (const fact of ["Layers", "12", "Bluetooth profiles", "Halves"]) expect(html).toContain(fact);
+    for (const fact of ["Layers", "12", "BLE profiles", "Halves"]) expect(html).toContain(fact);
     expect(html).not.toContain("Macros");
   });
 

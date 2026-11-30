@@ -12,7 +12,7 @@ const BUDGET = 500;
 const OVER_BUDGET: Record<string, number> = {
   "src/session/link-session.ts": 1513,
   "src/session/mock/board.ts": 1488,
-  "src/ui/lighting/ConditionalRulesPanel.tsx": 1059,
+  "src/ui/lighting/ConditionalRulesPanel.tsx": 1056,
   "src/ui/keymap/ActionEditor.tsx": 562,
   "src/session/mock/glove80.ts": 625,
 };

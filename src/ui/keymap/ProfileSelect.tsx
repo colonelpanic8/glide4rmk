@@ -3,7 +3,7 @@
 
 import { DEFAULT_TAP_HOLD_PROFILE } from "../../model/morse";
 import { useWorkbench } from "../state";
-import { useWording } from "../terms";
+import { termFor, useWording } from "../terms";
 import { morseProfileSummary } from "../morse-profile";
 import { LIBRARY_KINDS } from "../behaviors/library";
 
@@ -12,7 +12,7 @@ export function ProfileSelect({ value, onChange }: { value: number; onChange: (p
   const wording = useWording();
   return (
     <label className="flex items-center justify-between gap-3 text-body text-mute">
-      {LIBRARY_KINDS.profiles.one[wording]}
+      {termFor(LIBRARY_KINDS.profiles.one, wording)}
       <select
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}

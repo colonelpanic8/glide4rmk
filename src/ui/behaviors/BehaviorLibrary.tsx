@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import { useWorkbench } from "../state";
-import { useTerms } from "../terms";
+import { termFor, useTerms } from "../terms";
 import { Button, TextInput, cx } from "../kit";
 import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from "../icons";
 import { useLibraryInput } from "./useLibrary";
@@ -47,7 +47,7 @@ export function BehaviorLibrary({ kinds }: { kinds: LibraryKind[] }) {
 
   const all = libraryRows(kind, input);
   const rows = searchRows(all, search);
-  const one = LIBRARY_KINDS[kind].one[input.wording];
+  const one = termFor(LIBRARY_KINDS[kind].one, input.wording);
   const unused = unusedRows(input).length;
   return (
     <div className="flex flex-col gap-2">
@@ -55,7 +55,7 @@ export function BehaviorLibrary({ kinds }: { kinds: LibraryKind[] }) {
         Most people don't need this: select a key and give it a hold or a double tap.
       </p>
       <Button onClick={() => dispatch({ type: "mode", mode: "usage" })} className="w-full justify-between py-2 font-semibold">
-        <span>All your behaviors</span>
+        <span>{term("section.usage")}</span>
         {unused > 0 && <span className="text-small text-warn">{unused} not used</span>}
       </Button>
       <div className="flex flex-wrap gap-1" role="tablist" aria-label="Kinds of behavior">

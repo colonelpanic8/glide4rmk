@@ -2,14 +2,14 @@
 // free slot or this one set with its name; says so, and why when it cannot.
 
 import { useWorkbench } from "../../state";
-import { useWording } from "../../terms";
+import { termFor, useWording } from "../../terms";
 import { showToast } from "../../messages/store";
 import type { AnyBehavior, BehaviorValues } from "../../../operations";
 import { LIBRARY_KINDS, type LibraryKind } from "../library";
 
 export function useApply<K extends LibraryKind>(kind: K, slot: number | null) {
   const { io } = useWorkbench();
-  const one = LIBRARY_KINDS[kind].one[useWording()];
+  const one = termFor(LIBRARY_KINDS[kind].one, useWording());
   return async (value: BehaviorValues[K], name: string): Promise<boolean> => {
     const behavior = { kind, value } as AnyBehavior;
     const done =

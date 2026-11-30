@@ -7,7 +7,7 @@ import type { KeyAction } from "../../model/action-types";
 import { keyForks, keyTiming } from "../../model/key-behavior";
 import { labelAt } from "../../model/behavior-labels";
 import { useWorkbench } from "../state";
-import { useTerms, useWording } from "../terms";
+import { termFor, useTerms, useWording } from "../terms";
 import { useKeyText } from "../useKeyText";
 import { morseProfileSummary } from "../morse-profile";
 import { LIBRARY_KINDS } from "../behaviors/library";
@@ -22,11 +22,11 @@ export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doub
 
   const timing = keyTiming(action, state);
   const forks = keyForks(action, state.forks).filter((index) => index !== doubleTapFork);
-  const forkWord = LIBRARY_KINDS.forks.one[wording];
+  const forkWord = termFor(LIBRARY_KINDS.forks.one, wording);
   let kind: string;
   let name: string;
   if ("Morse" in action) {
-    kind = LIBRARY_KINDS.morse.one[wording];
+    kind = termFor(LIBRARY_KINDS.morse.one, wording);
     name = labelAt(state.labels, "morse", action.Morse)?.name || `${kind} ${action.Morse}`;
   } else if ("TapHold" in action) {
     kind = term("behavior.tapHold");

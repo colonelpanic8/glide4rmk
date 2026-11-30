@@ -8,7 +8,7 @@ import { labelAt } from "../../../model/behavior-labels";
 import { same } from "../../../model/deep-equal";
 import { forkProblem } from "../../../model/fork-draft";
 import { useWorkbench } from "../../state";
-import { useTerms, useWording, type TermId } from "../../terms";
+import { termFor, useTerms, useWording, type TermId } from "../../terms";
 import { useKeyText } from "../../useKeyText";
 import { SectionLabel } from "../../kit";
 import { ActionEditor } from "../../keymap/ActionEditor";
@@ -46,7 +46,7 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
   const [name, setName] = useState(ownName);
   const [selected, setSelected] = useState<string>(slot === null ? "trigger" : "fork");
   const apply = useApply("forks", slot);
-  const one = LIBRARY_KINDS.forks.one[wording];
+  const one = termFor(LIBRARY_KINDS.forks.one, wording);
 
   const cards: EditorCard[] = [
     { id: "fork", title: one, sub: whenSummary(draft, keyText.os) },

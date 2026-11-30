@@ -12,7 +12,7 @@ The table is built from each record's `# NNNN. Title` and `**Status:**` line by 
 | [0003](0003-derived-graph-and-policy.md) | Entities are stored, the graph is derived, one policy engine decides | Proposed |
 | [0004](0004-own-model-rmk-first.md) | A neutral model of our own; the first release is RMK only | Accepted |
 | [0005](0005-themes.md) | Dark and light themes under one set of token names | Accepted; how a theme is made replaced by 0014 |
-| [0006](0006-wording.md) | Two voices for the app's own words, from one table | Accepted |
+| [0006](0006-wording.md) | Two voices for the app's own words, from one table | Accepted; extended by 0040 |
 | [0007](0007-areas-and-type-scale.md) | Six areas, named type sizes | Accepted; the area rail and the Library superseded by 0008 |
 | [0008](0008-glide-main-screen.md) | GLIDE's main screen and look | Accepted |
 | [0009](0009-key-slots-on-rmk.md) | GLIDE's key slots on RMK bindings | Accepted |
@@ -46,6 +46,7 @@ The table is built from each record's `# NNNN. Title` and `**Status:**` line by 
 | [0037](0037-board-facts-in-one-place.md) | Board facts in one place | Accepted |
 | [0038](0038-magic-layer-found-by-name.md) | The Magic layer is found by its name | Accepted |
 | [0039](0039-a-combo-on-the-layers-chosen.md) | A combo is one combo, on the layers chosen | Accepted |
+| [0040](0040-wording-on-every-screen.md) | The app's words on every screen, and a Friendly \| RMK pill | Accepted |
 <!-- /adr-index -->
 
 The glossary is in [../glossary.md](../glossary.md).

@@ -11,7 +11,7 @@ import { same } from "../../../model/deep-equal";
 import { macroProblem, mayRunMacro, regionWith, withStep, withStepMoved, withStepsAt, withoutStep } from "../../../model/macro-draft";
 import type { Pick } from "../../keymap/pickKey";
 import { useWorkbench } from "../../state";
-import { useWording } from "../../terms";
+import { termFor, useWording } from "../../terms";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
 import { EditorShell, type EditorCard } from "./EditorShell";
@@ -55,7 +55,7 @@ export function MacroEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
   const [insertAt, setInsertAt] = useState<number | null>(null);
   const [undo, setUndo] = useState<{ before: DecodedMacro; after: DecodedMacro } | null>(null);
   const apply = useApply("macros", slot);
-  const one = LIBRARY_KINDS.macros.one[wording];
+  const one = termFor(LIBRARY_KINDS.macros.one, wording);
   const space = { slots: bundle.caps.max_macros, bytes: bundle.caps.macro_space_size };
   const used = macroTableSize(regionWith(region, at, draft), space.slots);
 

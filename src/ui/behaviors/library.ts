@@ -11,7 +11,7 @@ import { morsePatternGlyph } from "../../model/morse";
 import { forkIsEmpty, morseIsEmpty } from "../../model/slots";
 import { labelAt, type BehaviorKind, type BehaviorLabels } from "../../model/behavior-labels";
 import { actionReferences, keyActionReferences, type BehaviorUse, type Ref } from "../../domain";
-import type { Term, TermId, Wording } from "../terms";
+import { termFor, type TermId, type Wording } from "../terms";
 import { actionLabel, keyActionGlyph, type TextContext } from "../labels";
 import { morseProfileSummary } from "../morse-profile";
 import type { SiteRef, UsageReport } from "../../workbench/usage";
@@ -49,14 +49,14 @@ interface KindInfo {
   /** The list's name, in both voices (ui/terms.ts). */
   term: TermId;
   /** One of them, in the row name ("Macro 3"), in both voices. */
-  one: Term;
+  one: TermId;
 }
 
 export const LIBRARY_KINDS: Record<LibraryKind, KindInfo> = {
-  macros: { term: "section.macros", one: { technical: "Macro", friendly: "Macro" } },
-  morse: { term: "section.morse", one: { technical: "Morse", friendly: "Tap pattern" } },
-  forks: { term: "section.forks", one: { technical: "Fork", friendly: "Conditional key" } },
-  profiles: { term: "section.profiles", one: { technical: "Profile", friendly: "Tap timing" } },
+  macros: { term: "section.macros", one: "kind.macro" },
+  morse: { term: "section.morse", one: "kind.morse" },
+  forks: { term: "section.forks", one: "kind.fork" },
+  profiles: { term: "section.profiles", one: "kind.profile" },
 };
 
 export const LIBRARY_ORDER: LibraryKind[] = ["macros", "morse", "forks", "profiles"];
@@ -80,7 +80,7 @@ export interface LibraryInput {
 /** A behavior's name as rows show it: its own, or the kind and number. */
 export function behaviorTitle(kind: LibraryKind, slot: number, input: Pick<LibraryInput, "labels" | "profiles" | "wording">): string {
   const own = kind === "profiles" ? input.profiles.find((entry) => entry.index === slot)?.name : labelAt(input.labels, kind, slot)?.name;
-  return own || `${LIBRARY_KINDS[kind].one[input.wording]} ${slot}`;
+  return own || `${termFor(LIBRARY_KINDS[kind].one, input.wording)} ${slot}`;
 }
 
 function morseDetail(morse: Morse, text: TextContext): string {

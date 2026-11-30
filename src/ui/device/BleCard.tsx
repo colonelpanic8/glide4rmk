@@ -9,6 +9,7 @@ import { BatteryGlyph, BleIcon } from "../icons";
 import { readBleStatus } from "./ble-status";
 import { bleProfilesOf } from "../../capabilities";
 import { useCapabilities } from "../use-capabilities";
+import { useTerms } from "../terms";
 
 const BLE_STATE_LABEL: Record<string, string> = {
   Advertising: "Advertising",
@@ -18,6 +19,7 @@ const BLE_STATE_LABEL: Record<string, string> = {
 
 export function BleCard() {
   const { bundle, dispatch } = useWorkbench();
+  const term = useTerms();
   const device = useDevice();
   const { caps, session } = bundle;
   const profiles = bleProfilesOf(useCapabilities());
@@ -127,7 +129,7 @@ export function BleCard() {
       <div className="mt-3">
         <div className="flex items-center justify-between">
           <div className="text-small font-medium uppercase tracking-wider text-faint">
-            Profiles
+            {term("ble.profiles")}
           </div>
           {armingAll ? (
             <span className="flex items-center gap-1.5">
@@ -180,7 +182,7 @@ export function BleCard() {
                     active ? "text-accent" : "text-mute",
                   )}
                 >
-                  Profile {slot}
+                  {term("ble.profile")} {slot}
                 </span>
                 {active && <Chip tone="accent">active</Chip>}
                 <div className="flex-1" />

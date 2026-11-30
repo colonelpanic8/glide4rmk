@@ -15,7 +15,7 @@ import { useWorkbench } from "../state";
 import { layerName } from "../layer-names";
 import { LOCALES, activeLocale, getLocaleId, subscribeLocale } from "../locale";
 import { useOs } from "../preferences";
-import { useWording } from "../terms";
+import { termFor, useWording } from "../terms";
 import { MODIFIER_ORDER, chordText, modifierLook, type Modifier } from "../keyface/modifiers";
 import { LIBRARY_KINDS, behaviorTitle } from "../behaviors/library";
 import { cx } from "../kit";
@@ -135,7 +135,7 @@ function useBehaviorEntries() {
       macros: macroOps.map((ops, index) => (ops.length > 0 ? macroPreview(decoded[index]) : null)),
       morse,
       title: (kind, index) => behaviorTitle(kind, index, { labels, profiles: morseProfiles, wording }),
-      kindName: (kind) => LIBRARY_KINDS[kind].one[wording],
+      kindName: (kind) => termFor(LIBRARY_KINDS[kind].one, wording),
       describe: (kind, index) => labelAt(labels, kind, index)?.description ?? "",
     });
   }, [macroOps, morse, labels, morseProfiles, wording]);
@@ -162,15 +162,17 @@ export function PickKey({
 }) {
   const { bundle, state } = useWorkbench();
   const os = useOs();
+  const wording = useWording();
   const localeId = useSyncExternalStore(subscribeLocale, getLocaleId, getLocaleId);
   const groups = useMemo(() => {
     const all = pickKeyGroups(LOCALES.find((locale) => locale.id === localeId) ?? activeLocale(), {
       userActions: bundle.boardProfile?.userActions,
       os,
+      wording,
     });
     if (offer.keys === false) return { main: [], more: [] };
     return { main: narrowTo(all.main, scope), more: narrowTo(all.more, scope) };
-  }, [localeId, bundle.boardProfile, os, scope, offer.keys]);
+  }, [localeId, bundle.boardProfile, os, scope, offer.keys, wording]);
   const behaviors = useBehaviorEntries();
   const [query, setQuery] = useState("");
   const [side, setSide] = useState<"left" | "right">("left");

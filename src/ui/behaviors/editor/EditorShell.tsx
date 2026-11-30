@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { Button, TextInput, cx } from "../../kit";
 import { ChevronRightIcon, CloseIcon, PlusIcon, TrashIcon } from "../../icons";
 import { askConfirm } from "../../messages/store";
+import { WordingPill } from "../../WordingPill";
 
 export interface EditorCard {
   id: string;
@@ -104,6 +105,7 @@ export function EditorShell(props: EditorShellProps) {
             <TextInput value={name} onChange={(event) => onName(event.target.value)} placeholder={namePlaceholder} aria-label="Name" className="max-w-sm text-title font-semibold" />
             <span className="truncate px-1 text-small text-faint">{subtitle}</span>
           </div>
+          <WordingPill className="shrink-0 max-sm:hidden" />
           <button type="button" aria-label="Close" onClick={() => void leave()} className="shrink-0 cursor-pointer px-2 text-mute hover:text-ink">
             <CloseIcon size={18} />
           </button>

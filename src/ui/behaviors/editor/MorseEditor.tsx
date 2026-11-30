@@ -9,7 +9,7 @@ import { same } from "../../../model/deep-equal";
 import { MAX_MORSE_ELEMENTS, elementsToPattern, morsePatternGlyph, patternElements, type MorseElement } from "../../../model/morse";
 import { morseProblem, withNewPattern, withoutPattern, withPattern, withPatternAction } from "../../../model/morse-draft";
 import { useWorkbench } from "../../state";
-import { useTerms, useWording } from "../../terms";
+import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
 import { Button, SectionLabel } from "../../kit";
 import { SlotPicker } from "../../keymap/ActionEditor";
@@ -61,7 +61,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
   const [name, setName] = useState(ownName);
   const [selected, setSelected] = useState(slot === null ? "p0" : "timing");
   const apply = useApply("morse", slot);
-  const one = LIBRARY_KINDS.morse.one[wording];
+  const one = termFor(LIBRARY_KINDS.morse.one, wording);
   const max = bundle.caps.max_patterns_per_key;
 
   const remove = (index: number) => {
