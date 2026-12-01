@@ -102,8 +102,15 @@ const present = (tiles: Array<Tile | null>) => tiles.filter((tile): tile is Tile
 /** The groups, in the order most people need them, then All keys. */
 export function pickKeyGroups(
   locale: KeyboardLocale,
-  board: { userActions?: readonly { id: number; label: string; hint?: string }[]; os?: Os; wording?: Wording } = {},
+  board: {
+    userActions?: readonly { id: number; label: string; hint?: string }[];
+    os?: Os;
+    wording?: Wording;
+    /** What the keyboard has (its capabilities); a key for something it lacks is not offered. */
+    has?: { lighting: boolean; bluetooth: boolean; combos: boolean };
+  } = {},
 ): { main: TileGroup[]; more: TileGroup[] } {
+  const has = board.has ?? { lighting: true, bluetooth: true, combos: true };
   const chars = characterGroups(locale);
   const os = board.os ?? "win";
   const word = (modifier: "ctrl" | "alt" | "gui") => modifierLook(modifier, os).word;
@@ -225,11 +232,11 @@ export function pickKeyGroups(
       tiles: [
         ...cluster(
           "Bluetooth & USB",
-          present([control("OutputUsb"), control("OutputBluetooth")]),
+          has.bluetooth ? present([control("OutputUsb"), control("OutputBluetooth")]) : [],
         ),
         ...cluster(
           "Lighting",
-          LIGHT_ACTIONS.slice(0, 7).map((item) =>
+          (has.lighting ? LIGHT_ACTIONS.slice(0, 7) : []).map((item) =>
             actionTile(`light:${item.id}`, item.label, { Light: item.id } as Action, `${item.hint} lighting rgb`),
           ),
         ),
@@ -242,7 +249,7 @@ export function pickKeyGroups(
         ...cluster(
           "System",
           present([
-            control("ComboToggle"),
+            has.combos ? control("ComboToggle") : null,
             control("Bootloader"),
             control("Reboot"),
           ]),

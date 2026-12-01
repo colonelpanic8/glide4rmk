@@ -60,7 +60,7 @@ export function useKeyLights() {
     effectsLight: capabilities.has("lighting.extension") && capabilities.has("lighting.rules.connection"),
     policyLight: capabilities.has("lighting.output"),
     /** A split board has a battery on each half. */
-    split: bundle.caps.is_split,
+    split: capabilities.has("split"),
     /** The layer's stored lights, firmware defaults included. */
     preview,
     /** What the canvas lights: the stored lights, with the try-out lights over them while trying out. */

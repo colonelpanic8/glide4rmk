@@ -130,10 +130,8 @@ export function ConditionalRulesPanel() {
   // Battery conditions name a lighting node: the central half is node 0 and
   // each split peripheral follows. Nothing here invents nodes the device did
   // not describe.
-  const nodes = useMemo(
-    () => Array.from({ length: 1 + bundle.caps.num_split_peripherals }, (_, node) => node),
-    [bundle.caps.num_split_peripherals],
-  );
+  const peripherals = capabilities.get("split")?.slots ?? 0;
+  const nodes = useMemo(() => Array.from({ length: 1 + peripherals }, (_, node) => node), [peripherals]);
 
   if (!runtimeConditionalSupported(ruleTable) || ruleTable === undefined) return null;
 

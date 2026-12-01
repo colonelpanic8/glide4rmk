@@ -12,6 +12,7 @@ import { same } from "../../../model/deep-equal";
 import { MAX_MORSE_ELEMENTS, elementsToPattern, morsePatternGlyph, patternElements, type MorseElement } from "../../../model/morse";
 import { morseProblem, withNewPattern, withoutPattern, withPattern, withPatternAction, withPatternActionsSwapped } from "../../../model/morse-draft";
 import { useWorkbench } from "../../state";
+import { useCapability } from "../../use-capabilities";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
 import { Button, SectionLabel } from "../../kit";
@@ -63,7 +64,7 @@ function PatternEditor({
 }
 
 export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: () => void }) {
-  const { bundle, state } = useWorkbench();
+  const { state } = useWorkbench();
   const wording = useWording();
   const term = useTerms();
   const keyText = useKeyText();
@@ -75,7 +76,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
   const [selected, setSelected] = useState(slot === null ? "p0" : "timing");
   const apply = useApply("morse", slot);
   const one = termFor(LIBRARY_KINDS.morse.one, wording);
-  const max = bundle.caps.max_patterns_per_key;
+  const max = useCapability("behaviors.morse")?.perSlot ?? 0;
 
   const remove = (index: number) => {
     setDraft(withoutPattern(draft, index));

@@ -24,9 +24,11 @@ import { emptyCombo } from "../../model/slots";
 import { comboTitle, labelAt } from "../../model/behavior-labels";
 import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
+import { useCapability } from "../use-capabilities";
 
 export function useComboFocus() {
   const { bundle, state, dispatch, io } = useWorkbench();
+  const maxKeys = useCapability("combos")?.perSlot ?? 0;
   const index = state.selection?.type === "combo" ? state.selection.index : null;
   if (index === null) return null;
 
@@ -35,7 +37,6 @@ export function useComboFocus() {
   const inUse = stored !== undefined && !comboIsEmpty(stored);
   const asOne = inUse ? comboAsOne(state.combos, index, numLayers, emptyCombo()) : [{ slot: index, combo: newPositionCombo() }];
   const combo = asOne[0].combo;
-  const maxKeys = bundle.caps.max_combo_keys;
   const copies = asOne.length - 1;
   /** The change, in this slot; a combo still stored once per layer becomes one combo first. */
   const write = async (next: typeof combo) => {

@@ -18,7 +18,8 @@ import { ProfileSelect } from "./ProfileSelect";
 import { isTapPattern } from "./pickKey";
 import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "./action-catalog";
 import { useKeyText } from "../useKeyText";
-import { termFor, useWording, type TermId } from "../terms";
+import { termFor, useWording, type TermId, type Wording } from "../terms";
+import { useCapabilities } from "../use-capabilities";
 
 type Tab =
   | "keys"
@@ -216,6 +217,23 @@ function initialTab(current: KeyAction): Tab {
   return "keys";
 }
 
+/** The tabs this keyboard offers: macros, tap patterns and lighting only where it has them. */
+function tabsFor(has: (id: "behaviors.macros" | "behaviors.morse" | "lighting.state") => boolean, wording: Wording) {
+  const term = (id: TermId) => termFor(id, wording);
+  const out: Array<{ id: Tab; label: string }> = [
+    { id: "keys", label: term("pick.keys") },
+    { id: "mods", label: term("pick.mods") },
+    { id: "layers", label: "Layers" },
+    { id: "behavior", label: "Behavior" },
+    { id: "advanced", label: term("behavior.tapHold") },
+  ];
+  if (has("behaviors.macros")) out.push({ id: "macros", label: term("section.macros") });
+  if (has("behaviors.morse")) out.push({ id: "morse", label: term("section.morse") });
+  out.push({ id: "system", label: "System" });
+  if (has("lighting.state")) out.push({ id: "lighting", label: "Lighting" });
+  return out;
+}
+
 export function ActionEditor({
   current,
   numLayers,
@@ -226,26 +244,16 @@ export function ActionEditor({
   onCommit: (action: KeyAction) => void;
 }) {
   const { bundle, state } = useWorkbench();
-  const [tab, setTab] = useState<Tab>(() => initialTab(current));
+  const [chosen, setTab] = useState<Tab>(() => initialTab(current));
   const [keyMods, setKeyMods] = useState<ModifierCombination>(noModifiers);
   const [oneShot, setOneShot] = useState(false);
   const os = useOs();
 
   const wording = useWording();
-  const tabs = useMemo(() => {
-    const term = (id: TermId) => termFor(id, wording);
-    const out: Array<{ id: Tab; label: string }> = [
-      { id: "keys", label: term("pick.keys") },
-      { id: "mods", label: term("pick.mods") },
-      { id: "layers", label: "Layers" },
-      { id: "behavior", label: "Behavior" },
-      { id: "advanced", label: term("behavior.tapHold") },
-    ];
-    if (bundle.caps.macro_space_size > 0) out.push({ id: "macros", label: term("section.macros") });
-    if (bundle.caps.max_morses > 0) out.push({ id: "morse", label: term("section.morse") });
-    out.push({ id: "system", label: "System" }, { id: "lighting", label: "Lighting" });
-    return out;
-  }, [bundle.caps.macro_space_size, bundle.caps.max_morses, wording]);
+  const capabilities = useCapabilities();
+  const tabs = useMemo(() => tabsFor((id) => capabilities.has(id), wording), [capabilities, wording]);
+  // A lighting key on a keyboard without lighting opens on Keys.
+  const tab: Tab = tabs.some((item) => item.id === chosen) ? chosen : "keys";
 
   const boardLightingActions = useMemo(() => {
     const actions: Array<{ action: number; label: string; hint: string }> = [];

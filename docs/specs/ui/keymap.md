@@ -40,6 +40,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 - **A move under way:** the pill says so; changing the layer cancels it.
 - **Something on the clipboard:** the bar takes the hint's place.
 - **No layer lighting on this keyboard:** no Key Lighting tab and no colour in the key menu.
+- **What the keyboard lacks, the key picker leaves out:** no Lighting tab and no lighting keys without lighting, no Bluetooth output keys without Bluetooth, no combo toggle without combos, no Macros or Tap patterns tab without them; a lighting key on a board without lighting opens on Keys (`ActionEditor.tabs.test.tsx`).
 
 ## Actions and messages
 

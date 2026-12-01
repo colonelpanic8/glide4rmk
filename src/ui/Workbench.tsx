@@ -183,7 +183,7 @@ export function Workbench({
     const capabilities = resolveCapabilities(firmwareFactsOf(bundle));
     return areasFor({
       connected: bundle.session.kind !== "offline",
-      combos: bundle.caps.max_combos > 0,
+      combos: capabilities.has("combos"),
       morse: capabilities.has("behaviors.morse"),
       macros: capabilities.has("behaviors.macros"),
       forks: capabilities.has("behaviors.forks"),
@@ -281,7 +281,7 @@ export function Workbench({
     });
     // Subscribe first, then resample state whose topic updates could have
     // landed between the connect snapshot and this handler registration.
-    if (bundle.caps.lighting_enabled) {
+    if (resolveCapabilities(firmwareFactsOf(bundle)).has("lighting.state")) {
       io.refreshLighting();
     }
     // Old firmware rejects this additive endpoint and keeps the matrix
@@ -291,7 +291,7 @@ export function Workbench({
       () => {},
     );
     bundle.session.onDisconnect(() => onUnexpectedDisconnect(bundle.session));
-  }, [bundle.session, bundle.caps.lighting_enabled, io, onUnexpectedDisconnect]);
+  }, [bundle, io, onUnexpectedDisconnect]);
 
   const ctx = useMemo(
     () => ({ bundle, state, dispatch, io, history }),

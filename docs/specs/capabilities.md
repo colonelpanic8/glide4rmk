@@ -22,6 +22,5 @@ What a connected keyboard (or a file) can do, decided once at connect, so screen
 
 ## Known limits
 
-- Some raw firmware field reads remain on the probing baseline until their screens ask capabilities (todo 14).
 - Capabilities come from the connect-time snapshot; a surface the reducer could clear on purpose would need a live capability of its own.
 - No contract tests are shared by the simulated and the real session (todo 16).

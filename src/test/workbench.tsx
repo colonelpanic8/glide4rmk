@@ -13,6 +13,9 @@ import { initialWorkbenchState } from "../workbench/initial-state";
 import { storedImage } from "../workbench/draft/want";
 import type { KeyboardImage } from "../sync";
 import { DocumentTransferContext, type DocumentTransfer } from "../ui/transfer-actions";
+import { mockProvider, type BoardSpec } from "../session/mock/board";
+import { openBundle } from "../workbench/open";
+import "./wasm";
 
 /** Every field optional, all the way down; field names and types still checked. */
 export type DeepPartial<T> = T extends (...args: never[]) => unknown
@@ -161,4 +164,19 @@ export function renderInWorkbench(
     node
   );
   return renderToStaticMarkup(<WorkbenchContext value={testWorkbench(parts)}>{inner}</WorkbenchContext>);
+}
+
+/** Renders a screen on a simulated board, opened as the app opens it (`openBundle`). */
+export async function renderOnBoard(
+  board: BoardSpec,
+  node: ReactNode,
+  transfer: DeepPartial<DocumentTransfer> = { workspaceName: "layout", migrationTarget: null },
+): Promise<string> {
+  const session = await mockProvider(board).connect();
+  try {
+    const bundle = await openBundle(session);
+    return renderInWorkbench(node, { bundle, state: initialWorkbenchState(bundle) }, transfer);
+  } finally {
+    await session.close();
+  }
 }

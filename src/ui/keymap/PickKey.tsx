@@ -14,6 +14,7 @@ import { labelAt } from "../../model/behavior-labels";
 import { noModifiers } from "../../model/slots";
 
 import { useWorkbench } from "../state";
+import { useCapabilities } from "../use-capabilities";
 import { layerName } from "../layer-names";
 import { LOCALES, activeLocale, getLocaleId, subscribeLocale } from "../locale";
 import { useOs } from "../preferences";
@@ -116,15 +117,17 @@ export function PickKey({
   const os = useOs();
   const wording = useWording();
   const localeId = useSyncExternalStore(subscribeLocale, getLocaleId, getLocaleId);
+  const capabilities = useCapabilities();
   const groups = useMemo(() => {
     const all = pickKeyGroups(LOCALES.find((locale) => locale.id === localeId) ?? activeLocale(), {
       userActions: bundle.boardProfile?.userActions,
       os,
       wording,
+      has: { lighting: capabilities.has("lighting.state"), bluetooth: capabilities.has("bluetooth"), combos: capabilities.has("combos") },
     });
     if (offer.keys === false) return { main: [], more: [] };
     return { main: narrowTo(all.main, scope), more: narrowTo(all.more, scope) };
-  }, [localeId, bundle.boardProfile, os, scope, offer.keys, wording]);
+  }, [localeId, bundle.boardProfile, os, scope, offer.keys, wording, capabilities]);
   const behaviors = useBehaviorEntries();
   const [query, setQuery] = useState("");
   const [side, setSide] = useState<"left" | "right">("left");

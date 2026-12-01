@@ -16,6 +16,7 @@ import {
 import { ActionEditor } from "../keymap/ActionEditor";
 import { SlotPicker } from "../keymap/SlotPicker";
 import { useWorkbench } from "../state";
+import { useCapability } from "../use-capabilities";
 import { same } from "../../model/deep-equal";
 import { emptyCombo } from "../../model/slots";
 import { Button, Chip, InspectorShell, SectionLabel, cx } from "../kit";
@@ -96,6 +97,9 @@ export function CombosTab({
   const { bundle, state, io } = useWorkbench();
   const term = useTerms();
   const caps = bundle.caps;
+  // The keys one combo holds and the slots there are; this tab opens only where the keyboard has combos.
+  const combos = useCapability("combos");
+  const maxKeys = combos?.perSlot ?? 0;
   const cols = caps.num_cols;
 
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -114,7 +118,7 @@ export function CombosTab({
     const at = combo.actions.findIndex((a) => same(a, action));
     if (at >= 0) {
       setDraft({ Actions: { ...combo, actions: combo.actions.filter((_, i) => i !== at) } });
-    } else if (combo.actions.length < caps.max_combo_keys) {
+    } else if (combo.actions.length < maxKeys) {
       setDraft({ Actions: { ...combo, actions: [...combo.actions, action] } });
     }
   };
@@ -127,7 +131,7 @@ export function CombosTab({
       setDraft({
         Positions: { ...combo, positions: combo.positions.filter((_, index) => index !== at) },
       });
-    } else if (combo.positions.length < caps.max_combo_keys) {
+    } else if (combo.positions.length < maxKeys) {
       setDraft({ Positions: { ...combo, positions: [...combo.positions, position] } });
     }
   };
@@ -152,7 +156,7 @@ export function CombosTab({
   };
 
   const triggerCount = draft ? comboTriggerCount(draft) : 0;
-  const full = editing && triggerCount >= caps.max_combo_keys;
+  const full = editing && triggerCount >= maxKeys;
 
   return (
     <>
@@ -165,7 +169,7 @@ export function CombosTab({
                 Click keys to add them to the chord
               </span>
               <Chip tone={full ? "accent" : "neutral"} className="tnum">
-                {triggerCount} / {caps.max_combo_keys} keys
+                {triggerCount} / {maxKeys} keys
               </Chip>
               <span className="tnum text-small text-faint">
                 capturing from layer {captureLayer}
@@ -199,7 +203,7 @@ export function CombosTab({
         <div className="flex items-center justify-between">
           <SectionLabel>{term("section.combos")}</SectionLabel>
           <span className="tnum text-small text-faint">
-            {state.combos.filter((c) => !comboIsEmpty(c)).length} / {caps.max_combos} slots
+            {state.combos.filter((c) => !comboIsEmpty(c)).length} / {combos?.slots ?? 0} slots
           </span>
         </div>
 

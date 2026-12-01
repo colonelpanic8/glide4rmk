@@ -12,6 +12,7 @@ import { layerName } from "../layer-names";
 import { showToast } from "../messages/store";
 import { createSetting, SETTING_KEYS } from "../settings";
 import { useWorkbench } from "../state";
+import { useCapability } from "../use-capabilities";
 import { useTerms } from "../terms";
 import { Button, cx, TextInput } from "../kit";
 import { PlusIcon } from "../icons";
@@ -60,7 +61,7 @@ export function ComboList() {
   const [layerFilter, setLayerFilter] = useState<number | null>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
   const title = (index: number) => comboTitle(state.labels, index);
-  const capacity = bundle.caps.max_combos;
+  const capacity = useCapability("combos")?.slots ?? 0;
   const editing = state.selection?.type === "combo" ? state.selection.index : null;
   const used = state.combos.filter((combo) => !comboIsEmpty(combo)).length;
   const free = state.combos.findIndex(comboIsEmpty);
