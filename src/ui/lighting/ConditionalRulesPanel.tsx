@@ -142,7 +142,7 @@ export function ConditionalRulesPanel() {
   const full = rules.length >= ruleTable.slots;
   const ledName = (id: number) => ledLabels.get(id) ?? `LED ${id}`;
 
-  const setRules = (cells: Rules) => dispatch({ type: "conditionalDraft", cells });
+  const setRules = (cells: Rules) => void io.setRules(cells);
 
   const edit = (index: number, cell: Rule) => {
     setRules(replaceRule(rules, index, cell));
@@ -987,7 +987,7 @@ export function ConditionalRulesPanel() {
           discard={{
             label: "Revert",
             disabled: busyOf(state).lightingBusy,
-            onClick: () => dispatch({ type: "conditionalDraftReset" }),
+            onClick: () => io.resetRules(),
           }}
         />
       )}

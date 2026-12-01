@@ -30,7 +30,7 @@ import { useTryOut } from "./useTryOut";
 import { bleProfilesOf } from "../../capabilities";
 
 export function useKeyLights() {
-  const { bundle, state, dispatch, io } = useWorkbench();
+  const { bundle, state, io } = useWorkbench();
   const scenes = useCapability("lighting.scenes");
   const rulesTable = useCapability("lighting.rules");
   const capabilities = useCapabilities();
@@ -94,9 +94,8 @@ export function useKeyLights() {
         return;
       }
       const plan = planLight(light, [led], layer, rules, (each) => nodes[each] ?? 0);
-      if (plan.paint.length) dispatch({ type: "paint", cells: plan.paint, layer });
-      if (plan.erase.length) dispatch({ type: "erase", ledIds: plan.erase, layer });
-      if (plan.rules) dispatch({ type: "conditionalDraft", cells: plan.rules });
+      io.paintLights(layer, plan.paint, plan.erase);
+      if (plan.rules) io.setRules(plan.rules);
     },
     /** Your colours: those lit in the layout's scenes and rules, most used first. */
     yours: colorsInUse([...everyCell().map((cell) => cell.effect), ...coloured.map((rule) => rule.cell.effect)]),
@@ -115,11 +114,11 @@ export function useKeyLights() {
       for (const index of layers) {
         const cells = recolorCells(Object.values(lightingDraftFor(state, index)), from, to);
         count += cells.length;
-        if (cells.length) dispatch({ type: "paint", cells, layer: index });
+        if (cells.length) io.paintLights(index, cells);
       }
       const recolored = recolorRules(rules, from, to);
       const ruleCount = recolored.filter((rule, i) => rule !== rules[i]).length;
-      if (ruleCount) dispatch({ type: "conditionalDraft", cells: recolored });
+      if (ruleCount) io.setRules(recolored);
       return count + ruleCount;
     },
   };

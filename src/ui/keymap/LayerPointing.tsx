@@ -272,7 +272,7 @@ function PointingModeEditor({ value, allowKeypad, allowCursorRemap, onChange }: 
 }
 
 export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number }) {
-  const { bundle, state, dispatch, io } = useWorkbench();
+  const { bundle, state, io } = useWorkbench();
   const busy = useBusy();
   const [open, setOpen] = useState(selectedDeviceId !== undefined);
   const selectedCardRef = useRef<HTMLDivElement>(null);
@@ -331,9 +331,9 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
   const name = layerName(state.layerMetadata, state.uiLayer);
   const edit = (change: () => PointingConfig): boolean => {
     try {
-      dispatch({ type: "pointingDraftSet", config: change() });
-      setLocalError(null);
-      return true;
+      const result = io.setPointing(change());
+      setLocalError(result.ok ? null : result.message);
+      return result.ok;
     } catch (error) {
       setLocalError(error instanceof Error ? error.message : String(error));
       return false;
@@ -468,7 +468,7 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
 
           {/* Staged pointing is in the draft: Review & send writes it in Draft, Live after a pause (ADR 0018). */}
           {staged && (
-            <Button variant="ghost" disabled={busy.pointingBusy} onClick={() => dispatch({ type: "pointingDraftReset" })}>
+            <Button variant="ghost" disabled={busy.pointingBusy} onClick={() => io.resetPointing()}>
               Discard pointing changes
             </Button>
           )}

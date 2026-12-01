@@ -1,9 +1,10 @@
 // The io facade: how the workbench reaches the keyboard. Screens call it, never
 // the session. An operation, an import, Undo and Send commit to what you want
-// and go through the one write path. Most others change what you want in Draft
+// and go through the one write path. Paint, the rules and pointing being edited,
+// and dropping or restoring the draft change what you want only (io-drafts). Most others change what you want in Draft
 // and write through the session at once in Live, narrating through `dispatch`;
 // `applyConditionalScenes` writes the whole rule table in either mode, and try-out lights are never drafted. Its parts are by job (io-keys, io-layers, io-lighting,
-// io-settings, io-import, io-try-out); this file is the contract and puts them together.
+// io-settings, io-import, io-try-out, io-drafts); this file is the contract and puts them together.
 
 import type {
   BehaviorConfig,
@@ -13,10 +14,13 @@ import type {
   LightingExtensionState,
   LightingLayerPolicy,
   LightingMutableState,
+  PointingConfig,
 } from "../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeLightingRule, RynkSession } from "../session/types";
 import type { SyncItem } from "../sync";
 import type { BootloaderTarget } from "../model/boards";
+import type { KeptDraft } from "./draft/changes";
+import { draftIo } from "./io-drafts";
 import type {
   ConnectedBundle,
   ExtensionParamWrite,
@@ -111,6 +115,22 @@ export interface WorkbenchIo {
   clearTryOut(): Promise<IoWriteResult>;
   /** Stores the try-out lights on `layer` as one change and one Undo step, then clears them. */
   keepTryOut(layer: number): Promise<IoWriteResult>;
+  /** Paint and erase on a layer's lights, in what you want; refused without layer lighting. */
+  paintLights(layer: number, paint: readonly LightingOverlayCell[], erase?: readonly number[]): IoWriteResult;
+  /** A layer's lights made exactly `cells`, in what you want; refused without layer lighting. */
+  setLayerLights(layer: number, cells: readonly LightingOverlayCell[]): IoWriteResult;
+  /** The condition rules being edited, whole, in what you want; refused without a rule table. */
+  setRules(cells: readonly RuntimeLightingRule[]): IoWriteResult;
+  /** The condition rules back to what the keyboard holds. */
+  resetRules(): void;
+  /** The pointing settings being edited, in what you want; refused without pointing. */
+  setPointing(config: PointingConfig): IoWriteResult;
+  /** The pointing settings back to what the keyboard holds. */
+  resetPointing(): void;
+  /** Drops these items of the draft, or all of it. */
+  discard(items?: readonly SyncItem[]): void;
+  /** Puts a draft kept from an earlier visit back over what the keyboard has now. */
+  restoreDraft(kept: KeptDraft): void;
   /** Optimistic single-value writes. Each resolves once the device has
    *  answered; the reducer already reflects the outcome by then. */
   setSlot<K extends SlotKind>(kind: K, index: number, value: SlotValueOf<K>): Promise<IoWriteResult>;
@@ -247,6 +267,7 @@ export function makeIo(
     ...layerIo(context),
     ...lightingIo(context),
     ...tryOutIo(context),
+    ...draftIo(context),
     ...settingsIo(context),
     disconnect() {
       onDisconnect();

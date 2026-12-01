@@ -67,7 +67,7 @@ export function useDraft() {
 
     /** Drops one group of the review window. */
     discardGroup(group: DraftGroup) {
-      dispatch({ type: "draftRevert", items: groupItems(latest.current, group) });
+      io.discard(groupItems(latest.current, group));
     },
 
     async setLive(live: boolean) {
@@ -86,7 +86,7 @@ export function useDraft() {
   };
 
   function discardAll() {
-    dispatch({ type: "batchDiscard" });
+    io.discard();
   }
 }
 

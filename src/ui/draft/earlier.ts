@@ -3,7 +3,7 @@
 // each keyboard, and it ends with the workbench (ui/workbench-store.ts).
 
 import { useWorkbench } from "../state";
-import { keptPatch, type KeptDraft } from "../../workbench/draft/changes";
+import type { KeptDraft } from "../../workbench/draft/changes";
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
 
 /** A draft kept from an earlier visit, offered back until restored or forgotten. */
@@ -15,10 +15,10 @@ export function useEarlierDraft(): KeptDraft | null {
 
 /** Puts a kept draft back on top of what the keyboard has now, then forgets the offer. */
 export function useRestoreEarlier() {
-  const { bundle, state, dispatch } = useWorkbench();
+  const { io } = useWorkbench();
   return {
     restore(kept: KeptDraft) {
-      dispatch({ type: "draftRestore", patch: keptPatch(kept, state.base, bundle.caps.num_cols) });
+      io.restoreDraft(kept);
       setEarlier(null);
     },
     forget() {
