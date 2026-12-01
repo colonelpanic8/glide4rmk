@@ -4,7 +4,7 @@
 // and dropping or restoring the draft change what you want only (io-drafts). Most others change what you want in Draft
 // and write through the session at once in Live, narrating through `dispatch`;
 // Try-out lights are never drafted. Its parts are by job (io-keys, io-layers, io-lighting,
-// io-settings, io-import, io-try-out, io-drafts); this file is the contract and puts them together.
+// io-settings, io-import, io-try-out, io-drafts, io-device); this file is the contract and puts them together.
 
 import type {
   BehaviorConfig,
@@ -16,7 +16,7 @@ import type {
   LightingMutableState,
   PointingConfig,
 } from "../vendor/rynk-wasm/rynk_wasm";
-import type { RuntimeLightingRule, RynkSession } from "../session/types";
+import type { RuntimeLightingRule, RynkSession, SplitCentralLatencyPolicy } from "../session/types";
 import type { SyncItem } from "../sync";
 import type { BootloaderTarget } from "../model/boards";
 import type { KeptDraft } from "./draft/changes";
@@ -44,6 +44,7 @@ import { layerIo } from "./io-layers";
 import { lightingIo } from "./io-lighting";
 import { tryOutIo } from "./io-try-out";
 import { settingsIo } from "./io-settings";
+import { deviceIo, type SplitLatencyResult } from "./io-device";
 import { realtimeWriter, type RealtimeWriter } from "./realtime";
 import { busyOf } from "../model/busy-state";
 
@@ -132,6 +133,18 @@ export interface WorkbenchIo {
   setBehavior(config: BehaviorConfig): Promise<IoWriteResult>;
   reloadPointingConfig(): Promise<IoWriteResult>;
   disconnect(): void;
+  /* Device settings (ADR 0056): not the layout, so at once in both modes,
+   * outside the draft, Undo and Guard; refused without Bluetooth or on a file. */
+  /** Makes `slot` the active Bluetooth profile and reads the connection back. */
+  switchBleProfile(slot: number): Promise<IoWriteResult>;
+  /** Forgets the host paired on `slot`. */
+  forgetBleProfile(slot: number): Promise<IoWriteResult>;
+  /** Forgets every host profile (split-half and dongle bonds stay). */
+  forgetAllBleProfiles(): Promise<IoWriteResult>;
+  /** Whether plugging in USB moves typing to it and unplugging hands it back to Bluetooth. */
+  setFollowCable(enabled: boolean): Promise<IoWriteResult>;
+  /** The split link's latency policy; answers what the keyboard now uses. */
+  setSplitLatency(policy: SplitCentralLatencyPolicy): Promise<SplitLatencyResult>;
   rebootToBootloader(target?: BootloaderTarget): Promise<void>;
   resetStorage(): Promise<void>;
 }
@@ -158,6 +171,8 @@ export interface IoFeatures {
   board: string | null;
   /** How many Bluetooth profiles the keyboard has; 0 without Bluetooth. */
   bleProfiles: number;
+  /** The peripheral halves beside the central one; 0 on a board that is not split. */
+  splitHalves: number;
   sceneCapacity: number | null;
   conditionalSceneCapacity: number | null;
   scenesSupported: boolean;
@@ -174,6 +189,7 @@ export interface IoFeatures {
 export const NO_IO_FEATURES: IoFeatures = {
   board: null,
   bleProfiles: 0,
+  splitHalves: 0,
   sceneCapacity: null,
   conditionalSceneCapacity: null,
   scenesSupported: false,
@@ -192,6 +208,7 @@ export function ioFeaturesFor(bundle: ConnectedBundle): IoFeatures {
   return {
     board: bundle.boardProfile?.id ?? null,
     bleProfiles: bleProfilesOf(capabilities),
+    splitHalves: capabilities.get("split")?.slots ?? 0,
     sceneCapacity: capabilities.get("lighting.scenes")?.slots ?? null,
     conditionalSceneCapacity: capabilities.get("lighting.rules")?.slots ?? null,
     scenesSupported: capabilities.has("lighting.scenes"),
@@ -264,14 +281,9 @@ export function makeIo(
     ...tryOutIo(context),
     ...draftIo(context),
     ...settingsIo(context),
+    ...deviceIo(context),
     disconnect() {
       onDisconnect();
-    },
-    rebootToBootloader(target) {
-      return session.device.rebootToBootloader(target);
-    },
-    resetStorage() {
-      return session.device.resetStorage();
     },
   };
 }

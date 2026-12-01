@@ -12,6 +12,7 @@ What you want, beside what the keyboard holds; the history; and when a change re
 - **Screens edit the draft through `io`:** Paint and erase (`paintLights`, `setLayerLights`), the rules and pointing being edited (`setRules`, `setPointing` and their resets), dropping (`discard`) and putting back a kept draft (`restoreDraft`) are in `src/workbench/io-drafts.ts`. Each refuses an edit for a surface the keyboard lacks, so a board without lighting or pointing never gets one in its draft (`io-drafts.test.ts`). No screen dispatches an edit (`src/architecture/dispatching.ts`, baseline empty).
 - **Nothing lost.** The draft is kept in this browser per keyboard (`SETTING_KEYS.draft`) and offered back on the next connect; closing the page with changes asks first.
 - **Try out is outside all of it:** never in the draft, the history or Send (`src/workbench/io-try-out.ts`).
+- **So are device settings** (ADR 0056): Bluetooth profiles, Follow the cable, the split link's latency, reboot and wipe go at once in both modes through `src/workbench/io-device.ts`; no layout keeps them.
 
 ## Files
 

@@ -74,7 +74,7 @@ The macro region is one stored item, so a region that both shrinks and changes g
 
 **The condition rules** go through the write path like the scenes: the panel's edits are in the draft (`io.setRules`), sent by Send in Draft and after a pause in Live, and a whole table set at once is the `set_rules` operation. There is no separate Apply. The status setups are operations or Flows too (ADR 0035).
 
-**Not stored:** try-out lights replace the keyboard's overlay (`workbench/io-try-out.ts`); they are not part of the draft or Undo. The Device screen calls the session itself to forget Bluetooth pairings, switch transports automatically and set split latency.
+**Not stored:** try-out lights replace the keyboard's overlay (`workbench/io-try-out.ts`); they are not part of the draft or Undo. Device settings (Bluetooth profiles, Follow the cable, the split link's latency, reboot and wipe) are not the layout either: they go through `io` at once in both modes, outside the draft and Undo (`workbench/io-device.ts`, ADR 0056).
 
 | Mode | Through the write path | Direct writes |
 |---|---|---|

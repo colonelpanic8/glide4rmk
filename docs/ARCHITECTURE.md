@@ -54,7 +54,7 @@ The full description, with what goes through this path and what does not yet: [s
 | Layer | Its job | Imports (tested) |
 |---|---|---|
 | `ui/` | Screens, React context and hooks, words (`terms.ts`), themes, key faces, the canvas, Guard's questions (`guard/`), module stores that end with the workbench (`workbench-store.ts`) | anything below; never a transport, a simulated board or the wire package |
-| `workbench/` | The open workbench without a screen: opening a keyboard (`open.ts`), state (`initial-state.ts`), `reducer.ts`, `io.ts` and its parts (`io-keys`, `io-layers`, `io-lighting`, `io-settings`, `io-import`, `io-try-out`, `io-drafts`), committing (`apply.ts`), the draft (`draft/`), the usage report (`usage.ts`), key details (`key-report.ts`) | every core layer; never `ui/` |
+| `workbench/` | The open workbench without a screen: opening a keyboard (`open.ts`), state (`initial-state.ts`), `reducer.ts`, `io.ts` and its parts (`io-keys`, `io-layers`, `io-lighting`, `io-settings`, `io-import`, `io-try-out`, `io-drafts`, `io-device`), committing (`apply.ts`), the draft (`draft/`), the usage report (`usage.ts`), key details (`key-report.ts`) | every core layer; never `ui/` |
 | `operations/` | Named changes, the catalog (`catalog.ts`), the description Flows read (`describe.ts`), the `.flows` runner (`flows/`) | `model/`, `domain/`, `layers/`, the pure parts of `sync/`; never a session, `config/`, `workbench/` or `ui/` |
 | `sync/` | The write path: `image`, `items`, `patch`, `plan`, `read`, `write`, `conflicts` | `model/`, the session interface |
 | `domain/` | The reference graph (`sources.ts`, the edge table; `graph.ts`; `queries.ts`) and Guard's rules (`guard.ts`) | `model/`; the wire package only in `sources.ts` |
@@ -74,7 +74,7 @@ Below `sync/` the layers are a set, not a stack: `model/` uses types from `sessi
 | `src/architecture/boundaries.test.ts` | The import rules above; `boundaries.baseline.json` (empty: no screen imports the wire package) |
 | `src/architecture/dispatching.test.ts` | Screens dispatch no edits; `dispatching.baseline.json` |
 | `src/architecture/probing.test.ts` | Screens read no raw firmware field; `probing.baseline.json` |
-| `src/architecture/live-writes.test.ts` | The io's parts write the keyboard only through the write path (try-out lights excepted); no baseline |
+| `src/architecture/live-writes.test.ts` | The io's parts write the keyboard only through the write path (try-out lights and device settings excepted, ADR 0056); no baseline |
 | `src/architecture/board-facts.test.ts` | Only board profiles name a board (ADR 0037) |
 | `src/architecture/wording.test.ts` | No screen writes a word `ui/terms.ts` holds (ADR 0040) |
 | `src/architecture/modifier-text.test.ts` | No modifier symbol written in code |

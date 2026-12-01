@@ -8,6 +8,8 @@ function legacy(bundle: Pick<ConnectedBundle, "caps" | "sceneStatus" | "runtimeC
   return {
     board: null,
     bleProfiles: bundle.caps.ble_enabled ? bundle.caps.num_ble_profiles : 0,
+    // Added with the device settings (ADR 0056): the bundles here are not split.
+    splitHalves: 0,
     sceneCapacity: bundle.sceneStatus?.capacity ?? null,
     conditionalSceneCapacity: bundle.runtimeConditionalStatus?.capacity ?? null,
     scenesSupported: bundle.sceneStatus !== null,

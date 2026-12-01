@@ -85,7 +85,7 @@ import type {
 import type { BootloaderTarget } from "../model/boards/profile";
 
 /** What the device screen shows, named here so screens need not import the wire package. */
-export type { BuildInfo, SplitCentralLatencyState };
+export type { BuildInfo, SplitCentralLatencyPolicy, SplitCentralLatencyState };
 
 /** The editor's semantic view of a self-describing lighting rule. The first
  * seven fields deliberately retain the former advanced-cell shape so existing

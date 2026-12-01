@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { SplitCentralLatencyState } from "../../session/types";
-import { errorMessage } from "../../session/errors";
 import { useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { SaveBar } from "../write-status";
@@ -25,7 +24,7 @@ function draftOf(state: SplitCentralLatencyState): LatencyDraft {
 }
 
 export function SplitLatencyCard() {
-  const { bundle } = useWorkbench();
+  const { bundle, io } = useWorkbench();
   const session = bundle.session;
   const [deviceState, setDeviceState] = useState<SplitCentralLatencyState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -67,19 +66,14 @@ export function SplitLatencyCard() {
     if (!valid) return;
     setBusy(true);
     setError(null);
-    try {
-      setDeviceState(
-        await session.device.setSplitCentralLatency({
-          powered: Number(draft.powered),
-          battery: Number(draft.battery),
-          override_latency: draft.override === "" ? undefined : Number(draft.override),
-        }),
-      );
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
+    const result = await io.setSplitLatency({
+      powered: Number(draft.powered),
+      battery: Number(draft.battery),
+      override_latency: draft.override === "" ? undefined : Number(draft.override),
+    });
+    if (result.ok) setDeviceState(result.state);
+    else setError(result.message);
+    setBusy(false);
   };
 
   const inputClass =

@@ -12,6 +12,9 @@ const context = (ids: CapabilityId[], rest: Partial<OfferContext> = {}): OfferCo
 describe("offer", () => {
   it("offers what has every capability, board fact and connection it needs", () => {
     expect(offer("device.splitLatency", context(["split", "bluetooth"]))).toEqual({ offered: true });
+    expect(offer("device.bluetooth", context(["bluetooth"]))).toEqual({ offered: true });
+    expect(offer("device.bluetooth", context(["bluetooth"], { connected: false }))).toEqual({ offered: false, missing: { kind: "connection" } });
+    expect(offer("device.bluetooth", context([]))).toEqual({ offered: false, missing: { kind: "capability", id: "bluetooth" } });
     const magic = context(["lighting.rules"], { board: { magicLayer: true, firmwareUpdates: false }, connected: false });
     expect(offer("lighting.statusSetups", magic)).toEqual({ offered: true });
   });

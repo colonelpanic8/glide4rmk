@@ -48,3 +48,4 @@ export {
 } from "./io";
 export { factsOf, ledNodesOf, passEverything, type Judge } from "./apply";
 export { guardOf, type GuardVoice } from "./guard";
+export { readBleStatus } from "./ble-status";
