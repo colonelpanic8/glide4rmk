@@ -3,8 +3,8 @@
 // change what you want (ADR 0018); in Live they are written at once. With
 // realtime lighting on, the lights and effects go at once in both (ADR 0019).
 
-import { errorMessage } from "../session/errors";
 import { paramEffects } from "./lighting-drafts";
+import { commitValues } from "./apply";
 import type { IoContext, WorkbenchIo } from "./io";
 
 type LightingIo = Pick<
@@ -76,35 +76,16 @@ export function lightingIo(context: IoContext): LightingIo {
     setLightingState(mutable) {
       if (realtime.enabled()) return realtime.commit([{ item: { kind: "lightingState" }, value: mutable }]);
       if (draft([{ item: { kind: "lightingState" }, value: mutable }])) return;
-      dispatch({ type: "lightingBusy", busy: true, error: null });
-      session.lighting.setState(mutable).then(
-        (lightingState) => dispatch({ type: "lightingStateSet", state: lightingState }),
-        (err) => dispatch({ type: "lightingBusy", busy: false, error: errorMessage(err) }),
-      );
+      void commitValues(context, [{ item: { kind: "lightingState" }, value: mutable }], { judged: true });
     },
     setScenePolicy(policy) {
       if (draft([{ item: { kind: "layerPolicy" }, value: policy }])) return;
-      dispatch({ type: "lightingBusy", busy: true, error: null });
-      session.lighting.scenes.setLayerPolicy(policy).then(
-        (lightingState) => dispatch({ type: "scenePolicySet", state: lightingState, policy }),
-        (err) => dispatch({ type: "lightingBusy", busy: false, error: errorMessage(err) }),
-      );
+      void commitValues(context, [{ item: { kind: "layerPolicy" }, value: policy }], { judged: true });
     },
     setWakeLayers(layers) {
       const drafted = draft([{ item: { kind: "wakeLayers" }, value: layers }]);
       if (drafted) return Promise.resolve(drafted);
-      dispatch({ type: "lightingBusy", busy: true, error: null });
-      return session.lighting.setWakeLayers(layers).then(
-        (outputMode) => {
-          dispatch({ type: "wakeLayersSet", outputMode });
-          return { ok: true } as const;
-        },
-        (err) => {
-          const message = errorMessage(err);
-          dispatch({ type: "lightingBusy", busy: false, error: message });
-          return { ok: false, message } as const;
-        },
-      );
+      return commitValues(context, [{ item: { kind: "wakeLayers" }, value: layers }], { judged: true });
     },
     setExtensionState(extension, params = [], overlay) {
       const values = [
@@ -114,48 +95,13 @@ export function lightingIo(context: IoContext): LightingIo {
       ];
       if (realtime.enabled()) return realtime.commit(values);
       if (draft(values)) return;
-      dispatch({ type: "lightingBusy", busy: true, error: null });
-      // Write only the parts that changed. Each extension mutation is durable,
-      // so repeating the unchanged primary/layer selections needlessly queues
-      // more flash work and creates extra LightingChange refreshes.
-      (async () => {
-        const before = getState();
-        const currentExtension = before.lightingExtension?.state;
-        const currentLayers = before.lightingExtensionLayers;
-        if (
-          currentExtension === undefined ||
-          currentExtension.effect !== extension.effect ||
-          currentExtension.palette !== extension.palette ||
-          currentExtension.value !== extension.value ||
-          currentExtension.speed !== extension.speed
-        ) {
-          await session.lighting.setExtensionState(extension);
-        }
-        if (currentLayers !== null && currentLayers.overlay !== overlay) {
-          await session.lighting.setExtensionLayers(overlay);
-        }
-        // Parameters are stored per effect, so a write names its own effect:
-        // the overlay slot's effect is edited alongside the base slot's.
-        for (const write of params) {
-          await session.lighting.setExtensionParam(write.effect, write.index, write.value);
-        }
-        const [lightingState, appliedExtension, extensionLayers] = await Promise.all([
-          session.lighting.state(),
-          session.lighting.extension(),
-          currentLayers === null ? Promise.resolve(null) : session.lighting.extensionLayers(),
-        ]);
-        dispatch({
-          type: "extensionStateSet",
-          state: lightingState,
-          extension: appliedExtension.state,
-          extensionLayers,
-        });
-        for (const effect of paramEffects(appliedExtension.state.effect, extensionLayers?.overlay)) {
-          loadParams(effect);
-        }
-      })().catch((err) =>
-        dispatch({ type: "lightingBusy", busy: false, error: errorMessage(err) }),
-      );
+      // Live: one commit through Send's path, which writes only the parts that changed (todo 2).
+      void commitValues(context, values, { judged: true }).then((done) => {
+        if (!done.ok) return;
+        const now = getState();
+        const effect = now.lightingExtension?.state.effect;
+        if (effect !== undefined) for (const each of paramEffects(effect, now.lightingExtensionLayers?.overlay)) loadParams(each);
+      });
     },
     loadExtensionParams: loadParams,
   };

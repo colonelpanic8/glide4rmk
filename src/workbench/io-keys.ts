@@ -1,12 +1,11 @@
-// The io's keys and encoders: one key written at once (Live) or drafted
-// (Draft), Send, Undo and Redo, encoders.
+// The io's keys and encoders: one key drafted (Draft) or committed and sent at
+// once through Send's path (Live), Send, Undo and Redo, encoders.
 
 import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
-import { errorMessage } from "../session/errors";
 import { sendStaged } from "./draft/send";
 import { canTravel } from "./draft/selectors";
 import { draftGroups, draftSize } from "./draft/changes";
-import { applyOperation } from "./apply";
+import { applyOperation, commitValues } from "./apply";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
 import { busyOf } from "../model/busy-state";
 
@@ -29,19 +28,8 @@ export function keyIo(context: IoContext): KeyIo {
       dispatch({ type: "keyStage", layer, row, col, action });
       return Promise.resolve({ ok: true });
     }
-    const prev = getState().layers[layer][row * cols + col];
-    dispatch({ type: "keyWriteStart", layer, row, col, action });
-    return session.keymap.setKey(layer, row, col, action).then(
-      () => {
-        dispatch({ type: "keyWriteOk", layer, row, col });
-        return { ok: true } as const;
-      },
-      (err) => {
-        const message = errorMessage(err);
-        dispatch({ type: "keyWriteErr", layer, row, col, prev, attempted: action, message });
-        return { ok: false, message } as const;
-      },
-    );
+    // Live: one commit through Send's path; Guard in front of the io judged it (todo 2).
+    return commitValues(context, [{ item: { kind: "key", layer, offset: row * cols + col }, value: action }], { judged: true });
   };
 
   return {
@@ -79,13 +67,7 @@ export function keyIo(context: IoContext): KeyIo {
         if (!busyOf(state).batchBusy) dispatch({ type: "encoderStage", layer, id, action });
         return;
       }
-      const prev = state.encoders[`${layer}:${id}`];
-      dispatch({ type: "encoderWriteStart", layer, id, action });
-      session.keymap.setEncoder(id, layer, action).then(
-        () => dispatch({ type: "encoderWriteOk", layer, id }),
-        (err) =>
-          dispatch({ type: "encoderWriteErr", layer, id, prev, message: errorMessage(err) }),
-      );
+      void commitValues(context, [{ item: { kind: "encoder", layer, id }, value: action }], { judged: true });
     },
   };
 }

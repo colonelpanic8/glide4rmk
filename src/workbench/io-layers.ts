@@ -8,7 +8,7 @@ import type { WorkbenchState } from "../model/workbench-state";
 import { partsOf, readImage, type KeyboardImage } from "../sync";
 import { runOperation, type OperationFacts, type OperationResult } from "../operations";
 import { errorMessage } from "../session/errors";
-import { applyOperation, commitImage, factsOf } from "./apply";
+import { applyOperation, commitValues, commitImage, factsOf } from "./apply";
 import { draftEditCount, pointingDraftDirty } from "./draft/selectors";
 import { draftOf, wantOf } from "./draft/want";
 import type { IoContext, IoFeatures, IoWriteResult, WorkbenchIo } from "./io";
@@ -92,11 +92,7 @@ export function layerIo(context: IoContext): LayerIo {
   return {
     setDefaultLayer(layer) {
       if (draft([{ item: { kind: "defaultLayer" }, value: layer }])) return;
-      const prev = getState().defaultLayer;
-      dispatch({ type: "defaultLayer", layer });
-      session.keymap.setDefaultLayer(layer).catch(() => {
-        dispatch({ type: "defaultLayer", layer: prev });
-      });
+      void commitValues(context, [{ item: { kind: "defaultLayer" }, value: layer }], { judged: true });
     },
     // A name is part of what you want: the operation, judged and undone as
     // one change, waits in Draft and goes through Send's path in Live.
