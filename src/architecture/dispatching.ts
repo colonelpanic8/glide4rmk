@@ -1,7 +1,7 @@
 // Screens change the layout through `io` (ADR 0017), which decides what Guard,
 // the draft and the write path say; a screen that dispatches an edit itself
 // skips all of that. This guard finds edits dispatched in src/ui so they can
-// only shrink while they move onto `io` (docs/architecture-review.md, P5),
+// only shrink while they move onto `io` (docs/architecture-evaluation.md, idea 4),
 // the same ratchet as the import boundaries.
 //
 // An edit is an action that changes what you want: the ones the reducer makes

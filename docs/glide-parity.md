@@ -1,6 +1,6 @@
 # GLIDE parity ledger
 
-What GLIDE4RMK took from GLIDE, feature by feature: GLIDE's files (in `moosylog/glide-src`, the source; `moosylog/glide` holds only builds), GLIDE4RMK's, and the GLIDE commit last ported. A port reads one diff instead of two codebases: `scripts/glide-since.sh <feature>` prints GLIDE's commits on that feature's files since that commit, with their `DEVLOG.md` lines. The ledger is also the list of what is left (`docs/architecture-review.md`, "5. GLIDE parity").
+What GLIDE4RMK took from GLIDE, feature by feature: GLIDE's files (in `moosylog/glide-src`, the source; `moosylog/glide` holds only builds), GLIDE4RMK's, and the GLIDE commit last ported. A port reads one diff instead of two codebases: `scripts/glide-since.sh <feature>` prints GLIDE's commits on that feature's files since that commit, with their `DEVLOG.md` lines. The ledger is also the list of what is left.
 
 **How the commit was found.** No GLIDE4RMK commit or ADR names a GLIDE commit, so the column is derived: *Port* is the newest GLIDE4RMK commit that says it takes this feature from GLIDE (its message or its ADR), and *GLIDE commit* is the newest `glide-src` commit on GLIDE's files for the feature made before that port. A port may have read an older GLIDE, never a newer one. Where no port names the feature, the commit is `unknown` and the script prints the files' whole history.
 
