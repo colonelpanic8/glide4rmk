@@ -79,6 +79,7 @@ Below `sync/` the layers are a set, not a stack: `model/` uses types from `sessi
 | `src/architecture/modifier-text.test.ts` | No modifier symbol written in code |
 | `src/architecture/file-size.test.ts` | Files at most 500 lines; the listed older ones only shrink |
 | `src/architecture/adr-index.test.ts` | The ADR table matches the records; no number used twice |
+| `src/architecture/docs.test.ts` | Every file, link, ADR and todo item a doc names exists; every ADR's Status is an allowed form |
 | `src/ui/every-screen.test.tsx` | Every area and section opens on every simulated board |
 | `src/workbench/usage.golden.test.ts`, `src/layers/remap.golden.test.ts` | The graph's answers and the layer rewrites, against golden cases |
 | `tests/e2e/smoke.spec.ts` | In Chromium: each simulated board opens, a key changes, Send writes it, no page error |

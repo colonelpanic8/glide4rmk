@@ -30,7 +30,7 @@ How to use it: take one item per PR and strike it there, with the PR's number (`
 
 ## Tests and speed
 
-19. **Docs that stay true.** Why: no test fails when a doc names a file or an ADR that no longer exists. Where: `src/architecture/`. Done when: a test checks paths, ADR numbers and Status lines. S.
+19. ~~**Docs that stay true.** Why: no test fails when a doc names a file or an ADR that no longer exists. Where: `src/architecture/`. Done when: a test checks paths, ADR numbers and Status lines. S.~~ #PR
 20. **Faster click tests.** Why: 24 click-test files take 25 of the suite's 46 test seconds. Where: `src/test/mount.tsx`, the slowest files (`ui/clipboard/magic-clipboard.click.test.tsx`, `ui/draft/DraftKeeper.click.test.tsx`). Done when: the suite's test time is under 35 s on two cores. S.
 21. **Split the main chunk.** Why: 1,051 kB in one file. Where: `vite.config.ts`; the Flows window and jq, the effects gallery, the Device screen. Done when: the first chunk is under 600 kB. M.
 22. **Try it in a browser and on a keyboard.** Why: several keys selected, picking keys, the effects gallery, exact timing, Try out, whole-row writes, imports and Live's own send have run only on the simulated boards. Where: a checklist in `tests/` or `docs/specs/`. Done when: each is tried on a Glove80 and the findings are items here. M.
