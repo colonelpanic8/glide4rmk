@@ -1,6 +1,8 @@
 # 0003. Entities are stored, the graph is derived, one policy engine decides
 
-**Status:** Proposed. Started: the reference graph (`src/domain/`) exists and the usage report runs on it.
+**Status:** Accepted
+
+**History:** Proposed. Started: the reference graph (`src/domain/`) exists and the usage report runs on it. Proposed until 1 December 2026, when it was marked Accepted: the reference graph is built and every reader of references uses it. Still to do: the policy engine and `offer()` (todo 14).
 
 ## Context
 What refers to what is computed in several places (usage report, layer rewrites, board transfer), each with its own idea of identity. The reference to GLIDE (ZMK) showed the cost: the same knowledge copied seven times, until one edge table replaced it.
@@ -10,6 +12,10 @@ What refers to what is computed in several places (usage report, layer rewrites,
 - Integrity compares a change before and after and reports only the problems it introduced.
 - One policy engine decides what to do about findings and features: a rule table (preserve, transform, warn, confirm, reject per moment) and `offer(feature, context)` over ordered layers, each answer carrying its reason (`why`, `trail`) and how far a change reaches (`device`, `build`, `file`).
 - Screens ask and never decide. The device always wins: nothing is removed from the model because a board cannot use it.
+
+## Alternatives
+
+- Work out what refers to what where it is needed (the usage report, the layer rewrites, the board transfer each did): the same knowledge kept several times, each with its own idea of identity.
 
 ## Consequences
 - Usage, impact analysis, reachability, delete and move rewrites and dependency closure all read one table.
@@ -23,3 +29,7 @@ What refers to what is computed in several places (usage report, layer rewrites,
 - The empty-slot predicates (`morseIsEmpty`, `forkIsEmpty`) and the `morse` and `combos` helpers moved to `src/model/` so the graph sits below the screens.
 - One table now says which action variants carry a layer (`LAYER_VARIANTS` in `sources.ts`). The graph reads references from it, and the layer move and delete rewrite (`remapKeyAction` in `layers/management.ts`) rewrites through the same table (`mapKeyActionLayers`), so a new layer-carrying variant is added in one place. 268 golden cases of the previous hand-written rewrite, including every variant in every slot of a key binding and the refusal messages, pass unchanged, and removing a variant, dropping a modifier or reordering tap and hold each makes cases fail. The table is typed loosely (the variants are matched by name), so a variant added to the wire format still has to be added to the table by hand; the golden cases and the usage cases are what would catch a missing one.
 - Not yet on the graph: the places the rewrite still handles itself (a combo's scope layer, tri-layer, pointing overrides, auto-mouse layers, lighting scenes and rule conditions, wake masks), the cross-board transfer, and the key-address logic. Adding each as a row of the edge table would also let the graph answer "what breaks if I delete this layer" for them. The integrity gate, policy table and health check build on the same graph.
+
+## Kept true by
+
+`src/domain/graph.test.ts`, `src/domain/sources.test.ts`, `src/layers/remap.golden.test.ts`, `src/workbench/usage.golden.test.ts`

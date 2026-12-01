@@ -1,6 +1,6 @@
 # 0053. One answer for how a behavior is used
 
-**Status:** Accepted.
+**Status:** Accepted
 
 ## Context
 
@@ -14,8 +14,16 @@ How a behavior is used was worked out in three places: the usage report counted 
 - **Usage reads what you want** (`usageInputOf(wantOf(state))`), so it follows an edit in Draft before Send.
 - The usage words (the badge, "N not used", Select all, Delete, Used by) are terms, in both voices.
 
+## Alternatives
+
+- Three answers (the state before): a row's "3×" and "not used" could disagree.
+
 ## Consequences
 
 - Fourteen golden usage cases changed, each only because a trigger no longer counts (the golden test says which).
 - A trigger still turns a layer on for reachability and activators (Guard's facts are unchanged); whether a trigger should count there is left open.
 - Guard sees encoders and the macros a macro runs, so deleting what only those use asks first.
+
+## Kept true by
+
+`src/workbench/usage.kinds.test.ts`, `src/ui/behaviors/usage.click.test.tsx`

@@ -1,6 +1,8 @@
 # 0032. The workbench state in groups: the keyboard's reports and the busy flags
 
-**Status:** Accepted. Does the first two steps of P2 in `docs/architecture-review.md` (`device`, then `busy`); the later steps amend this record.
+**Status:** Accepted
+
+**History:** Accepted. Does the first two steps of P2 in `docs/architecture-review.md` (`device`, then `busy`); the later steps amend this record.
 
 ## Context
 
@@ -16,7 +18,15 @@
 - **The connect bundle stays flat:** `ConnectedBundle` is what the connect flow read, not the state; only the state is grouped.
 - **Tests:** a test workbench's `state.device` and `state.busy` overrides merge their fields (`src/test/workbench.tsx`), as `caps` and `model` do, so a test names only the fields it needs.
 
+## Alternatives
+
+- The whole new state shape in one change: no step green on its own.
+
 ## Consequences
 
 - A screen that shows a report asks `useDevice()`, one that greys out while something is written asks `useBusy()`; a new report or a new kind of write is a field of its group, nothing in the flat record.
 - `WorkbenchState` goes from 63 fields to 54 with `device`, and to 47 with `busy`.
+
+## Kept true by
+
+`src/model/device-state.test.ts`, `src/model/busy-state.test.ts`

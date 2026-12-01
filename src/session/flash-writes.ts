@@ -1,4 +1,4 @@
-// Writing keys the way RMK's flash wants them (ADR 0012, docs/sync.md). The
+// Writing keys the way RMK's flash wants them (ADR 0012, docs/specs/sync.md). The
 // keymap is stored as one flash item per row segment, and a write that touches
 // a segment stores it whole; the firmware takes a write only when its flash
 // queue can hold it whole and otherwise answers `Busy`, which means "nothing

@@ -14,7 +14,7 @@ Kept: Review & send, Send and Undo work from `base` and what you want as two `Ke
 
 Leak: what you want is not stored. `WorkbenchState` (`model/workbench-state.ts:212`) keeps it as fields beside the base: `layers`, `encoders`, `combos`, `morse`, `forks`, `macroOps`, `behavior`, the lighting tables, plus three drafts of their own (`layerDrafts`, `pointingDraft`, `runtimeConditionalDraft`). `wantOf` and `withWant` (`workbench/draft/want.ts`, 282 lines) translate in both directions. So a new keyboard item still touches the image, a state field, `initial-state.ts`, both directions of `want.ts`, reducer cases, a planner and a writer; three of those are essential.
 
-### 2. One way to the keyboard (ADR 0012, 0021, `docs/sync.md`) — partly kept
+### 2. One way to the keyboard (ADR 0012, 0021, `docs/specs/sync.md`) — partly kept
 
 Kept: Send, every commit in Live (operations, `io.writeKeys`, layer moves, imports), Undo and Redo in Live, Live's own send and RGB Apply (`workbench/realtime.ts`) go through `planSync` and `writePlan` and read back.
 

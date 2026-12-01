@@ -1,0 +1,26 @@
+# The reference graph and how each behavior is used
+
+Who refers to what, worked out in one place, so the usage report, Guard, layer reachability, layer rewrites and delete all read the same facts. Decisions: ADR 0003, 0053.
+
+## What it promises
+
+- **One edge table.** `src/domain/sources.ts` (`EDGE`) has one row per place a reference can live: keymap cells, encoders, combos, forks, morse slots and macros. Each row finds its owners and the references each holds. A new place a reference can live is one new row there and nowhere else. Which actions carry a layer is one table too (`LAYER_VARIANTS`), read by the graph and by the layer rewrites (`mapKeyActionLayers`).
+- **The graph is derived,** never stored: `buildGraph` (`src/domain/graph.ts`).
+- **Questions are plain functions over it** (`src/domain/queries.ts`): `attributedEdges`, `activators`, `reachableLayers`, `referencedBy`, `dangling`, `slotUses`.
+- **One answer for how a behavior is used** (`slotUses`). A use is a key on any layer, an encoder either way, a combo's action, a tap pattern's taps and holds, a fork's outputs, a macro's steps and a tap-hold's profile, each through the tap patterns and macros between. Not a use: a combo's or a fork's trigger, the default profile, a profile's hold-trigger keys. A fork applies everywhere and is always used.
+- **The usage report** (`src/workbench/usage.ts`, `analyzeUsage`) reads the graph: where every layer and slot is referenced, which are unused, which layers cannot be reached from the default layer. The Behavior Library's count and its verdict ("3×", "not used", "used only by unused ones") come from it, so they cannot disagree.
+- **Guard reads it** (`src/domain/guard.ts`): only what a change itself breaks is reported.
+
+## Files
+
+`src/domain/sources.ts`, `graph.ts`, `refs.ts`, `queries.ts`, `guard.ts`; `src/workbench/usage.ts`, `layer-impact.ts`; `src/layers/management.ts`.
+
+## Tests
+
+`src/domain/graph.test.ts`, `sources.test.ts`, `guard.test.ts`; `src/workbench/usage.golden.test.ts` (golden cases: do not regenerate them to make a change pass), `usage.kinds.test.ts`, `usage.sites.test.ts`, `usage.test.ts`, `layer-impact.test.ts`; `src/layers/remap.golden.test.ts`.
+
+## Known limits
+
+- A combo's or a fork's trigger still counts as a layer activator for reachability and Guard (todo 7).
+- Not yet rows of the table: a combo's scope layer in the rewrite, tri-layer, pointing overrides, auto-mouse layers, lighting scenes and rule conditions, wake masks; the layer rewrite handles them itself.
+- Library rows are still built in `src/ui/behaviors/library.ts` (todo 11).

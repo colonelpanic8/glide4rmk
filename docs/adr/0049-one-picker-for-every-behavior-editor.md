@@ -1,6 +1,6 @@
 # 0049. One picker for every behavior editor
 
-**Status:** Accepted.
+**Status:** Accepted
 
 ## Context
 
@@ -13,7 +13,15 @@ The behavior editors had three pickers. The macro editor used Pick Key with laye
 - **The modifier chips edit the current key** when the value is a key (A, Alt+F4), everywhere Pick Key shows one, the key editor included (`withModifierToggled`, `ModifierChips.tsx`); on anything else they arm the next key, as before.
 - `SlotPicker` stays for the advanced editors (a tap-hold's slots, a combo's output) only.
 
+## Alternatives
+
+- Three pickers (the state before): a tap pattern could not run a macro, a fork could not send one.
+
 ## Consequences
 
 - A held modifier as a pattern's action shows as its modifier key; picking a modifier key there sends the key (the same on the keyboard).
 - Every behavior editor's picker looks and works the same, and a change to Pick Key reaches all of them.
+
+## Kept true by
+
+`src/ui/behaviors/editor/editors.test.tsx`, `src/ui/behaviors/editor/MacroEditor.click.test.tsx`

@@ -1,6 +1,8 @@
 # 0048. A combo's name is a label, kept with the layout
 
-**Status:** Accepted. Extends ADR 0020's labels to combos; ADR 0046's combo clip carries the name.
+**Status:** Accepted
+
+**History:** Accepted. Extends ADR 0020's labels to combos; ADR 0046's combo clip carries the name.
 
 ## Context
 
@@ -13,7 +15,15 @@ GLIDE's combo menu has Rename, and a combo's name shows on its card and in messa
 - **An operation, `rename_combo` `{ slot, name }`** (`operations/combos.ts`): unique among combos (any case), empty for none; one Undo step. The name goes with its slot: `set_combos` forgets it when the slot is emptied and takes `name` back with a combo (a deletion's Undo); a label on a slot the keyboard holds nothing in is dropped on a read (`workbench/labels.ts`).
 - **On the Magic Clipboard** the combo clip's `label` is the combo's title (`operations/clip-layers.ts`). A paste (`paste_combos`, and combos pasted with layers) gives a pasted combo that name, made free ("Nav 2"); a made-up title ("C3") is no name. The clip text's version does not change: older clips said "C3", which reads as no name.
 
+## Alternatives
+
+- Keep "C3": GLIDE's combo menu has Rename, and the TOML format already names every combo.
+
 ## Consequences
 
 - A combo renamed and then cleared on the keyboard by another tool loses its name at the next read, as a behavior does.
 - A combo literally named "C3" is pasted without a name.
+
+## Kept true by
+
+`src/ui/sidepanel/rename-combo.click.test.tsx`, `src/config/behavior-labels.test.ts`

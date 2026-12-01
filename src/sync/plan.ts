@@ -1,5 +1,5 @@
 // The planner: what to write so the keyboard holds the layout you want, and
-// nothing more (ADR 0012, docs/sync.md). RMK stores every row it is sent, even
+// nothing more (ADR 0012, docs/specs/sync.md). RMK stores every row it is sent, even
 // an unchanged one, so only items that differ are listed. The order keeps the
 // keyboard usable if writing stops part-way: what keys will point to is
 // created first, keys and settings change next, what is no longer used goes

@@ -1,6 +1,8 @@
 # 0028. A keyboard's add-ons are kept in the layout
 
-**Status:** Accepted. Takes GLIDE's model of add-ons (`docs/specs/keyboards.md` in glide-src: places, built in or a module a layout turns on); builds on ADR 0020 (what a layout keeps beside the keys) and ADR 0027 (Flows know the board).
+**Status:** Accepted
+
+**History:** Accepted. Takes GLIDE's model of add-ons (`docs/specs/keyboards.md` in glide-src: places, built in or a module a layout turns on); builds on ADR 0020 (what a layout keeps beside the keys) and ADR 0027 (Flows know the board).
 
 ## Context
 
@@ -14,7 +16,15 @@ The Glove80 takes a touchpad module on either side; the Go60 has its touchpads b
 - **Layout properties → Details → Add-ons** switches each module place on or off; a built-in one shows as built in; a board without places shows nothing.
 - **A Flow's `board.extras`** are the kinds fitted (`pointing` with a touchpad module on, or built in); only a board the registry does not know falls back to its capabilities.
 
+## Alternatives
+
+- Take add-ons from the pointing capability (the state before): a Glove80 file cannot tell a board with touchpads from one without.
+
 ## Consequences
 
 - The Glove80's touchpads are not drawn on the canvas yet: GLIDE draws them from a board variant with their positions, which GLIDE4RMK's Glove80 geometry does not have. The pointing inspector still follows the pointing capability.
 - A layout for a board GLIDE4RMK does not know can say nothing about add-ons; its extras come from what its firmware reports.
+
+## Kept true by
+
+`src/model/boards/add-ons.test.ts`, `src/config/add-ons.test.ts`, `src/workbench/add-ons.test.ts`

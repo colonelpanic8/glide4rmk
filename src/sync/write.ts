@@ -1,4 +1,4 @@
-// The writer (ADR 0012, docs/sync.md): sends a plan through the session
+// The writer (ADR 0012, docs/specs/sync.md): sends a plan through the session
 // interface, in order, and stops at the first failure. It keeps no record of
 // how far it got: planning again against a fresh read gives what is left, so
 // a failure, a dropped link or a closed tab all resume the same way.

@@ -1,6 +1,8 @@
 # 0021. Keys are written by whole rows
 
-**Status:** Accepted. Amends ADR 0012 (how keys are planned, written and counted). Full description: [../sync.md](../sync.md).
+**Status:** Accepted
+
+**History:** Accepted. Amends ADR 0012 (how keys are planned, written and counted). Full description: [../specs/sync.md](../specs/sync.md).
 
 ## Context
 
@@ -13,9 +15,17 @@ ADR 0012 planned keys as runs of neighbouring changed cells and wrote them in pa
 - **Counting is by row segment.** `storedItems` counts a `keys` step as its segments (`keymapSegments`, `src/session/flash-writes.ts`), every other step as one. The simulated boards count stored segments the same way (`storedSegmentsOf`, `src/session/mock/board.ts`), so tests measure what the firmware stores.
 - The session's key-run write and its pages of four keys go. `io.writeKeys` stays: it is the `set_keys` operation, not a write.
 
+## Alternatives
+
+- Keep runs of neighbouring keys in pages of four (ADR 0012): the pinned firmware stores whole row segments, so a run costs what its row costs.
+
 ## Consequences
 
 - Moving a layer with three keys on one row stores two segments: the row it leaves and the row it arrives on (`io-layers.test.ts`).
 - A Live edit of one key (`io.setKey`) still sends one cell; the firmware stores its segment.
 - Firmware that still stores one item per key gets every cell of a changed row written, so a scattered change costs more there than before. No capability tells the two storage models apart; GLIDE4RMK assumes row segments.
 - The pinned firmware skips a segment equal to the stored one, so a resent row costs no flash there. GLIDE4RMK still compares first: older firmware stores whatever it is sent, and an unsent row costs no round trip.
+
+## Kept true by
+
+`src/sync/plan.test.ts`, `src/session/flash-writes.test.ts`, `src/workbench/io-layers.test.ts`

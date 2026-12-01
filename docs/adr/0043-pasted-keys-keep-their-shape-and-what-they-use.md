@@ -1,6 +1,6 @@
 # 0043. Pasted keys keep their shape and what they use
 
-**Status:** Accepted.
+**Status:** Accepted
 
 ## Context
 
@@ -14,7 +14,15 @@ The key clipboard copied one key's action (`rynkbench/key-action` v1). GLIDE's M
 - **Reuse means identical.** A copied behavior is reused when the layout holds it unchanged — the slot it came from first, then any slot of its kind — after the behaviors it uses are placed (macros that run one another in a circle are copied together); a profile also needs the same hold-trigger positions. Otherwise it is copied into the first free slot under a free name. Pasted into its own layout, untouched behaviors are therefore the same ones; one edited since the copy is copied, as the clip still holds the old one.
 - **Another board's keys wait for PR 4.** A group copied on another board is refused; one key pastes anywhere, as v1 did. Hold-trigger positions travel only to the same board.
 
+## Alternatives
+
+- One key at a time (clip version 1): no shape, nothing it uses.
+
 ## Consequences
 
 - Copy takes every selected key; Ctrl/⌘ V and the key menu paste on the key pointed at, and the pasted keys are selected after. The menu says how many (`clip.*` terms).
 - Combos, layers, another board's keys, the clipboard bar and Paste style build on the clip and the grid (PR 4 and on).
+
+## Kept true by
+
+`src/model/clip.test.ts`, `src/model/key-grid.test.ts`, `src/operations/paste-keys.test.ts`

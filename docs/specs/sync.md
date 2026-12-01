@@ -1,4 +1,4 @@
-# Writing to the keyboard
+# Sync: writing to the keyboard
 
 How GLIDE4RMK gets your changes onto an RMK keyboard: one write path for a draft, an operation, a layer move, an import, Undo and the bulk changes GLIDE Flows will bring, and the Live writes that do not use it yet. The decisions are ADR 0012, 0018, 0021, 0022 and 0023; this page is the full description. Code: `src/sync/`, `src/workbench/draft/`, `src/workbench/apply.ts`.
 
@@ -146,12 +146,12 @@ Reads cost no flash, but take time over Bluetooth: every send through the write 
 - `src/workbench/io-import.test.ts`: an import in Draft and Live, one Undo step, judged once.
 - `src/ui/guard/guardIo.test.ts`: an unchanged key is not sent.
 
-## Not done yet
+## Known limits
 
-- **The direct Live writes** above still bypass the write path: no fresh read, no three-way check.
-- **The whole-table write** (todo 1): the condition-rules panel's Apply.
-- **A macro region that shrinks and changes** is written after the keys (see Write order).
-- **Read only what is needed:** every send reads the whole keyboard before and after. Reading only the parts in the plan would make it faster over Bluetooth.
-- **Starting without the keyboard:** today you keep working when the link is lost. Opening a keyboard you have used before, without connecting it, needs its last read kept per keyboard and a session built from it.
-- **Live keys after a short pause:** keys go at once in Live because RMK only applies a key once it is written. Gathering repeated edits of one key would save a little flash at the cost of trying it slightly later.
-- **In the firmware:** skip storing a row segment equal to the stored one, and later a keymap transaction so a large change is all-or-nothing on the keyboard itself.
+- **The direct Live writes** above still bypass the write path: no fresh read, no three-way check (todo 2).
+- **The whole-table write**: the condition-rules panel's Apply (todo 1).
+- **A macro region that shrinks and changes** is written after the keys (see Write order; todo 4).
+- **Every send reads the whole keyboard** before and after. Reading only the parts in the plan would be faster over Bluetooth.
+- **No keyboard, no work.** You keep working when the link is lost, but a keyboard used before cannot be opened without connecting it: its last read is not kept.
+- **Live keys go at once,** because RMK applies a key only once it is written; gathering repeated edits of one key would save a little flash.
+- **The firmware** stores a whole row segment for any write to it; a keymap transaction would make a large change all-or-nothing on the keyboard itself.
