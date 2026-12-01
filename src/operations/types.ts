@@ -29,6 +29,8 @@ export interface OperationFacts {
   labels: BehaviorLabels;
   /** Macro slots and the bytes they share; null when the keyboard has no macros. */
   macroSpace: { slots: number; bytes: number } | null;
+  /** How many hold-trigger keys the keyboard keeps for all profiles together; null when it keeps none. */
+  holdTriggerCapacity: number | null;
 }
 
 /** The kinds of input an operation takes; `value` is any stored value (a key action, a light). */

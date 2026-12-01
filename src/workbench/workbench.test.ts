@@ -375,42 +375,6 @@ describe("verified status writes", () => {
   });
 });
 
-describe("positional hold triggers", () => {
-  const previous = [{ profile: 255, row: 0, col: 0 }];
-  const next = [{ profile: 2, row: 1, col: 1 }];
-
-  it("optimistically replaces the table and clears pending on success", () => {
-    const started = reducer(baseState({ morseHoldTriggerPositions: previous }), {
-      type: "fieldWriteStart",
-      field: "morseHoldTriggerPositions",
-      value: next,
-    });
-    expect(started.morseHoldTriggerPositions).toEqual(next);
-    expect(started.pending.morseHoldTriggerPositions).toEqual({ status: "pending" });
-
-    const finished = reducer(started, {
-      type: "fieldWriteOk",
-      field: "morseHoldTriggerPositions",
-    });
-    expect(finished.morseHoldTriggerPositions).toEqual(next);
-    expect(finished.pending.morseHoldTriggerPositions).toBeUndefined();
-  });
-
-  it("restores the previous table when the write fails", () => {
-    const failed = reducer(baseState({ morseHoldTriggerPositions: next }), {
-      type: "fieldWriteErr",
-      field: "morseHoldTriggerPositions",
-      prev: previous,
-      message: "flash busy",
-    });
-    expect(failed.morseHoldTriggerPositions).toEqual(previous);
-    expect(failed.pending.morseHoldTriggerPositions).toEqual({
-      status: "error",
-      message: "flash busy",
-    });
-  });
-});
-
 describe("extension parameters", () => {
   const params: LightingExtensionParam[] = [
     { name: "Density", min: 1, max: 32, default: 8, value: 12 },

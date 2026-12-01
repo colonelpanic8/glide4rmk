@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GLOVE80_KEY_GROUPS, GO60_KEY_GROUPS, KEY_GROUP_NAMES, type KeyGroups } from "./key-groups";
+import { GLOVE80_KEY_GROUPS, GO60_KEY_GROUPS, KEY_GROUP_NAMES, handAt, handKeys, type KeyGroups } from "./key-groups";
 import { GLOVE80_MATRIX_POSITIONS } from "./glove80";
 import { GO60_KEYS } from "./go60";
 
@@ -38,5 +38,17 @@ describe.each([
   it("have thumbs on both hands", () => {
     expect(new Set(groups.thumbs.map(({ hand }) => hand))).toEqual(new Set(["left", "right"]));
     expect(groups.thumbs.every(({ finger }) => finger === "thumb")).toBe(true);
+  });
+});
+
+describe("each hand's keys", () => {
+  it("split every Glove80 key between the hands, none twice", () => {
+    const left = handKeys(GLOVE80_KEY_GROUPS, "left").map(at);
+    const right = handKeys(GLOVE80_KEY_GROUPS, "right").map(at);
+    expect(left.length + right.length).toBe(GLOVE80_MATRIX_POSITIONS.length);
+    expect(left.filter((place) => right.includes(place))).toEqual([]);
+    expect(handAt(GLOVE80_KEY_GROUPS, 3, 1)).toBe("left");
+    expect(handAt(GLOVE80_KEY_GROUPS, 3, 12)).toBe("right");
+    expect(handAt(GLOVE80_KEY_GROUPS, 9, 9)).toBeNull();
   });
 });

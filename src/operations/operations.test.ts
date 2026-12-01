@@ -39,6 +39,7 @@ const facts: OperationFacts = {
   ledNodes: {},
   labels: noLabels(),
   macroSpace: null,
+  holdTriggerCapacity: null,
 };
 
 const run = (name: Parameters<typeof runOperation>[0], input: unknown, on = image(), with_ = facts) =>

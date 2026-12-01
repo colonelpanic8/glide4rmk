@@ -77,7 +77,7 @@ The macro region is one stored item, so a region that both shrinks and changes g
 | One key (`io.setKey`; the key editor, paste, Transparent and Clear) | `keymap.setKey`; Guard first, nothing sent when unchanged |
 | An encoder | `keymap.setEncoder` |
 | A combo, morse or fork slot (`io.setSlot`) | `combos.set`, `morse.set`, `forks.set` |
-| Behavior timing, hold-trigger positions | `behavior.set`, `behavior.setHoldTriggerPositions` |
+| Behavior timing | `behavior.set` |
 | Default layer | `keymap.setDefaultLayer` |
 | Lights on or off, brightness, background | `lighting.setState` |
 | Layer policy, wake layers | `lighting.scenes.setLayerPolicy`, `lighting.setWakeLayers` |

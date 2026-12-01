@@ -25,6 +25,7 @@ const facts = (labels: BehaviorLabels = noLabels(), macroBytes = 64): OperationF
   ledNodes: {},
   labels,
   macroSpace: { slots: 3, bytes: macroBytes },
+  holdTriggerCapacity: null,
 });
 
 const macro = (hid: string): MacroOp[] => [{ Tap: { Key: { Hid: hid } } } as MacroOp];

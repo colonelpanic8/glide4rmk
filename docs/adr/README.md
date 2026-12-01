@@ -57,6 +57,7 @@ The table is built from each record's `# NNNN. Title` and `**Status:**` line by 
 | [0048](0048-a-combo-name-is-a-label.md) | A combo's name is a label, kept with the layout | Accepted |
 | [0049](0049-one-picker-for-every-behavior-editor.md) | One picker for every behavior editor | Accepted |
 | [0050](0050-rgb-studio-effects-on-the-keyboard.md) | RGB Studio effects on the keyboard | Accepted |
+| [0051](0051-a-profiles-keys-that-make-a-hold.md) | A profile's keys that make a hold | Accepted |
 <!-- /adr-index -->
 
 The glossary is in [../glossary.md](../glossary.md).

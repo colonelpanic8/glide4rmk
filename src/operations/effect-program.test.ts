@@ -17,6 +17,7 @@ const facts: OperationFacts = {
   ledNodes: {},
   labels: noLabels(),
   macroSpace: null,
+  holdTriggerCapacity: null,
 };
 const extension = { effect: 2, palette: 0, value: 128, speed: 128 };
 

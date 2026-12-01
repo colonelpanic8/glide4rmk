@@ -16,6 +16,7 @@ function legacy(bundle: Pick<ConnectedBundle, "caps" | "sceneStatus" | "runtimeC
     pointingSupported: bundle.pointingConfig !== null,
     lightingOutputSupported: bundle.lightingState !== null && bundle.lightingOutputMode !== null,
     macroSpace: null,
+    holdTriggerCapacity: null,
   };
 }
 

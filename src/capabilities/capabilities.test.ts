@@ -14,6 +14,7 @@ const none: FactSource = {
   programCapacity: null,
   caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0, ble_enabled: false, num_ble_profiles: 0 },
   morseProfileCapacity: 0,
+  morseHoldTriggerPositionCapacity: null,
 };
 
 describe("firmwareFactsOf", () => {
@@ -38,6 +39,7 @@ describe("firmwareFactsOf", () => {
       macrosWritable: false,
       forkSlots: 0,
       profileSlots: 0,
+      holdTriggerSlots: null,
       bleProfiles: null,
     });
   });
@@ -104,6 +106,7 @@ describe("resolveCapabilities", () => {
       macrosWritable: false,
       forkSlots: 0,
       profileSlots: 0,
+      holdTriggerSlots: null,
       bleProfiles: null,
     });
     expect(set.get("lighting.scenes")).toEqual({ id: "lighting.scenes", slots: 16, reach: "device", readOnly: false });
@@ -170,9 +173,17 @@ describe("resolveCapabilities", () => {
     expect(set.get("behaviors.forks")?.slots).toBe(4);
     expect(set.get("behaviors.profiles")?.slots).toBe(8);
     expect(set.has("behaviors.morse")).toBe(false);
+    expect(set.has("behaviors.profiles.holdTriggers")).toBe(false);
     const readOnly = firmwareFactsOf({ ...none, caps: { ...none.caps, max_macros: 4, macro_space_size: 64 } });
     expect(resolveCapabilities(readOnly).get("behaviors.macros")?.readOnly).toBe(true);
     expect(resolveCapabilities(firmwareFactsOf({ ...none, caps: { ...none.caps, max_macros: 4 } })).has("behaviors.macros")).toBe(false);
+  });
+
+  it("offers hold-trigger keys only when the firmware keeps a table of them", () => {
+    const keys = (capacity: number | null) => resolveCapabilities(firmwareFactsOf({ ...none, morseProfileCapacity: 8, morseHoldTriggerPositionCapacity: capacity }));
+    expect(keys(32).get("behaviors.profiles.holdTriggers")).toEqual({ id: "behaviors.profiles.holdTriggers", slots: 32, reach: "device", readOnly: false });
+    expect(keys(null).has("behaviors.profiles.holdTriggers")).toBe(false);
+    expect(keys(0).has("behaviors.profiles.holdTriggers")).toBe(false);
   });
 
   it("gives table capabilities a slot count the type can rely on", () => {

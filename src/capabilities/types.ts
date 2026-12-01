@@ -32,6 +32,8 @@ export type CapabilityId =
   | "behaviors.morse"
   | "behaviors.forks"
   | "behaviors.profiles"
+  /** Which keys can make a profile's tap-hold a hold; its slots the entries all profiles share. */
+  | "behaviors.profiles.holdTriggers"
   /** Bluetooth, its slots the host profiles the firmware keeps (the Glove80's RMK build four, the Go60's three). */
   | "bluetooth";
 
@@ -44,6 +46,7 @@ export type TableCapabilityId =
   | "behaviors.morse"
   | "behaviors.forks"
   | "behaviors.profiles"
+  | "behaviors.profiles.holdTriggers"
   | "bluetooth";
 
 export interface Capability {

@@ -9,6 +9,7 @@ import { addLayer, deleteLayer, moveLayer, renameLayer } from "./layers";
 import { pasteLayers } from "./paste-layers";
 import { pasteCombos } from "./paste-combos";
 import { setTimingProfile } from "./timing-profiles";
+import { setHoldTriggers } from "./hold-triggers";
 import { clearLayerLights, setBatteryBar, setConnectionKey, setKeyEffects, setKeyLight, setLayerLights } from "./lighting";
 import { runEffectProgram } from "./effect-program";
 import { setMagicLayer } from "./magic-layer";
@@ -51,6 +52,7 @@ const NAMED = {
   add_behavior: createBehavior,
   update_behavior: setBehavior,
   set_timing_profile: setTimingProfile,
+  set_hold_triggers: setHoldTriggers,
   rename_behavior: renameBehavior,
   delete_behavior: deleteBehavior,
   delete_unused_behaviors: deleteUnusedBehaviors,

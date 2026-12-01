@@ -48,6 +48,7 @@ const facts: OperationFacts = {
   ledNodes: {},
   labels,
   macroSpace: { slots: 0, bytes: 0 },
+  holdTriggerCapacity: null,
 };
 const ok = (result: OperationResult) => {
   if (!result.ok) throw new Error(result.message);

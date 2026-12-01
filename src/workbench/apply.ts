@@ -35,6 +35,7 @@ export function factsOf(state: WorkbenchState, context: Pick<IoContext, "cols" |
     ledNodes: context.ledNodes,
     labels: state.labels,
     macroSpace: context.features.macroSpace,
+    holdTriggerCapacity: context.features.holdTriggerCapacity,
   };
 }
 

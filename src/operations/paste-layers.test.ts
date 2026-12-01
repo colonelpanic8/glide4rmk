@@ -19,6 +19,7 @@ const facts = (board: string | null = "glove80"): OperationFacts => ({
   ledNodes: {},
   labels: noLabels(),
   macroSpace: null,
+  holdTriggerCapacity: null,
 });
 
 const combo = (layers: number, output = key("Z")): ComboDefinition => ({ Positions: { positions: [{ row: 0, col: 0 }, { row: 0, col: 1 }], output, layers } });

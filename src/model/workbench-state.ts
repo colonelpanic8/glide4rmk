@@ -196,7 +196,6 @@ export const FIELD_STATE_KEY = {
   behavior: "behavior",
   behaviorOptions: "behaviorOptions",
   macros: "macroOps",
-  morseHoldTriggerPositions: "morseHoldTriggerPositions",
   autoMouseLayers: "autoMouseLayers",
 } as const satisfies Record<string, keyof WorkbenchState>;
 
