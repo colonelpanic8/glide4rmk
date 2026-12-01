@@ -8,14 +8,14 @@ import { DeviceMode } from "./DeviceMode";
 describe("the Device screen and Details offer what the capabilities say", () => {
   it("shows a Glove80's lights, halves and Bluetooth", async () => {
     const device = await renderOnBoard(glove80Board, <DeviceMode />);
-    for (const shown of ["LEDs", ">lighting<", "split · 1p", "BLE · ", "central half"]) expect(device).toContain(shown);
+    for (const shown of ["LEDs", ">RGB lighting<", "split · 1p", "BLE · ", "central half"]) expect(device).toContain(shown);
     const details = await renderOnBoard(glove80Board, <DetailsSection />);
     for (const shown of ["Halves", "BLE profiles"]) expect(details).toContain(shown);
   });
 
   it("shows a board without RGB, Bluetooth or a split without them, and without an empty row", async () => {
     const device = await renderOnBoard(plain36Board, <DeviceMode />);
-    for (const hidden of ["LEDs", ">lighting<", "split · ", "BLE · ", "central half", "Split link latency", "—</"]) expect(device).not.toContain(hidden);
+    for (const hidden of ["LEDs", ">RGB lighting<", "split · ", "BLE · ", "central half", "Split link latency", "—</"]) expect(device).not.toContain(hidden);
     const details = await renderOnBoard(plain36Board, <DetailsSection />);
     for (const hidden of ["Halves", "BLE profiles"]) expect(details).not.toContain(hidden);
     expect(details).toContain("Layers");

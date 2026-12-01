@@ -88,23 +88,23 @@ export function DeviceMode() {
           {firmwareUpdate.offered && <FirmwareUpdateCard />}
 
           <Panel className="p-4">
-            <SectionLabel>Capabilities</SectionLabel>
+            <SectionLabel>{term("device.capabilities")}</SectionLabel>
             <div className="mt-2 flex flex-col divide-y divide-line-soft">
-              <Row label="Matrix">
+              <Row label={term("device.matrix")}>
                 {caps.num_rows} × {caps.num_cols}
               </Row>
               <Row label="Layers">{caps.num_layers}</Row>
-              <Row label="Encoders">{caps.num_encoders}</Row>
+              <Row label={term("device.encoders")}>{caps.num_encoders}</Row>
               {combos && <Row label={term("section.combos")}>{combos.slots}</Row>}
-              {macros && <Row label="Macro space">{macros.bytes ?? 0} B</Row>}
-              {lighting && lightingCaps && <Row label="LEDs">{lightingCaps.led_count}</Row>}
+              {macros && <Row label={term("device.macroSpace")}>{macros.bytes ?? 0} B</Row>}
+              {lighting && lightingCaps && <Row label={term("device.leds")}>{lightingCaps.led_count}</Row>}
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {storage && <Chip>storage</Chip>}
-              {lighting && <Chip>lighting</Chip>}
-              {split && <Chip>split · {split.slots}p</Chip>}
-              {bluetooth && <Chip>BLE · {bluetooth.slots} profiles</Chip>}
-              {bulk && <Chip>bulk transfer</Chip>}
+              {storage && <Chip>{term("device.storage")}</Chip>}
+              {lighting && <Chip>{term("device.lighting")}</Chip>}
+              {split && <Chip>{term("device.split", { count: split.slots, halves: split.slots + 1 })}</Chip>}
+              {bluetooth && <Chip>{term("device.bluetooth", { count: bluetooth.slots })}</Chip>}
+              {bulk && <Chip>{term("device.bulk")}</Chip>}
             </div>
           </Panel>
 
@@ -123,7 +123,7 @@ export function DeviceMode() {
                   </div>
                   <div className="text-body text-mute">
                     {battery.charge_state}
-                    {split ? " · central half" : ""}
+                    {split ? ` · ${term("device.centralHalf")}` : ""}
                   </div>
                 </div>
               </div>
@@ -150,7 +150,7 @@ export function DeviceMode() {
                       {selectedBle(conn).state} · profile {conn.selected}
                     </Row>
                   )}
-                  <Row label="Preferred">{CONNECTION_LABEL[conn.preferred] ?? conn.preferred}</Row>
+                  <Row label={term("device.preferred")}>{CONNECTION_LABEL[conn.preferred] ?? conn.preferred}</Row>
                 </>
               ) : (
                 <Row label="Status">unknown</Row>

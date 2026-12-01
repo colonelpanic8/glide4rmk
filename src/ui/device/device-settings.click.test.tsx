@@ -8,11 +8,12 @@ import { glove80Board } from "../../session/mock/glove80";
 import { plain36Board } from "../../session/mock/plain36";
 import { mountWorkbench } from "../../test/mount";
 import { DeviceMode } from "./DeviceMode";
+import { termFor } from "../terms";
 
 describe("the Device screen's own settings", () => {
   it("switches a Glove80's Bluetooth profile and turns on Follow the cable, in Draft, with nothing drafted", async () => {
     const page = await mountWorkbench(<DeviceMode />, { board: glove80Board, mode: "draft" });
-    await page.until(() => page.shows("Follow the cable"), "the Follow-the-cable row");
+    await page.until(() => page.shows(termFor("device.followCable", "technical")), "the auto-switch row");
     await page.click(page.button("Switch", 1));
     await page.until(() => page.state().device.connection?.selected === 2, "profile 2 selected");
     expect((await page.bench.session.device.connectionStatus()).selected).toBe(2);
@@ -27,12 +28,12 @@ describe("the Device screen's own settings", () => {
   it("shows no Bluetooth, Follow the cable or split link on the plain 36", async () => {
     const page = await mountWorkbench(<DeviceMode />, { board: plain36Board, mode: "live" });
     await page.wait(50);
-    for (const hidden of ["Follow the cable", "Clear all", "Split link latency", "Peripherals", "BLE"]) expect(page.shows(hidden)).toBe(false);
+    for (const hidden of [termFor("device.followCable", "technical"), termFor("ble.forgetAll", "technical"), "Split link latency", termFor("ble.peripherals", "technical"), "BLE"]) expect(page.shows(hidden)).toBe(false);
   });
 
   it("shows none of them for a Glove80 file without lighting or pointing", async () => {
     const page = await mountWorkbench(<DeviceMode />, { fixture: "plain", board: { lighting: false, pointing: false }, mode: "draft" });
     await page.wait(50);
-    for (const hidden of ["Follow the cable", "Split link latency"]) expect(page.shows(hidden)).toBe(false);
+    for (const hidden of [termFor("device.followCable", "technical"), "Split link latency"]) expect(page.shows(hidden)).toBe(false);
   });
 });

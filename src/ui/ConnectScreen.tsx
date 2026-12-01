@@ -18,6 +18,7 @@ import {
 import { cx } from "./kit";
 import { UNAVAILABLE_REASON } from "./session-labels";
 import { NEW_LAYOUT_BOARDS } from "../config/document-board";
+import { useTerms } from "./terms";
 import type { MoErgoBoard } from "../model/boards/transfer";
 
 export interface ConnectAttempt {
@@ -160,6 +161,7 @@ export function ConnectScreen({
   onNewFile: (board: MoErgoBoard) => void;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const term = useTerms();
   const connecting = attempt?.status === "connecting";
   const busy = connecting || offlineBusy;
   const indexed = (providers ?? []).map((provider, index) => ({ provider, index }));
@@ -266,11 +268,13 @@ export function ConnectScreen({
               onClick={() => onNewFile(board.id)}
               className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-body font-medium text-ink transition-colors hover:border-line-strong hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
             >
-              New {board.name} layout
+              {term("connect.newLayout", { board: board.name })}
             </button>
           ))}
         </div>
-        <p className="mt-2 px-1 text-small text-faint">Glove80 and Go60 TOML or MoErgo JSON files.</p>
+        <p className="mt-2 px-1 text-small text-faint">
+          {term("connect.files", { boards: NEW_LAYOUT_BOARDS.map((board) => board.name).join(" and ") })}
+        </p>
 
         <p className="mt-8 text-center text-small text-faint">
           Files and connections stay local — nothing leaves this machine.

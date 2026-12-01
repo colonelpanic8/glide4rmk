@@ -69,6 +69,45 @@ export const TERMS = {
   "pick.keys": { technical: "Keys", friendly: "Keys" },
   "pick.mods": { technical: "Mods", friendly: "Modifiers" },
   "keys.device": { technical: "Device", friendly: "Keyboard" },
+  // The key picker's other tabs: RMK's groups, and plain ones.
+  "pick.behavior": { technical: "Transparent or none", friendly: "Empty" },
+  "pick.system": { technical: "System", friendly: "Keyboard" },
+  "pick.lighting": { technical: "RGB", friendly: "Light keys" },
+  // The Device screen (ui/device/): what the keyboard can do, and how it is connected. {count} is a number.
+  "device.capabilities": { technical: "Capabilities", friendly: "What it can do" },
+  "device.matrix": { technical: "Matrix", friendly: "Key grid" },
+  "device.encoders": { technical: "Encoders", friendly: "Knobs" },
+  "device.macroSpace": { technical: "Macro space", friendly: "Room for macros" },
+  "device.leds": { technical: "LEDs", friendly: "Key lights" },
+  "device.storage": { technical: "persistent storage", friendly: "keeps changes" },
+  "device.lighting": { technical: "RGB lighting", friendly: "RGB lights" },
+  "device.split": { technical: "split · {count}p", friendly: "{halves} halves" },
+  "device.bluetooth": { technical: "BLE · {count} profiles", friendly: "Bluetooth · {count} profiles" },
+  "device.bulk": { technical: "bulk transfer", friendly: "fast transfer" },
+  "device.centralHalf": { technical: "central half", friendly: "main half" },
+  "device.preferred": { technical: "Preferred output", friendly: "Typing goes to" },
+  "device.followCable": { technical: "Auto-switch transport", friendly: "Follow the cable" },
+  "device.followCableHint": {
+    technical: "Plugging USB in prefers USB; unplugging prefers BLE again. Output keys still override it until the cable next moves.",
+    friendly: "Plugging USB in switches typing to USB and unplugging hands it back to Bluetooth. Output keys still override it until the cable next moves.",
+  },
+  // The Bluetooth card: what you can do with a profile (its state stays RMK's word). {slot} is the profile's number.
+  "ble.active": { technical: "selected", friendly: "in use" },
+  "ble.switch": { technical: "Switch", friendly: "Type here" },
+  "ble.switchTitle": { technical: "Make profile {slot} the active BLE connection", friendly: "Type to the computer paired on profile {slot}" },
+  "ble.forget": { technical: "Clear bond", friendly: "Forget computer" },
+  "ble.forgetTitle": { technical: "Clear the bond stored in profile {slot}", friendly: "Forget the computer paired on profile {slot}" },
+  "ble.forgetAll": { technical: "Clear all", friendly: "Forget all" },
+  "ble.forgetAllTitle": { technical: "Clear every host bond (split-half and dongle bonds stay)", friendly: "Forget every paired computer" },
+  "ble.confirmForgetAll": { technical: "Confirm clear all", friendly: "Forget every computer" },
+  "ble.peripherals": { technical: "Peripherals", friendly: "Other halves" },
+  "ble.peripheral": { technical: "Peripheral {n}", friendly: "Half {n}" },
+  // Lighting being edited (rules, background, lights on or off, effects): in the draft until Send.
+  "rules.notSent": { technical: "not sent", friendly: "waits for Send" },
+  "lighting.revert": { technical: "Revert", friendly: "Undo these changes" },
+  // The start screen: a new layout file for a board, and the files it opens. {boards}: their names.
+  "connect.newLayout": { technical: "New {board} layout", friendly: "New {board} layout" },
+  "connect.files": { technical: "{boards} TOML or MoErgo JSON files.", friendly: "Layout files for {boards}: TOML or MoErgo JSON." },
   // A conditional lighting rule's cell: the LED in RMK's words, the key in plain ones.
   "lighting.ruleKey": { technical: "LED", friendly: "Key" },
   // Tap timing (a tap pattern's own, a profile's): RMK's words, and plain ones.
@@ -146,8 +185,8 @@ export const TERMS = {
   "history.covers": { technical: "Undo covers every change, in Draft and Live.", friendly: "Undo takes back any change, one at a time." },
   // Review & send: what is on the keyboard already.
   "review.atOnce": {
-    technical: "Apply rules and the Device screen write to the keyboard at once; the rest waits for Send.",
-    friendly: "Lighting rules and the Keyboard screen save at once; the rest waits for Send.",
+    technical: "The Device screen's Bluetooth, auto-switch and split latency write at once; the rest waits for Send.",
+    friendly: "The Keyboard screen's Bluetooth and split settings save at once; the rest waits for Send.",
   },
   // RGB Lighting → Advanced, on a board whose status setups are Flows (ADR 0035). {board} is its name.
   "lighting.setupsInFlows": {
