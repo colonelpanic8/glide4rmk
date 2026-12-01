@@ -22,8 +22,6 @@ export interface KeyDecor {
   };
   staged?: boolean;
   selected?: boolean;
-  pending?: boolean;
-  error?: boolean;
   /** Zone-hover emphasis; on the keymap, where a dragged key will land. */
   highlight?: boolean;
   /** The key being carried away by a drag or a keyboard move: drawn faded. */
@@ -50,8 +48,6 @@ export interface KeyDecor {
 export interface EncoderDecor {
   selected?: boolean;
   staged?: boolean;
-  pending?: boolean;
-  error?: boolean;
   label?: string;
 }
 

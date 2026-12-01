@@ -22,9 +22,6 @@ const LIGHTING_ACTION_TYPES = [
   "tryOutFailed",
   "conditionalDraft",
   "conditionalDraftReset",
-  "scenePolicySet",
-  "wakeLayersSet",
-  "extensionStateSet",
   "extensionParamsLoaded",
   "hoverLeds",
   "lightingStateSet",
@@ -95,34 +92,6 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
       return withBusy({ ...state, runtimeConditionalDraft: act.cells }, { lightingError: null });
     case "conditionalDraftReset":
       return withBusy({ ...state, runtimeConditionalDraft: state.runtimeConditionalScenes }, { lightingError: null });
-    case "scenePolicySet":
-      return withBusy(
-        withLightingRead(withRead({ ...state, scenePolicy: state.scenePolicy ?? act.policy }, { layerPolicy: act.policy }), act.state),
-        DONE,
-      );
-    case "wakeLayersSet":
-      return withBusy(
-        withRead(
-          { ...state, lightingOutputMode: { ...act.outputMode, wake_layers: state.lightingOutputMode?.wake_layers ?? state.base.wakeLayers } },
-          { wakeLayers: act.outputMode.wake_layers },
-        ),
-        DONE,
-      );
-    case "extensionStateSet":
-      return withBusy(
-        withLightingRead(
-          withRead(
-            {
-              ...state,
-              lightingExtension: state.lightingExtension && { ...state.lightingExtension, revision: act.state.revision },
-              lightingExtensionLayers: act.extensionLayers && { ...act.extensionLayers, overlay: state.lightingExtensionLayers?.overlay },
-            },
-            { extension: act.extension, ...(act.extensionLayers ? { extensionOverlay: act.extensionLayers.overlay ?? null } : {}) },
-          ),
-          act.state,
-        ),
-        DONE,
-      );
     case "extensionParamsLoaded": {
       const values = act.items.map((param) => param.value);
       const known = state.extensionParams[act.effect];

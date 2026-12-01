@@ -9,7 +9,6 @@ import { planKeyDrop, type KeyPlace } from "../../model/key-moves";
 import { keyAddressLabel } from "../key-address";
 
 import { showToast } from "../messages/store";
-import { keyPendingId } from "../../workbench";
 import { useWorkbench } from "../state";
 import { useKeyText } from "../useKeyText";
 
@@ -68,11 +67,9 @@ export function useKeyMoves() {
 
   const actionAt = (place: KeyPlace) => state.layers[layer]?.[place.row * cols + place.col] ?? "No";
   const legend = (place: KeyPlace) => keyText.glyph(actionAt(place)).text || "an empty key";
-  const busy = (place: KeyPlace) => state.pending[keyPendingId(layer, place.row, place.col)]?.status === "pending";
 
   const drop = async (source: KeyView, destination: KeyView, fromLayer: number, copy: boolean) => {
     if (fromLayer !== layer) return setMessage("Move cancelled: the layer changed");
-    if (busy(source) || busy(destination)) return setMessage("Wait for both keys to finish writing, then try again");
     const writes = planKeyDrop(actionAt, source, destination, copy);
     if (writes.length === 0) return;
     const text = copy
@@ -110,7 +107,6 @@ export function useKeyMoves() {
         return;
       }
       if (!keyboardMove) {
-        if (busy(key)) return setMessage("Wait for that key to finish writing, then try again");
         setKeyboardMove({ layer, source: key, destination: null });
         setMessage(`Picked up ${legend(key)}: go to another key and press Space to swap, or Escape to cancel`);
         return;

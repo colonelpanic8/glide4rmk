@@ -20,8 +20,6 @@ import type { OperationFacts } from "./types";
 export interface ClipboardBoard {
   layers: KeyAction[][];
   cols: number;
-  /** Whether a write to the key is still in flight. */
-  writing: (place: KeyPlace) => boolean;
 }
 
 /** The key a copy or paste acts on, with what it held when the keystroke arrived. */
@@ -29,7 +27,6 @@ export type ClipboardTarget = KeySet;
 
 export type ClipboardPlan =
   | { kind: "ignore" }
-  | { kind: "blocked"; message: string }
   | { kind: "copy"; target: ClipboardTarget; keys: KeySet[] }
   | { kind: "paste"; target: ClipboardTarget };
 
@@ -39,8 +36,7 @@ function actionAt(board: ClipboardBoard, { layer, row, col }: KeyPlace): KeyActi
 
 /** What a copy or paste keystroke does, given the layout as it is now. Copy
  *  takes every selected key; paste lands the top-left copied key on the last
- *  selected one. A key with a write in flight is not pasted over: the
- *  optimistic value would race the device's answer. */
+ *  selected one. */
 export function planClipboardAction(
   shortcut: "copy" | "paste" | null,
   selection: Selection | null,
@@ -59,15 +55,13 @@ export function planClipboardAction(
     });
     return { kind: "copy", target, keys };
   }
-  if (board.writing(at)) return { kind: "blocked", message: "Wait for the selected key's current write to finish before pasting." };
   return { kind: "paste", target };
 }
 
 /** Whether a paste may still be applied once the clipboard has been read.
- *  Reading is asynchronous, so the key may have been rebound, or a write
- *  started on it or on a key the paste lands on, while the browser was deciding. */
-export function pasteStillTargets(target: ClipboardTarget, board: ClipboardBoard, lands: readonly MatrixPlace[] = []): boolean {
-  if (board.writing(target) || lands.some((key) => board.writing({ layer: target.layer, ...key }))) return false;
+ *  Reading is asynchronous, so the key may have been rebound while the browser
+ *  was deciding. */
+export function pasteStillTargets(target: ClipboardTarget, board: ClipboardBoard): boolean {
   return same(actionAt(board, target), target.action);
 }
 

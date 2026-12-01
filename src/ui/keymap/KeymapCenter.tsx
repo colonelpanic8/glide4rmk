@@ -17,7 +17,7 @@ import { appShortcut } from "../keyface/modifiers";
 import { useFaceContext } from "../keyface/useFaceContext";
 import { keyAddressLabel } from "../key-address";
 
-import { encoderPendingId, isDrafted, keyPendingId, lightingBaseFor, lightingDraftFor, pointingDraftDirty } from "../../workbench";
+import { isDrafted, lightingBaseFor, lightingDraftFor, pointingDraftDirty } from "../../workbench";
 import { useWorkbench } from "../state";
 import { stagedBetween } from "../../model/lighting/compare";
 
@@ -125,8 +125,6 @@ export function KeymapCenter() {
 
   const decorFor = (key: KeyView): KeyDecor => {
     const action = layer?.[key.row * cols + key.col];
-    const pending =
-      state.pending[keyPendingId(state.uiLayer, key.row, key.col)];
     const stagedBinding = isDrafted(state, { kind: "key", layer: state.uiLayer, offset: key.row * cols + key.col });
     const scene =
       sceneEffects && key.ledId !== undefined ? sceneEffects.get(key.ledId) : undefined;
@@ -168,8 +166,6 @@ export function KeymapCenter() {
       pasteTarget: pasteTargets.has(`${key.row},${key.col}`),
       lifted,
       special: highlightSpecial && action !== undefined ? specialKind(action, face) : undefined,
-      pending: pending?.status === "pending",
-      error: pending?.status === "error",
       ...(light.open
         ? {
             lit: litKey(key),
@@ -276,12 +272,6 @@ export function KeymapCenter() {
               state.selection?.type === "encoder" &&
               state.selection.id === enc.id,
             staged: isDrafted(state, { kind: "encoder", layer: state.uiLayer, id: enc.id }),
-            pending:
-              state.pending[encoderPendingId(state.uiLayer, enc.id)]?.status ===
-              "pending",
-            error:
-              state.pending[encoderPendingId(state.uiLayer, enc.id)]?.status ===
-              "error",
           })}
           pointingDeviceDecorFor={(device) => {
             const mode = pointingModeFor(device.id);
@@ -319,9 +309,7 @@ export function KeymapCenter() {
           onKeyKeyboardActivate={keyboardActivateKey}
           onKeyFocus={moves.keyboardFocus}
           onKeyDragChange={moves.dragChange}
-          keyDraggable={(key) =>
-            !light.brush && !chosen.dragSelects() && state.pending[keyPendingId(state.uiLayer, key.row, key.col)]?.status !== "pending"
-          }
+          keyDraggable={() => !light.brush && !chosen.dragSelects()}
           onKeyDrop={moves.dragDrop}
           onEncoderPointerDown={(enc) => {
             dispatch({ type: "select", selection: { type: "encoder", id: enc.id } });

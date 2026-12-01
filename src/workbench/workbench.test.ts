@@ -85,7 +85,6 @@ function baseState(over: Partial<WorkbenchState> = {}): WorkbenchState {
     scenePolicy: "EffectiveOnly",
     compiledScenePolicy: "EffectiveOnly",
     selection: null,
-    pending: {},
     history: emptyHistory(),
     labels: noLabels(),
     modules: [],
@@ -268,29 +267,6 @@ describe("layer-state snapshots", () => {
     expect(deviceOf(next).activeLayers).toEqual([1, 2, 4]);
     expect(deviceOf(next).currentLayer).toBe(4);
     expect(deviceOf(next).layerStateComplete).toBe(true);
-  });
-});
-
-describe("Magic-layer policy", () => {
-  it("updates both output-mode readback and the configured-controls summary", () => {
-    const outputMode = {
-      mode: "AlwaysOff" as const,
-      powered: false,
-      wake_active: true,
-      effective_enabled: true,
-      powered_only_scope: "Local" as const,
-      cycle_user_action: undefined,
-      wake_layers: 2 ** 2,
-      indicator: undefined,
-    };
-    const next = reducer(baseState({ busy: { ...IDLE, lightingBusy: true } }), {
-      type: "wakeLayersSet",
-      outputMode,
-    });
-
-    expect(next.lightingOutputMode).toEqual(outputMode);
-    expect(next.lightingControls.wake_layers).toBe(2 ** 2);
-    expect(busyOf(next).lightingBusy).toBe(false);
   });
 });
 

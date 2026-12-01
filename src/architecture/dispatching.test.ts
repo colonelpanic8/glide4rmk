@@ -19,7 +19,7 @@ describe("the dispatching rule itself", () => {
         'dispatch({ type: "select", selection: { type: "key", row: 0, col: 1 } });',
         'dispatch({ type: "mode", mode: "keymap" });',
         'dispatch({ type: "hoverLeds", leds: null });',
-        'dispatch({ type: "keyErrDismiss", layer: 0, row: 0, col: 0 });',
+        'dispatch({ type: "uiLayer", layer: 0 });',
         'dispatch({ type: "paint", cells, layer });',
         "const reset = { type: 'conditionalDraftReset' } as const;",
         "for (const action of actions) dispatch(action);",

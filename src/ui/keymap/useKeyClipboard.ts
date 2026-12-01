@@ -13,7 +13,7 @@ import { useEffect, useRef } from "react";
 import type { MutableRefObject } from "react";
 
 import { useWorkbench } from "../state";
-import { keyPendingId, type WorkbenchState } from "../../workbench";
+import type { WorkbenchState } from "../../workbench";
 import { wantOf } from "../../workbench/draft/want";
 import {
   boardGrid,
@@ -37,9 +37,7 @@ import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
 
 function clipboardBoard(state: WorkbenchState, cols: number): ClipboardBoard {
-  const writing = ({ layer, row, col }: { layer: number; row: number; col: number }) =>
-    state.pending[keyPendingId(layer, row, col)]?.status === "pending";
-  return { layers: state.layers, cols, writing };
+  return { layers: state.layers, cols };
 }
 
 export interface KeyClipboard {
@@ -70,10 +68,6 @@ export function useKeyClipboard(
     const plan = planClipboardAction(shortcut, selection, snapshot.uiLayer, clipboardBoard(snapshot, cols));
     if (plan.kind === "ignore") return false;
     report(null);
-    if (plan.kind === "blocked") {
-      report(plan.message);
-      return true;
-    }
     const target = plan.target;
     const { layer, row, col } = target;
 
@@ -103,7 +97,7 @@ export function useKeyClipboard(
       // Reading the clipboard is asynchronous, so the keys may have moved on.
       const latest = latestStateRef.current;
       const landed = clipFits(clip, board) ? clipLanding(clip, boardGrid(board, latest, cols), target) : null;
-      if (!pasteStillTargets(target, clipboardBoard(latest, cols), landed?.ok ? landed.keys : [])) {
+      if (!pasteStillTargets(target, clipboardBoard(latest, cols))) {
         report("Paste cancelled because the selected key changed.");
         return;
       }

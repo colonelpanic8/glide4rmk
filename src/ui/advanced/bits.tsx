@@ -10,9 +10,6 @@ import type {
 } from "../../model/action-types";
 import { comboIsEmpty as definitionIsEmpty } from "../../model/combos";
 import { ModGrid } from "../keymap/ModGrid";
-import type { SlotKind } from "../../workbench";
-import { slotPendingId } from "../../workbench";
-import { WriteStatus } from "../write-status";
 import { cx } from "../kit";
 
 /* ------------------------------------------------------------------ */
@@ -21,14 +18,6 @@ import { cx } from "../kit";
 
 export function comboIsEmpty(combo: ComboDefinition): boolean {
   return definitionIsEmpty(combo);
-}
-
-/* ------------------------------------------------------------------ */
-/* Slot write status line                                              */
-/* ------------------------------------------------------------------ */
-
-export function SlotStatus({ kind, index }: { kind: SlotKind; index: number }) {
-  return <WriteStatus id={slotPendingId(kind, index)} />;
 }
 
 /* ------------------------------------------------------------------ */

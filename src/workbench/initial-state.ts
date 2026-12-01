@@ -42,7 +42,6 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
     scenePolicy: bundle.sceneStatus?.policy ?? null,
     compiledScenePolicy: bundle.compiledSceneStatus?.policy ?? null,
     selection: null,
-    pending: {},
     history: emptyHistory(),
     labels: noLabels(),
     modules: [],

@@ -64,15 +64,6 @@ describe("the draft", () => {
     expect(draftGroups(back)).toEqual([]);
   });
 
-  it("holds nothing a Live write already put on the keyboard, and keeps nothing it failed to", () => {
-    let live = state({ batchMode: false });
-    live = reduce(live, { type: "keyWriteStart", layer: 0, row: 0, col: 1, action: A });
-    expect(draftOf(live).changes).toEqual([]);
-    live = reduce(live, { type: "keyWriteErr", layer: 0, row: 0, col: 1, prev: "No", attempted: A, message: "dropped" });
-    expect(live.layers[0][1]).toBe("No");
-    expect(draftOf(live).changes).toEqual([]);
-  });
-
   it("is kept as each item with what it was based on, and read back", () => {
     const kept = draftSnapshot(state({ ...keys, layerDrafts: { 1: { 4: cell(4) } } }))!;
     expect(kept.size).toBe(4);

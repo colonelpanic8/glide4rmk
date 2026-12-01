@@ -17,12 +17,11 @@ import type { Action, KeyAction } from "../../model/action-types";
 import { keyFace } from "../keyface/keyFace";
 import { useFaceContext } from "../keyface/useFaceContext";
 import { keyAddressLabel, keyPlaceName } from "../key-address";
-import { isDrafted, keyPendingId } from "../../workbench";
+import { isDrafted } from "../../workbench";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { selectedKeys } from "../../model/key-selection";
 
-import { WarningIcon } from "../icons";
 import { showToast } from "../messages/store";
 import {
   morseUses,
@@ -83,7 +82,6 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
 
   const { row, col } = selection;
   const layer = state.uiLayer;
-  const pending = state.pending[keyPendingId(layer, row, col)];
   const staged = isDrafted(state, { kind: "key", layer, offset: row * cols + col });
   const key = bundle.model.keys.find((candidate) => candidate.row === row && candidate.col === col);
   const addressable = key ?? { row, col };
@@ -188,34 +186,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
         />
       )}
 
-      {pending?.status === "pending" && <p className="text-small text-accent">Writing to the keyboard…</p>}
       {staged && <p className="text-small text-accent">In the draft: goes to the keyboard when you send</p>}
-      {pending?.status === "error" && (
-        <div className="flex items-start gap-2 rounded-lg border border-danger/40 bg-danger-dim/25 px-3 py-2 text-body text-danger">
-          <WarningIcon size={14} className="mt-0.5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <div>Not written: {pending.message}</div>
-            <div className="mt-1 flex gap-3">
-              {pending.attempted && (
-                <button
-                  type="button"
-                  className="cursor-pointer font-semibold underline"
-                  onClick={() => commit(pending.attempted!)}
-                >
-                  Retry
-                </button>
-              )}
-              <button
-                type="button"
-                className="cursor-pointer text-mute underline"
-                onClick={() => dispatch({ type: "keyErrDismiss", layer, row, col })}
-              >
-                Dismiss
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 

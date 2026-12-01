@@ -1,19 +1,18 @@
 // The workbench reducer: every change to the open workbench is an action, and
-// topic events from the keyboard and optimistic writes both arrive here. This
+// topic events and read-backs from the keyboard arrive here too. This
 // file has keys, key history, Draft, encoders, layers and topics; lighting and
 // settings have their own parts (reduce-lighting.ts, reduce-settings.ts).
 
-import type { EncoderAction, KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
-import type { WorkbenchAction, WorkbenchState, WritableField } from "../model/workbench-state";
+import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { selectionWith } from "../model/key-selection";
 import { busyOf, withBusy } from "../model/busy-state";
 import { withDevice } from "../model/device-state";
 import { draftEditCount } from "./draft/selectors";
 import { sameValue } from "../model/deep-equal";
-import { applyPatch, itemKey, patchBetween, valueAt, withValues, type KeyboardImage, type SyncItem } from "../sync";
+import { applyPatch, itemKey, patchBetween, valueAt, withValues, type SyncItem } from "../sync";
 import { recordStep, travel } from "./draft/history";
 import { atBase, wantOf, withBase, withBasisInUse, withItemsAtBase, withRead, withStored, withWant } from "./draft/want";
-import { encoderPendingId, keyPendingId } from "./pending";
 import { labelsFor } from "./labels";
 import { notesOf, withNotes } from "./notes";
 import { isLightingAction, reduceLighting } from "./reduce-lighting";
@@ -40,35 +39,8 @@ function movedLayer(layer: number, order: readonly number[]): number {
   return moved >= 0 ? moved : Math.min(layer, order.length - 1);
 }
 
-function withEncoder(image: KeyboardImage, layer: number, id: number, action: EncoderAction | undefined): KeyboardImage {
-  const encoders = image.encoders.map((row) => [...row]);
-  if (encoders[layer]) encoders[layer][id] = action as EncoderAction;
-  return { ...image, encoders };
-}
-
-const FIELD_ITEM: Record<WritableField, SyncItem> = {
-  behavior: { kind: "behavior" },
-  behaviorOptions: { kind: "behaviorOptions" },
-  macros: { kind: "macros" },
-  autoMouseLayers: { kind: "autoMouseLayers" },
-};
-
-type LiveWrites = {
-  [Type in WorkbenchAction["type"]]?: (act: Extract<WorkbenchAction, { type: Type }>, before: WorkbenchState) => SyncItem[];
-};
-
-/** Live writes and their answers: the keyboard holds the items they name, so
- *  the base takes those from what you want (ADR 0018); anything else drafted
- *  stays in the draft. Optimistic writes set them at the start and put them
- *  back on an error, like a key. */
-const LIVE_WRITES: LiveWrites = {
-  fieldWriteStart: (act) => [FIELD_ITEM[act.field]],
-  fieldWriteErr: (act) => [FIELD_ITEM[act.field]],
-  defaultLayer: () => [{ kind: "defaultLayer" }],
-  layerMetadataSet: (act) => [{ kind: "layerMetadata", layer: act.layer }],
-  pointingReloaded: () => [{ kind: "pointing" }],
-};
-
+/** Pointing read back after its write: the keyboard holds it, so the base
+ *  takes it from what you want (ADR 0018); anything else drafted stays in the draft. */
 function withLiveBase(state: WorkbenchState, items: readonly SyncItem[]): WorkbenchState {
   const want = wantOf(state);
   const held = items.filter((item) => valueAt(state.base, item) !== undefined);
@@ -80,12 +52,7 @@ function withLiveBase(state: WorkbenchState, items: readonly SyncItem[]): Workbe
 const COMMITS = new Set<WorkbenchAction["type"]>([
   "keyStage", "encoderStage", "slotStage", "wantSet", "commit", "notesSet", "paint", "erase", "draftReset",
   "conditionalDraft", "conditionalDraftReset", "pointingDraftSet", "pointingDraftReset", "draftRevert", "batchDiscard",
-  "keyWriteStart", "encoderWriteStart", "slotWriteStart", "fieldWriteStart", "defaultLayer", "layerMetadataSet", "lightingStateSet",
-  "scenePolicySet", "wakeLayersSet", "extensionStateSet",
-]);
-/** A Live write that failed puts back what it changed: that joins its step. */
-const FAILED_WRITES = new Set<WorkbenchAction["type"]>([
-  "keyWriteErr", "encoderWriteErr", "slotWriteErr", "fieldWriteErr",
+  "lightingStateSet",
 ]);
 
 function withStep(before: WorkbenchState, after: WorkbenchState, join: boolean): WorkbenchState {
@@ -108,9 +75,8 @@ export function makeWorkbenchReducer(cols: number) {
   return function reducer(state: WorkbenchState, act: WorkbenchAction): WorkbenchState {
     let next = reduce(state, act);
     if (next === state) return state;
-    const live = LIVE_WRITES[act.type] as ((act: WorkbenchAction, before: WorkbenchState) => SyncItem[]) | undefined;
-    if (live) next = withLiveBase(next, live(act, state));
-    const join = FAILED_WRITES.has(act.type) || (act.type === "commit" && act.join === true);
+    if (act.type === "pointingReloaded") next = withLiveBase(next, [{ kind: "pointing" }]);
+    const join = act.type === "commit" && act.join === true;
     if (COMMITS.has(act.type) || join) next = withStep(state, next, join);
     return withBasisInUse(next);
   };
@@ -125,38 +91,6 @@ export function makeWorkbenchReducer(cols: number) {
         return { ...state, selection: act.selection };
       case "selectKeys":
         return { ...state, selection: selectionWith(state.selection, act.keys, act.how) };
-      case "keyWriteStart": {
-        // Live: the keyboard is written at once, so it holds the key as soon as it says yes.
-        const id = keyPendingId(act.layer, act.row, act.col);
-        return {
-          ...state,
-          base: { ...state.base, layers: setLayerKey(state.base.layers, cols, act.layer, act.row, act.col, act.action) },
-          layers: setLayerKey(state.layers, cols, act.layer, act.row, act.col, act.action),
-          pending: { ...state.pending, [id]: { status: "pending" } },
-        };
-      }
-      case "keyWriteOk": {
-        const id = keyPendingId(act.layer, act.row, act.col);
-        const { [id]: _done, ...pending } = state.pending;
-        return { ...state, pending };
-      }
-      case "keyWriteErr": {
-        const id = keyPendingId(act.layer, act.row, act.col);
-        return {
-          ...state,
-          base: { ...state.base, layers: setLayerKey(state.base.layers, cols, act.layer, act.row, act.col, act.prev) },
-          layers: setLayerKey(state.layers, cols, act.layer, act.row, act.col, act.prev),
-          pending: {
-            ...state.pending,
-            [id]: { status: "error", message: act.message, attempted: act.attempted },
-          },
-        };
-      }
-      case "keyErrDismiss": {
-        const id = keyPendingId(act.layer, act.row, act.col);
-        const { [id]: _gone, ...pending } = state.pending;
-        return { ...state, pending };
-      }
       case "historyTravel": {
         const moved = travel(state.history, act.direction);
         if (!moved) return state;
@@ -212,43 +146,10 @@ export function makeWorkbenchReducer(cols: number) {
         return withBusy(state, { batchBusy: false, batchError: act.error });
       case "encoderLoaded":
         return withStored(state, [{ item: { kind: "encoder", layer: act.layer, id: act.id }, value: act.action }]);
-      case "encoderWriteStart": {
-        const id = encoderPendingId(act.layer, act.id);
-        return {
-          ...state,
-          base: withEncoder(state.base, act.layer, act.id, act.action),
-          encoders: { ...state.encoders, [`${act.layer}:${act.id}`]: act.action },
-          pending: { ...state.pending, [id]: { status: "pending" } },
-        };
-      }
-      case "encoderWriteOk": {
-        const id = encoderPendingId(act.layer, act.id);
-        const { [id]: _done, ...pending } = state.pending;
-        return { ...state, pending };
-      }
-      case "encoderWriteErr": {
-        const id = encoderPendingId(act.layer, act.id);
-        const encoders = { ...state.encoders };
-        if (act.prev) encoders[`${act.layer}:${act.id}`] = act.prev;
-        return {
-          ...state,
-          base: withEncoder(state.base, act.layer, act.id, act.prev),
-          encoders,
-          pending: { ...state.pending, [id]: { status: "error", message: act.message } },
-        };
-      }
-      case "defaultLayer":
-        return { ...state, defaultLayer: act.layer };
       case "layerOperationStart":
         return withBusy({ ...state, selection: null }, { layerBusy: true, layerError: null });
       case "layerOperationError":
         return withBusy(state, { layerBusy: false, layerError: act.message });
-      case "layerMetadataSet": {
-        if (!state.layerMetadata) return state;
-        const layerMetadata = state.layerMetadata.slice();
-        layerMetadata[act.layer] = act.metadata;
-        return withBusy({ ...state, layerMetadata }, { layerBusy: false, layerError: null });
-      }
       case "layerOperationDone":
         return withBusy(state, { layerBusy: false, layerError: null });
       case "topicLayers":
