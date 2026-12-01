@@ -81,30 +81,4 @@ describe("settings in Draft (ADR 0018)", () => {
       expect(kinds(state())).toEqual([]);
     });
   });
-
-  it("a drafted setting stays in the draft when another setting is written at once", async () => {
-    await inDraft(async ({ session, io, state, dispatch }) => {
-      const timing = { ...state().behavior!, combo_timeout_ms: state().behavior!.combo_timeout_ms + 7 };
-      expect(await io.setBehavior(timing)).toEqual({ ok: true });
-      // Another setting written at once.
-      const mouse = state().autoMouseLayers;
-      dispatch({ type: "fieldWriteStart", field: "autoMouseLayers", value: mouse });
-      await session.behavior.setAutoMouseLayers(mouse);
-      dispatch({ type: "fieldWriteOk", field: "autoMouseLayers" });
-      expect(kinds(state())).toEqual(["behavior"]);
-      expect(await io.applyBatch()).toEqual({ ok: true });
-      expect(await session.behavior.get()).toEqual(timing);
-    });
-  });
-
-  it("a write that fails puts back only its own setting", async () => {
-    await inDraft(async ({ io, state, dispatch }) => {
-      const timing = { ...state().behavior!, combo_timeout_ms: state().behavior!.combo_timeout_ms + 7 };
-      expect(await io.setBehavior(timing)).toEqual({ ok: true });
-      const prev = state().macroOps;
-      dispatch({ type: "fieldWriteStart", field: "macros", value: [[{ Delay: 5 }]] });
-      dispatch({ type: "fieldWriteErr", field: "macros", prev, message: "flash busy" });
-      expect(kinds(state())).toEqual(["behavior"]);
-    });
-  });
 });

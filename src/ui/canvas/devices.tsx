@@ -35,14 +35,12 @@ export function EncoderShape({
         r={0.42}
         fill="var(--color-cap)"
         stroke={
-          decor.error
-            ? "var(--color-danger)"
-            : decor.staged
+          decor.staged
               ? "var(--color-accent-deep)"
               : "var(--color-cap-edge)"
         }
-        strokeWidth={decor.staged || decor.error ? 0.05 : 0.028}
-        strokeDasharray={decor.staged && !decor.error ? "0.1 0.07" : undefined}
+        strokeWidth={decor.staged ? 0.05 : 0.028}
+        strokeDasharray={decor.staged ? "0.1 0.07" : undefined}
       />
       {ticks.map((t) => (
         <line
@@ -87,15 +85,6 @@ export function EncoderShape({
             strokeWidth={0.045}
           />
         </>
-      )}
-      {(decor.pending || decor.error) && (
-        <circle
-          cx={enc.x + 0.3}
-          cy={enc.y - 0.3}
-          r={0.085}
-          fill={decor.error ? "var(--color-danger)" : "var(--color-accent)"}
-          className={decor.pending ? "animate-pulse" : undefined}
-        />
       )}
     </g>
   );

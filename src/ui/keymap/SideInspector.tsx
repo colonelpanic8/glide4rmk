@@ -9,7 +9,7 @@ import type {
 } from "../../model/action-types";
 
 
-import { encoderPendingId, isDrafted } from "../../workbench";
+import { isDrafted } from "../../workbench";
 import { useBusy, useWorkbench } from "../state";
 import { ActionEditor } from "./ActionEditor";
 
@@ -27,7 +27,6 @@ function EncoderInspector({ id }: { id: number }) {
   const { bundle, state, io } = useWorkbench();
   const layer = state.uiLayer;
   const encoder = state.encoders[`${layer}:${id}`];
-  const pending = state.pending[encoderPendingId(layer, id)];
   const staged = isDrafted(state, { kind: "encoder", layer, id });
   const [slot, setSlot] = useState<"cw" | "ccw">("cw");
 
@@ -86,19 +85,9 @@ function EncoderInspector({ id }: { id: number }) {
             layer {layer}
           </span>
         </div>
-        {pending?.status === "pending" && (
-          <div className="mt-1 text-small text-accent">
-            Writing to device…
-          </div>
-        )}
         {staged && (
           <div className="mt-1 text-small text-accent">
             In the draft: goes to the keyboard when you send
-          </div>
-        )}
-        {pending?.status === "error" && (
-          <div className="mt-1 text-small text-danger">
-            Write failed: {pending.message}
           </div>
         )}
         <div className="mt-2 flex gap-2">

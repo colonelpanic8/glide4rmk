@@ -227,29 +227,15 @@ function KeyShapeImpl({
           fill="none"
           className="key-edge"
           stroke={
-            decor.error
-              ? "var(--color-danger)"
-              : decor.staged
+            decor.staged
                 ? "var(--color-accent-deep)"
                 : decor.lit
                   ? "var(--color-pom-edge)"
                   : "var(--color-cap-edge)"
           }
-          strokeWidth={decor.staged || decor.error ? 0.05 : 0.016}
-          strokeDasharray={
-            decor.staged && !decor.error ? "0.1 0.07" : undefined
-          }
+          strokeWidth={decor.staged ? 0.05 : 0.016}
+          strokeDasharray={decor.staged ? "0.1 0.07" : undefined}
         />
-        {/* pending / error status dot */}
-        {(decor.pending || decor.error) && (
-          <circle
-            cx={shape.rect.x + shape.rect.w / 2 - 0.16}
-            cy={shape.rect.y - shape.rect.h / 2 + 0.16}
-            r={0.085}
-            fill={decor.error ? "var(--color-danger)" : "var(--color-accent)"}
-            className={decor.pending ? "animate-pulse" : undefined}
-          />
-        )}
       </g>
     </g>
   );

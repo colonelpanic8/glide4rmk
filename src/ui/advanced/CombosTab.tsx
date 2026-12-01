@@ -21,7 +21,7 @@ import { same } from "../../model/deep-equal";
 import { emptyCombo } from "../../model/slots";
 import { Button, Chip, InspectorShell, SectionLabel, cx } from "../kit";
 import { CloseIcon, PlusIcon, TrashIcon } from "../icons";
-import { SlotStatus, comboIsEmpty } from "./bits";
+import { comboIsEmpty } from "./bits";
 import { useSlotEditor } from "./use-slot-editor";
 import {
   comboIsActions,
@@ -103,8 +103,8 @@ export function CombosTab({
   const cols = caps.num_cols;
 
   const [pickerOpen, setPickerOpen] = useState(false);
-  const { sel, draft, setDraft, saved, editing, dirty, pending, open, close, addNew, entries, hasFree } =
-    useSlotEditor("combos", state.combos, comboIsEmpty, emptyCombo, () => setPickerOpen(false));
+  const { sel, draft, setDraft, saved, editing, dirty, open, close, addNew, entries, hasFree } =
+    useSlotEditor(state.combos, comboIsEmpty, emptyCombo, () => setPickerOpen(false));
 
   // Trigger capture reads actions from the combo's scoped layer, else the
   // default layer — that is the keymap the chord will be matched against.
@@ -366,13 +366,12 @@ export function CombosTab({
               </div>
             </div>
 
-            {sel !== null && <SlotStatus kind="combos" index={sel} />}
 
             <div className="flex items-center gap-2 border-t border-line-soft pt-3">
               <Button
                 variant="primary"
                 className="flex-1"
-                disabled={!dirty || pending || triggerCount < 2 || comboOutput(draft) === "No"}
+                disabled={!dirty || triggerCount < 2 || comboOutput(draft) === "No"}
                 onClick={() => io.setSlot("combos", sel, structuredClone(draft))}
               >
                 Save combo
@@ -380,7 +379,7 @@ export function CombosTab({
               <Button
                 variant="danger"
                 title="Delete this combo (frees the slot)"
-                disabled={pending || (saved !== null && comboIsEmpty(saved))}
+                disabled={saved !== null && comboIsEmpty(saved)}
                 onClick={() => {
                   io.setSlot("combos", sel, emptyCombo());
                   close();

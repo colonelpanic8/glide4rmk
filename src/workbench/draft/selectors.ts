@@ -20,8 +20,7 @@ export function hasPendingConfigurationWrite(state: WorkbenchState): boolean {
   return (
     busy.lightingBusy ||
     busy.pointingBusy ||
-    busy.batchBusy ||
-    Object.values(state.pending).some((item) => item.status === "pending")
+    busy.batchBusy
   );
 }
 
