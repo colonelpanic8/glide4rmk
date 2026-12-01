@@ -15,8 +15,8 @@ import type { LayoutNotes } from "../model/history";
 import { notesChange, notesOf } from "./notes";
 import { busyOf } from "../model/busy-state";
 
-/** Guard's say on a change from what you want now to `after`: the screen asks
- *  the person; without one, everything goes ahead. */
+/** Guard's say on a change from what you want now to `after` (`guardOf`, the
+ *  io's default); `passEverything` lets everything go ahead, for tests that ask for it. */
 export type Judge = (before: KeyboardImage, after: KeyboardImage) => Promise<IoWriteResult>;
 
 export const passEverything: Judge = async () => ({ ok: true });

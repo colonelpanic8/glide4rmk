@@ -21,5 +21,4 @@ Every bulk change is a named, pure function from one image of the keyboard to th
 ## Known limits
 
 - The condition rules' Apply is not an operation yet (todo 1). A file import is a commit, not an operation, by decision (ADR 0023).
-- `makeIo` judges nothing unless given Guard, so a caller other than the screen is unguarded (todo 3); WebMCP waits on it (todo 48).
 - GLIDE's own Flows are rewritten by hand (todo 26, 27).

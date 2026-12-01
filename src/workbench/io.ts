@@ -28,7 +28,8 @@ import type {
 import { bleProfilesOf, firmwareFactsOf, resolveCapabilities } from "../capabilities";
 import type { SendOptions } from "./draft/send";
 import type { InputOf, OperationName } from "../operations";
-import { applyOperation, passEverything, type Judge } from "./apply";
+import { applyOperation, type Judge } from "./apply";
+import { guardOf } from "./guard";
 import type { LayoutImport } from "../config/transfer";
 import type { LayoutNotes } from "../model/history";
 import { importLayout, type LayoutImported } from "./io-import";
@@ -196,7 +197,8 @@ export interface IoOptions {
   cols: number;
   onDisconnect: () => void;
   features?: IoFeatures;
-  /** Guard's say on an operation's result (ADR 0019); without one, everything goes ahead. */
+  /** Guard's say on an operation's result (ADR 0019); without one, Guard judges and
+   *  refuses what it would ask about (`guardOf`). A test that wants no Guard passes `passEverything`. */
   judge?: Judge;
   /** Which half of a split board each LED is on. */
   ledNodes?: Readonly<Record<number, number>>;
@@ -224,7 +226,7 @@ export function makeIo(
   session: RynkSession,
   getState: () => WorkbenchState,
   dispatch: WorkbenchDispatch,
-  { cols, onDisconnect, features = NO_IO_FEATURES, judge = passEverything, ledNodes = {}, realtimeLighting = () => false }: IoOptions,
+  { cols, onDisconnect, features = NO_IO_FEATURES, judge, ledNodes = {}, realtimeLighting = () => false }: IoOptions,
 ): WorkbenchIo {
   const draft: IoContext["draft"] = (values) => {
     const state = getState();
@@ -234,7 +236,7 @@ export function makeIo(
     return { ok: true };
   };
   const realtime = realtimeWriter({ session, getState, dispatch, cols }, realtimeLighting);
-  const context: IoContext = { session, getState, dispatch, cols, features, judge, ledNodes, draft, realtime };
+  const context: IoContext = { session, getState, dispatch, cols, features, judge: judge ?? guardOf(cols), ledNodes, draft, realtime };
   return {
     apply: (name, input) => applyOperation(context, name, input),
     setModules: (modules) => dispatch({ type: "notesSet", notes: { modules } }),

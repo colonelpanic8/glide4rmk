@@ -2,7 +2,8 @@
 // change is judged as a whole before it is made, in Live and in Draft; Send
 // checks the draft again, so nothing broken reaches the keyboard (ADR 0011).
 // A key the keyboard already holds is not sent at all (ADR 0012). An
-// operation's result (ADR 0019) is judged by `guardJudge`, which the io calls.
+// operation's result (ADR 0019) is judged by `guardJudge`: the io's own judge
+// (`workbench/guard.ts`) with this screen's words and questions.
 
 import { judgeChange, keyActionIsBound } from "../../domain";
 import type { GuardFinding, GuardInput } from "../../domain";
@@ -13,8 +14,7 @@ import type { ConnectedBundle } from "../../workbench";
 import { keyAtPosition, keyPlaceName } from "../key-address";
 import { layerName } from "../layer-names";
 import { askConfirm, showToast } from "../messages/store";
-import type { IoWriteResult, Judge, KeyWrite, WorkbenchIo, WorkbenchState } from "../../workbench";
-import { guardInputOf } from "../../operations";
+import { guardOf, type GuardVoice, type IoWriteResult, type Judge, type KeyWrite, type WorkbenchIo, type WorkbenchState } from "../../workbench";
 import { askRequest, overwriteRequest, stopText, type GuardNames } from "./words";
 import { atBase, travelled } from "../../workbench/draft/want";
 
@@ -65,15 +65,20 @@ async function verdict(findings: GuardFinding[], named: GuardNames, ask: boolean
   return (await askConfirm(askRequest(asks, named))) ? null : "Rejected, so nothing was changed";
 }
 
-/** Guard's say on an operation's result: stop, ask, or go ahead (ADR 0019). */
+/** Guard's say on an operation's result: the io's judge (`guardOf`), speaking
+ *  with this board's names and asking the person (ADR 0011, 0019). */
 export function guardJudge(bundle: ConnectedBundle): Judge {
-  const cols = bundle.caps.num_cols;
   const names = namesFor(bundle);
-  return async (before, after) => {
-    const findings = judgeChange(guardInputOf(before, cols), guardInputOf(after, cols));
-    const refused = await verdict(findings, names(after.metadata.length > 0 ? after.metadata : null, after.layers), true);
-    return refused ? { ok: false, message: refused, guarded: true } : { ok: true };
-  };
+  const named = (after: Parameters<NonNullable<GuardVoice["ask"]>>[1]) =>
+    names(after.metadata.length > 0 ? after.metadata : null, after.layers);
+  return guardOf(bundle.caps.num_cols, {
+    stopped(stops, after) {
+      const text = stopText(stops, named(after));
+      showToast(text, { tone: "danger", guard: true });
+      return text;
+    },
+    ask: (asks, after) => askConfirm(askRequest(asks, named(after))),
+  });
 }
 
 /** The io with Guard in front of every key write. */

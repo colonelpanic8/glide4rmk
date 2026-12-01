@@ -32,7 +32,7 @@ Each idea removes a class of bugs instead of fixing them one at a time. Where an
 1. **Two pictures; a change is their difference** (ADR 0018, 0022). Review & send, Send, Discard, the kept draft and Undo all read the same two images, so there is no second bookkeeping to drift. *Partly:* what you want is assembled from state fields by `wantOf`/`withWant` (`workbench/draft/want.ts`), not stored (todo 15).
 2. **One way to the keyboard** (ADR 0012, 0021; [specs/sync.md](specs/sync.md)). Read fresh, check nobody changed the same thing, write only what differs, read back. *Partly:* Live's single-value writes and the condition rules' Apply skip it (todo 1, 2).
 3. **A change is a named, pure function** (ADR 0019, 0020, 0031). Image in, image out, typed inputs as data, tested in milliseconds. Flows call exactly what a click calls (ADR 0025).
-4. **A guard that understands the layout** (ADR 0011, 0036, 0044). Guard reads the reference graph and judges a change whole, before it is made; it stops what breaks a reference, asks before cutting a layer off, and reads every saved file back. *Note:* `makeIo` judges nothing unless given Guard (todo 3).
+4. **A guard that understands the layout** (ADR 0011, 0036, 0044). Guard reads the reference graph and judges a change whole, before it is made; it stops what breaks a reference, asks before cutting a layer off, and reads every saved file back. It is on by default in `io` (`workbench/guard.ts`), so a caller other than the screen is judged too; with nobody to ask, a question is a no.
 5. **Layers that cannot lean the wrong way** (ADR 0001, 0017). The rules are tests; a screen that reaches for a transport, or a core module that reaches for React, fails the build.
 6. **Capabilities, not versions or board names** (ADR 0002, 0037). A screen asks what this keyboard can do; a board's facts live in its profile. *Partly:* 46 raw firmware field reads remain on a baseline (todo 14).
 
@@ -41,7 +41,7 @@ What it buys: Undo covers every edit in Draft and Live, and in Live puts the key
 ## How a change flows
 
 1. **Click.** A screen calls `io` from `useWorkbench()` (`ui/state.tsx`). It never calls the session for the layout, and dispatches only its own state (selection, mode, hover).
-2. **Guard.** A key or slot write passes `ui/guard/guardIo.ts`; a commit (operation, import, paste) is judged once, whole, by `guardJudge`, which `io` calls (`workbench/apply.ts`). Stop: nothing changes. Ask: only after a yes.
+2. **Guard.** A key or slot write passes `ui/guard/guardIo.ts`; a commit (operation, import, paste) is judged once, whole, by Guard in `io` itself (`workbench/guard.ts`); the screen's `guardJudge` gives it words and questions. Stop: nothing changes. Ask: only after a yes.
 3. **Commit.** `commitImage` dispatches one `commit`: what you want changes, and the history gains one step of patches (`workbench/draft/history.ts`). The reducer (`workbench/reducer.ts`) is the only place state changes.
 4. **Draft.** In Draft the change waits; the connection chip counts it and Review & send lists it by area and layer (`workbench/draft/changes.ts`). In Live a commit goes at once through Send's path; Paint, rules and pointing go 0.6 s after the last change (`ui/draft/DraftKeeper.tsx`).
 5. **Sync.** Send (`workbench/draft/send.ts`) reads the keyboard (`sync/read.ts`), runs the three-way check (`sync/conflicts.ts`) and asks before overwriting a change made on the keyboard, plans only the difference with keys by whole rows (`sync/plan.ts`), and writes it (`sync/write.ts`).
@@ -91,7 +91,6 @@ Each is a todo item; the evidence is in [architecture-evaluation.md](architectur
 
 - What you want is assembled, not stored (todo 15).
 - Live's single writes and the condition rules' Apply skip the write path (todo 1, 2); the Device screen calls the session itself (todo 12).
-- Guard is wired by the screen; `makeIo` alone judges nothing (todo 3).
 - Screens still dispatch some edits and read raw firmware fields, each on a baseline (todo 13, 14).
 - The simulated board is the only keyboard the tests know (todo 16, 22).
 - Three files are over the size limit (todo 17, 18); the main chunk is over 1 MB (todo 21).

@@ -34,7 +34,7 @@ A change made on the keyboard elsewhere is noticed by Send and overwritten by th
 
 ### 4. A guard that understands the layout (ADR 0011, 0036, 0044) — kept for what it judges
 
-Every key and slot write passes `ui/guard/guardIo.ts`; a commit is judged whole by `guardJudge`; a saved file is read back before it is written (`config/saved-check.ts`). The reference graph (`domain/sources.ts`) has rows for keys, encoders, combos, forks, morse slots and macros. Two limits: Guard is wired in `ui/` (`ui/Workbench.tsx:234`), and `makeIo`'s default judge passes everything (`workbench/io.ts:227`), so a caller of `io` that is not the screen (a test, later WebMCP) gets no Guard unless it asks for one; and Paint, erase and the rule drafts dispatch from screens (`src/architecture/dispatching.baseline.json`, 13 entries), so they skip `io` and what it decides. Guard has no lighting rules today, so nothing is lost yet.
+Every key and slot write passes `ui/guard/guardIo.ts`; a commit is judged whole by `guardJudge`; a saved file is read back before it is written (`config/saved-check.ts`). The reference graph (`domain/sources.ts`) has rows for keys, encoders, combos, forks, morse slots and macros. One limit: Paint, erase and the rule drafts dispatch from screens (`src/architecture/dispatching.baseline.json`, 13 entries), so they skip `io` and what it decides. Guard has no lighting rules today, so nothing is lost yet.
 
 ### 5. Layers that cannot lean the wrong way (ADR 0001, 0017) — kept above `sync/`, loose below
 
@@ -53,11 +53,10 @@ Kept for lighting, pointing, double tap, the Behavior Library's kinds and Blueto
 3. **The simulated board is a second firmware.** `session/mock/board.ts` (1,486 lines) answers every test. There are no contract tests shared by the simulated and the real session (ADR 0002, "Still to do"), and no test runs against hardware. Risk: tests pass against behaviour RMK does not have; the browser smoke (`tests/e2e/smoke.spec.ts`) runs on the same simulation.
 4. **The vendored WASM.** Two clients (`rynk-wasm`, `moergo-config-wasm`) are built by Nix from a flake with local patches (ADR 0033), never committed, and fetched from a CI branch by `scripts/setup-session.sh`. The supply chain is sound (keyed by the flake's hash) but single-sourced: a session or a contributor without that branch or Nix cannot run a test. They are 3.4 MB of the page, with jq another 0.8 MB.
 5. **Live writes that bypass `sync/`.** Idea 2's list. It is the one place where "what you see is what the keyboard does" depends on nobody else writing.
-6. **Guard is opt-in below the screen.** `makeIo` passes everything unless given a judge (idea 4). The first non-screen caller with real users (WebMCP) would write unguarded.
-7. **Encoders and triggers in the graph.** Encoders are rows now (`domain/sources.ts`). Whether a combo's or a fork's trigger turns a layer on is undecided (ADR 0053 says a trigger is no use of a behavior; the graph still counts it as an activator for layers).
-8. **Wording coverage.** The guard (`src/architecture/wording.ts`) stops a word the table holds from being written into a screen, but 13 of 23 screens are only partly in the table (`docs/wording.md`), so the two voices are uneven.
-9. **Three files the size rule exempts.** `session/link-session.ts` 1,513, `session/mock/board.ts` 1,486, `ui/lighting/ConditionalRulesPanel.tsx` 1,056 (`src/architecture/file-size.test.ts`). The panel is the one people change.
-10. **One 1 MB chunk.** The main bundle is 1,051 kB (319 kB gzip); Flows' scripts are split, jq and the screens are not.
+6. **Encoders and triggers in the graph.** Encoders are rows now (`domain/sources.ts`). Whether a combo's or a fork's trigger turns a layer on is undecided (ADR 0053 says a trigger is no use of a behavior; the graph still counts it as an activator for layers).
+7. **Wording coverage.** The guard (`src/architecture/wording.ts`) stops a word the table holds from being written into a screen, but 13 of 23 screens are only partly in the table (`docs/wording.md`), so the two voices are uneven.
+8. **Three files the size rule exempts.** `session/link-session.ts` 1,513, `session/mock/board.ts` 1,486, `ui/lighting/ConditionalRulesPanel.tsx` 1,056 (`src/architecture/file-size.test.ts`). The panel is the one people change.
+9. **One 1 MB chunk.** The main bundle is 1,051 kB (319 kB gzip); Flows' scripts are split, jq and the screens are not.
 
 ## What is better than a reviewer would expect
 
