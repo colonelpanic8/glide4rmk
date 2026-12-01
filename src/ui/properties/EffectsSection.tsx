@@ -8,6 +8,7 @@
 import { ApplyBar, Button, ErrorBanner, cx } from "../kit";
 import { Slider } from "../lighting/BackgroundPanel";
 import { BigSwitch } from "./BigSwitch";
+import { useTerms } from "../terms";
 import { LightsSwitch } from "../lighting/LightsSwitch";
 import { EffectGallery } from "./EffectGallery";
 import { useEffectsDraft } from "./useEffectsDraft";
@@ -38,6 +39,7 @@ function PaletteSelect({ names, value, onChange }: {
 
 export function EffectsSection() {
   const fx = useEffectsDraft();
+  const term = useTerms();
   const { draft, setDraft } = fx;
   if (!draft) return null;
 
@@ -98,7 +100,7 @@ export function EffectsSection() {
           compact
           busy={fx.busy}
           apply={{ label: "Apply", disabled: fx.busy, onClick: () => void fx.apply() }}
-          discard={{ label: "Revert", onClick: fx.revert }}
+          discard={{ label: term("lighting.revert"), onClick: fx.revert }}
         />
       )}
     </div>

@@ -2,8 +2,10 @@
 // as it is now: a bar that turns red past the limit.
 
 import { SectionLabel, cx } from "../../kit";
+import { useTerms } from "../../terms";
 
 export function MacroSpace({ used, bytes, compact = false }: { used: number; bytes: number; compact?: boolean }) {
+  const term = useTerms();
   const over = used > bytes;
   const count = (
     <span className={cx("tnum", compact ? "text-small" : "text-body", over ? "text-danger" : "text-mute")}>
@@ -13,7 +15,7 @@ export function MacroSpace({ used, bytes, compact = false }: { used: number; byt
   return (
     <div data-testid="macro-space" className={cx("flex flex-col", compact ? "gap-1 px-1 pt-1" : "gap-2")}>
       <div className="flex items-baseline justify-between">
-        {compact ? <span className="text-small text-faint">Macro space</span> : <SectionLabel>Macro space</SectionLabel>}
+        {compact ? <span className="text-small text-faint">{term("device.macroSpace")}</span> : <SectionLabel>{term("device.macroSpace")}</SectionLabel>}
         {count}
       </div>
       <div className={cx("overflow-hidden rounded-full bg-well", compact ? "h-1" : "h-1.5")}>

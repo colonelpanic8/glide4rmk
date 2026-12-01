@@ -13,13 +13,13 @@ describe("the key picker's tabs and keys follow the keyboard's capabilities", ()
     const glove = await renderOnBoard(glove80Board, editor("No" as KeyAction));
     for (const shown of ["Output brightness +", "Output · Bluetooth", "Combos · toggle"]) expect(glove).toContain(shown);
     const plain = await renderOnBoard(plain36Board, editor("No" as KeyAction));
-    for (const hidden of ["Output brightness", "Output · Bluetooth", ">Lighting<"]) expect(plain).not.toContain(hidden);
+    for (const hidden of ["Output brightness", "Output · Bluetooth", ">RGB<"]) expect(plain).not.toContain(hidden);
     expect(plain).toContain("Combos · toggle");
   });
 
   it("offers Lighting on a Glove80 and opens a lighting key on it", async () => {
     const html = await renderOnBoard(glove80Board, editor(lightKey));
-    expect(html).toContain(">Lighting<");
+    expect(html).toContain(">RGB<");
     expect(html).toContain("Protocol actions");
   });
 

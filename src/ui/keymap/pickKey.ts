@@ -247,7 +247,7 @@ export function pickKeyGroups(
           ),
         ),
         ...cluster(
-          "System",
+          termFor("pick.system", board.wording ?? DEFAULT_WORDING),
           present([
             has.combos ? control("ComboToggle") : null,
             control("Bootloader"),

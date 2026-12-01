@@ -137,7 +137,7 @@ export function SplitLatencyCard() {
           </Button>
         )}
       </SaveBar>
-      {error && <div className="mt-2 text-body text-danger">Failed: {error}</div>}
+      {error && <div className="mt-2 text-body text-danger">Not changed: {error}</div>}
     </Panel>
   );
 }

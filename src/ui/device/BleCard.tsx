@@ -122,7 +122,7 @@ export function BleCard() {
                 disabled={busy}
                 onClick={clearAll}
               >
-                {clearingAll ? "Clearing…" : "Confirm clear all"}
+                {clearingAll ? "Clearing…" : term("ble.confirmForgetAll")}
               </Button>
               <Button
                 variant="ghost"
@@ -136,7 +136,7 @@ export function BleCard() {
           ) : (
             <button
               type="button"
-              title="Forget every Bluetooth host pairing"
+              title={term("ble.forgetAllTitle")}
               disabled={busy}
               className="cursor-pointer text-small text-faint underline underline-offset-2 transition-colors duration-120 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
               onClick={() => {
@@ -144,7 +144,7 @@ export function BleCard() {
                 setArmingAll(true);
               }}
             >
-              Clear all
+              {term("ble.forgetAll")}
             </button>
           )}
         </div>
@@ -167,17 +167,17 @@ export function BleCard() {
                 >
                   {term("ble.profile")} {slot}
                 </span>
-                {active && <Chip tone="accent">active</Chip>}
+                {active && <Chip tone="accent">{term("ble.active")}</Chip>}
                 <div className="flex-1" />
                 {!active && arming !== slot && (
                   <button
                     type="button"
-                    title={`Make profile ${slot} the active BLE connection`}
+                    title={term("ble.switchTitle", { slot })}
                     disabled={busy}
                     className="cursor-pointer text-small text-faint underline underline-offset-2 transition-colors duration-120 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                     onClick={() => switchSlot(slot)}
                   >
-                    {switching === slot ? "Switching…" : "Switch"}
+                    {switching === slot ? "Switching…" : term("ble.switch")}
                   </button>
                 )}
                 {arming === slot ? (
@@ -202,7 +202,7 @@ export function BleCard() {
                 ) : (
                   <button
                     type="button"
-                    title={`Forget the pairing stored in profile ${slot}`}
+                    title={term("ble.forgetTitle", { slot })}
                     disabled={busy}
                     className="cursor-pointer text-small text-faint underline underline-offset-2 transition-colors duration-120 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
                     onClick={() => {
@@ -210,7 +210,7 @@ export function BleCard() {
                       setArming(slot);
                     }}
                   >
-                    Clear
+                    {term("ble.forget")}
                   </button>
                 )}
               </div>
@@ -222,7 +222,7 @@ export function BleCard() {
       {halves > 0 && peripherals.length > 0 && (
         <div className="mt-3">
           <div className="text-small font-medium uppercase tracking-wider text-faint">
-            Peripherals
+            {term("ble.peripherals")}
           </div>
           <div className="mt-1.5 flex flex-col divide-y divide-line-soft">
             {peripherals.map((peripheral, slot) => {
@@ -232,7 +232,7 @@ export function BleCard() {
                   : null;
               return (
                 <div key={slot} className="flex items-center gap-3 py-1.5">
-                  <span className="text-body text-mute">Half {slot + 1}</span>
+                  <span className="text-body text-mute">{term("ble.peripheral", { n: slot + 1 })}</span>
                   <div className="flex-1" />
                   {peripheral === null ? (
                     <span className="text-small text-faint">…</span>
@@ -262,7 +262,7 @@ export function BleCard() {
         </div>
       )}
 
-      {error && <div className="mt-2 text-body text-danger">Failed: {error}</div>}
+      {error && <div className="mt-2 text-body text-danger">Not changed: {error}</div>}
     </Panel>
   );
 }

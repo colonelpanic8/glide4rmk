@@ -219,7 +219,7 @@ export function ConditionalRulesPanel() {
     <div>
       <div className="flex items-center justify-between">
         <SectionLabel>Conditional rules</SectionLabel>
-        {dirty && state.batchMode && <span className="text-caption text-warn">not sent</span>}
+        {dirty && state.batchMode && <span className="text-caption text-warn">{term("rules.notSent")}</span>}
       </div>
       <p className="mt-1 text-small leading-relaxed text-faint">
         Stored on the keyboard · {rules.length}/{ruleTable.slots} rules · applied top to bottom,
@@ -977,7 +977,7 @@ export function ConditionalRulesPanel() {
       {dirty && (
         <div className="mt-2 flex justify-end">
           <Button variant="ghost" disabled={busyOf(state).lightingBusy} onClick={() => io.resetRules()}>
-            Revert
+            {term("lighting.revert")}
           </Button>
         </div>
       )}

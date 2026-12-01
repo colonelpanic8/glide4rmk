@@ -224,13 +224,13 @@ function tabsFor(has: (id: "behaviors.macros" | "behaviors.morse" | "lighting.st
     { id: "keys", label: term("pick.keys") },
     { id: "mods", label: term("pick.mods") },
     { id: "layers", label: "Layers" },
-    { id: "behavior", label: "Behavior" },
+    { id: "behavior", label: term("pick.behavior") },
     { id: "advanced", label: term("behavior.tapHold") },
   ];
   if (has("behaviors.macros")) out.push({ id: "macros", label: term("section.macros") });
   if (has("behaviors.morse")) out.push({ id: "morse", label: term("section.morse") });
-  out.push({ id: "system", label: "System" });
-  if (has("lighting.state")) out.push({ id: "lighting", label: "Lighting" });
+  out.push({ id: "system", label: term("pick.system") });
+  if (has("lighting.state")) out.push({ id: "lighting", label: term("pick.lighting") });
   return out;
 }
 

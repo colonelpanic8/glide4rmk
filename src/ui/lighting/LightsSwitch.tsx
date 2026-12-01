@@ -8,9 +8,11 @@ import { useBusy, useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { ApplyBar } from "../kit";
 import { BigSwitch } from "../properties/BigSwitch";
+import { useTerms } from "../terms";
 
 export function LightsSwitch() {
   const { state, io } = useWorkbench();
+  const term = useTerms();
   const busy = useBusy();
   const device = state.lightingState;
   const stored = useMemo(() => (device === null ? null : { on: device.output_enabled }), [device]);
@@ -41,7 +43,7 @@ export function LightsSwitch() {
                 background: { ...device.background },
               }),
           }}
-          discard={{ label: "Revert", onClick: reset }}
+          discard={{ label: term("lighting.revert"), onClick: reset }}
         />
       )}
     </div>

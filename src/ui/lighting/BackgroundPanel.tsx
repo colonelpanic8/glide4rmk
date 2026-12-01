@@ -11,6 +11,7 @@ import { useDeviceDraft } from "../device-draft";
 import { cssRgb, hsvToRgb } from "../../model/lighting/color";
 import { ApplyBar, Segmented, cx } from "../kit";
 import { BigSwitch } from "../properties/BigSwitch";
+import { useTerms } from "../terms";
 
 const MODES: LightingBackgroundMode[] = ["Solid", "Breathe"];
 
@@ -71,6 +72,7 @@ function wireHsvCss(hue: number, saturation: number, value: number): string {
 
 export function BackgroundPanel() {
   const { state, io } = useWorkbench();
+  const term = useTerms();
   const busy = useBusy();
   const device = state.lightingState;
 
@@ -173,7 +175,7 @@ export function BackgroundPanel() {
               disabled: busy.lightingBusy,
               onClick: () => io.setLightingState(JSON.parse(JSON.stringify(draft))),
             }}
-            discard={{ label: "Revert", onClick: reset }}
+            discard={{ label: term("lighting.revert"), onClick: reset }}
           />
         )}
       </div>
