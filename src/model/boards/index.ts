@@ -4,6 +4,7 @@ import { profileForIdentity } from "./profiles";
 
 export { resolveBoardProfile } from "./profiles";
 export type { BoardProfile, BootloaderTarget } from "./profiles";
+export { offerFactsOf } from "./profile";
 
 /** Legacy identity-only enrichment for callers without matrix capabilities. */
 export function enrichmentFor(info: DeviceInfo): BoardEnrichment | undefined {

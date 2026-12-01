@@ -44,6 +44,15 @@ export interface FirmwareFacts {
   holdTriggerSlots: number | null;
   /** Bluetooth host profiles; null without Bluetooth. */
   bleProfiles: number | null;
+  /** Combo slots and the keys one combo holds; 0 when the firmware has none. */
+  comboSlots: number;
+  comboKeys: number;
+  /** Peripheral halves beside the central one; null when the board is not split. */
+  splitPeripherals: number | null;
+  /** Changes are stored in flash. */
+  storage: boolean;
+  /** Many keys go in one transfer. */
+  bulkTransfer: boolean;
 }
 
 /** Anything that carries the connect-time reads: a connect bundle or the
@@ -71,6 +80,12 @@ export interface FactSource {
     max_forks: number;
     ble_enabled: boolean;
     num_ble_profiles: number;
+    max_combos: number;
+    max_combo_keys: number;
+    is_split: boolean;
+    num_split_peripherals: number;
+    storage_enabled: boolean;
+    bulk_transfer_supported: boolean;
   };
   morseProfileCapacity: number;
   /** Hold-trigger keys all profiles share; null when the firmware has no such table. */
@@ -101,6 +116,11 @@ export function firmwareFactsOf(source: FactSource): FirmwareFacts {
     profileSlots: source.morseProfileCapacity,
     holdTriggerSlots: source.morseHoldTriggerPositionCapacity,
     bleProfiles: source.caps.ble_enabled ? source.caps.num_ble_profiles : null,
+    comboSlots: source.caps.max_combos,
+    comboKeys: source.caps.max_combo_keys,
+    splitPeripherals: source.caps.is_split ? source.caps.num_split_peripherals : null,
+    storage: source.caps.storage_enabled,
+    bulkTransfer: source.caps.bulk_transfer_supported,
   };
 }
 
@@ -142,7 +162,7 @@ export function resolveCapabilities(facts: FirmwareFacts): CapabilitySet {
   if (facts.macroSlots > 0) {
     add({ id: "behaviors.macros", slots: facts.macroSlots, bytes: facts.macroBytes, reach: "device", readOnly: !facts.macrosWritable });
   }
-  if (facts.morseSlots > 0) add({ id: "behaviors.morse", slots: facts.morseSlots, reach: "device", readOnly: false });
+  if (facts.morseSlots > 0) add({ id: "behaviors.morse", slots: facts.morseSlots, perSlot: facts.morsePatterns, reach: "device", readOnly: false });
   if (facts.forkSlots > 0) add({ id: "behaviors.forks", slots: facts.forkSlots, reach: "device", readOnly: false });
   if (facts.profileSlots > 0) add({ id: "behaviors.profiles", slots: facts.profileSlots, reach: "device", readOnly: false });
   if (facts.holdTriggerSlots !== null && facts.holdTriggerSlots > 0) add({ id: "behaviors.profiles.holdTriggers", slots: facts.holdTriggerSlots, reach: "device", readOnly: false });
@@ -150,6 +170,10 @@ export function resolveCapabilities(facts: FirmwareFacts): CapabilitySet {
   if (facts.pointing) {
     add({ id: "pointing", reach: "device", readOnly: false });
   }
+  if (facts.comboSlots > 0) add({ id: "combos", slots: facts.comboSlots, perSlot: facts.comboKeys, reach: "device", readOnly: false });
+  if (facts.splitPeripherals !== null) add({ id: "split", slots: facts.splitPeripherals, reach: "build", readOnly: true });
+  if (facts.storage) add({ id: "storage", reach: "device", readOnly: true });
+  if (facts.bulkTransfer) add({ id: "transfer.bulk", reach: "device", readOnly: true });
 
   return {
     // Table capabilities are only ever stored with their slot count (above).

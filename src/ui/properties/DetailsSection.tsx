@@ -28,8 +28,12 @@ export function DetailsSection() {
   const term = useTerms();
   const { workspaceName, renameWorkspace, migrationTarget, previewMigration } = useSharedDocumentTransfer();
   const [name, setName] = useState(workspaceName);
-  const caps = bundle.caps;
   const bluetooth = useCapability("bluetooth");
+  const combos = useCapability("combos");
+  const morse = useCapability("behaviors.morse");
+  const macros = useCapability("behaviors.macros");
+  const forks = useCapability("behaviors.forks");
+  const split = useCapability("split");
   const keyboard = bundle.boardProfile?.name ?? bundle.model.name;
   const commit = () => {
     const next = name.trim();
@@ -81,13 +85,13 @@ export function DetailsSection() {
 
       <span className={LABEL}>What this keyboard holds</span>
       <div className="rounded-xl border border-line bg-raised px-3 py-1">
-        <Fact label="Layers">{caps.num_layers}</Fact>
-        <Fact label={term("section.combos")}>{caps.max_combos}</Fact>
-        {caps.max_morses > 0 && <Fact label={term("section.morse")}>{caps.max_morses}</Fact>}
-        {caps.max_macros > 0 && <Fact label={term("section.macros")}>{caps.max_macros}</Fact>}
-        {caps.max_forks > 0 && <Fact label={term("section.forks")}>{caps.max_forks}</Fact>}
+        <Fact label="Layers">{bundle.caps.num_layers}</Fact>
+        {combos && <Fact label={term("section.combos")}>{combos.slots}</Fact>}
+        {morse && <Fact label={term("section.morse")}>{morse.slots}</Fact>}
+        {macros && <Fact label={term("section.macros")}>{macros.slots}</Fact>}
+        {forks && <Fact label={term("section.forks")}>{forks.slots}</Fact>}
         {bluetooth && <Fact label={term("ble.profiles")}>{bluetooth.slots}</Fact>}
-        {caps.is_split && <Fact label="Halves">{caps.num_split_peripherals + 1}</Fact>}
+        {split && <Fact label="Halves">{split.slots + 1}</Fact>}
       </div>
     </div>
   );

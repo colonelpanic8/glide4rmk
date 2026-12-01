@@ -77,3 +77,8 @@ export interface BoardProfile {
   /** Optional, declarative route from this device identity to trusted firmware. */
   firmware?: FirmwareUpdateProfile;
 }
+
+/** What a board's profile brings to what screens offer (`offer`, ADR 0054); no profile brings nothing. */
+export function offerFactsOf(profile: BoardProfile | null | undefined): { magicLayer: boolean; firmwareUpdates: boolean } {
+  return { magicLayer: Boolean(profile?.magicLayer), firmwareUpdates: Boolean(profile?.firmware) };
+}

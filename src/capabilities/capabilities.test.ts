@@ -12,7 +12,7 @@ const none: FactSource = {
   lightingOutputMode: null,
   overlayReadSupported: false,
   programCapacity: null,
-  caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0, ble_enabled: false, num_ble_profiles: 0 },
+  caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0, ble_enabled: false, num_ble_profiles: 0, max_combos: 0, max_combo_keys: 0, is_split: false, num_split_peripherals: 0, storage_enabled: false, bulk_transfer_supported: false },
   morseProfileCapacity: 0,
   morseHoldTriggerPositionCapacity: null,
 };
@@ -41,6 +41,11 @@ describe("firmwareFactsOf", () => {
       profileSlots: 0,
       holdTriggerSlots: null,
       bleProfiles: null,
+      comboSlots: 0,
+      comboKeys: 0,
+      splitPeripherals: null,
+      storage: false,
+      bulkTransfer: false,
     });
   });
 
@@ -78,6 +83,17 @@ describe("firmwareFactsOf", () => {
 });
 
 describe("resolveCapabilities", () => {
+  it("offers combos, a split, storage and bulk transfer only when the firmware has them", () => {
+    const caps = { ...none.caps, max_combos: 16, max_combo_keys: 4, is_split: true, num_split_peripherals: 1, storage_enabled: true, bulk_transfer_supported: true };
+    const set = resolveCapabilities(firmwareFactsOf({ ...none, caps }));
+    expect(set.get("combos")).toEqual({ id: "combos", slots: 16, perSlot: 4, reach: "device", readOnly: false });
+    expect(set.get("split")).toEqual({ id: "split", slots: 1, reach: "build", readOnly: true });
+    expect(set.has("storage")).toBe(true);
+    expect(set.has("transfer.bulk")).toBe(true);
+    // A board that is not split has no split, whatever its peripheral count says.
+    expect(resolveCapabilities(firmwareFactsOf({ ...none, caps: { ...caps, is_split: false } })).has("split")).toBe(false);
+  });
+
   it("offers nothing for a board with none of the optional surfaces", () => {
     const set = resolveCapabilities(firmwareFactsOf(none));
     expect(set.list()).toEqual([]);
@@ -108,6 +124,11 @@ describe("resolveCapabilities", () => {
       profileSlots: 0,
       holdTriggerSlots: null,
       bleProfiles: null,
+      comboSlots: 0,
+      comboKeys: 0,
+      splitPeripherals: null,
+      storage: false,
+      bulkTransfer: false,
     });
     expect(set.get("lighting.scenes")).toEqual({ id: "lighting.scenes", slots: 16, reach: "device", readOnly: false });
     expect(set.get("lighting.rules")).toEqual({ id: "lighting.rules", slots: 24, reach: "device", readOnly: false });
@@ -119,7 +140,7 @@ describe("resolveCapabilities", () => {
     expect(set.get("lighting.program")).toEqual({ id: "lighting.program", bytes: 1024, reach: "device", readOnly: false });
     expect(set.has("pointing")).toBe(true);
     expect(set.get("keys.doubleTap")).toEqual({ id: "keys.doubleTap", slots: 32, reach: "device", readOnly: false });
-    expect(set.get("behaviors.morse")).toEqual({ id: "behaviors.morse", slots: 32, reach: "device", readOnly: false });
+    expect(set.get("behaviors.morse")).toEqual({ id: "behaviors.morse", slots: 32, perSlot: 8, reach: "device", readOnly: false });
     expect(set.list()).toHaveLength(11);
   });
 

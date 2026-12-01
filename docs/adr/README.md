@@ -70,4 +70,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0051](0051-a-profiles-keys-that-make-a-hold.md) | A profile's keys that make a hold | Accepted |
 | [0052](0052-one-profile-editor.md) | One profile editor | Accepted |
 | [0053](0053-one-answer-for-how-a-behavior-is-used.md) | One answer for how a behavior is used | Accepted |
+| [0054](0054-what-a-screen-offers.md) | What a screen offers: capabilities, then `offer()` | Accepted |
 <!-- /adr-index -->
