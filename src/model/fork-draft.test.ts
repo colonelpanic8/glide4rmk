@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Fork, KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
 import { emptyFork, noModifiers } from "./slots";
-import { forkProblem, heldGroups, withHeldGroup } from "./fork-draft";
+import { forkProblem, heldGroups, withHeldGroup, withOutputsSwapped } from "./fork-draft";
 
 const key = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 
@@ -31,5 +31,13 @@ describe("a fork's held modifiers, as its sentence names them", () => {
     const on = withHeldGroup(bits({}), "ctrl", true);
     expect(on.modifiers).toMatchObject({ left_ctrl: true, right_ctrl: true });
     expect(withHeldGroup(on, "ctrl", false).modifiers).toEqual(noModifiers());
+  });
+});
+
+describe("a fork's outputs swapping", () => {
+  it("swaps what it sends with the modifiers and otherwise, keeping its key", () => {
+    const fork = { ...emptyFork(), trigger: { Single: { Key: { Hid: "Dot" } } }, positive_output: { Single: { Key: { Hid: "A" } } }, negative_output: "Transparent" } as Fork;
+    const swapped = withOutputsSwapped(fork);
+    expect(swapped).toMatchObject({ trigger: fork.trigger, positive_output: "Transparent", negative_output: fork.positive_output });
   });
 });

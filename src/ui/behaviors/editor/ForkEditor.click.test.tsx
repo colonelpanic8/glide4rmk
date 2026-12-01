@@ -98,3 +98,14 @@ describe("your behaviors in the fork picker", () => {
     await page.until(() => JSON.stringify(page.state().forks[0].positive_output) === JSON.stringify({ Single: { TriggerMacro: 1 } }), "the fork applied");
   });
 });
+
+describe("swapping a fork's outputs", () => {
+  it("by dragging one output's card onto the other; its key has no grip", async () => {
+    const page = await open();
+    expect(page.page.querySelector('[data-grip="trigger"]')).toBeNull();
+    await page.drag(page.page.querySelector('[data-grip="negative_output"]')!, page.page.querySelector('[data-card-id="positive_output"]')!);
+    await page.click(page.button(/^Apply/));
+    await page.until(() => JSON.stringify(page.state().forks[0].positive_output) === JSON.stringify(fork.negative_output), "the swap applied");
+    expect(page.state().forks[0].negative_output).toEqual(fork.positive_output);
+  });
+});

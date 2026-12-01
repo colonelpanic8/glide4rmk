@@ -10,7 +10,7 @@ import { emptyMorse } from "../../../model/slots";
 import { labelAt } from "../../../model/behavior-labels";
 import { same } from "../../../model/deep-equal";
 import { MAX_MORSE_ELEMENTS, elementsToPattern, morsePatternGlyph, patternElements, type MorseElement } from "../../../model/morse";
-import { morseProblem, withNewPattern, withoutPattern, withPattern, withPatternAction } from "../../../model/morse-draft";
+import { morseProblem, withNewPattern, withoutPattern, withPattern, withPatternAction, withPatternActionsSwapped } from "../../../model/morse-draft";
 import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
@@ -95,6 +95,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
         </span>
       ),
       onRemove: () => remove(index),
+      swap: true,
     })),
   ];
   const index = selected.startsWith("p") ? Number(selected.slice(1)) : -1;
@@ -122,6 +123,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
       problem={morseProblem(draft, max)}
       onApply={() => apply(draft, name)}
       onClose={onClose}
+      onSwap={(from, to) => setDraft(withPatternActionsSwapped(draft, Number(from.slice(1)), Number(to.slice(1))))}
     >
       {entry ? (
         <PatternEditor

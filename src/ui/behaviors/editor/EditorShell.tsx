@@ -5,13 +5,17 @@
 // Apply is one operation. Leaving with changes asks first. On a phone the
 // cards come first and a card opens full screen with Back. An editor with
 // little in it (a profile's timing) asks to `fit`: the window is as tall as
-// its content, up to the same limit, and narrower. The host
+// its content, up to the same limit, and narrower. Cards marked `swap` have a
+// grip: dragged onto another (or Alt + ↑/↓), the two swap what they do
+// (`onSwap`), as in GLIDE. The host
 // (BehaviorEditorHost) draws it on the page's body.
 
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Button, TextInput, cx } from "../../kit";
-import { ChevronRightIcon, CloseIcon, PlusIcon, TrashIcon } from "../../icons";
+import { ChevronRightIcon, CloseIcon, GripIcon, PlusIcon, TrashIcon } from "../../icons";
+import { useTerms } from "../../terms";
+import { useCardSwap, type CardSwap } from "./useCardSwap";
 import { askConfirm } from "../../messages/store";
 import { WordingPill } from "../../WordingPill";
 
@@ -21,6 +25,8 @@ export interface EditorCard {
   sub?: ReactNode;
   /** A card that can go has a trash button. */
   onRemove?: () => void;
+  /** It can swap what it does with another such card, by its grip. */
+  swap?: boolean;
 }
 
 export interface EditorShellProps {
@@ -46,6 +52,8 @@ export interface EditorShellProps {
   onClose: () => void;
   /** As tall as what is in it (up to the usual height), and narrower: for an editor with a few fields. */
   fit?: boolean;
+  /** Two `swap` cards swap what they do. */
+  onSwap?: (from: string, to: string) => void;
   children: ReactNode;
 }
 
@@ -55,9 +63,31 @@ async function mayLeave(dirty: boolean): Promise<boolean> {
   return askConfirm({ title: "Discard your changes?", body: "Nothing you changed here has been applied.", confirmLabel: "Discard", cancelLabel: "Keep editing", danger: true });
 }
 
-function Card({ card, selected, onSelect }: { card: EditorCard; selected: boolean; onSelect: () => void }) {
+function Card({ card, selected, onSelect, swap }: { card: EditorCard; selected: boolean; onSelect: () => void; swap: CardSwap | null }) {
+  const term = useTerms();
+  const target = swap?.over === card.id;
   return (
-    <div className={cx("group flex items-center gap-2 rounded-lg border px-3 py-2", selected ? "border-accent-deep bg-accent-dim/20" : "border-line bg-raised hover:border-line-strong")}>
+    <div
+      data-card-id={card.id}
+      className={cx(
+        "group flex items-center gap-2 rounded-lg border px-3 py-2",
+        target ? "border-dashed border-accent" : selected ? "border-accent-deep bg-accent-dim/20" : "border-line bg-raised hover:border-line-strong",
+        swap?.from === card.id && "opacity-60",
+      )}
+    >
+      {swap && card.swap && (
+        <button
+          type="button"
+          data-grip={card.id}
+          aria-label={term("editor.swapGrip")}
+          title={term("editor.swapGrip")}
+          onPointerDown={(event) => swap.start(event, card.id)}
+          onKeyDown={(event) => swap.onKey(event, card.id)}
+          className="-ml-1 cursor-grab touch-none p-1 text-faint hover:text-ink"
+        >
+          <GripIcon size={13} />
+        </button>
+      )}
       <button type="button" aria-current={selected || undefined} onClick={onSelect} className="flex min-w-0 flex-1 cursor-pointer flex-col items-start text-left">
         <span className="w-full truncate text-body font-semibold text-ink">{card.title}</span>
         {card.sub && <span className="w-full truncate text-small text-faint">{card.sub}</span>}
@@ -75,7 +105,10 @@ function Card({ card, selected, onSelect }: { card: EditorCard; selected: boolea
 }
 
 export function EditorShell(props: EditorShellProps) {
-  const { subtitle, name, onName, namePlaceholder, cards, selected, onSelect, add, list, dirty, problem, onApply, onClose, fit = false, children } = props;
+  const { subtitle, name, onName, namePlaceholder, cards, selected, onSelect, add, list, dirty, problem, onApply, onClose, fit = false, onSwap, children } = props;
+  const term = useTerms();
+  const swappable = cards.filter((card) => card.swap).map((card) => card.id);
+  const swap = useCardSwap(swappable, (from, to) => onSwap?.(from, to));
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const leave = async () => {
@@ -124,8 +157,9 @@ export function EditorShell(props: EditorShellProps) {
         <div className="flex min-h-0 flex-1">
           <div className={cx("flex min-h-0 flex-col gap-2 overflow-y-auto border-line p-3 max-sm:w-full sm:w-72 sm:shrink-0 sm:border-r", phoneOpen && "max-sm:hidden")}>
             {cards.map((card) => (
-              <Card key={card.id} card={card} selected={card.id === selected} onSelect={() => pick(card.id)} />
+              <Card key={card.id} card={card} selected={card.id === selected} onSelect={() => pick(card.id)} swap={onSwap ? swap : null} />
             ))}
+            {onSwap && swappable.length > 1 && <p className="px-1 text-small text-faint">{term("editor.dragToSwap")}</p>}
             {list?.(pick)}
             {add && (
               <Button onClick={add.onClick} disabled={add.disabled} reason={add.reason} className="border-dashed border-line-strong text-mute hover:text-ink">

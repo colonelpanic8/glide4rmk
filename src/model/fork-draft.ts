@@ -33,3 +33,8 @@ export function withHeldGroup(bits: StateBits, group: ModifierGroup, on: boolean
   return { ...bits, modifiers: { ...bits.modifiers, [`left_${group}`]: on, [`right_${group}`]: on } };
 }
 
+
+/** What it sends with the modifiers held and what it sends otherwise swap, as GLIDE's mod-morph cards do. */
+export function withOutputsSwapped(fork: Fork): Fork {
+  return { ...fork, positive_output: fork.negative_output, negative_output: fork.positive_output };
+}

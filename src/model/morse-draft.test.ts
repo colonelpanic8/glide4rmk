@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Action, Morse } from "../vendor/rynk-wasm/rynk_wasm";
 import { emptyMorse } from "./slots";
 import { elementsToPattern } from "./morse";
-import { morseProblem, nextPattern, withNewPattern, withoutPattern, withPattern, withPatternAction } from "./morse-draft";
+import { morseProblem, nextPattern, withNewPattern, withoutPattern, withPattern, withPatternAction, withPatternActionsSwapped } from "./morse-draft";
 
 const a = { Key: { Hid: "A" } } as Action;
 const tap = elementsToPattern(["tap"]);
@@ -29,5 +29,14 @@ describe("editing a tap pattern", () => {
     expect(morseProblem({ ...emptyMorse(), actions: [[tap, a], [tap, a]] }, 4)).toBe("Two patterns are ●");
     expect(morseProblem({ ...emptyMorse(), actions: [[tap, a], [hold, a]] }, 1)).toBe("Only one pattern fits");
     expect(morseProblem({ ...emptyMorse(), actions: [[tap, a], [hold, a]] }, 4)).toBeNull();
+  });
+});
+
+describe("two patterns swapping what they do", () => {
+  it("swaps the actions and keeps the patterns where they are", () => {
+    const one = { ...emptyMorse(), actions: [[2, { Key: { Hid: "A" } }], [4, { Key: { Hid: "B" } }]] } as Morse;
+    expect(withPatternActionsSwapped(one, 0, 1).actions).toEqual([[2, { Key: { Hid: "B" } }], [4, { Key: { Hid: "A" } }]]);
+    expect(withPatternActionsSwapped(one, 0, 0)).toBe(one);
+    expect(withPatternActionsSwapped(one, 0, 5)).toBe(one);
   });
 });
