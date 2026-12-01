@@ -48,3 +48,10 @@ export function morseProblem(morse: Morse, maxPatterns: number): string | null {
   }
   return null;
 }
+
+/** Two patterns swap what they do; the patterns stay where they are, as GLIDE's tap-dance cards swap. */
+export function withPatternActionsSwapped(morse: Morse, a: number, b: number): Morse {
+  const actions = morse.actions;
+  if (a === b || !actions[a] || !actions[b]) return morse;
+  return { ...morse, actions: actions.map((entry, i) => (i === a ? [entry[0], actions[b][1]] : i === b ? [entry[0], actions[a][1]] : entry)) };
+}

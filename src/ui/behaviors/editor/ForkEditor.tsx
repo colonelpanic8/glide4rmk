@@ -9,7 +9,7 @@ import type { Fork, KeyAction } from "../../../model/action-types";
 import { emptyFork } from "../../../model/slots";
 import { labelAt } from "../../../model/behavior-labels";
 import { same } from "../../../model/deep-equal";
-import { forkProblem, heldGroups } from "../../../model/fork-draft";
+import { forkProblem, heldGroups, withOutputsSwapped } from "../../../model/fork-draft";
 import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
@@ -61,6 +61,8 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
   const cards: EditorCard[] = [
     ...FORK_PARTS.map(({ id, term: label }) => ({
       id,
+      // What it sends with the modifiers and otherwise swap, as GLIDE's mod-morph cases.
+      swap: id !== "trigger",
       title: (
         <span className="flex items-center gap-2.5">
           <ActionCap binding={draft[id]} size="lg" />
@@ -93,6 +95,7 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
       problem={forkProblem(draft)}
       onApply={() => apply(draft, name)}
       onClose={onClose}
+      onSwap={() => edit(withOutputsSwapped(draft))}
     >
       <ForkSentence fork={draft} selected={part} onSelect={setSelected} onChange={edit} />
       {part ? (

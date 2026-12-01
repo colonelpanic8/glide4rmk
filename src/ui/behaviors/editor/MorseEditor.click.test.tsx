@@ -26,7 +26,7 @@ const morse: Morse = {
 const open = (): Promise<Mounted> =>
   mountWorkbench(<MorseEditor focus={0} onClose={() => {}} />, { board: { ...glove80Board, seedMorse: [morse] }, mode: "draft" });
 
-const cards = (page: Mounted) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] [data-card-id] button:first-of-type, [role=dialog] .group > button:first-child")];
+const cards = (page: Mounted) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] [data-card-id] > button:not([data-grip])")];
 /** A pattern's card by its taps and holds, as it shows them (● tap, ▬ hold). */
 const card = (page: Mounted, pattern: string) => cards(page).find((one) => one.textContent?.replace(/\s/g, "").includes(pattern))!;
 const bordered = (page: Mounted) => [...page.page.querySelectorAll('[data-tile][aria-pressed="true"]')].map((one) => one.getAttribute("data-tile"));
@@ -81,5 +81,25 @@ describe("your behaviors in the tap pattern picker", () => {
     expect(page.page.querySelector('[data-tile="macro:1"]')?.getAttribute("aria-pressed")).toBe("true");
     await page.click(page.button(/^Apply/));
     await page.until(() => JSON.stringify(page.state().morse[0].actions[0][1]) === JSON.stringify({ TriggerMacro: 1 }), "the macro applied");
+  });
+});
+
+describe("swapping two patterns' actions", () => {
+  const grip = (page: Mounted, id: string) => page.page.querySelector<HTMLElement>(`[data-grip="${id}"]`)!;
+
+  it("by dragging a card's grip onto another", async () => {
+    const page = await open();
+    expect(page.shows("Drag a card onto another to swap")).toBe(true);
+    await page.drag(grip(page, "p0"), page.page.querySelector('[data-card-id="p1"]')!);
+    await page.click(page.button(/^Apply/));
+    await page.until(() => JSON.stringify(action(page, 0)) === JSON.stringify({ LayerOn: 2 }), "the swap applied");
+    expect(action(page, 1)).toEqual(key("F4"));
+  });
+
+  it("by Alt + ↓ on a grip", async () => {
+    const page = await open();
+    await page.key("ArrowDown", { alt: true }, grip(page, "p2"));
+    await page.click(page.button(/^Apply/));
+    await page.until(() => JSON.stringify(action(page, 3)) === JSON.stringify({ Modifier: { ...noModifiers(), left_ctrl: true } }), "the swap applied");
   });
 });
