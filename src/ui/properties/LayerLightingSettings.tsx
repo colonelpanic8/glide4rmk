@@ -12,7 +12,6 @@ import { useBusy, useWorkbench } from "../state";
 import { useCapabilities, useCapability } from "../use-capabilities";
 import { Button, SectionLabel, Segmented, cx } from "../kit";
 import { maskHasLayer, setLayerInMask } from "../../model/lighting/wake-layers";
-import { layerLightingActions } from "../../workbench/draft/changes";
 import type { LightingOverlayCell } from "../../model/lighting-types";
 
 const POLICIES: Array<{ id: LightingLayerPolicy; label: string; hint: string }> = [
@@ -31,7 +30,7 @@ function localPresets(serial: string): Record<number, { cells: LightingOverlayCe
 }
 
 export function LayerLightingSettings() {
-  const { bundle, state, dispatch, io } = useWorkbench();
+  const { bundle, state, io } = useWorkbench();
   const busy = useBusy();
   const scenes = useCapability("lighting.scenes");
   const wakes = useCapabilities().has("lighting.output");
@@ -47,7 +46,7 @@ export function LayerLightingSettings() {
   const copyKept = () => {
     for (const layer of keptLayers) {
       const cells = kept[layer].cells.map((cell) => ({ ...cell, ttl_ms: undefined }));
-      for (const action of layerLightingActions(state, layer, cells)) dispatch(action);
+      io.setLayerLights(layer, cells);
     }
     setKept({});
   };

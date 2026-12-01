@@ -54,7 +54,7 @@ The full description, with what goes through this path and what does not yet: [s
 | Layer | Its job | Imports (tested) |
 |---|---|---|
 | `ui/` | Screens, React context and hooks, words (`terms.ts`), themes, key faces, the canvas, Guard's questions (`guard/`), module stores that end with the workbench (`workbench-store.ts`) | anything below; never a transport, a simulated board or the wire package |
-| `workbench/` | The open workbench without a screen: opening a keyboard (`open.ts`), state (`initial-state.ts`), `reducer.ts`, `io.ts` and its parts (`io-keys`, `io-layers`, `io-lighting`, `io-settings`, `io-import`, `io-try-out`), committing (`apply.ts`), the draft (`draft/`), the usage report (`usage.ts`), key details (`key-report.ts`) | every core layer; never `ui/` |
+| `workbench/` | The open workbench without a screen: opening a keyboard (`open.ts`), state (`initial-state.ts`), `reducer.ts`, `io.ts` and its parts (`io-keys`, `io-layers`, `io-lighting`, `io-settings`, `io-import`, `io-try-out`, `io-drafts`), committing (`apply.ts`), the draft (`draft/`), the usage report (`usage.ts`), key details (`key-report.ts`) | every core layer; never `ui/` |
 | `operations/` | Named changes, the catalog (`catalog.ts`), the description Flows read (`describe.ts`), the `.flows` runner (`flows/`) | `model/`, `domain/`, `layers/`, the pure parts of `sync/`; never a session, `config/`, `workbench/` or `ui/` |
 | `sync/` | The write path: `image`, `items`, `patch`, `plan`, `read`, `write`, `conflicts` | `model/`, the session interface |
 | `domain/` | The reference graph (`sources.ts`, the edge table; `graph.ts`; `queries.ts`) and Guard's rules (`guard.ts`) | `model/`; the wire package only in `sources.ts` |
@@ -92,6 +92,5 @@ Each is a todo item; the evidence is in [architecture-evaluation.md](architectur
 
 - What you want is assembled, not stored (todo 15).
 - Live's single writes and the condition rules' Apply skip the write path (todo 1, 2); the Device screen calls the session itself (todo 12).
-- Screens still dispatch some edits, on a baseline (todo 13).
 - The simulated board is the only keyboard the tests know (todo 16, 22).
 - Three files are over the size limit (todo 17, 18); the main chunk is over 1 MB (todo 21).
