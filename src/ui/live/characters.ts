@@ -3,7 +3,7 @@ import type {
   HidKeyCode,
   KeyAction,
   ModifierCombination,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/action-types";
 import { actionLabel, keyActionGlyph, type KeyGlyph, type TextContext } from "../labels";
 import { withModifierText } from "../keyface/modifiers";
 import type { Os } from "../preferences";

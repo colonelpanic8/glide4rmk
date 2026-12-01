@@ -1,6 +1,6 @@
 // Source revisions this client and the firmware were each built from.
 
-import type { BuildInfo } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { BuildInfo } from "../../session/types";
 import type { RevAgreement } from "../../session/build-identity";
 import {
   CLIENT_REVS,

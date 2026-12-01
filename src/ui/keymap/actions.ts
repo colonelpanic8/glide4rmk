@@ -2,7 +2,7 @@ import type {
   Action,
   HidKeyCode,
   ModifierCombination,
-} from "../../vendor/rynk-wasm/rynk_wasm";
+} from "../../model/action-types";
 import { anyModifier } from "../labels";
 
 export function pickedHidAction(code: HidKeyCode, mods: ModifierCombination): Action {
