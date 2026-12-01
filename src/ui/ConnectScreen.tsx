@@ -17,6 +17,8 @@ import {
 } from "./icons";
 import { cx } from "./kit";
 import { UNAVAILABLE_REASON } from "./session-labels";
+import { NEW_LAYOUT_BOARDS } from "../config/document-board";
+import type { MoErgoBoard } from "../model/boards/transfer";
 
 export interface ConnectAttempt {
   providerIndex: number;
@@ -154,7 +156,8 @@ export function ConnectScreen({
   offlineBusy: boolean;
   onConnect: (index: number, targetId?: string) => void;
   onOpenFile: (file: File) => void;
-  onNewFile: () => void;
+  /** A new layout for one of the boards whose files open here. */
+  onNewFile: (board: MoErgoBoard) => void;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const connecting = attempt?.status === "connecting";
@@ -250,19 +253,22 @@ export function ConnectScreen({
             type="button"
             disabled={busy}
             onClick={() => fileInput.current?.click()}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-body font-medium text-ink transition-colors hover:border-line-strong hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
+            className="col-span-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-body font-medium text-ink transition-colors hover:border-line-strong hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FileConfigIcon size={15} />
             {offlineBusy ? "Opening…" : "Open a layout file"}
           </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onNewFile}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-body font-medium text-ink transition-colors hover:border-line-strong hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            New Glove80 layout
-          </button>
+          {NEW_LAYOUT_BOARDS.map((board) => (
+            <button
+              key={board.id}
+              type="button"
+              disabled={busy}
+              onClick={() => onNewFile(board.id)}
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-body font-medium text-ink transition-colors hover:border-line-strong hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              New {board.name} layout
+            </button>
+          ))}
         </div>
         <p className="mt-2 px-1 text-small text-faint">Glove80 and Go60 TOML or MoErgo JSON files.</p>
 

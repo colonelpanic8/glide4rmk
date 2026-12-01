@@ -90,10 +90,16 @@ mode = "cursor"
     }
   });
 
-  it("opens a new file as a Glove80", () => {
+  it("opens a new file as a Glove80, or as the board asked for", async () => {
     const { board, parsed } = openOfflineDocument(null);
     expect(board).toBe("glove80");
     expect(parsed).toBeNull();
+    const go60 = openOfflineDocument(null, undefined, "go60");
+    expect(go60.board).toBe("go60");
+    const caps = await go60.session.device.capabilities();
+    expect((await go60.session.keymap.readAll())[0].actions).toHaveLength(caps.num_rows * caps.num_cols);
+    const glove = await openOfflineDocument(null).session.device.capabilities();
+    expect(caps.num_rows * caps.num_cols).not.toBe(glove.num_rows * glove.num_cols);
   });
 
   it("opens nothing for a file for another board", () => {
