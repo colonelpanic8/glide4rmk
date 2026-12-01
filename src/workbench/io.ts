@@ -1,10 +1,12 @@
 // The io facade: how the workbench reaches the keyboard. Screens call it, never
-// the session. An operation, an import, Undo and Send commit to what you want
-// and go through the one write path. Paint, the rules and pointing being edited,
-// and dropping or restoring the draft change what you want only (io-drafts). Most others change what you want in Draft
-// and write through the session at once in Live, narrating through `dispatch`;
-// Try-out lights are never drafted. Its parts are by job (io-keys, io-layers, io-lighting,
-// io-settings, io-import, io-try-out, io-drafts, io-device); this file is the contract and puts them together.
+// the session. An operation, an import, Undo, Send and a single edit commit to
+// what you want and go through the one write path: in Draft the commit waits for
+// Send, in Live it is sent at once (ADR 0055). Paint, the rules and pointing
+// being edited, and dropping or restoring the draft change what you want only
+// (io-drafts). Try-out lights and device settings are never drafted (io-try-out,
+// io-device, ADR 0056). Its parts are by job (io-keys, io-layers, io-lighting,
+// io-settings, io-import, io-try-out, io-drafts, io-device); this file is the
+// contract and puts them together.
 
 import type {
   BehaviorConfig,
@@ -127,8 +129,8 @@ export interface WorkbenchIo {
   discard(items?: readonly SyncItem[]): void;
   /** Puts a draft kept from an earlier visit back over what the keyboard has now. */
   restoreDraft(kept: KeptDraft): void;
-  /** Optimistic single-value writes. Each resolves once the device has
-   *  answered; the reducer already reflects the outcome by then. */
+  /** Single edits: one commit each, sent at once in Live (ADR 0055); each
+   *  resolves once it is in what you want, or on the keyboard. */
   setSlot<K extends SlotKind>(kind: K, index: number, value: SlotValueOf<K>): Promise<IoWriteResult>;
   setBehavior(config: BehaviorConfig): Promise<IoWriteResult>;
   reloadPointingConfig(): Promise<IoWriteResult>;
