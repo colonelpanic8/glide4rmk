@@ -1,10 +1,9 @@
 // The shape of an open workbench: what a connect bundle holds, the state the
-// reducer keeps, and the actions that change it. Pure types (and the one table
-// that maps a whole-value write onto its state field), so the document and
+// reducer keeps, and the actions that change it. Pure types, so the document and
 // transfer layers can describe a workbench without importing the screen.
 //
 // Interim home: these types mix domain state (layers, tables, lighting) with
-// application state (mode, selection, pending writes). They are split in a
+// application state (mode, selection, history). They are split in a
 // later phase. The reducer and io that use them are in src/workbench (ADR 0017).
 
 import type { MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
@@ -29,7 +28,6 @@ import type {
   LightingExtension,
   LightingExtensionLayers,
   LightingExtensionParam,
-  LightingExtensionState,
   LightingLayerPolicy,
   LightingOverlayCell,
   LightingOutputModeState,
@@ -174,14 +172,7 @@ export interface ConnectedBundle {
   modifierState: ModifierCombination | null;
 }
 
-export interface PendingInfo {
-  status: "pending" | "error";
-  message?: string;
-  /** The action we tried to write — kept for retry. */
-  attempted?: KeyAction;
-}
-
-/** Slot-table kinds sharing the optimistic-write plumbing. */
+/** The slot tables: combos, morse (tap patterns) and forks. */
 export type SlotKind = "combos" | "morse" | "forks";
 
 export type SlotValueOf<K extends SlotKind> = K extends "combos"
@@ -189,25 +180,6 @@ export type SlotValueOf<K extends SlotKind> = K extends "combos"
   : K extends "morse"
     ? Morse
     : Fork;
-
-/** Whole-value configuration surfaces written optimistically as one unit.
- *  The key is the pending id; the value names the state field it replaces. */
-export const FIELD_STATE_KEY = {
-  behavior: "behavior",
-  behaviorOptions: "behaviorOptions",
-  macros: "macroOps",
-  autoMouseLayers: "autoMouseLayers",
-} as const satisfies Record<string, keyof WorkbenchState>;
-
-export type WritableField = keyof typeof FIELD_STATE_KEY;
-
-export type FieldValue<F extends WritableField> = WorkbenchState[(typeof FIELD_STATE_KEY)[F]];
-
-export type FieldWriteAction = {
-  [F in WritableField]:
-    | { type: "fieldWriteStart"; field: F; value: FieldValue<F> }
-    | { type: "fieldWriteErr"; field: F; prev: FieldValue<F>; message: string };
-}[WritableField];
 
 export interface WorkbenchState {
   /** What the keyboard (or the file) held at the last read, read-back or save.
@@ -266,8 +238,6 @@ export interface WorkbenchState {
   scenePolicy: LightingLayerPolicy | null;
   compiledScenePolicy: LightingLayerPolicy | null;
   selection: Selection | null;
-  /** `${layer}:${row}:${col}` or `e:${layer}:${id}` → write status. */
-  pending: Record<string, PendingInfo>;
   /** Every commit, for Undo and Redo, in Draft, Live and a file alike (ADR 0018). */
   history: History;
   /** The behaviors' names and descriptions (ADR 0020): beside what you want, never sent. */
@@ -316,18 +286,6 @@ export type WorkbenchAction =
   | { type: "select"; selection: Selection | null }
   /** Keys join or leave the keys selected on the keymap. */
   | { type: "selectKeys"; keys: ReadonlyArray<{ row: number; col: number }>; how: "add" | "remove" }
-  | { type: "keyWriteStart"; layer: number; row: number; col: number; action: KeyAction }
-  | { type: "keyWriteOk"; layer: number; row: number; col: number }
-  | {
-      type: "keyWriteErr";
-      layer: number;
-      row: number;
-      col: number;
-      prev: KeyAction;
-      attempted: KeyAction;
-      message: string;
-    }
-  | { type: "keyErrDismiss"; layer: number; row: number; col: number }
   /** Undo or Redo: what you want takes the step back or again. */
   | { type: "historyTravel"; direction: "undo" | "redo" }
   /** A Paint stroke opens (pointer down) or closes: its changes are one step. */
@@ -360,20 +318,9 @@ export type WorkbenchAction =
   | { type: "batchApplyStart" }
   | { type: "batchApplyDone"; error: string | null }
   | { type: "encoderLoaded"; layer: number; id: number; action: EncoderAction }
-  | { type: "encoderWriteStart"; layer: number; id: number; action: EncoderAction }
-  | { type: "encoderWriteOk"; layer: number; id: number }
-  | {
-      type: "encoderWriteErr";
-      layer: number;
-      id: number;
-      prev: EncoderAction | undefined;
-      message: string;
-    }
-  | { type: "defaultLayer"; layer: number }
   | { type: "layerOperationStart" }
   | { type: "layerOperationDone" }
   | { type: "layerOperationError"; message: string }
-  | { type: "layerMetadataSet"; layer: number; metadata: LayerMetadata }
   | {
       type: "topicLayers";
       defaultLayer: number;
@@ -407,37 +354,15 @@ export type WorkbenchAction =
   | { type: "tryOutFailed"; error: string }
   | { type: "conditionalDraft"; cells: RuntimeLightingRule[] }
   | { type: "conditionalDraftReset" }
-  | { type: "scenePolicySet"; state: LightingState; policy: LightingLayerPolicy }
-  | {
-      type: "extensionStateSet";
-      state: LightingState;
-      extension: LightingExtensionState;
-      extensionLayers: LightingExtensionLayers | null;
-    }
   | { type: "extensionParamsLoaded"; effect: number; items: LightingExtensionParam[] }
   | { type: "hoverLeds"; leds: number[] | null }
   | { type: "lightingStateSet"; state: LightingState }
   /** A realtime lighting write read back (ADR 0019): the keyboard holds these parts now; no step. */
   | { type: "realtimeStored"; parts: Partial<KeyboardImage>; lighting?: LightingState }
-  | { type: "wakeLayersSet"; outputMode: LightingOutputModeState }
   | { type: "pointingDraftSet"; config: PointingConfig }
   | { type: "pointingDraftReset" }
   | { type: "pointingWriteStart" }
   | { type: "pointingWriteErr"; message: string }
   | { type: "pointingReloaded"; config: PointingConfig }
-  | { type: "slotWriteStart"; kind: SlotKind; index: number; value: ComboDefinition | Morse | Fork }
-  | { type: "slotWriteOk"; kind: SlotKind; index: number }
-  | {
-      type: "slotWriteErr";
-      kind: SlotKind;
-      index: number;
-      prev: ComboDefinition | Morse | Fork;
-      message: string;
-    }
-  | { type: "slotErrDismiss"; kind: SlotKind; index: number }
-  | FieldWriteAction
-  | { type: "fieldWriteOk"; field: WritableField }
-  /** Drop any pending record's error by its id (slot, field). */
-  | { type: "pendingErrDismiss"; id: string }
   | { type: "topicLedIndicator"; indicator: LedIndicator }
   | { type: "topicModifier"; modifiers: ModifierCombination };

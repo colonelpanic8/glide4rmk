@@ -4,9 +4,6 @@
 // first free index rather than appending.
 
 import { useState } from "react";
-import type { SlotKind, SlotValueOf } from "../../workbench";
-import { slotPendingId } from "../../workbench";
-import { useWorkbench } from "../state";
 import { same } from "../../model/deep-equal";
 
 export interface SlotEntry<T> {
@@ -61,21 +58,19 @@ export function visibleSlots<T>(
  * `sel` and `draft` for the whole editor body, which is what the three tabs
  * did with hand-rolled `const editing = sel !== null && draft !== null`.
  */
-export type SlotEditor<K extends SlotKind> =
+export type SlotEditor<T> =
   | {
       editing: true;
       sel: number;
-      draft: SlotValueOf<K>;
+      draft: T;
       /** The slot as the device holds it. */
-      saved: SlotValueOf<K> | null;
+      saved: T | null;
       dirty: boolean;
-      /** A write for the selected slot is in flight. */
-      pending: boolean;
-      setDraft: (next: SlotValueOf<K>) => void;
+      setDraft: (next: T) => void;
       open: (index: number) => void;
       close: () => void;
       addNew: () => void;
-      entries: SlotEntry<SlotValueOf<K>>[];
+      entries: SlotEntry<T>[];
       hasFree: boolean;
     }
   | {
@@ -84,35 +79,32 @@ export type SlotEditor<K extends SlotKind> =
       draft: null;
       saved: null;
       dirty: false;
-      pending: false;
-      setDraft: (next: SlotValueOf<K>) => void;
+      setDraft: (next: T) => void;
       open: (index: number) => void;
       close: () => void;
       addNew: () => void;
-      entries: SlotEntry<SlotValueOf<K>>[];
+      entries: SlotEntry<T>[];
       hasFree: boolean;
     };
 
-export function useSlotEditor<K extends SlotKind>(
-  kind: K,
-  slots: SlotValueOf<K>[],
-  isEmpty: (value: SlotValueOf<K>) => boolean,
-  blank: () => SlotValueOf<K>,
+export function useSlotEditor<T>(
+  slots: T[],
+  isEmpty: (value: T) => boolean,
+  blank: () => T,
   /** Extra per-editor state to clear whenever the selection changes. */
   onSelectionChange?: () => void,
-): SlotEditor<K> {
-  const { state } = useWorkbench();
-  const [selection, setSelection] = useState<SlotSelection<SlotValueOf<K>>>(NO_SLOT);
+): SlotEditor<T> {
+  const [selection, setSelection] = useState<SlotSelection<T>>(NO_SLOT);
   const { sel, draft } = selection;
 
-  const select = (next: SlotSelection<SlotValueOf<K>> | null) => {
+  const select = (next: SlotSelection<T> | null) => {
     if (next === null) return;
     setSelection(next);
     onSelectionChange?.();
   };
 
   const shared = {
-    setDraft: (next: SlotValueOf<K>) =>
+    setDraft: (next: T) =>
       setSelection((current) => ({ ...current, draft: next })),
     open: (index: number) => select(openSlot(slots, index)),
     close: () => select(NO_SLOT),
@@ -128,7 +120,6 @@ export function useSlotEditor<K extends SlotKind>(
       draft: null,
       saved: null,
       dirty: false,
-      pending: false,
       ...shared,
     };
   }
@@ -139,7 +130,6 @@ export function useSlotEditor<K extends SlotKind>(
     draft,
     saved,
     dirty: !same(draft, saved),
-    pending: state.pending[slotPendingId(kind, sel)]?.status === "pending",
     ...shared,
   };
 }

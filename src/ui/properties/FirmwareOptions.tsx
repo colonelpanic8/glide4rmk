@@ -2,11 +2,11 @@
 // one-shot, tap intervals, the flow-tap window), as GLIDE keeps its firmware
 // options in Layout properties. Written through the device draft (io.setBehavior).
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { BehaviorConfig } from "../../model/action-types";
 import { useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
-import { SaveBar, WriteStatus } from "../write-status";
+import { SaveBar } from "../write-status";
 import { TextInput } from "../kit";
 
 /** The millisecond knobs this card edits. `BehaviorConfig` also carries the
@@ -62,27 +62,27 @@ const FIELDS: Array<{
 export function FirmwareOptions() {
   const { state, io } = useWorkbench();
   const saved = state.behavior;
-  const pending = state.pending.behavior;
-  const { draft, setDraft, dirty, reset } = useDeviceDraft(saved, pending?.status === "pending");
+  const [writing, setWriting] = useState(false);
+  const { draft, setDraft, dirty, reset } = useDeviceDraft(saved, writing);
   const [justSaved, setJustSaved] = useState(false);
 
-  // Flash "Saved" once the write settles.
-  const wasPending = useRef(false);
+  // Flash "Saved" once the write is through.
   useEffect(() => {
-    const fired = wasPending.current && !pending;
-    wasPending.current = pending?.status === "pending";
-    if (fired) {
-      setJustSaved(true);
-      const t = setTimeout(() => setJustSaved(false), 2200);
-      return () => clearTimeout(t);
-    }
-  }, [pending]);
+    if (!justSaved) return;
+    const t = setTimeout(() => setJustSaved(false), 2200);
+    return () => clearTimeout(t);
+  }, [justSaved]);
 
   if (!saved || !draft) {
     return <p className="text-body text-faint">This keyboard did not report its firmware options.</p>;
   }
 
-  const writing = pending?.status === "pending";
+  const save = async () => {
+    setWriting(true);
+    const result = await io.setBehavior({ ...draft });
+    setWriting(false);
+    setJustSaved(result.ok);
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -105,13 +105,12 @@ export function FirmwareOptions() {
           </span>
         </label>
       ))}
-      <WriteStatus id="behavior" onRetry={() => io.setBehavior(draft)} />
       <SaveBar
         className="flex items-center gap-2 border-t border-line-soft pt-4"
         dirty={dirty}
         writing={writing}
         saveLabel="Save timings"
-        onSave={() => io.setBehavior({ ...draft })}
+        onSave={() => void save()}
         onReset={reset}
       >
         <div className="flex-1" />

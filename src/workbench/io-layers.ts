@@ -69,7 +69,7 @@ export function layerIo(context: IoContext): LayerIo {
   const runLayerStructure = async (operation: LayerOperation): Promise<IoWriteResult> => {
     const before = getState();
     if (busyOf(before).layerBusy) return { ok: false, message: "another layer operation is running" };
-    if (busyOf(before).lightingBusy || Object.values(before.pending).some((item) => item.status === "pending")) {
+    if (busyOf(before).lightingBusy || busyOf(before).batchBusy) {
       return rejectLayerOperation("wait for pending device writes before editing layers");
     }
     const blocked = before.batchMode ? null : liveBlocked(before);

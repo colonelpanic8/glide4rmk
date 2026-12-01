@@ -7,12 +7,8 @@ export type {
   LightingTarget,
   Selection,
   ConnectedBundle,
-  PendingInfo,
   SlotKind,
   SlotValueOf,
-  WritableField,
-  FieldValue,
-  FieldWriteAction,
   WorkbenchState,
   ExtensionParamSet,
   ExtensionParamWrite,
@@ -20,7 +16,6 @@ export type {
 } from "../model/workbench-state";
 export { initialWorkbenchState } from "./initial-state";
 export { makeWorkbenchReducer } from "./reducer";
-export { encoderPendingId, keyPendingId, slotPendingId } from "./pending";
 export {
   lightingBaseFor,
   lightingDraftFor,

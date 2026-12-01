@@ -22,7 +22,7 @@ ADR 0012 gave the keyboard one write path, and operations, imports, Undo and Sen
 
 - A key changed on the keyboard meanwhile is kept; a clash on the same item is held back as in any Live commit.
 - A single Live edit reads the whole keyboard before and after, as every send does; over Bluetooth a key takes longer. Reading only the planned parts would help every send (docs/specs/sync.md, Known limits).
-- The optimistic write actions (`keyWriteStart` … `fieldWriteErr`, `scenePolicySet`, `wakeLayersSet`, `extensionStateSet`) have no dispatcher left; the reducer still handles them until they are removed.
+- The optimistic write actions (`keyWriteStart` … `fieldWriteErr`, the encoder and slot writes, `defaultLayer`, `layerMetadataSet`, `scenePolicySet`, `wakeLayersSet`, `extensionStateSet`) are gone, and with them `state.pending` and its per-item "Writing…" and "Write failed" lines: a Live edit is a send, so it is busy and fails as a send does (`busy.batchBusy`, `batchError`, shown by the connection chip).
 
 ## Kept true by
 
