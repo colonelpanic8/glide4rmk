@@ -3,13 +3,13 @@
 // the slot, the labels, as one change. Pure.
 
 import {
-  attributedEdges,
-  behaviorUse,
   buildGraph,
   mapForkSlots,
   mapMacroSlots,
   mapMorseSlots,
+  refKey,
   slotRef,
+  slotUses,
   type BehaviorUse,
   type SlotChange,
 } from "../domain";
@@ -180,16 +180,16 @@ export const deleteBehavior: Operation<BehaviorPlace> = {
 
 const REF_KIND = { macros: "macro", morse: "morse", profiles: "profile" } as const;
 
-/** How every filled slot is used, by `kind:slot`. Forks apply everywhere, so they count as used. */
+const SLOT_KIND = { ...REF_KIND, forks: "fork" } as const;
+
+/** How every filled slot is used, by `kind:slot`: domain's `slotUses`, the
+ *  answer the usage report gives too. Forks apply everywhere, so they count as used. */
 export function behaviorUses(image: KeyboardImage, cols: number): Map<string, BehaviorUse> {
-  const graph = buildGraph(guardInputOf(image, cols).source);
-  const attributed = attributedEdges(graph);
+  const all = slotUses(buildGraph(guardInputOf(image, cols).source));
   const uses = new Map<string, BehaviorUse>();
   for (const kind of BEHAVIOR_KINDS) {
     (slotsOf(image, kind) ?? []).forEach((value, slot) => {
-      if (!value) return;
-      const use = kind === "forks" ? "used" : behaviorUse(graph, attributed, slotRef(REF_KIND[kind], slot), image.morse.length);
-      uses.set(`${kind}:${slot}`, use);
+      if (value) uses.set(`${kind}:${slot}`, all.get(refKey(slotRef(SLOT_KIND[kind], slot)))?.use ?? "unused");
     });
   }
   return uses;

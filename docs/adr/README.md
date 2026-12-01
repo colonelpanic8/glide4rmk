@@ -59,6 +59,7 @@ The table is built from each record's `# NNNN. Title` and `**Status:**` line by 
 | [0050](0050-rgb-studio-effects-on-the-keyboard.md) | RGB Studio effects on the keyboard | Accepted |
 | [0051](0051-a-profiles-keys-that-make-a-hold.md) | A profile's keys that make a hold | Accepted |
 | [0052](0052-one-profile-editor.md) | One profile editor | Accepted |
+| [0053](0053-one-answer-for-how-a-behavior-is-used.md) | One answer for how a behavior is used | Accepted |
 <!-- /adr-index -->
 
 The glossary is in [../glossary.md](../glossary.md).

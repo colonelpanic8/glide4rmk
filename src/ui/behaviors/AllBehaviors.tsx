@@ -161,7 +161,7 @@ export function AllBehaviors() {
       {all.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-t border-line-soft pt-3">
           <Button variant="ghost" disabled={unusedShown.length === 0} reason="Every behavior shown is in use" onClick={() => setPicked(new Set(unusedShown.map(rowKey)))}>
-            Select all not used ({unusedShown.length})
+            {term("usage.selectNotUsed", { count: unusedShown.length })}
           </Button>
           <div className="flex-1" />
           <Button disabled={chosen.length === 0} reason="Select behaviors first" onClick={() => actions.copy(chosen)}>
@@ -173,7 +173,7 @@ export function AllBehaviors() {
             reason="Select behaviors nothing uses"
             onClick={() => void actions.deleteUnused(chosenUnused).then(() => setPicked(new Set()))}
           >
-            Delete {chosenUnused.length} not used
+            {term("usage.deleteNotUsed", { count: chosenUnused.length })}
           </Button>
         </div>
       )}

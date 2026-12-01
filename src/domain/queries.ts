@@ -3,30 +3,49 @@
 // the same facts instead of each walking the data its own way.
 
 import type { Edge, Graph } from "./graph";
-import { sameRef } from "./refs";
+import { refKey, sameRef } from "./refs";
 import type { Ref } from "./refs";
 
 /** An edge together with whose it is: the place that holds the reference, and,
- *  when a morse slot passed it on, that slot. A key bound to a morse slot whose
- *  hold action turns on layer 5 reaches layer 5 through the slot. */
+ *  when a tap pattern or a macro passed it on, that slot. A key bound to a tap
+ *  pattern whose hold turns on layer 5 reaches layer 5 through the pattern; a
+ *  key that runs a macro whose step runs another macro uses that one through
+ *  the first. */
 export interface Attributed {
   edge: Edge;
   owner: Ref;
   via: Ref | null;
   /** The layer the owner is scoped to, or null when it applies everywhere. */
   scope: number | null;
+  /** Reached through a combo's or a fork's trigger: it refers, but never uses. */
+  trigger: boolean;
 }
 
+/** Whether an edge hands the key to a slot whose own references then count
+ *  for the owner: a tap pattern, a macro. */
+const passesOn = (edge: Edge): boolean => edge.kind === "morse" || edge.kind === "invokes";
+
 /** Every edge with its owner, in order: each owner's own edges, then, for each
- *  morse slot it refers to, that slot's edges attributed to the owner. */
+ *  tap pattern or macro it refers to, that slot's edges attributed to the
+ *  owner, and so on through the slots those name (each slot once per owner
+ *  edge, so a macro that runs itself ends). */
 export function attributedEdges(graph: Graph): Attributed[] {
   const out: Attributed[] = [];
   for (const owner of graph.owners) {
-    for (const edge of owner.edges) out.push({ edge, owner: owner.ref, via: null, scope: owner.scope });
+    const entry = (edge: Edge, via: Ref | null, trigger: boolean): Attributed => ({ edge, owner: owner.ref, via, scope: owner.scope, trigger });
+    for (const edge of owner.edges) out.push(entry(edge, null, edge.trigger === true));
     for (const edge of owner.edges) {
-      if (edge.kind !== "morse") continue;
-      for (const passed of graph.from(edge.to)) {
-        out.push({ edge: passed, owner: owner.ref, via: edge.to, scope: owner.scope });
+      if (!passesOn(edge)) continue;
+      const seen = new Set<string>();
+      const queue = [edge.to];
+      while (queue.length > 0) {
+        const slot = queue.shift()!;
+        if (seen.has(refKey(slot))) continue;
+        seen.add(refKey(slot));
+        for (const passed of graph.from(slot)) {
+          out.push(entry(passed, slot, edge.trigger === true));
+          if (passesOn(passed)) queue.push(passed.to);
+        }
       }
     }
   }
@@ -86,15 +105,37 @@ export function dangling(graph: Graph): Edge[] {
   return out;
 }
 
-/** How a behavior slot is used: by a place (a key, combo or fork, directly or
- *  through a tap pattern), only by tap patterns nothing uses, or not at all. */
+/** How a behavior slot is used: by a place (a key, an encoder, a combo's or a
+ *  fork's output, directly or through tap patterns and macros), only by tap
+ *  patterns or macros nothing uses, or not at all. A trigger is no use. */
 export type BehaviorUse = "used" | "only-by-unused" | "unused";
 
-export function behaviorUse(graph: Graph, attributed: readonly Attributed[], target: Ref, morseSlots: number): BehaviorUse {
-  if (referencedBy(attributed, target).length > 0) return "used";
-  for (let index = 0; index < morseSlots; index += 1) {
-    const slot: Ref = { kind: "morse", index };
-    if (!sameRef(slot, target) && graph.from(slot).some((edge) => sameRef(edge.to, target))) return "only-by-unused";
+/** A behavior slot's use and the places that use it (each through the slots it passed). */
+export interface SlotUse {
+  slot: Ref;
+  use: BehaviorUse;
+  sites: Attributed[];
+}
+
+/** How every behavior slot that exists is used, by `refKey` (`macro:3`). Forks
+ *  apply everywhere, so they are used and have no sites. The one answer the
+ *  usage report, the library and deleting the unused all read. */
+export function slotUses(graph: Graph, attributed: readonly Attributed[] = attributedEdges(graph)): Map<string, SlotUse> {
+  const sites = new Map<string, Attributed[]>();
+  for (const entry of attributed) {
+    if (entry.trigger) continue;
+    const key = refKey(entry.edge.to);
+    const list = sites.get(key);
+    if (list) list.push(entry);
+    else sites.set(key, [entry]);
   }
-  return "unused";
+  const named = new Set(graph.indirect.flatMap((slot) => graph.from(slot).filter((edge) => !sameRef(edge.to, slot)).map((edge) => refKey(edge.to))));
+  const uses = new Map<string, SlotUse>();
+  for (const slot of graph.behaviorSlots) {
+    const key = refKey(slot);
+    const own = slot.kind === "fork" ? [] : (sites.get(key) ?? []);
+    const use: BehaviorUse = slot.kind === "fork" || own.length > 0 ? "used" : named.has(key) ? "only-by-unused" : "unused";
+    uses.set(key, { slot, use, sites: own });
+  }
+  return uses;
 }

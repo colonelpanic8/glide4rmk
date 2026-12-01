@@ -3,14 +3,15 @@
 // patterns: hold-tap and tap-dance in one), forks (a key that becomes another
 // while modifiers are held) and tap-hold timing profiles. A row has its name
 // (a label, ADR 0020), description, a short detail line, how it is used and
-// where, and what it uses. The library lists and All your behaviors read the
-// same rows. Pure.
+// where, and what it uses. How it is used (count, places, verdict) is the usage
+// report's, one answer per slot (domain's slotUses, ADR 0053); the library
+// lists, All your behaviors and Delete read the same rows. Pure.
 
-import type { Fork, Morse, MorseProfileEntry } from "../../model/action-types";
+import type { Fork, MacroOp, Morse, MorseProfileEntry } from "../../model/action-types";
 import { morsePatternGlyph } from "../../model/morse";
 import { forkIsEmpty, morseIsEmpty } from "../../model/slots";
 import { labelAt, type BehaviorKind, type BehaviorLabels } from "../../model/behavior-labels";
-import { actionReferences, keyActionReferences, type BehaviorUse, type Ref } from "../../domain";
+import type { BehaviorUse, Ref } from "../../domain";
 import { termFor, type TermId, type Wording } from "../terms";
 import { actionLabel, keyActionGlyph, type TextContext } from "../labels";
 import { morseProfileSummary } from "../morse-profile";
@@ -35,9 +36,9 @@ export interface LibraryRow {
   description: string;
   /** A short line under the name. */
   detail: string;
-  /** How many places use it; null when the kind is not referred to by keys (forks apply everywhere). */
+  /** How many places use it (through the tap patterns and macros between); null when the kind is not referred to by keys (forks apply everywhere). */
   uses: number | null;
-  /** Used by a place, only by tap patterns nothing uses, or not at all. */
+  /** Used by a place, only by tap patterns or macros nothing uses, or not at all. */
   use: BehaviorUse;
   /** Where it is used, for the row, Show me and Delete. */
   places: SiteRef[];
@@ -64,13 +65,11 @@ export const LIBRARY_ORDER: LibraryKind[] = ["macros", "morse", "forks", "profil
 export interface LibraryInput {
   usage: UsageReport;
   /** The macro region, one entry per macro slot; an empty entry is a free slot. */
-  macroOps: readonly (readonly unknown[])[];
+  macroOps: readonly MacroOp[][];
   morse: readonly Morse[];
   forks: readonly Fork[];
   profiles: readonly MorseProfileEntry[];
   labels: BehaviorLabels;
-  /** How each filled slot is used, by `kind:slot` (operations' `behaviorUses`). */
-  behaviorUse: ReadonlyMap<string, BehaviorUse>;
   /** The app's voice for row names (ui/terms.ts). */
   wording: Wording;
   /** How details read: modifiers for the chosen computer, layer keys as their layers' names. */
@@ -99,7 +98,7 @@ function usedThings(refs: readonly Ref[], input: LibraryInput): UsedThing[] {
   const seen = new Set<string>();
   const out: UsedThing[] = [];
   for (const ref of refs) {
-    if (ref.kind === "cell" || ref.kind === "combo" || ref.kind === "fork") continue;
+    if (ref.kind === "cell" || ref.kind === "encoder" || ref.kind === "combo" || ref.kind === "fork") continue;
     const key = `${ref.kind}:${ref.index}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -110,7 +109,7 @@ function usedThings(refs: readonly Ref[], input: LibraryInput): UsedThing[] {
   return out;
 }
 
-function row(kind: LibraryKind, index: number, input: LibraryInput, rest: Pick<LibraryRow, "detail" | "uses" | "places" | "refersTo">): LibraryRow {
+function row(kind: LibraryKind, index: number, input: LibraryInput, rest: Pick<LibraryRow, "detail" | "uses" | "use" | "places" | "refersTo">): LibraryRow {
   const own = kind === "profiles" ? input.profiles.find((entry) => entry.index === index)?.name : labelAt(input.labels, kind, index)?.name;
   return {
     kind,
@@ -118,7 +117,6 @@ function row(kind: LibraryKind, index: number, input: LibraryInput, rest: Pick<L
     name: behaviorTitle(kind, index, input),
     named: Boolean(own),
     description: labelAt(input.labels, kind, index)?.description ?? "",
-    use: input.behaviorUse.get(`${kind}:${index}`) ?? "used",
     ...rest,
   };
 }
@@ -129,35 +127,38 @@ export function libraryRows(kind: LibraryKind, input: LibraryInput): LibraryRow[
     case "macros":
       return input.usage.macros
         .filter((macro) => (input.macroOps[macro.index]?.length ?? 0) > 0)
-        .map((macro) => row(kind, macro.index, input, { detail: macro.preview, uses: macro.refs.length, places: macro.refSites, refersTo: [] }));
+        .map((macro) =>
+          row(kind, macro.index, input, { detail: macro.preview, uses: macro.refs.length, use: macro.use, places: macro.refSites, refersTo: usedThings(macro.refersTo, input) }),
+        );
     case "morse":
       return input.usage.morse
         .filter((slot) => !morseIsEmpty(input.morse[slot.index]))
         .map((slot) => {
-          const morse = input.morse[slot.index];
-          const refs = morse.actions.flatMap(([, action]) => actionReferences(action).map((reference) => reference.to));
           return row(kind, slot.index, input, {
-            detail: morseDetail(morse, input.text),
+            detail: morseDetail(input.morse[slot.index], input.text),
             uses: slot.refs.length,
+            use: slot.use,
             places: slot.refSites,
-            refersTo: usedThings(refs, input),
+            refersTo: usedThings(slot.refersTo, input),
           });
         });
     case "forks":
       return input.forks.flatMap((fork, index) => {
         if (forkIsEmpty(fork)) return [];
-        const refs = [fork.trigger, fork.positive_output, fork.negative_output].flatMap((action) => keyActionReferences(action).map((reference) => reference.to));
-        return [row(kind, index, input, { detail: forkDetail(fork, input.morse, input.text), uses: null, places: [], refersTo: usedThings(refs, input) })];
+        const usage = input.usage.forks.find((one) => one.index === index);
+        return [row(kind, index, input, { detail: forkDetail(fork, input.morse, input.text), uses: null, use: usage?.use ?? "used", places: [], refersTo: usedThings(usage?.refersTo ?? [], input) })];
       });
     case "profiles":
-      return input.profiles.map((entry) =>
-        row(kind, entry.index, input, {
+      return input.profiles.map((entry) => {
+        const usage = input.usage.profiles.find((profile) => profile.index === entry.index);
+        return row(kind, entry.index, input, {
           detail: morseProfileSummary(entry.profile),
-          uses: input.usage.profiles.find((profile) => profile.index === entry.index)?.refs ?? 0,
-          places: [],
+          uses: usage?.refs.length ?? 0,
+          use: usage?.use ?? "unused",
+          places: usage?.refSites ?? [],
           refersTo: [],
-        }),
-      );
+        });
+      });
   }
 }
 
@@ -172,10 +173,10 @@ export function unusedRows(input: LibraryInput): LibraryRow[] {
 }
 
 /** The usage badge: "3×", "not used", "only unused use it", or nothing for a kind keys do not refer to. */
-export function usageBadge(one: LibraryRow): { text: string; unused: boolean } | null {
-  if (one.use === "unused") return { text: "not used", unused: true };
-  if (one.use === "only-by-unused") return { text: "only unused use it", unused: true };
-  return one.uses === null ? null : { text: `${one.uses}×`, unused: false };
+export function usageBadge(one: LibraryRow, wording: Wording): { text: string; unused: boolean } | null {
+  if (one.use === "unused") return { text: termFor("usage.notUsed", wording), unused: true };
+  if (one.use === "only-by-unused") return { text: termFor("usage.onlyUnused", wording), unused: true };
+  return one.uses === null ? null : { text: termFor("usage.times", wording, { count: one.uses }), unused: false };
 }
 
 /** Rows whose name, description or detail contains the search, any case. */

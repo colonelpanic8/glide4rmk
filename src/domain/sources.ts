@@ -8,11 +8,11 @@
 // protocol's actions; the rest of the layer is free of it, and a test keeps it
 // that way. When the domain gets types of its own, this file is what changes.
 
-import type { Action, ComboDefinition, Fork, KeyAction, MacroOp, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { Action, ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse } from "../vendor/rynk-wasm/rynk_wasm";
 import { comboIsEmpty, comboLayers } from "../model/combos";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../model/morse";
 import { forkIsEmpty } from "../model/slots";
-import { cellRef, layerRef, slotRef } from "./refs";
+import { cellRef, encoderRef, layerRef, slotRef } from "./refs";
 import type { EdgeKind, Ref } from "./refs";
 
 /** What the graph is built from: the keymap and every slot table. */
@@ -22,8 +22,13 @@ export interface GraphSource {
   combos: ComboDefinition[];
   morse: Morse[];
   forks: Fork[];
-  /** How many macros exist; their contents are not needed. */
+  /** How many macros exist. */
   macroCount: number;
+  /** The actions each macro's steps send (tap, press, release), by slot; a
+   *  macro that runs another refers to it. Absent: macros refer to nothing. */
+  macroActions?: readonly (readonly Action[])[];
+  /** Each layer's encoders, by encoder id. Absent: no encoders. */
+  encoders?: readonly (readonly EncoderAction[])[];
   /** The tap-hold profile slots that hold a profile. */
   profileSlots: number[];
   /** How many profile slots the keyboard has; absent when that is not known. */
@@ -33,6 +38,9 @@ export interface GraphSource {
 export interface Reference {
   kind: EdgeKind;
   to: Ref;
+  /** A combo's or a fork's trigger: matched against what a key does, never
+   *  performed, so it is no use of what it names (it still refers to it). */
+  trigger?: boolean;
 }
 
 /** The action variants that carry a layer, one row each. This is the single
@@ -228,10 +236,21 @@ function comboScope(combo: ComboDefinition): number | null {
   return layers?.length === 1 ? layers[0] : null;
 }
 
-function comboKeyActions(combo: ComboDefinition): KeyAction[] {
-  return "Actions" in combo
-    ? [...combo.Actions.actions, combo.Actions.output]
-    : [combo.Positions.output];
+/** A combo's references: its trigger actions' (marked as triggers), then its output's. */
+function comboReferences(combo: ComboDefinition): Reference[] {
+  const triggers = "Actions" in combo ? combo.Actions.actions.flatMap(triggerReferences) : [];
+  const output = "Actions" in combo ? combo.Actions.output : combo.Positions.output;
+  return [...triggers, ...keyActionReferences(output)];
+}
+
+/** References a trigger holds: matched, never performed. */
+function triggerReferences(keyAction: KeyAction): Reference[] {
+  return keyActionReferences(keyAction).map((reference) => ({ ...reference, trigger: true }));
+}
+
+/** References a macro's steps hold, in order. */
+function macroReferences(actions: readonly Action[]): Reference[] {
+  return actions.flatMap(actionReferences);
 }
 
 export const EDGE_SOURCES: EdgeSource[] = [
@@ -247,6 +266,17 @@ export const EDGE_SOURCES: EdgeSource[] = [
       ),
   },
   {
+    holds: "encoder",
+    owners: (source) =>
+      (source.encoders ?? []).flatMap((encoders, layer) =>
+        encoders.map((encoder, id) => ({
+          ref: encoderRef(layer, id),
+          scope: layer,
+          references: [encoder.clockwise, encoder.counter_clockwise].flatMap(keyActionReferences),
+        })),
+      ),
+  },
+  {
     holds: "combo",
     owners: (source) =>
       source.combos.flatMap((combo, index) =>
@@ -256,10 +286,7 @@ export const EDGE_SOURCES: EdgeSource[] = [
               {
                 ref: slotRef("combo", index),
                 scope: comboScope(combo),
-                references: [
-                  ...comboKeyActions(combo).flatMap(keyActionReferences),
-                  ...scopeReferences(combo),
-                ],
+                references: [...comboReferences(combo), ...scopeReferences(combo)],
               },
             ],
       ),
@@ -274,7 +301,7 @@ export const EDGE_SOURCES: EdgeSource[] = [
               {
                 ref: slotRef("fork", index),
                 scope: null,
-                references: [fork.trigger, fork.negative_output, fork.positive_output].flatMap(keyActionReferences),
+                references: [...triggerReferences(fork.trigger), ...[fork.negative_output, fork.positive_output].flatMap(keyActionReferences)],
               },
             ],
       ),
@@ -286,6 +313,16 @@ export const EDGE_SOURCES: EdgeSource[] = [
         ref: slotRef("morse", index),
         scope: null,
         references: slot.actions.flatMap(([, action]) => actionReferences(action)),
+        indirect: true,
+      })),
+  },
+  {
+    holds: "macro step",
+    owners: (source) =>
+      (source.macroActions ?? []).map((actions, index) => ({
+        ref: slotRef("macro", index),
+        scope: null,
+        references: macroReferences(actions),
         indirect: true,
       })),
   },

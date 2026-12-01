@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Action, ComboDefinition, Fork, KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
 import { noStateBits } from "../model/slots";
-import { activators, attributedEdges, behaviorUse, buildGraph, cellRef, dangling, keyActionReferences, layerRef, reachableLayers, referencedBy, refKey, slotRef } from "./index";
+import { activators, attributedEdges, slotUses, buildGraph, cellRef, dangling, keyActionReferences, layerRef, reachableLayers, referencedBy, refKey, slotRef } from "./index";
 import type { GraphSource } from "./index";
 
 const key = (code: string): KeyAction => ({ Single: { Key: { Hid: code as never } } });
@@ -158,12 +158,27 @@ describe("how a behavior is used", () => {
     const kept: Morse = { profile: {} as Morse["profile"], actions: [[2, { TriggerMacro: 1 }]] };
     const built = source({ layers: [[{ Morse: 1 }, key("A")]], morse: [macroMorse, kept], macroCount: 3 });
     const graph = buildGraph(built);
-    const attributed = attributedEdges(graph);
-    const use = (ref: Parameters<typeof behaviorUse>[2]) => behaviorUse(graph, attributed, ref, built.morse.length);
+    const uses = slotUses(graph);
+    const use = (ref: ReturnType<typeof slotRef>) => uses.get(refKey(ref))?.use;
     expect(use(slotRef("morse", 1))).toBe("used");
     expect(use(slotRef("macro", 1))).toBe("used");
     expect(use(slotRef("morse", 0))).toBe("unused");
     expect(use(slotRef("macro", 0))).toBe("only-by-unused");
     expect(use(slotRef("macro", 2))).toBe("unused");
+  });
+
+  it("passes a macro's steps on to whoever runs it, and a trigger uses nothing", () => {
+    const built = source({
+      layers: [[{ Single: { TriggerMacro: 0 } }, key("A")]],
+      morse: [{ profile: {} as Morse["profile"], actions: [[2, { TriggerMacro: 2 }]] }],
+      forks: [{ trigger: { Morse: 0 }, negative_output: key("A"), positive_output: key("B") } as never],
+      macroCount: 3,
+      macroActions: [[{ TriggerMacro: 1 }], [{ LayerOn: 1 }], []],
+    });
+    const graph = buildGraph(built);
+    const uses = slotUses(graph);
+    expect(uses.get("macro:1")?.sites.map((entry) => refKey(entry.via!))).toEqual(["macro:0"]);
+    expect([uses.get("morse:0")?.use, uses.get("macro:2")?.use, uses.get("fork:0")?.use]).toEqual(["unused", "only-by-unused", "used"]);
+    expect(activators(attributedEdges(graph)).get(1)?.map((entry) => refKey(entry.owner))).toEqual(["cell:0:0"]);
   });
 });

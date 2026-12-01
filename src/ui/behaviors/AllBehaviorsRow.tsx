@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import type { MouseEvent } from "react";
-import { useTerms } from "../terms";
+import { useTerms, useWording } from "../terms";
 import { TextInput, cx } from "../kit";
 import { ChevronDownIcon, ChevronRightIcon, MoreIcon } from "../icons";
 import { LIBRARY_KINDS, usageBadge, type LibraryRow, type UsedThing } from "./library";
@@ -57,7 +57,7 @@ function Details({ row, onDescription, onPlace, onThing }: { row: LibraryRow } &
       </label>
       {row.places.length > 0 && (
         <div className="flex gap-2">
-          <span className="w-16 shrink-0 text-mute">Used by</span>
+          <span className="w-16 shrink-0 text-mute">{term("usage.usedBy")}</span>
           <Places places={row.places} onPlace={onPlace} />
         </div>
       )}
@@ -89,7 +89,7 @@ export function AllBehaviorsRow({
 }: { row: LibraryRow; selected: boolean; menuOpen: boolean } & RowHandlers) {
   const term = useTerms();
   const [open, setOpen] = useState(false);
-  const badge = usageBadge(row);
+  const badge = usageBadge(row, useWording());
   return (
     <div className={cx("group rounded-lg border bg-raised", selected ? "border-accent-deep" : "border-line hover:border-line-strong")}>
       <div className="flex items-center gap-2 px-3 py-2">

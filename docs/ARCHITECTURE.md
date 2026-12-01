@@ -12,7 +12,7 @@ A keyboard configurator has one job it must never get wrong: what you see is wha
 
 **3. A change is a named, pure function** (ADR 0019, ADR 0020). A swap, a layer move, a transform, a new macro, a rename: each is an operation, image in, image out, with typed inputs described as data. It cannot touch the keyboard, ask a question or depend on a screen, so it is tested in milliseconds without a board. Applying it is always the same: Guard judges the result, it becomes one commit and one Undo step, and the mode decides when it is written; in Live it is all or nothing. Because operations are listed in a catalog, a Flow (ADR 0025) calls exactly what a person's click calls, through the same Guard and the same Undo, with no second implementation to trust; an assistant (WebMCP) will too.
 
-**4. A guard that understands the layout** (ADR 0011). Guard reads the reference graph (`domain/`: which key, combo, fork or tap pattern refers to which layer or slot) and judges the change as a whole, before it is made. It stops what would break a reference and asks about what would cut a layer off, and it says nothing otherwise. It sees an operation's result, not the clicks that led there, so a bulk change is judged like a single key. It also reads every saved file back before it is saved (ADR 0036): a file that would not open again is never written.
+**4. A guard that understands the layout** (ADR 0011). Guard reads the reference graph (`domain/`: which key, encoder, combo, fork, tap pattern or macro refers to which layer or slot) and judges the change as a whole, before it is made. It stops what would break a reference and asks about what would cut a layer off, and it says nothing otherwise. It sees an operation's result, not the clicks that led there, so a bulk change is judged like a single key. It also reads every saved file back before it is saved (ADR 0036): a file that would not open again is never written.
 
 **5. Layers that cannot lean the wrong way** (ADR 0001, ADR 0017). Pure data at the bottom, the write path above it, operations above that, the workbench above those, screens on top. The rules are tests (`src/architecture/boundaries.ts`): a screen that reaches for a transport, an operation that reaches for a session, or a core module that reaches for React fails the build. What a screen offers comes from capabilities (ADR 0002), never from the firmware's version or a board's name, so a plain RMK board, a Glove80 and a file opened without a keyboard run the same code.
 
@@ -35,7 +35,7 @@ What this buys, concretely:
  sync/          the write path: read, plan the difference, write, read back
  layers/        layer structure: rewrite plans for move and delete
  config/        layout files in and out
- domain/        the reference graph (who refers to what) and Guard's rules
+ domain/        the reference graph (who refers to what, how each behavior is used) and Guard's rules
  model/         plain data and pure functions: keys, slots, macros, lighting, boards
  session/       the one interface to a keyboard; transports and simulated boards behind it
  capabilities/  what a keyboard can do, from its firmware's answers
@@ -59,7 +59,7 @@ The layers from `sync/` down to `session/` are not ordered among themselves, and
 | Layer | Holds | Never imports (tested) |
 |---|---|---|
 | `ui/` | Screens (`Workbench.tsx`, areas in `areas.ts`), the context (`state.tsx`), hooks, words (`terms.ts`, `labels.ts`), themes, key faces, the canvas, Guard's questions (`guard/`), module stores that end with the workbench (`createWorkbenchStore`, `workbench-store.ts`) | a transport or simulated board, the wire package |
-| `workbench/` | `open` (`openBundle`: the connect-time read), `initial-state`, `reducer` (+ `reduce-lighting`, `reduce-settings`), `pending`, `lighting-drafts`, `io` (+ `io-keys`, `io-layers`, `io-lighting`, `io-settings`, `io-import`, `io-try-out`), `apply` (`commitImage`), `labels`, `draft/`, `usage`, `layer-impact` | `ui/`, a transport |
+| `workbench/` | `open` (`openBundle`: the connect-time read), `initial-state`, `reducer` (+ `reduce-lighting`, `reduce-settings`), `pending`, `lighting-drafts`, `io` (+ `io-keys`, `io-layers`, `io-lighting`, `io-settings`, `io-import`, `io-try-out`), `apply` (`commitImage`), `labels`, `draft/`, `usage` (the usage report from what you want; each behavior's use from `domain`'s `slotUses`, ADR 0053), `layer-impact` | `ui/`, a transport |
 | `operations/` | Each operation (`keys`, `layers`, `lighting`, `transform`, `behaviors` with their slots and Copy text), the `catalog` with `runOperation`, input checks, Guard's view of an image (ADR 0019, 0020); `describe` and `flows/`: the .flows file, choices, jq contract, the fold of a script's calls (ADR 0025) | a session, a reader or writer, `config/`, `workbench/`, `ui/` |
 | `sync/` | `image`, `items`, `patch`, `plan`, `read`, `write`, `conflicts` (ADR 0012, 0021, `docs/sync.md`) | `operations/`, `workbench/`, `ui/`, a transport |
 | `layers/`, `config/`, `domain/`, `firmware/` | Layer rewrites; layout files (`transfer`, `import-layout`, `document`); the graph and Guard (ADR 0011); firmware releases | `operations/`, `workbench/`, `ui/` |

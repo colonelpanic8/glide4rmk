@@ -30,6 +30,11 @@ export function isSendStep(step: MacroStep): step is { kind: SendKind; action: A
   return step.kind === "tap" || step.kind === "press" || step.kind === "release";
 }
 
+/** The actions a macro's steps send, in order: what it uses (another macro it runs, a layer it turns on). */
+export function macroActions(macro: DecodedMacro): Action[] {
+  return macro.steps.filter(isSendStep).map((step) => step.action);
+}
+
 /** The plain key an action presses, if that is all it does. */
 export function plainHid(action: Action): HidKeyCode | null {
   return typeof action === "object" && "Key" in action && typeof action.Key === "object" && "Hid" in action.Key ? action.Key.Hid : null;

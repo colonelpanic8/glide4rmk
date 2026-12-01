@@ -2,10 +2,11 @@
 // from a `KeyboardImage`, so any operation's result is judged like a key. Pure.
 
 import type { GuardInput } from "../domain";
-import { decodeMacros } from "../model/macros";
+import { decodeMacros, macroActions } from "../model/macros";
 import type { KeyboardImage } from "../sync/image";
 
 export function guardInputOf(image: KeyboardImage, cols: number): GuardInput {
+  const macros = decodeMacros(image.macroOps ?? []);
   return {
     defaultLayer: image.defaultLayer,
     source: {
@@ -14,7 +15,9 @@ export function guardInputOf(image: KeyboardImage, cols: number): GuardInput {
       combos: image.combos,
       morse: image.morse,
       forks: image.forks,
-      macroCount: decodeMacros(image.macroOps ?? []).length,
+      macroCount: macros.length,
+      macroActions: macros.map(macroActions),
+      encoders: image.encoders,
       profileSlots: (image.morseProfiles ?? []).flatMap((entry) => (entry ? [entry.index] : [])),
       profileCount: image.morseProfiles?.length,
     },

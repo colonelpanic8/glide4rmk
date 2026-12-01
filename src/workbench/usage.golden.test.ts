@@ -23,6 +23,13 @@ const golden = JSON.parse(
 // gave. Do not regenerate these to make a change pass: a difference is a
 // change in what the report says.
 //
+// One change was meant (ADR 0053): a combo's or a fork's trigger is matched,
+// never performed, so it no longer counts as a use. The 14 cases where a
+// trigger named a slot were updated for that alone: the trigger's sites left
+// the slot's refs (a profile's count fell by its trigger references), and a
+// slot left with none gained its "nothing references it" warning; layers,
+// combos, forks and every other warning are as they were.
+//
 // The cases hold each macro as its decoded steps, in the shape steps had then
 // (a key step as `{ kind, code }`); the decoder is replaced by one that reads
 // them in today's shape. Macro previews are compared as empty.
@@ -43,14 +50,17 @@ function withLayerMasks(input: unknown): UsageInput {
   return { ...old, combos } as unknown as UsageInput;
 }
 
-/** The report as the earlier implementation gave it: without macro previews and
- *  without the structured sites added since (checked separately below). */
+/** The report as the earlier implementation gave it: without macro previews,
+ *  without the structured sites, verdicts and what each slot names, added since (checked separately
+ *  below), and a profile's uses as a count. */
 function asBefore(report: UsageReport): unknown {
   return {
     ...report,
     layers: report.layers.map(({ activatorSites: _sites, ...layer }) => layer),
-    morse: report.morse.map(({ refSites: _sites, ...slot }) => slot),
-    macros: report.macros.map(({ refSites: _sites, ...macro }) => ({ ...macro, preview: "" })),
+    morse: report.morse.map(({ refSites: _sites, use: _use, refersTo: _to, ...slot }) => slot),
+    macros: report.macros.map(({ refSites: _sites, use: _use, refersTo: _to, ...macro }) => ({ ...macro, preview: "" })),
+    profiles: report.profiles.map(({ refSites: _sites, use: _use, refersTo: _to, refs, ...profile }) => ({ ...profile, refs: refs.length })),
+    forks: report.forks.map(({ use: _use, refersTo: _to, ...fork }) => fork),
   };
 }
 
@@ -66,7 +76,11 @@ describe("usage analysis: golden cases", () => {
 
       // The structured sites say the same as the plain ones.
       for (const layer of report.layers) expect(layer.activatorSites.map((s) => s.label)).toEqual(layer.activators);
-      for (const slot of [...report.morse, ...report.macros]) expect(slot.refSites.map((s) => s.label)).toEqual(slot.refs);
+      for (const slot of [...report.morse, ...report.macros, ...report.profiles]) {
+        expect(slot.refSites.map((s) => s.label)).toEqual(slot.refs);
+        // One answer per slot: a count and a verdict never disagree.
+        expect(slot.use === "used").toBe(slot.refs.length > 0);
+      }
     });
   }
 });
