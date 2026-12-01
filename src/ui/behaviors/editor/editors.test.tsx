@@ -20,6 +20,8 @@ describe("the behavior editors", () => {
     const parts = { bundle: { caps: { max_macros: 4, macro_space_size: 64 } }, state: { macroOps: [[{ Char: 104 }]] as MacroOp[][] } };
     const html = renderInWorkbench(<MacroEditor focus="new" onClose={() => {}} />, parts);
     for (const text of ["Add to this macro", "Type text", "Add a step first"]) expect(html).toContain(text);
+    // The picker takes the rest of the pane, not a capped box.
+    expect(html).not.toContain("max-h-80");
   });
 
   it("a fork: its key, what it becomes and what it sends otherwise, as a sentence, in the app's voice", () => {

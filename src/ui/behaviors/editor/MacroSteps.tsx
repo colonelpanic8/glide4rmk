@@ -53,12 +53,13 @@ export function useStepText(): (step: MacroStep) => { kind: string; body: string
   };
 }
 
-/** The small picker a macro step uses: keys, layers and your macros (a tap
- *  pattern is a whole key, so a step cannot send one). */
+/** The picker a macro step uses: keys, layers and your macros (a tap pattern
+ *  is a whole key, so a step cannot send one). It fills the rest of the pane. */
 export function StepPicker({ onPick, allow }: { onPick: (action: Action) => void; allow: (pick: Pick) => boolean }) {
   return (
     <PickKey
       compact
+      fill
       scope="slot"
       offer={{ keys: true, layers: true, behaviors: true }}
       allow={allow}
