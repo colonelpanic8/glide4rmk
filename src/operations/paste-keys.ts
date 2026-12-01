@@ -1,4 +1,4 @@
-// Paste copied keys (the key clipboard, `docs/details-and-clipboard-plan.md`):
+// Paste copied keys (the key clipboard, ADR 0043):
 // the top-left copied key lands on the key pasted on, every other keeps its
 // row and column distance to it, and the behaviors the keys use come along,
 // reused or copied (ADR 0043). All or nothing, as one change. Pure.

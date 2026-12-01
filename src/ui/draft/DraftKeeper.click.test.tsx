@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// What DraftKeeper does on its own, mounted (todo 26): Live's own send of what
+// What DraftKeeper does on its own, mounted: Live's own send of what
 // waits in the draft once edits pause, and the kept draft (saved a moment
 // after a change, at once when the workbench goes away, offered back on the
 // next visit). Its gate alone (liveSendDue) is tested in workbench/draft.

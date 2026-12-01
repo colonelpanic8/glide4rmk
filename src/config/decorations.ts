@@ -1,6 +1,6 @@
 // GLIDE writes key colours and labels into a MoErgo JSON layout as each
 // binding's `decoration` (`{ background, label, … }`). GLIDE4RMK does not keep
-// them yet (todo 28), and the converter drops them without a word, so the
+// them yet (todo 30), and the converter drops them without a word, so the
 // import says so. Pure.
 
 import type { ImportNote } from "./document";

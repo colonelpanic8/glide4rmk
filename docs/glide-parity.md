@@ -30,4 +30,24 @@ What GLIDE4RMK took from GLIDE, feature by feature: GLIDE's files (in `moosylog/
 
 ## Not ported yet
 
-What is left, in the order to build it, with what RMK allows: `docs/glide-parity-plan.md`. In short: Check my layout (`dev/core/checks/`, `docs/specs/ui/check-my-layout.md`), printing (`printSheet.jsx`, `docs/specs/ui/print.md`), what the Magic Clipboard still lacks (another board's keys, Paste style; `docs/details-and-clipboard-plan.md`), conversions between boards and from other layouts (`convertBoard.jsx`, `convertOther.jsx`, `docs/specs/convert-mapping.md`), the code dock and custom code (`codeDock.jsx`, `customAction.jsx`), GitHub import (`githubImport.jsx`), ZMK Studio (`studio*.jsx`; GLIDE4RMK talks to RMK through its own session instead), quick tips and how-to videos (`quickTips.js`, `tipSearch.js`), the icon picker (`iconPicker.jsx`) and locales (`dev/core/locale/`).
+What RMK allows for each; the order to build them is `docs/todo.md`, "GLIDE parity".
+
+| Feature | GLIDE files | What RMK allows | Todo |
+| --- | --- | --- | --- |
+| Crash screen | `dev/ui/crashScreen.jsx` | All of it: the open image is in the workbench | 23 |
+| "What do you want to do?", how-to videos | `dev/ui/quickTips.js` `dev/ui/tipSearch.js` | All of it: tips are data, Flows are searchable | 24 |
+| Layer, combo and behavior details | `dev/ui/layerMenu.jsx` `dev/ui/comboMenu.jsx` | All of it (GLIDE has details on keys only) | 25 |
+| GLIDE Flows | `dev/flows/shared/` | Most, as operations. Not: what needs a compiled setting (mouse layer scaling), Unicode that needs the host's input method | 26, 27 |
+| Paste style, another board's keys | `dev/ui/groupClip.js` `dev/core/integrity/clipboardMulti.js` | With RMK's fixed slots and layer count: copies take free slots | 28, 29 |
+| Key colours, labels, icons | `dev/ui/appearanceTab.jsx` `dev/ui/iconPicker.jsx` | Only beside the keys: the keyboard and its layout file keep none of it | 30 |
+| Check my layout | `dev/core/checks/` | All of it: Guard's rules, the usage report and the saved-file check find most | 31 |
+| Printing and pictures | `dev/ui/printSheet.jsx` `dev/core/print/` | All of it: the canvas is drawn from data | 32 |
+| Board conversion with your own mapping | `dev/ui/convertBoard.jsx` `dev/ui/boardMapping.jsx` | Partly there: Convert to Go60 | 33 |
+| Theme editor | `dev/ui/themeEditor.jsx` | All of it: themes are data (ADR 0014) | 34 |
+| A layout's language | `dev/core/locale/` | All of it: key faces already follow a language | 35 |
+| GitHub import | `dev/ui/githubImport.jsx` | Layout files only; RMK's `keyboard.toml` has no includes to follow | 36 |
+| Code dock | `dev/ui/codeDock.jsx` | Read-only: the layout file. Editing would be the file read back through Guard on every change | 37 |
+| Other-layout conversion | `dev/ui/convertOther.jsx` `dev/core/convert/` | A parser per format | 38 |
+| Feature catalog and `offer()` | `dev/core/policy/offer.js` | Capabilities are the RMK half of it | 14 |
+| ZMK Studio | `dev/ui/studio*.jsx` | Not ported: GLIDE4RMK's session talks to RMK directly | — |
+| Custom ZMK code, DTS behaviors | `dev/ui/customAction.jsx` | Impossible: RMK has no devicetree | — |
