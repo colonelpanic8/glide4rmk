@@ -34,7 +34,7 @@ Each idea removes a class of bugs instead of fixing them one at a time. Where an
 3. **A change is a named, pure function** (ADR 0019, 0020, 0031). Image in, image out, typed inputs as data, tested in milliseconds. Flows call exactly what a click calls (ADR 0025).
 4. **A guard that understands the layout** (ADR 0011, 0036, 0044). Guard reads the reference graph and judges a change whole, before it is made; it stops what breaks a reference, asks before cutting a layer off, and reads every saved file back. It is on by default in `io` (`workbench/guard.ts`), so a caller other than the screen is judged too; with nobody to ask, a question is a no.
 5. **Layers that cannot lean the wrong way** (ADR 0001, 0017). The rules are tests; a screen that reaches for a transport, or a core module that reaches for React, fails the build.
-6. **Capabilities, not versions or board names** (ADR 0002, 0037). A screen asks what this keyboard can do; a board's facts live in its profile. *Partly:* 46 raw firmware field reads remain on a baseline (todo 14).
+6. **Capabilities, not versions or board names** (ADR 0002, 0037, 0054). A screen asks what this keyboard can do (`useCapability`), and what it offers when that needs more than one capability, a board fact or a connection (`useOffer`); a board's facts live in its profile.
 
 What it buys: Undo covers every edit in Draft and Live, and in Live puts the keyboard back; a send that fails part-way leaves the rest in the draft; a new bulk change is one operation and its test, and staging, Guard, Send, Undo and Live atomicity come with it.
 
@@ -92,6 +92,6 @@ Each is a todo item; the evidence is in [architecture-evaluation.md](architectur
 
 - What you want is assembled, not stored (todo 15).
 - Live's single writes and the condition rules' Apply skip the write path (todo 1, 2); the Device screen calls the session itself (todo 12).
-- Screens still dispatch some edits and read raw firmware fields, each on a baseline (todo 13, 14).
+- Screens still dispatch some edits, on a baseline (todo 13).
 - The simulated board is the only keyboard the tests know (todo 16, 22).
 - Three files are over the size limit (todo 17, 18); the main chunk is over 1 MB (todo 21).

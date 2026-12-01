@@ -41,6 +41,7 @@ export function DeviceMode() {
   const storage = useCapability("storage");
   const bulk = useCapability("transfer.bulk");
   const splitLatency = useOffer("device.splitLatency");
+  const firmwareUpdate = useOffer("device.firmwareUpdate");
   const battery = device.battery !== "Unavailable" ? device.battery.Available : null;
   const conn = device.connection;
 
@@ -82,7 +83,7 @@ export function DeviceMode() {
 
           <BuildCard build={build} />
 
-          <FirmwareUpdateCard />
+          {firmwareUpdate.offered && <FirmwareUpdateCard />}
 
           <Panel className="p-4">
             <SectionLabel>Capabilities</SectionLabel>

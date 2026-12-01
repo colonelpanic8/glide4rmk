@@ -11,6 +11,7 @@ import { same } from "../../../model/deep-equal";
 import { macroProblem, mayRunMacro, regionWith, withStep, withStepMoved, withStepsAt, withoutStep } from "../../../model/macro-draft";
 import type { Pick } from "../../keymap/pickKey";
 import { useWorkbench } from "../../state";
+import { useCapability } from "../../use-capabilities";
 import { termFor, useWording } from "../../terms";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
@@ -41,7 +42,7 @@ function useUndoKey(undo: (() => void) | undefined) {
 }
 
 export function MacroEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: () => void }) {
-  const { bundle, state } = useWorkbench();
+  const { state } = useWorkbench();
   const wording = useWording();
   const region = state.macroOps;
   const free = region.findIndex((ops) => ops.length === 0);
@@ -56,7 +57,8 @@ export function MacroEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
   const [undo, setUndo] = useState<{ before: DecodedMacro; after: DecodedMacro } | null>(null);
   const apply = useApply("macros", slot);
   const one = termFor(LIBRARY_KINDS.macros.one, wording);
-  const space = { slots: bundle.caps.max_macros, bytes: bundle.caps.macro_space_size };
+  const macros = useCapability("behaviors.macros");
+  const space = { slots: macros?.slots ?? 0, bytes: macros?.bytes ?? 0 };
   const used = macroTableSize(regionWith(region, at, draft), space.slots);
 
   /** A change that Undo can take back (a move, a removal, Clear). */

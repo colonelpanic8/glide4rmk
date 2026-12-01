@@ -8,6 +8,7 @@ import { useSharedDocumentTransfer } from "./transfer-actions";
 import { LayoutProperties } from "./properties/LayoutProperties";
 import { openProperties } from "./properties/store";
 import { Chip, Button, cx } from "./kit";
+import { useCapability } from "./use-capabilities";
 import {
   SlidersIcon,
   BatteryGlyph,
@@ -108,7 +109,7 @@ export function TopBar({
   const device = useDevice();
   const offline = bundle.session.kind === "offline";
   const { workspaceName } = useSharedDocumentTransfer();
-  const split = bundle.caps.is_split;
+  const split = useCapability("split") !== undefined;
   const activeLabel = [...new Set([state.defaultLayer, ...device.activeLayers])]
     .sort((a, b) => a - b)
     .join(" | ");
