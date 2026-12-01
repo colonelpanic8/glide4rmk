@@ -70,18 +70,7 @@ The macro region is one stored item, so a region that both shrinks and changes g
 - **Undo and Redo in Live** (`io.travel`): the step is applied to what you want and sent the same way, its items without asking. A failed send is not put back; what did not arrive stays in the draft.
 - **Live's own send** (`ui/draft/DraftKeeper.tsx`): what waits in the draft in Live (Paint strokes, rules, pointing, anything held back) goes 0.6 s after the last change, and at once when the page is hidden. It asks nothing and overwrites nothing the keyboard changed. After a send leaves changes behind it stops until the next edit or an explicit Send (ADR 0022).
 
-**Direct Live writes** (in Draft each of these changes what you want instead; `workbench/io-*.ts`):
-
-| Write | Session call |
-|---|---|
-| One key (`io.setKey`; the key editor, paste, Transparent and Clear) | `keymap.setKey`; Guard first, nothing sent when unchanged |
-| An encoder | `keymap.setEncoder` |
-| A combo, morse or fork slot (`io.setSlot`) | `combos.set`, `morse.set`, `forks.set` |
-| Behavior timing | `behavior.set` |
-| Default layer | `keymap.setDefaultLayer` |
-| Lights on or off, brightness, background | `lighting.setState` |
-| Layer policy, wake layers | `lighting.scenes.setLayerPolicy`, `lighting.setWakeLayers` |
-| Effect, overlay slot, effect parameters | `lighting.setExtensionState`, `setExtensionLayers`, `setExtensionParam` |
+- **A single edit in Live** (`commitValues`, `workbench/apply.ts`): one key (`io.setKey`; the key editor, paste, Transparent and Clear), an encoder, a combo, morse or fork slot (`io.setSlot`), behavior timing, the default layer, lights on or off and brightness, layer policy, wake layers, the effect with its overlay slot and parameters. Each is one commit and one Undo step, sent at once as a commit is: fresh read, three-way check, only the difference, read back, all or nothing. Guard in front of the io has judged it (`ui/guard/guardIo.ts`), so the commit does not judge again. In Draft each changes what you want instead. `src/architecture/live-writes.ts` fails on any `session.…set…(` call in `workbench/io-*.ts` but the try-out lights'.
 
 **The condition rules** go through the write path like the scenes: the panel's edits are in the draft (`io.setRules`), sent by Send in Draft and after a pause in Live, and a whole table set at once is the `set_rules` operation. There is no separate Apply. The status setups are operations or Flows too (ADR 0035).
 
@@ -90,7 +79,7 @@ The macro region is one stored item, so a region that both shrinks and changes g
 | Mode | Through the write path | Direct writes |
 |---|---|---|
 | **Draft** | On Send | none; they change what you want |
-| **Live** | At once (commits), or 0.6 s after the last change (what waits) | At once |
+| **Live** | At once (commits and single edits), or 0.6 s after the last change (what waits) | none |
 | **Not connected** | Kept in the draft | Kept in the draft |
 
 - **Not connected:** when a dropped link cannot be restored, the workbench stays open in Draft (`ui/draft/link.ts`). The chip says "not connected", how many changes are kept, and offers Reconnect. The draft is kept for this keyboard; after reconnecting it is offered back with what each change was based on, so Send's three-way check sees anything changed meanwhile.
@@ -148,7 +137,7 @@ Reads cost no flash, but take time over Bluetooth: every send through the write 
 
 ## Known limits
 
-- **The direct Live writes** above still bypass the write path: no fresh read, no three-way check (todo 2).
+- **A single Live edit reads the whole keyboard** before and after, as every send does (below); over Bluetooth a key takes longer than the old direct write did.
 - **A macro region that shrinks and changes** is written after the keys (see Write order; todo 4).
 - **Every send reads the whole keyboard** before and after. Reading only the parts in the plan would be faster over Bluetooth.
 - **No keyboard, no work.** You keep working when the link is lost, but a keyboard used before cannot be opened without connecting it: its last read is not kept.

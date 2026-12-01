@@ -1,13 +1,11 @@
 // The io's settings: combo, morse and fork slots, macros, behavior and
 // pointing. (A profile's hold-trigger keys are an operation's, ADR 0020.) In Draft each changes what
-// you want (ADR 0018); in Live each is an optimistic single-value write that
-// the device's answer settles.
+// you want (ADR 0018); in Live each is one commit sent at once through Send's
+// path (todo 2).
 
-import type { ComboDefinition, Fork, Morse } from "../vendor/rynk-wasm/rynk_wasm";
-import type { FieldValue, WorkbenchAction, WritableField } from "../model/workbench-state";
-import { FIELD_STATE_KEY } from "../model/workbench-state";
 import { errorMessage } from "../session/errors";
-import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
+import { commitValues } from "./apply";
+import type { IoContext, WorkbenchIo } from "./io";
 import { busyOf } from "../model/busy-state";
 
 type SettingsIo = Pick<
@@ -21,64 +19,19 @@ export function settingsIo(context: IoContext): SettingsIo {
   const { session, getState, dispatch, draft } = context;
   const whole = (kind: "macros" | "behavior", value: unknown) => draft([{ item: { kind }, value }]);
 
-  /** Run one optimistic write: `start` narrates the intent, then the device
-   *  answer settles it as `ok` or `err`. Every single-value write below is
-   *  this shape; only the dispatches differ. */
-  const settle = (
-    write: Promise<unknown>,
-    ok: () => void,
-    err: (message: string) => void,
-  ): Promise<IoWriteResult> =>
-    write.then(
-      () => {
-        ok();
-        return { ok: true } as const;
-      },
-      (error: unknown) => {
-        const message = errorMessage(error);
-        err(message);
-        return { ok: false, message } as const;
-      },
-    );
-
-  const writeField = <F extends WritableField>(
-    field: F,
-    value: FieldValue<F>,
-    write: () => Promise<unknown>,
-  ): Promise<IoWriteResult> => {
-    const prev = getState()[FIELD_STATE_KEY[field]] as FieldValue<F>;
-    dispatch({ type: "fieldWriteStart", field, value } as WorkbenchAction);
-    return settle(
-      write(),
-      () => dispatch({ type: "fieldWriteOk", field }),
-      (message) => dispatch({ type: "fieldWriteErr", field, prev, message } as WorkbenchAction),
-    );
-  };
-
   return {
     setSlot(kind, index, value) {
       if (getState().batchMode) {
         dispatch({ type: "slotStage", kind, index, value });
         return Promise.resolve({ ok: true });
       }
-      const prev = getState()[kind][index];
-      dispatch({ type: "slotWriteStart", kind, index, value });
-      const write =
-        kind === "combos"
-          ? session.combos.set(index, value as ComboDefinition)
-          : kind === "morse"
-            ? session.morse.set(index, value as Morse)
-            : session.forks.set(index, value as Fork);
-      return settle(
-        write,
-        () => dispatch({ type: "slotWriteOk", kind, index }),
-        (message) => dispatch({ type: "slotWriteErr", kind, index, prev, message }),
-      );
+      // Live: one commit through Send's path; Guard in front of the io judged it (todo 2).
+      return commitValues(context, [{ item: { kind: "slot", table: kind, index }, value }], { judged: true });
     },
     setBehavior(config) {
       const drafted = whole("behavior", config);
       if (drafted) return Promise.resolve(drafted);
-      return writeField("behavior", config, () => session.behavior.set(config));
+      return commitValues(context, [{ item: { kind: "behavior" }, value: config }], { judged: true });
     },
     async reloadPointingConfig() {
       if (busyOf(getState()).pointingBusy) {

@@ -128,8 +128,10 @@ describe("one history in Live", () => {
 
   it("drops the step of a write that failed", async () => {
     await workbench(false, async ({ session, io, state }) => {
-      session.keymap.setKey = () => Promise.reject(new Error("flash busy"));
-      expect(await io.setKey(0, 0, 0, key("F13"))).toEqual({ ok: false, message: "flash busy" });
+      session.keymap.setRows = () => Promise.reject(new Error("flash busy"));
+      const result = await io.setKey(0, 0, 0, key("F13"));
+      expect(result).toMatchObject({ ok: false });
+      expect(result.ok ? "" : result.message).toContain("flash busy");
       expect(state().history.past).toEqual([]);
     });
   });

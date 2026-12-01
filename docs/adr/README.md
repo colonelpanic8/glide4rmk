@@ -28,7 +28,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0009](0009-key-slots-on-rmk.md) | GLIDE's key slots on RMK bindings | Accepted |
 | [0010](0010-draft-and-live.md) | Draft and Live: when changes reach the keyboard | Accepted; amended by 0022 |
 | [0011](0011-guard.md) | GLIDE4RMK Guard: one gate for every key write | Accepted |
-| [0012](0012-sync.md) | One write path: plan the difference, write only that | Accepted; replaced in part by 0021 |
+| [0012](0012-sync.md) | One write path: plan the difference, write only that | Accepted; replaced in part by 0021; amended by 0055 |
 | [0013](0013-one-history-one-gate.md) | One document, one history, one gate: adopted module by module | Accepted; amended by 0018 |
 | [0014](0014-themes-preferences-key-faces.md) | GLIDE's themes, Settings and key faces | Accepted |
 | [0015](0015-layout-properties.md) | Layout properties, as in GLIDE | Accepted |
@@ -71,4 +71,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0052](0052-one-profile-editor.md) | One profile editor | Accepted |
 | [0053](0053-one-answer-for-how-a-behavior-is-used.md) | One answer for how a behavior is used | Accepted |
 | [0054](0054-what-a-screen-offers.md) | What a screen offers: capabilities, then `offer()` | Accepted |
+| [0055](0055-live-edits-are-commits.md) | Live's single edits are commits | Accepted |
 <!-- /adr-index -->

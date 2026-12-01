@@ -7,7 +7,7 @@
 import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import { deviceOf } from "../model/device-state";
 import { runOperation, type InputOf, type OperationFacts, type OperationName } from "../operations";
-import { applyPatch, patchBetween, type KeyboardImage } from "../sync";
+import { applyPatch, patchBetween, withValues, type KeyboardImage, type SyncItem } from "../sync";
 import { sendStaged } from "./draft/send";
 import { wantOf } from "./draft/want";
 import type { IoContext, IoWriteResult } from "./io";
@@ -52,6 +52,8 @@ export interface CommitOptions {
   layerOrder?: number[];
   /** The layout notes after the change, those it changed (labels: ADR 0020; modules: ADR 0028). */
   notes?: Partial<LayoutNotes>;
+  /** Guard has already judged this change (the screen's Guard in front of a key or slot write). */
+  judged?: boolean;
 }
 
 /** Makes `after` what you want, as one commit; in Live the keyboard follows. */
@@ -67,7 +69,7 @@ export async function commitImage(context: IoContext, after: KeyboardImage, opti
     if (notesChange(getState(), options.notes)) dispatch({ type: "commit", image: after, notes: options.notes });
     return { ok: true };
   }
-  const pass = await context.judge(before, after);
+  const pass = options.judged ? ({ ok: true } as const) : await context.judge(before, after);
   if (!pass.ok) return pass;
   if (busyOf(getState()).batchBusy) return sending;
   dispatch({ type: "commit", image: after, layerOrder: options.layerOrder, notes: options.notes });
@@ -97,4 +99,15 @@ export function applyOperation<Name extends OperationName>(context: IoContext, n
   return commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } }).then((done) =>
     done.ok && result.notes ? { ...done, notes: result.notes } : done,
   );
+}
+
+/** A Live edit of single values (a key, a slot, a setting): one commit, sent at
+ *  once through Send's path (fresh read, three-way check, read back), all or
+ *  nothing (todo 2). `judged`: Guard in front of the io has already said yes. */
+export function commitValues(
+  context: IoContext,
+  values: ReadonlyArray<{ item: SyncItem; value: unknown }>,
+  options: Pick<CommitOptions, "judged"> = {},
+): Promise<IoWriteResult> {
+  return commitImage(context, withValues(wantOf(context.getState()), values), options);
 }
