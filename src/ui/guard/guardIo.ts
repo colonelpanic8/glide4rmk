@@ -6,7 +6,7 @@
 
 import { judgeChange, keyActionIsBound } from "../../domain";
 import type { GuardFinding, GuardInput } from "../../domain";
-import { decodeMacros } from "../../model/macros";
+import { decodeMacros, macroActions } from "../../model/macros";
 import { same } from "../../model/deep-equal";
 import type { KeyAction } from "../../model/action-types";
 import type { ConnectedBundle } from "../../workbench";
@@ -27,7 +27,8 @@ function sideOf(state: WorkbenchState, cols: number, layers: KeyAction[][]): Gua
       combos: state.combos,
       morse: state.morse,
       forks: state.forks,
-      macroCount: decodeMacros(state.macroOps).length,
+      macroCount: state.macroOps.length,
+      macroActions: decodeMacros(state.macroOps).map(macroActions),
       profileSlots: state.morseProfiles.map((entry) => entry.index),
       profileCount: state.morseProfileCapacity,
     },

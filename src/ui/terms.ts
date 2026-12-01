@@ -181,6 +181,14 @@ export const TERMS = {
   "details.uses": { technical: "Uses", friendly: "Uses" },
   "details.reachedFrom": { technical: "Activated by", friendly: "Reached from" },
   "details.light": { technical: "RGB", friendly: "Key light" },
+  // How a behavior is used (the library's rows, All your behaviors, ADR 0053). {count} is a number.
+  "usage.times": { technical: "{count}×", friendly: "{count}×" },
+  "usage.notUsed": { technical: "not used", friendly: "not used" },
+  "usage.onlyUnused": { technical: "only unused use it", friendly: "used only by unused ones" },
+  "usage.countNotUsed": { technical: "{count} not used", friendly: "{count} not used" },
+  "usage.usedBy": { technical: "Used by", friendly: "Used by" },
+  "usage.selectNotUsed": { technical: "Select all not used ({count})", friendly: "Select all not used ({count})" },
+  "usage.deleteNotUsed": { technical: "Delete {count} not used", friendly: "Delete {count} not used" },
   // The key clipboard: the key menu, and what the canvas says after Ctrl or Command with C or V. {count} is two or more.
   "clip.copyOne": { technical: "Copy binding", friendly: "Copy this key" },
   "clip.copyMany": { technical: "Copy {count} bindings", friendly: "Copy these {count} keys" },

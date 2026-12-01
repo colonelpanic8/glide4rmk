@@ -1,27 +1,18 @@
 // What the Behavior Library and All your behaviors read: the workbench's
-// behaviors as rows' input, with how each is used (ADR 0020).
+// behaviors as rows' input, with how each is used: the usage report, read from
+// what you want (ADR 0020, 0053).
 
-import { useMemo } from "react";
 import { useWorkbench } from "../state";
 import { useWording } from "../terms";
 import { useTextContext } from "../useKeyText";
-import { behaviorUses } from "../../operations";
-import { wantOf } from "../../workbench/draft/want";
 import { useUsageReport } from "./useUsage";
 import type { LibraryInput } from "./library";
 
 export function useLibraryInput(): LibraryInput {
-  const { bundle, state } = useWorkbench();
+  const { state } = useWorkbench();
   const usage = useUsageReport();
   const wording = useWording();
   const text = useTextContext();
-  const cols = bundle.caps.num_cols;
-  const { layers, morse, forks, macroOps, morseProfiles, combos } = state;
-  const behaviorUse = useMemo(
-    () => behaviorUses(wantOf(state), cols),
-    // What you want changes with these; the rest of the state does not change how behaviors are used.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [layers, morse, forks, macroOps, morseProfiles, combos, cols],
-  );
-  return { usage, macroOps, morse, forks, profiles: morseProfiles, labels: state.labels, behaviorUse, wording, text };
+  const { morse, forks, macroOps, morseProfiles } = state;
+  return { usage, macroOps, morse, forks, profiles: morseProfiles, labels: state.labels, wording, text };
 }

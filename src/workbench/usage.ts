@@ -7,18 +7,20 @@ import type { MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
 
 import type {
   ComboDefinition,
+  EncoderAction,
   Fork,
   KeyAction,
   Morse,
   MorseProfileEntry,
 } from "../vendor/rynk-wasm/rynk_wasm";
 import type { LayerMetadata } from "../session/types";
+import type { KeyboardImage } from "../sync/image";
 import { layerName as nameOfLayer } from "../model/layer-names";
-import { activators, attributedEdges, buildGraph, keyActionIsBound, keyActionReferences, layerRef, reachableLayers, referencedBy } from "../domain";
-import type { Attributed, Ref } from "../domain";
+import { activators, attributedEdges, buildGraph, keyActionIsBound, keyActionReferences, layerRef, reachableLayers, referencedBy, refKey, slotRef, slotUses } from "../domain";
+import type { Attributed, BehaviorUse, Ref } from "../domain";
 import { comboIsEmpty, comboLayer, comboLayers } from "../model/combos";
 import { forkIsEmpty, morseIsEmpty } from "../model/slots";
-import { decodeMacros, macroPreview } from "../model/macros";
+import { decodeMacros, macroActions, macroPreview } from "../model/macros";
 
 export interface UsageInput {
   layers: KeyAction[][];
@@ -30,6 +32,25 @@ export interface UsageInput {
   forks: Fork[];
   macroOps: MacroOp[][];
   morseProfiles: MorseProfileEntry[];
+  /** Each layer's encoders, by encoder id. */
+  encoders?: EncoderAction[][];
+}
+
+/** The report's input from an image: what you want (`wantOf`), so usage
+ *  follows an edit before Send. */
+export function usageInputOf(image: KeyboardImage, cols: number): UsageInput {
+  return {
+    layers: image.layers,
+    cols,
+    defaultLayer: image.defaultLayer,
+    layerMetadata: image.metadata.length > 0 ? image.metadata : null,
+    combos: image.combos,
+    morse: image.morse,
+    forks: image.forks,
+    macroOps: image.macroOps ?? [],
+    morseProfiles: (image.morseProfiles ?? []).flatMap((entry) => (entry ? [entry] : [])),
+    encoders: image.encoders,
+  };
 }
 
 /** One place a reference appears, e.g. "Layer 0 · r3c6" or "Combo 4". */
@@ -62,23 +83,30 @@ export interface LayerUsage {
 
 export interface SlotUsage {
   index: number;
+  /** Every place that uses it, through the tap patterns and macros between: what "3×" counts. */
   refs: Site[];
   /** The same sites, each with where it is. */
   refSites: SiteRef[];
+  /** Used by a place, only by tap patterns or macros nothing uses, or not at all (domain's slotUses). */
+  use: BehaviorUse;
+  /** What it names, in order: the macros and layers its actions or steps refer to. */
+  refersTo: Ref[];
 }
 
 export interface MacroUsage extends SlotUsage {
   preview: string;
 }
 
-export interface ProfileUsage {
-  index: number;
+export interface ProfileUsage extends SlotUsage {
   name: string;
-  refs: number;
 }
 
 export interface ForkUsage {
   index: number;
+  /** A fork applies everywhere: always used. */
+  use: BehaviorUse;
+  /** What its trigger and outputs name, in order. */
+  refersTo: Ref[];
   /** Whether the trigger action appears anywhere in the keymap. */
   triggerBound: boolean;
 }
@@ -151,13 +179,15 @@ function siteLabeller(input: Pick<UsageInput, "cols" | "layerMetadata">) {
     if (ref.kind === "cell") {
       return `${layerName(ref.layer)} · r${Math.floor(ref.offset / input.cols)}c${ref.offset % input.cols}`;
     }
+    if (ref.kind === "encoder") return `${layerName(ref.layer)} · encoder ${ref.index}`;
     return `${ref.kind === "combo" ? "Combo" : "Fork"} ${ref.index}`;
   };
+  const VIA: Partial<Record<Ref["kind"], string>> = { morse: "Morse", macro: "Macro" };
   const siteOfEntry = (entry: Attributed): Site =>
-    entry.via && entry.via.kind === "morse"
-      ? `Morse ${entry.via.index} via ${siteOf(entry.owner)}`
+    entry.via && entry.via.kind !== "cell" && VIA[entry.via.kind]
+      ? `${VIA[entry.via.kind]} ${entry.via.index} via ${siteOf(entry.owner)}`
       : siteOf(entry.owner);
-  /** Where a site is. A reference passed on by a morse slot points at the key that uses the slot. */
+  /** Where a site is. A reference passed on by a tap pattern or a macro points at the place that uses the slot. */
   const targetOf = (ref: Ref): SiteTarget | null => {
     if (ref.kind === "cell") {
       return { kind: "cell", layer: ref.layer, row: Math.floor(ref.offset / input.cols), col: ref.offset % input.cols };
@@ -201,11 +231,13 @@ export function analyzeUsage(input: UsageInput, decode: typeof decodeMacros = de
     morse: input.morse,
     forks: input.forks,
     macroCount: decodedMacros.length,
+    macroActions: decodedMacros.map(macroActions),
     profileSlots: input.morseProfiles.map((entry) => entry.index),
+    encoders: input.encoders,
   });
   const attributed = attributedEdges(graph);
 
-  const { siteOf, siteOfEntry, targetOf, siteRefOfEntry } = siteLabeller(input);
+  const { siteOf, siteOfEntry, siteRefOfEntry } = siteLabeller(input);
 
   // Layer activators and reachability.
   const activatorsByLayer = activators(attributed);
@@ -242,19 +274,21 @@ export function analyzeUsage(input: UsageInput, decode: typeof decodeMacros = de
     }
   }
 
-  // Morse slots: referenced by the places themselves, not through another slot.
-  const morse: SlotUsage[] = input.morse.map((_, index) => ({ index, refs: [], refSites: [] }));
-  for (const owner of graph.owners) {
-    for (const edge of owner.edges) {
-      if (edge.kind !== "morse" || edge.to.kind !== "morse") continue;
-      const index = edge.to.index;
-      if (morse[index]) {
-        morse[index].refs.push(siteOf(owner.ref));
-        morse[index].refSites.push({ label: siteOf(owner.ref), target: targetOf(owner.ref) });
-      } else {
-        warnings.push(`Morse slot ${index} does not exist but is referenced by ${siteOf(owner.ref)}.`);
-      }
-    }
+  // Behavior slots: one answer for each (domain's slotUses), so a count and a
+  // verdict never disagree. References to slots that do not exist are warned.
+  const uses = slotUses(graph, attributed);
+  const usageOf = (slot: Ref) => {
+    const use = uses.get(refKey(slot));
+    const sites = use?.sites ?? [];
+    const refersTo = graph.from(slot).map((edge) => edge.to);
+    return { refs: sites.map(siteOfEntry), refSites: sites.map(siteRefOfEntry), use: use?.use ?? "unused", refersTo };
+  };
+  /** A reference, used or only matched, to a slot that does not exist. */
+  const missing = (kind: "morse" | "macro") => attributed.filter((entry) => entry.edge.to.kind === kind && !graph.has(entry.edge.to));
+  const morse: SlotUsage[] = input.morse.map((_, index) => ({ index, ...usageOf(slotRef("morse", index)) }));
+  for (const entry of missing("morse")) {
+    const to = entry.edge.to as { index: number };
+    warnings.push(`Morse slot ${to.index} does not exist but is referenced by ${siteOf(entry.owner)}.`);
   }
   morse.forEach((slot, index) => {
     if (!morseIsEmpty(input.morse[index]) && slot.refs.length === 0) {
@@ -262,21 +296,10 @@ export function analyzeUsage(input: UsageInput, decode: typeof decodeMacros = de
     }
   });
 
-  // Macros: referenced by a place or by a morse slot a place refers to.
-  const macros: MacroUsage[] = decodedMacros.map((macro, index) => ({
-    index,
-    refs: [],
-    refSites: [],
-    preview: macroPreview(macro),
-  }));
-  for (const entry of attributed) {
-    if (entry.edge.kind !== "invokes" || entry.edge.to.kind !== "macro") continue;
-    const index = entry.edge.to.index;
-    if (macros[index]) {
-      macros[index].refs.push(siteOfEntry(entry));
-      macros[index].refSites.push(siteRefOfEntry(entry));
-    }
-    else warnings.push(`Macro ${index} does not exist but is referenced by ${siteOfEntry(entry)}.`);
+  const macros: MacroUsage[] = decodedMacros.map((macro, index) => ({ index, ...usageOf(slotRef("macro", index)), preview: macroPreview(macro) }));
+  for (const entry of missing("macro")) {
+    const to = entry.edge.to as { index: number };
+    warnings.push(`Macro ${to.index} does not exist but is referenced by ${siteOfEntry(entry)}.`);
   }
   macros.forEach((macro, index) => {
     if (decodedMacros[index].steps.length > 0 && macro.refs.length === 0) {
@@ -284,30 +307,21 @@ export function analyzeUsage(input: UsageInput, decode: typeof decodeMacros = de
     }
   });
 
-  // Morse profiles.
-  const profileRefs = new Map<number, number>();
-  for (const owner of graph.owners) {
-    for (const edge of owner.edges) {
-      if (edge.kind !== "profile" || edge.to.kind !== "profile") continue;
-      profileRefs.set(edge.to.index, (profileRefs.get(edge.to.index) ?? 0) + 1);
-    }
-  }
-  const profiles: ProfileUsage[] = input.morseProfiles.map((entry) => ({
-    index: entry.index,
-    name: entry.name,
-    refs: profileRefs.get(entry.index) ?? 0,
-  }));
+  const profiles: ProfileUsage[] = input.morseProfiles.map((entry) => ({ index: entry.index, name: entry.name, ...usageOf(slotRef("profile", entry.index)) }));
   for (const profile of profiles) {
-    if (profile.refs === 0) {
+    if (profile.refs.length === 0) {
       warnings.push(
         `Tap-hold profile "${profile.name}" (slot ${profile.index}) is never used by a key.`,
       );
     }
   }
-  for (const index of profileRefs.keys()) {
-    if (!input.morseProfiles.some((entry) => entry.index === index)) {
-      warnings.push(`Tap-hold profile slot ${index} is used by a key but holds no profile.`);
-    }
+  const missingProfiles = new Set<number>();
+  for (const entry of attributed) {
+    const to = entry.edge.to;
+    if (to.kind === "profile" && !graph.has(to)) missingProfiles.add(to.index);
+  }
+  for (const index of missingProfiles) {
+    warnings.push(`Tap-hold profile slot ${index} is used by a key but holds no profile.`);
   }
 
   // Forks fire when their trigger action is typed; a trigger absent from the
@@ -324,7 +338,7 @@ export function analyzeUsage(input: UsageInput, decode: typeof decodeMacros = de
     if (!triggerBound) {
       warnings.push(`Fork ${index}'s trigger is not bound anywhere, so it can never fire.`);
     }
-    return { index, triggerBound };
+    return { index, triggerBound, use: "used", refersTo: graph.from(slotRef("fork", index)).map((edge) => edge.to) };
   });
 
   // Action-triggered combos need every trigger action bound somewhere.

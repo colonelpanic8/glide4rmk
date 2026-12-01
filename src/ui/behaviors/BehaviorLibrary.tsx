@@ -18,6 +18,7 @@ import { LIBRARY_KINDS, libraryRows, searchRows, unusedRows, type LibraryKind } 
 
 /** The header row that opens and closes the library. */
 export function LibraryEntry({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const term = useTerms();
   const unused = unusedRows(useLibraryInput()).length;
   return (
     <button
@@ -27,7 +28,7 @@ export function LibraryEntry({ open, onToggle }: { open: boolean; onToggle: () =
       className="mt-2 flex w-full cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-small font-semibold uppercase tracking-widest text-mute hover:text-ink"
     >
       <span className="flex-1 text-left">Behavior Library</span>
-      {unused > 0 && <span className="normal-case tracking-normal text-warn">{unused} not used</span>}
+      {unused > 0 && <span className="normal-case tracking-normal text-warn">{term("usage.countNotUsed", { count: unused })}</span>}
       {open ? <ChevronDownIcon size={12} /> : <ChevronRightIcon size={12} />}
     </button>
   );
@@ -56,7 +57,7 @@ export function BehaviorLibrary({ kinds }: { kinds: LibraryKind[] }) {
       </p>
       <Button onClick={() => dispatch({ type: "mode", mode: "usage" })} className="w-full justify-between py-2 font-semibold">
         <span>{term("section.usage")}</span>
-        {unused > 0 && <span className="text-small text-warn">{unused} not used</span>}
+        {unused > 0 && <span className="text-small text-warn">{term("usage.countNotUsed", { count: unused })}</span>}
       </Button>
       <div className="flex flex-wrap gap-1" role="tablist" aria-label="Kinds of behavior">
         {kinds.map((id) => (

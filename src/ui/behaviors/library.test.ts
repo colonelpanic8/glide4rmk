@@ -12,32 +12,26 @@ function input(over: Partial<LibraryInput> = {}): LibraryInput {
   const usage: UsageReport = {
     layers: [],
     morse: [
-      { index: 0, refs: ["Base · r1c2"], refSites: [site("Base · r1c2")] },
-      { index: 1, refs: [], refSites: [] },
-      { index: 2, refs: [], refSites: [] },
+      { index: 0, refs: ["Base · r1c2"], refSites: [site("Base · r1c2")], use: "used", refersTo: [] },
+      { index: 1, refs: [], refSites: [], use: "unused", refersTo: [] },
+      { index: 2, refs: [], refSites: [], use: "unused", refersTo: [] },
     ],
     macros: [
-      { index: 0, refs: ["Cursor · r4c2", "Cursor · r4c7"], refSites: [site("Cursor · r4c2"), site("Cursor · r4c7")], preview: "Home ⇧End" },
-      { index: 1, refs: [], refSites: [], preview: "" },
+      { index: 0, refs: ["Cursor · r4c2", "Cursor · r4c7"], refSites: [site("Cursor · r4c2"), site("Cursor · r4c7")], preview: "Home ⇧End", use: "used", refersTo: [] },
+      { index: 1, refs: [], refSites: [], preview: "", use: "unused", refersTo: [] },
     ],
-    profiles: [{ index: 3, name: "hrm_pinky", refs: 0 }],
+    profiles: [{ index: 3, name: "hrm_pinky", refs: [], refSites: [], use: "unused", refersTo: [] }],
     forks: [],
     combos: [],
     warnings: [],
   };
   return {
     usage,
-    macroOps: [[{}], []],
+    macroOps: [[{ Delay: 5 }], []],
     morse: [morse([[0b10, key("F4")], [0b100, key("Escape")]]), morse([[0b100, key("D")]]), morse([])],
     forks: [{ trigger: "No", negative_output: "No", positive_output: "No" } as unknown as Fork],
     profiles: [{ index: 3, name: "hrm_pinky", profile: { hold_timeout_ms: 270 } } as never],
     labels: noLabels(),
-    behaviorUse: new Map([
-      ["macros:0", "used"],
-      ["morse:0", "used"],
-      ["morse:1", "unused"],
-      ["profiles:3", "unused"],
-    ]),
     wording: "friendly",
     text: { os: "mac", names: [] },
     ...over,
@@ -47,9 +41,9 @@ function input(over: Partial<LibraryInput> = {}): LibraryInput {
 describe("the Behavior Library rows", () => {
   it("list what is stored, with how often it is used", () => {
     const macros = libraryRows("macros", input());
-    expect(macros.map((row) => [row.name, row.detail, usageBadge(row)?.text])).toEqual([["Macro 0", "Home ⇧End", "2×"]]);
+    expect(macros.map((row) => [row.name, row.detail, usageBadge(row, "friendly")?.text])).toEqual([["Macro 0", "Home ⇧End", "2×"]]);
     const morseRows = libraryRows("morse", input());
-    expect(morseRows.map((row) => [row.name, usageBadge(row)?.text])).toEqual([
+    expect(morseRows.map((row) => [row.name, usageBadge(row, "friendly")?.text])).toEqual([
       ["Tap pattern 0", "1×"],
       ["Tap pattern 1", "not used"],
     ]);
@@ -76,6 +70,16 @@ describe("the Behavior Library rows", () => {
     expect(searchRows(rows, "  ")).toHaveLength(2);
   });
 
+  it("list what a macro runs, and the places a profile is used", () => {
+    const runs = input();
+    runs.usage.macros[0].refersTo = [{ kind: "macro", index: 1 }];
+    expect(libraryRows("macros", runs)[0].refersTo).toEqual([{ label: "Macro 1", behavior: { kind: "macros", slot: 1 } }]);
+    const used = input();
+    used.usage.profiles = [{ index: 3, name: "hrm_pinky", refs: ["Base · r3c1"], refSites: [site("Base · r3c1")], use: "used", refersTo: [] }];
+    const [profile] = libraryRows("profiles", used);
+    expect([profile.uses, profile.use, profile.places]).toEqual([1, "used", [site("Base · r3c1")]]);
+  });
+
   it("say how many places still use a behavior before it goes", () => {
     const [used] = libraryRows("macros", input());
     expect(stillUsedText(used).title).toBe("Macro 0 is still used in 2 places");
@@ -92,14 +96,21 @@ describe("the Behavior Library rows", () => {
   });
 
   it("say when only unused behaviors use one, and what a tap pattern uses", () => {
+    const base = input();
+    const usage = {
+      ...base.usage,
+      macros: base.usage.macros.map((macro) => ({ ...macro, refs: [], refSites: [], use: macro.index === 0 ? ("only-by-unused" as const) : macro.use })),
+      morse: base.usage.morse.map((slot) => (slot.index === 0 ? { ...slot, refersTo: [{ kind: "macro" as const, index: 0 }, { kind: "layer" as const, index: 2 }] } : slot)),
+    };
     const over = input({
+      usage,
       morse: [morse([[0b10, { TriggerMacro: 0 } as never], [0b11, { LayerOn: 2 } as never]]), morse([]), morse([])],
-      behaviorUse: new Map([["morse:0", "unused"], ["macros:0", "only-by-unused"]]),
       text: { os: "mac", names: [undefined, undefined, "Nav"] },
     });
     const [tap] = libraryRows("morse", over);
     expect(tap.refersTo).toEqual([{ label: "Macro 0", behavior: { kind: "macros", slot: 0 } }, { label: "Nav", behavior: null }]);
-    expect(usageBadge(libraryRows("macros", over)[0])).toEqual({ text: "only unused use it", unused: true });
+    expect(usageBadge(libraryRows("macros", over)[0], "technical")).toEqual({ text: "only unused use it", unused: true });
+    expect(usageBadge(libraryRows("macros", over)[0], "friendly")).toEqual({ text: "used only by unused ones", unused: true });
     expect(allRows(["morse", "macros"], over).map((row) => row.kind)).toEqual(["macros", "morse"]);
   });
 });

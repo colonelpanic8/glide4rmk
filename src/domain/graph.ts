@@ -5,13 +5,15 @@
 
 import { EDGE_SOURCES } from "./sources";
 import type { GraphSource } from "./sources";
-import { refKey } from "./refs";
+import { refKey, slotRef } from "./refs";
 import type { EdgeKind, Ref } from "./refs";
 
 export interface Edge {
   from: Ref;
   to: Ref;
   kind: EdgeKind;
+  /** A combo's or a fork's trigger: it refers to its target, but never uses it. */
+  trigger?: boolean;
 }
 
 /** A place that holds references, with the layer it is scoped to (null when it
@@ -23,8 +25,12 @@ export interface OwnerNode {
 }
 
 export interface Graph {
-  /** Owners in their own right, in table order: cells, combos, forks. */
+  /** Owners in their own right, in table order: cells, encoders, combos, forks. */
   readonly owners: readonly OwnerNode[];
+  /** Slots whose references count for whoever refers to them (tap patterns, macros), in table order. */
+  readonly indirect: readonly Ref[];
+  /** Every behavior slot that exists: macros, tap patterns, profiles, forks, in that order. */
+  readonly behaviorSlots: readonly Ref[];
   /** Whether a layer or slot exists. A reference to one that does not is dangling. */
   has(ref: Ref): boolean;
   /** The edges leaving a node, in order. Empty for nodes that hold none. */
@@ -38,15 +44,17 @@ export function buildGraph(source: GraphSource): Graph {
   const outgoing = new Map<string, Edge[]>();
   const scopes = new Map<string, number | null>();
   const owners: OwnerNode[] = [];
+  const indirect: Ref[] = [];
 
   for (const row of EDGE_SOURCES) {
     for (const owner of row.owners(source)) {
       if (owner.references.length === 0 && !owner.indirect) continue;
-      const edges = owner.references.map((r): Edge => ({ from: owner.ref, to: r.to, kind: r.kind }));
+      const edges = owner.references.map((r): Edge => (r.trigger ? { from: owner.ref, to: r.to, kind: r.kind, trigger: true } : { from: owner.ref, to: r.to, kind: r.kind }));
       const key = refKey(owner.ref);
       outgoing.set(key, edges);
       scopes.set(key, owner.scope);
-      if (!owner.indirect) owners.push({ ref: owner.ref, scope: owner.scope, edges });
+      if (owner.indirect) indirect.push(owner.ref);
+      else owners.push({ ref: owner.ref, scope: owner.scope, edges });
     }
   }
 
@@ -67,11 +75,23 @@ export function buildGraph(source: GraphSource): Graph {
         return ref.index >= 0 && ref.index < source.forks.length;
       case "cell":
         return source.layers[ref.layer]?.[ref.offset] !== undefined;
+      case "encoder":
+        return source.encoders?.[ref.layer]?.[ref.index] !== undefined;
     }
   };
 
+  const count = (n: number, kind: "macro" | "morse" | "fork"): Ref[] => Array.from({ length: n }, (_, index) => slotRef(kind, index));
+  const behaviorSlots = [
+    ...count(source.macroCount, "macro"),
+    ...count(source.morse.length, "morse"),
+    ...[...profiles].sort((a, b) => a - b).map((index) => slotRef("profile", index)),
+    ...count(source.forks.length, "fork"),
+  ];
+
   return {
     owners,
+    indirect,
+    behaviorSlots,
     layerCount: source.layers.length,
     has: exists,
     from: (ref) => outgoing.get(refKey(ref)) ?? [],

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
 import { TextInput, cx } from "../kit";
 import { MoreIcon } from "../icons";
+import { useWording } from "../terms";
 import { usageBadge, type LibraryRow } from "./library";
 import { rowKey } from "./all-behaviors";
 import { hoverHandlers, hoveredBehavior } from "./hoveredBehavior";
@@ -57,7 +58,7 @@ export function BehaviorRow({
   onRename: (name: string) => Promise<boolean>;
   onRenameDone: () => void;
 }) {
-  const badge = usageBadge(row);
+  const badge = usageBadge(row, useWording());
   const id = rowKey(row);
   // A row that goes away while hovered (deleted, the list closed) takes its lit keys with it.
   useEffect(() => () => hoveredBehavior.leave(id), [id]);
