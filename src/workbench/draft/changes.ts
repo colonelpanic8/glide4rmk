@@ -94,6 +94,7 @@ function groupOf(item: SyncItem): Omit<DraftGroup, "count"> {
     case "extension":
     case "extensionOverlay":
     case "effectParam":
+    case "program":
     case "layerPolicy":
     case "wakeLayers":
       return { area: "lightingControls" };

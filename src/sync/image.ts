@@ -58,6 +58,8 @@ export interface KeyboardImage {
   extensionOverlay?: number | null;
   /** Each read effect's parameter values, in the firmware's order. */
   effectParams?: Record<number, number[]>;
+  /** The effect program the Custom effect runs; empty when none is loaded. */
+  program?: number[];
 }
 
 export type SlotTable = "combos" | "morse" | "forks";

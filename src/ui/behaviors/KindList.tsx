@@ -1,7 +1,7 @@
 // A behavior kind's section in the Behaviors area (ADR 0020): its rows, and
 // Create, which opens the editor on a new one. The profiles' list starts with
 // the board default, whose keys that make a hold open in the editor shell too
-// (ADR 0050), when the keyboard keeps such keys.
+// (ADR 0051), when the keyboard keeps such keys.
 
 import { termFor, useTerms, useWording } from "../terms";
 import { Button } from "../kit";

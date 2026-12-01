@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The Profiles section is the profiles' list, as every behavior kind's is
 // (ADR 0020): a row opens the profile in the editor shell, and the board
-// default's row opens its keys that make a hold (ADR 0050).
+// default's row opens its keys that make a hold (ADR 0051).
 
 import { describe, expect, it } from "vitest";
 import type { MorseProfileEntry } from "../../model/action-types";

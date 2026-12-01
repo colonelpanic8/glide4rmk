@@ -81,6 +81,7 @@ function baseState(over: Partial<WorkbenchState> = {}): WorkbenchState {
     lightingExtension: null,
     lightingExtensionLayers: null,
     extensionParams: {},
+    effectProgram: null,
     scenePolicy: "EffectiveOnly",
     compiledScenePolicy: "EffectiveOnly",
     selection: null,

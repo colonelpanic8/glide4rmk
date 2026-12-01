@@ -7,6 +7,8 @@ import type { WorkbenchState } from "../model/workbench-state";
 import { draftOf } from "./draft/want";
 import { mutableLighting } from "../sync";
 import { busyOf } from "../model/busy-state";
+import { compileStudioProgram } from "../model/lighting/program-compile";
+import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../model/lighting/studio";
 
 /** A simulated Glove80 with realtime lighting on, in Live or Draft. */
 async function withBoard(draft: boolean, check: (session: RynkSession, io: WorkbenchIo, state: () => WorkbenchState) => Promise<void>) {
@@ -68,6 +70,23 @@ describe("realtime lighting (ADR 0019)", () => {
       io.setLightingState({ ...lights(state()), output_brightness: before === 3 ? 4 : 3 });
       await io.realtimeSettled();
       expect(state().lightingState?.output_brightness).toBe(before);
+      expect(draftOf(state()).changes).toEqual([]);
+    });
+  });
+
+  it("writes an effect program with the effect that runs it, never the effect alone", async () => {
+    await withBoard(true, async (session, io, state) => {
+      const effect = parseStudioEffect(STARTER_EFFECT);
+      if ("error" in effect) throw new Error(effect.error);
+      const compiled = compileStudioProgram(effect, defaultParams(effect), { loopMs: 0 });
+      if ("error" in compiled) throw new Error(compiled.error);
+      const custom = glove80Board.extensionEffects!.effects.indexOf("Custom");
+      expect(await io.apply("run_effect_program", { program: [...compiled.bytes], effect: custom })).toEqual({ ok: true });
+      await io.travel("undo");
+      await io.travel("redo");
+      await io.realtimeSettled();
+      expect((await session.lighting.extension()).state.effect).toBe(custom);
+      expect(await session.lighting.readProgram()).toEqual([...compiled.bytes]);
       expect(draftOf(state()).changes).toEqual([]);
     });
   });

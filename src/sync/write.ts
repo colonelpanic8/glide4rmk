@@ -78,6 +78,9 @@ async function writeStep(session: RynkSession, step: SyncStep): Promise<void> {
     case "effectParam":
       await session.lighting.setExtensionParam(step.effect, step.index, step.value);
       return;
+    case "program":
+      await session.lighting.writeProgram(step.value);
+      return;
   }
 }
 

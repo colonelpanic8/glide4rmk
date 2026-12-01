@@ -126,6 +126,16 @@ describe("the planner", () => {
     expect(() => planSync(image(), image({ layers: [[]] }))).toThrow(/layer count is fixed/);
   });
 
+  it("loads an effect program before choosing the effect that runs it, where both sides hold one", () => {
+    const effect = (index: number) => ({ effect: index, palette: 0, value: 128, speed: 128 });
+    const steps = planSync(image({ program: [], extension: effect(0) }), image({ program: [1, 2], extension: effect(12) }));
+    expect(steps).toEqual([
+      { kind: "program", value: [1, 2] },
+      { kind: "extension", value: effect(12) },
+    ]);
+    expect(planSync(image(), image({ program: [1, 2] }))).toEqual([]);
+  });
+
   it("writes a combo change as one slot", () => {
     const want = image({ combos: [combo(key("E"))] });
     expect(planSync(image({ combos: [combo(key("F"))] }), want)).toEqual([

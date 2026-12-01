@@ -129,6 +129,8 @@ function failedPart(step: SyncStep): string {
       return `Layer ${step.layer + 1}'s name`;
     case "wakeLayers":
       return "The layers that wake the lights";
+    case "program":
+      return `The effect program (${step.value.length} bytes)`;
     default:
       return `A change (${step.kind})`;
   }

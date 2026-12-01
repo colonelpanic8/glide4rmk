@@ -2,8 +2,9 @@
 // window with its parts as tabs on the left. GLIDE4RMK's parts: Details (name,
 // keyboard, what it holds), Firmware options (keyboard-wide timings), RGB
 // Lighting (the lights as a whole; Advanced: status setups and rules), RGB
-// Effects (ADR 0016) and, with a keyboard attached, Insights (what it does now). Each part saves the way it does elsewhere (the draft, or
-// the keyboard); opened from the sliders by the name.
+// Effects (ADR 0016), RGB Studio (ADR 0050) and, with a keyboard attached,
+// Insights (what it does now). Each part saves the way it does elsewhere (the
+// draft, or the keyboard); opened from the sliders by the name.
 
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -14,6 +15,7 @@ import { useCapabilities } from "../use-capabilities";
 import { useSharedDocumentTransfer } from "../transfer-actions";
 import { DetailsSection } from "./DetailsSection";
 import { EffectsSection } from "./EffectsSection";
+import { StudioSection } from "./StudioSection";
 import { LightingSection } from "./LightingSection";
 import { FirmwareOptions } from "./FirmwareOptions";
 import { LiveMode } from "../live/LiveMode";
@@ -32,6 +34,11 @@ const TABS: { id: PropertiesTab; name: string; help: string }[] = [
     help: "The lights as a whole. Each key's own light is set on the key.",
   },
   { id: "effects", name: "RGB Effects", help: "The firmware's effects across the whole keyboard." },
+  {
+    id: "studio",
+    name: "RGB Studio",
+    help: "An effect from RGB Studio on the keyboard: run as it is where the firmware takes effect programs, or put on a layer.",
+  },
   { id: "insights", name: "Insights", help: "What the keyboard is doing now: its active layers, lights and keys, as it reports them." },
 ];
 
@@ -45,6 +52,7 @@ export function LayoutProperties() {
     options: true,
     lighting: capabilities.has("lighting.state"),
     effects: capabilities.has("lighting.extension"),
+    studio: capabilities.has("lighting.scenes") || capabilities.has("lighting.program"),
     insights: bundle.session.kind !== "offline",
   };
   const tabs = TABS.filter((entry) => offered[entry.id]);
@@ -137,6 +145,11 @@ export function LayoutProperties() {
             {current.id === "effects" && (
               <div className="max-w-xl">
                 <EffectsSection />
+              </div>
+            )}
+            {current.id === "studio" && (
+              <div className="max-w-xl">
+                <StudioSection />
               </div>
             )}
           </div>
