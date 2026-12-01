@@ -150,6 +150,10 @@ export interface ConnectedBundle {
   /** Static extension name lists; empty when lightingExtension is null. */
   extensionEffectNames: string[];
   extensionPaletteNames: string[];
+  /** Largest effect program the extension's Custom effect runs; null when the firmware runs none. */
+  programCapacity: number | null;
+  /** The loaded effect program; empty when none is loaded or the firmware runs none. */
+  effectProgram: number[];
   /** Advanced tables; empty arrays when the device reports zero capacity. */
   combos: ComboDefinition[];
   morse: Morse[];
@@ -256,6 +260,8 @@ export interface WorkbenchState {
    *  read simply failed). Several effects are held at once because the pack can
    *  render a base and an overlay effect, each with its own parameters. */
   extensionParams: ExtensionParamSet;
+  /** The effect program as you want it; null when the firmware runs none. */
+  effectProgram: number[] | null;
   /** Layer-composition policy; null when scenes are unsupported. */
   scenePolicy: LightingLayerPolicy | null;
   compiledScenePolicy: LightingLayerPolicy | null;

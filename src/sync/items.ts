@@ -1,7 +1,7 @@
 // The items a keyboard stores, named one by one (ADR 0018): a key, an encoder,
 // a combo, morse or fork slot, a layer's name, a layer's lighting, the rule
-// table, a morse profile, an effect's parameter, each keyboard-wide setting
-// and the live lighting controls. The planner writes in steps (a run of
+// table, a morse profile, an effect's parameter, the effect program, each
+// keyboard-wide setting and the live lighting controls. The planner writes in steps (a run of
 // keys, a whole scene table); the draft, the three-way check, the history and
 // the kept draft speak of items: what differs between two images, the value an
 // item has in one, and an image with some items set. Pure.
@@ -32,7 +32,8 @@ export type SyncItem =
   | { kind: "lightingState" }
   | { kind: "extension" }
   | { kind: "extensionOverlay" }
-  | { kind: "effectParam"; effect: number; index: number };
+  | { kind: "effectParam"; effect: number; index: number }
+  | { kind: "program" };
 
 export type ItemKind = SyncItem["kind"];
 
@@ -182,6 +183,7 @@ export function differences(from: KeyboardImage, to: KeyboardImage): ItemChange[
   if (both("lightingState")) check({ kind: "lightingState" }, from.lightingState, to.lightingState);
   if (both("extension")) check({ kind: "extension" }, from.extension, to.extension);
   if (both("extensionOverlay")) check({ kind: "extensionOverlay" }, from.extensionOverlay, to.extensionOverlay);
+  if (both("program")) check({ kind: "program" }, from.program, to.program);
   for (const [key, values] of Object.entries(to.effectParams ?? {})) {
     const effect = Number(key);
     const before = from.effectParams?.[effect];

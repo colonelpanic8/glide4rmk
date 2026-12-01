@@ -151,6 +151,26 @@ export const TERMS = {
     technical: "{board} status setups in Flows",
     friendly: "Status lights for your {board}, in Flows",
   },
+  // RGB Studio (Layout properties, ADR 0050): an effect run as the firmware's effect program, or fitted to a layer's key lights.
+  "studio.program": { technical: "Effect program", friendly: "Run on keyboard" },
+  "studio.moving": { technical: "Breathe cells", friendly: "Moving" },
+  "studio.still": { technical: "Solid cells", friendly: "Still frame" },
+  "studio.lit": { technical: "{count} scene cells", friendly: "{count} keys lit" },
+  "studio.replaces": {
+    technical: "Replaces {layer}'s scene cells and status lights. LEDs the effect leaves dark show the effects and layers below.",
+    friendly: "Replaces {layer}'s own key lights. Keys the effect leaves dark show the effects and layers below.",
+  },
+  "studio.put": { technical: "{effect} is on {layer}: {count} scene cells", friendly: "{effect} is on {layer}: {count} keys lit" },
+  "studio.run": { technical: "Load and run as Custom", friendly: "Run on the keyboard" },
+  "studio.runs": {
+    technical: "Loads the program in place of the keyboard's and selects the Custom effect, which runs it on every frame. RGB Effects' speed and brightness still apply.",
+    friendly: "Replaces the keyboard's own effect and switches to it. It keeps running with the app closed; speed and brightness in RGB Effects still apply.",
+  },
+  "studio.ran": { technical: "{effect} runs as the Custom effect", friendly: "{effect} runs on the keyboard" },
+  "studio.ranDraft": {
+    technical: "{effect} waits in the draft: Send loads it and selects Custom",
+    friendly: "{effect} waits in the draft: Send puts it on the keyboard",
+  },
   // A key's slots (key editor, hover card, Key details) and the parts of its report (ADR 0041).
   "slot.tap": { technical: "Tap action", friendly: "When tapped" },
   "slot.hold": { technical: "Hold action", friendly: "When held" },

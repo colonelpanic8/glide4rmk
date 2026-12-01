@@ -39,7 +39,7 @@ Firmware that stores one item per key still works: it gets every cell of a chang
         └── on failure: read again; plan from it = what is left (resume)
 ```
 
-- **Image** (`sync/image.ts`): one record per kind of stored item: keys per layer, encoders, combo, morse and fork slots, the macro region, layer names, default layer, behavior options and timing, tap-hold profiles, hold-trigger positions, auto-mouse layers, pointing, wake layers, layer lighting, rules, the layer policy, the lighting controls and effect parameters. A part missing on either side is not compared.
+- **Image** (`sync/image.ts`): one record per kind of stored item: keys per layer, encoders, combo, morse and fork slots, the macro region, layer names, default layer, behavior options and timing, tap-hold profiles, hold-trigger positions, auto-mouse layers, pointing, wake layers, layer lighting, rules, the layer policy, the lighting controls, effect parameters and the effect program the Custom effect runs (ADR 0050). A part missing on either side is not compared.
 - **Items** (`sync/items.ts`): the draft names items one by one, a key per cell. The planner groups them for writing.
 - **Planner** (`sync/plan.ts`, pure): `planSync(now, want, cols)` lists only what differs. Keys come as one `keys` step per changed row of a layer, holding every cell of that row. `storedItems` counts the flash items a plan stores: a row its segments, every other step one.
 - **Writer** (`sync/write.ts`): `writePlan` sends the steps (a row with `session.keymap.setRows`); `syncTo` plans, writes, reads back once and checks that nothing planned is left. It keeps no record of progress: planning again against a fresh read gives what is left, after a failure, a dropped link or a closed tab.
@@ -56,7 +56,7 @@ Firmware that stores one item per key still works: it gets every cell of a chang
 Writing can stop part-way, so the order keeps the keyboard usable at every point:
 
 1. **Create:** combo, morse and fork slots that get a value, tap-hold profiles that get one, a macro region that grows, layer slots that become used (names). Keys may point at these.
-2. **Change:** key rows, encoders, default layer, behavior options, auto-mouse layers, pointing, wake layers, layer lighting, rules, behavior timing, hold-trigger positions, the layer policy, the lighting controls, effect parameters.
+2. **Change:** key rows, encoders, default layer, behavior options, auto-mouse layers, pointing, wake layers, layer lighting, rules, behavior timing, hold-trigger positions, the layer policy, the lighting controls, the effect program (before the effect that runs it), effect parameters.
 3. **Remove:** slots and profiles that are emptied, a macro region that shrinks, layer slots no longer used. Nothing points at them any more.
 
 The macro region is one stored item, so a region that both shrinks and changes goes last, after keys that may already run the new macros. Guard judges the end result (ADR 0011). Intermediate states are not judged: a dropped link is handled by resuming, not by making each step safe on its own.

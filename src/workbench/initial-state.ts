@@ -38,6 +38,7 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
     lightingExtension: bundle.lightingExtension,
     lightingExtensionLayers: bundle.lightingExtensionLayers,
     extensionParams: {},
+    effectProgram: bundle.programCapacity === null ? null : bundle.effectProgram,
     scenePolicy: bundle.sceneStatus?.policy ?? null,
     compiledScenePolicy: bundle.compiledSceneStatus?.policy ?? null,
     selection: null,
