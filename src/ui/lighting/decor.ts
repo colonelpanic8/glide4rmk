@@ -1,7 +1,7 @@
 // How a LightingEffect renders on a key cap. Shared so every mode that
 // previews lighting draws the same swatch and animation for the same effect.
 
-import type { LightingEffect } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { LightingEffect } from "../../model/lighting-types";
 import type { KeyDecor } from "../KeyboardCanvas";
 import { cssEmissiveRgb } from "../../model/lighting/color";
 import { BLINK_DUTY_MAX, blinkDuty, effectRgb } from "../../model/lighting/effect";

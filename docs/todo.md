@@ -18,7 +18,7 @@ How to use it: take one item per PR and strike it there, with the PR's number (`
 
 ## Architecture
 
-10. **Wire types out of screens.** Why: six screens still import the generated package. Where: `src/architecture/boundaries.baseline.json`. Done when: the baseline is empty. S.
+10. ~~**Wire types out of screens.** Why: six screens still import the generated package. Where: `src/architecture/boundaries.baseline.json`. Done when: the baseline is empty. S.~~ #94
 11. **Library rows out of `ui/`.** Why: `ui/behaviors/library.ts` builds rows from the usage report beside `workbench/usage.ts`, so a Flow or WebMCP cannot reach them. Where: those two files. Done when: the rows are built in `workbench/` and `ui/` only shows them. S.
 12. **The Device screen's own writes, decided.** Why: Bluetooth pairing, automatic switching and split latency call the session from `ui/device/`; they are device settings, not the layout, but nothing says so. Where: `ui/device/BleCard.tsx`, `SplitLatencyCard.tsx`, `AutoSwitchToggle.tsx`. Done when: an ADR says which writes may skip the draft, and those calls go through `io`. S.
 13. ~~**Screens stop dispatching edits.** Why: Paint, erase, the rule drafts and the pointing draft skip `io` and what it decides. Where: `src/architecture/dispatching.baseline.json` (13 entries: `ui/keymap/useKeyLights.ts`, `LayerPointing.tsx`, `ConditionalRulesPanel.tsx`, `ui/draft/`). Done when: the baseline is empty. M.~~ #93

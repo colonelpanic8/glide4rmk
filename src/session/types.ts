@@ -84,6 +84,9 @@ import type {
 } from "../vendor/rynk-wasm/rynk_wasm";
 import type { BootloaderTarget } from "../model/boards/profile";
 
+/** What the device screen shows, named here so screens need not import the wire package. */
+export type { BuildInfo, SplitCentralLatencyState };
+
 /** The editor's semantic view of a self-describing lighting rule. The first
  * seven fields deliberately retain the former advanced-cell shape so existing
  * controls and previews remain stable while the transport uses RULES. */

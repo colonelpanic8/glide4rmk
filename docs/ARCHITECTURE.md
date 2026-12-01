@@ -71,7 +71,7 @@ Below `sync/` the layers are a set, not a stack: `model/` uses types from `sessi
 
 | Test | Keeps |
 |---|---|
-| `src/architecture/boundaries.test.ts` | The import rules above; `boundaries.baseline.json` lists older screens that import the wire package |
+| `src/architecture/boundaries.test.ts` | The import rules above; `boundaries.baseline.json` (empty: no screen imports the wire package) |
 | `src/architecture/dispatching.test.ts` | Screens dispatch no edits; `dispatching.baseline.json` |
 | `src/architecture/probing.test.ts` | Screens read no raw firmware field; `probing.baseline.json` |
 | `src/architecture/board-facts.test.ts` | Only board profiles name a board (ADR 0037) |
