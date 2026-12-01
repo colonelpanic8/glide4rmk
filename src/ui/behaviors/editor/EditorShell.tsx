@@ -33,7 +33,8 @@ export interface EditorShellProps {
   /** What it is, in the app's voice: "Tap pattern 3", "New tap pattern". */
   subtitle: string;
   name: string;
-  onName: (name: string) => void;
+  /** Changes the name; left out, the name is shown and cannot be changed (the board default). */
+  onName?: (name: string) => void;
   /** Shown in the empty name box. */
   namePlaceholder: string;
   cards: readonly EditorCard[];
@@ -146,7 +147,11 @@ export function EditorShell(props: EditorShellProps) {
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-3 sm:px-6">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <TextInput value={name} onChange={(event) => onName(event.target.value)} placeholder={namePlaceholder} aria-label="Name" className="max-w-sm text-title font-semibold" />
+            {onName ? (
+              <TextInput value={name} onChange={(event) => onName(event.target.value)} placeholder={namePlaceholder} aria-label="Name" className="max-w-sm text-title font-semibold" />
+            ) : (
+              <span className="px-1 text-title font-semibold text-ink">{name}</span>
+            )}
             <span className="truncate px-1 text-small text-faint">{subtitle}</span>
           </div>
           <WordingPill className="shrink-0 max-sm:hidden" />

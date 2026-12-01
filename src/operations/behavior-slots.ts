@@ -26,6 +26,14 @@ export type AnyBehavior = { [K in BehaviorKind]: { kind: K; value: BehaviorValue
 /** The longest name a tap-hold profile can have on the keyboard. */
 export const PROFILE_NAME_MAX = 32;
 
+/** Why a profile cannot have this name, beside the others' names, or null: the one rule, for the editor and the operations. */
+export function profileNameProblem(name: string, others: readonly string[] = []): string | null {
+  const wanted = name.trim();
+  if (!wanted) return "A profile needs a name";
+  if (wanted.length > PROFILE_NAME_MAX) return `A profile's name has at most ${PROFILE_NAME_MAX} characters`;
+  return others.some((other) => other.toLowerCase() === wanted.toLowerCase()) ? `Another profile is called ${wanted}` : null;
+}
+
 /** The kind's word in a message. */
 export const KIND_WORD: Record<BehaviorKind, string> = { macros: "macro", morse: "tap pattern", forks: "fork", profiles: "profile" };
 
@@ -101,8 +109,8 @@ export function withSlot(
       const profiles = [...(image.morseProfiles ?? [])];
       if (value) {
         const trimmed = name.trim();
-        if (!trimmed) return "A profile needs a name";
-        if (trimmed.length > PROFILE_NAME_MAX) return `A profile's name has at most ${PROFILE_NAME_MAX} characters`;
+        const problem = profileNameProblem(trimmed);
+        if (problem) return problem;
         const entry: MorseProfileEntry = { index: slot, name: trimmed, profile: value as MorseProfile };
         profiles[slot] = entry;
         return { ...image, morseProfiles: profiles };

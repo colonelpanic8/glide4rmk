@@ -3,7 +3,7 @@ import type { Fork, KeyAction, MacroOp, Morse, MorseProfile } from "../vendor/ry
 import type { KeyboardImage } from "../sync/image";
 import { noLabels, withLabel, type BehaviorLabels } from "../model/behavior-labels";
 import { emptyFork, emptyMorse, emptyMorseProfile } from "../model/slots";
-import { behaviorsAsText, behaviorUses, runOperation, type CopiedBehavior, type OperationFacts, type OperationResult } from ".";
+import { behaviorsAsText, behaviorUses, profileNameProblem, runOperation, type CopiedBehavior, type OperationFacts, type OperationResult } from ".";
 
 // A macro costs a byte per step and one per slot: enough to test the space check without the WASM encoder.
 vi.mock("../model/macros", async (original) => ({
@@ -202,6 +202,15 @@ describe("an editor's Apply", () => {
   it("names a new profile with the value", () => {
     const result = ok(run("set_behavior", { kind: "profiles", slot: 1, value: emptyMorseProfile() as MorseProfile, name: "Thumbs" }));
     expect(result.image.morseProfiles?.[1]?.name).toBe("Thumbs");
+  });
+});
+
+describe("a profile's name", () => {
+  it("is needed, short enough and its own", () => {
+    expect(profileNameProblem(" ", [])).toBe("A profile needs a name");
+    expect(profileNameProblem("slow", ["Slow"])).toBe("Another profile is called slow");
+    expect(profileNameProblem("x".repeat(33), [])).toMatch(/at most 32/);
+    expect(profileNameProblem("Fast", ["Slow"])).toBeNull();
   });
 });
 

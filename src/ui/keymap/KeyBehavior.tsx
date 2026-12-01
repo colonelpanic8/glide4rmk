@@ -30,7 +30,7 @@ export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doub
     name = labelAt(state.labels, "morse", action.Morse)?.name || `${kind} ${action.Morse}`;
   } else if ("TapHold" in action) {
     kind = term("behavior.tapHold");
-    name = timing?.source.kind === "profile" ? timing.source.name : "Keyboard default timing";
+    name = timing?.source.kind === "profile" ? timing.source.name : term("profile.default");
   } else {
     kind = term("behavior.layerModTap");
     name = keyText.describe(action);

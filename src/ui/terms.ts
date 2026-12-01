@@ -50,6 +50,9 @@ export const TERMS = {
   "kind.morse": { technical: "Morse", friendly: "Tap pattern" },
   "kind.fork": { technical: "Fork", friendly: "Conditional key" },
   "kind.profile": { technical: "Profile", friendly: "Tap timing" },
+  // The timing a tap-hold follows when it names no profile (RMK's profile 255), and its keys that make a hold.
+  "profile.default": { technical: "Default profile", friendly: "Keyboard default" },
+  "profile.defaultSub": { technical: "Tap-holds without a profile, and profiles without keys", friendly: "For tap-holds without a timing of their own" },
   // When changes reach the keyboard (ADR 0010): the app's own words, the same in both voices.
   "send.draft": { technical: "Draft", friendly: "Draft" },
   "send.live": { technical: "Live", friendly: "Live" },

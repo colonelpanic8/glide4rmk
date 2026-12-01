@@ -10,7 +10,7 @@ import { emptyMorseProfile } from "../../../model/slots";
 import { same } from "../../../model/deep-equal";
 import { holdTriggerProblem, holdTriggersOf, sameKeys } from "../../../model/hold-triggers";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../../../model/morse";
-import { PROFILE_NAME_MAX } from "../../../operations";
+import { profileNameProblem } from "../../../operations";
 import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useCapability } from "../../use-capabilities";
@@ -22,14 +22,6 @@ import { HoldTriggerKeys } from "./HoldTriggerKeys";
 import { useHoldKeysSummary } from "./holdKeysSummary";
 import { TimingFields } from "./TimingFields";
 import { useApply } from "./useApply";
-
-/** Why a profile cannot be applied with this name, or null. */
-export function profileNameProblem(name: string, others: readonly string[]): string | null {
-  const wanted = name.trim();
-  if (!wanted) return "A profile needs a name";
-  if (wanted.length > PROFILE_NAME_MAX) return `A profile's name has at most ${PROFILE_NAME_MAX} characters`;
-  return others.some((other) => other.toLowerCase() === wanted.toLowerCase()) ? `Another profile is called ${wanted}` : null;
-}
 
 type Card = "timing" | "keys";
 

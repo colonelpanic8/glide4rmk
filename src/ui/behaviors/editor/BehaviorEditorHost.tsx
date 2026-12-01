@@ -1,5 +1,5 @@
 // Draws the behavior editor window (ADR 0020) on the page's body while one is
-// open, with the editor for its kind.
+// open, with the editor for its kind (a profile's, or the board default's keys).
 
 import { createPortal } from "react-dom";
 import { closeBehaviorEditor, useBehaviorEditor } from "./store";
@@ -7,6 +7,8 @@ import { MorseEditor } from "./MorseEditor";
 import { MacroEditor } from "./MacroEditor";
 import { ForkEditor } from "./ForkEditor";
 import { ProfileEditor } from "./ProfileEditor";
+import { BoardDefaultEditor } from "./BoardDefaultEditor";
+import { DEFAULT_TAP_HOLD_PROFILE } from "../../../model/morse";
 
 export function BehaviorEditorHost() {
   const target = useBehaviorEditor();
@@ -17,7 +19,7 @@ export function BehaviorEditorHost() {
     morse: <MorseEditor key={key} {...props} />,
     macros: <MacroEditor key={key} {...props} />,
     forks: <ForkEditor key={key} {...props} />,
-    profiles: <ProfileEditor key={key} {...props} />,
+    profiles: target.focus === DEFAULT_TAP_HOLD_PROFILE ? <BoardDefaultEditor key={key} onClose={closeBehaviorEditor} /> : <ProfileEditor key={key} {...props} />,
   }[target.kind];
   return createPortal(editor, document.body);
 }
