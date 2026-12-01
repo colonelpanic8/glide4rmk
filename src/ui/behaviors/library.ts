@@ -1,21 +1,28 @@
-// The Behavior Library's rows, as in GLIDE (docs/specs/ui/behaviors.md there):
-// one row per stored behavior. On RMK those are macros, morse entries (tap
-// patterns: hold-tap and tap-dance in one), forks (a key that becomes another
-// while modifiers are held) and tap-hold timing profiles. A row has its name
-// (a label, ADR 0020), description, a short detail line, how it is used and
-// where, and what it uses. How it is used (count, places, verdict) is the usage
-// report's, one answer per slot (domain's slotUses, ADR 0053); the library
-// lists, All your behaviors and Delete read the same rows. Pure.
+// The Behavior Library's rows as screens show them, as in GLIDE (docs/specs/ui/
+// behaviors.md there). Which rows there are, how each is used and where, and
+// what it uses are built in the workbench (workbench/behavior-rows.ts, ADR 0053);
+// this file words them: the name in the app's voice, the detail line, what it
+// uses by name. The library lists, All your behaviors and Delete read the same
+// rows. Pure.
 
-import type { Fork, MacroOp, Morse, MorseProfileEntry } from "../../model/action-types";
+import type { Fork, Morse } from "../../model/action-types";
 import { morsePatternGlyph } from "../../model/morse";
-import { forkIsEmpty, morseIsEmpty } from "../../model/slots";
-import { labelAt, type BehaviorKind, type BehaviorLabels } from "../../model/behavior-labels";
-import type { BehaviorUse, Ref } from "../../domain";
+import type { BehaviorKind } from "../../model/behavior-labels";
+import type { BehaviorUse } from "../../domain";
 import { termFor, type TermId, type Wording } from "../terms";
 import { actionLabel, keyActionGlyph, type TextContext } from "../labels";
 import { morseProfileSummary } from "../morse-profile";
-import type { SiteRef, UsageReport } from "../../workbench/usage";
+import type { SiteRef } from "../../workbench/usage";
+import {
+  BEHAVIOR_ORDER,
+  allBehaviorRows,
+  behaviorRows,
+  ownBehaviorName,
+  unusedBehaviorRows,
+  type BehaviorRow,
+  type BehaviorRowsInput,
+  type BehaviorStored,
+} from "../../workbench/behavior-rows";
 
 export type LibraryKind = BehaviorKind;
 
@@ -60,16 +67,9 @@ export const LIBRARY_KINDS: Record<LibraryKind, KindInfo> = {
   profiles: { term: "section.profiles", one: "kind.profile" },
 };
 
-export const LIBRARY_ORDER: LibraryKind[] = ["macros", "morse", "forks", "profiles"];
+export const LIBRARY_ORDER: readonly LibraryKind[] = BEHAVIOR_ORDER;
 
-export interface LibraryInput {
-  usage: UsageReport;
-  /** The macro region, one entry per macro slot; an empty entry is a free slot. */
-  macroOps: readonly MacroOp[][];
-  morse: readonly Morse[];
-  forks: readonly Fork[];
-  profiles: readonly MorseProfileEntry[];
-  labels: BehaviorLabels;
+export interface LibraryInput extends BehaviorRowsInput {
   /** The app's voice for row names (ui/terms.ts). */
   wording: Wording;
   /** How details read: modifiers for the chosen computer, layer keys as their layers' names. */
@@ -78,8 +78,7 @@ export interface LibraryInput {
 
 /** A behavior's name as rows show it: its own, or the kind and number. */
 export function behaviorTitle(kind: LibraryKind, slot: number, input: Pick<LibraryInput, "labels" | "profiles" | "wording">): string {
-  const own = kind === "profiles" ? input.profiles.find((entry) => entry.index === slot)?.name : labelAt(input.labels, kind, slot)?.name;
-  return own || `${termFor(LIBRARY_KINDS[kind].one, input.wording)} ${slot}`;
+  return ownBehaviorName(kind, slot, input) ?? `${termFor(LIBRARY_KINDS[kind].one, input.wording)} ${slot}`;
 }
 
 function morseDetail(morse: Morse, text: TextContext): string {
@@ -91,85 +90,52 @@ function forkDetail(fork: Fork, morse: readonly Morse[], text: TextContext): str
   return `${glyph(fork.trigger)} → ${glyph(fork.positive_output)}, else ${glyph(fork.negative_output)}`;
 }
 
-const REF_KIND: Partial<Record<Ref["kind"], LibraryKind>> = { macro: "macros", morse: "morse", profile: "profiles" };
-
-/** The things references point at, each once, in order. */
-function usedThings(refs: readonly Ref[], input: LibraryInput): UsedThing[] {
-  const seen = new Set<string>();
-  const out: UsedThing[] = [];
-  for (const ref of refs) {
-    if (ref.kind === "cell" || ref.kind === "encoder" || ref.kind === "combo" || ref.kind === "fork") continue;
-    const key = `${ref.kind}:${ref.index}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const kind = REF_KIND[ref.kind];
-    if (kind) out.push({ label: behaviorTitle(kind, ref.index, input), behavior: { kind, slot: ref.index } });
-    else out.push({ label: input.text.names?.[ref.index] ?? `Layer ${ref.index}`, behavior: null });
+function detailOf(stored: BehaviorStored, input: LibraryInput): string {
+  switch (stored.kind) {
+    case "macros":
+      return stored.preview;
+    case "morse":
+      return morseDetail(stored.morse, input.text);
+    case "forks":
+      return forkDetail(stored.fork, input.morse, input.text);
+    case "profiles":
+      return morseProfileSummary(stored.entry.profile);
   }
-  return out;
 }
 
-function row(kind: LibraryKind, index: number, input: LibraryInput, rest: Pick<LibraryRow, "detail" | "uses" | "use" | "places" | "refersTo">): LibraryRow {
-  const own = kind === "profiles" ? input.profiles.find((entry) => entry.index === index)?.name : labelAt(input.labels, kind, index)?.name;
+/** A workbench row as screens show it. */
+function worded(one: BehaviorRow, input: LibraryInput): LibraryRow {
   return {
-    kind,
-    index,
-    name: behaviorTitle(kind, index, input),
-    named: Boolean(own),
-    description: labelAt(input.labels, kind, index)?.description ?? "",
-    ...rest,
+    kind: one.kind,
+    index: one.index,
+    name: behaviorTitle(one.kind, one.index, input),
+    named: one.ownName !== null,
+    description: one.description,
+    detail: detailOf(one.stored, input),
+    uses: one.uses,
+    use: one.use,
+    places: one.places,
+    refersTo: one.refersTo.map((thing) =>
+      "behavior" in thing
+        ? { label: behaviorTitle(thing.behavior.kind, thing.behavior.slot, input), behavior: thing.behavior }
+        : { label: input.text.names?.[thing.layer] ?? `Layer ${thing.layer}`, behavior: null },
+    ),
   };
 }
 
 /** The rows of one list: the stored behaviors of that kind, in slot order. */
 export function libraryRows(kind: LibraryKind, input: LibraryInput): LibraryRow[] {
-  switch (kind) {
-    case "macros":
-      return input.usage.macros
-        .filter((macro) => (input.macroOps[macro.index]?.length ?? 0) > 0)
-        .map((macro) =>
-          row(kind, macro.index, input, { detail: macro.preview, uses: macro.refs.length, use: macro.use, places: macro.refSites, refersTo: usedThings(macro.refersTo, input) }),
-        );
-    case "morse":
-      return input.usage.morse
-        .filter((slot) => !morseIsEmpty(input.morse[slot.index]))
-        .map((slot) => {
-          return row(kind, slot.index, input, {
-            detail: morseDetail(input.morse[slot.index], input.text),
-            uses: slot.refs.length,
-            use: slot.use,
-            places: slot.refSites,
-            refersTo: usedThings(slot.refersTo, input),
-          });
-        });
-    case "forks":
-      return input.forks.flatMap((fork, index) => {
-        if (forkIsEmpty(fork)) return [];
-        const usage = input.usage.forks.find((one) => one.index === index);
-        return [row(kind, index, input, { detail: forkDetail(fork, input.morse, input.text), uses: null, use: usage?.use ?? "used", places: [], refersTo: usedThings(usage?.refersTo ?? [], input) })];
-      });
-    case "profiles":
-      return input.profiles.map((entry) => {
-        const usage = input.usage.profiles.find((profile) => profile.index === entry.index);
-        return row(kind, entry.index, input, {
-          detail: morseProfileSummary(entry.profile),
-          uses: usage?.refs.length ?? 0,
-          use: usage?.use ?? "unused",
-          places: usage?.refSites ?? [],
-          refersTo: [],
-        });
-      });
-  }
+  return behaviorRows(kind, input).map((one) => worded(one, input));
 }
 
 /** Every row of the kinds given, in the library's order. */
 export function allRows(kinds: readonly LibraryKind[], input: LibraryInput): LibraryRow[] {
-  return LIBRARY_ORDER.filter((kind) => kinds.includes(kind)).flatMap((kind) => libraryRows(kind, input));
+  return allBehaviorRows(kinds, input).map((one) => worded(one, input));
 }
 
 /** Rows nothing uses (or only unused ones do), across every kind: what "N not used" counts. */
 export function unusedRows(input: LibraryInput): LibraryRow[] {
-  return allRows(LIBRARY_ORDER, input).filter((one) => one.use !== "used");
+  return unusedBehaviorRows(input).map((one) => worded(one, input));
 }
 
 /** The usage badge: "3×", "not used", "only unused use it", or nothing for a kind keys do not refer to. */
