@@ -1,6 +1,8 @@
 # 0008. GLIDE's main screen and look
 
-**Status:** Accepted (supersedes the area rail and the Library of 0007)
+**Status:** Accepted
+
+**History:** Accepted (supersedes the area rail and the Library of 0007).
 
 ## Context
 
@@ -13,8 +15,16 @@ GLIDE, the MoErgo layout editor by the same author, is organized and drawn in a 
 - The keymap screen has GLIDE's side panel: Layers and Combos as lists; a layer's actions are in its ⋮ menu or a right-click (`src/ui/RowMenu.tsx`). On a phone the panel is a drawer.
 - Which screens and sections exist is still decided by `src/ui/areas.ts`.
 
+## Alternatives
+
+- Keep GLIDE4RMK's own area rail and look (ADR 0007): two apps by one author that organize the same work differently.
+
 ## Consequences
 
 - No area rail and no Library screen.
 - The key editor sits below the keyboard with GLIDE's slots and Pick Key; keys have a right-click menu.
 - A combo is edited on the canvas in GLIDE's Focus Mode: the selection can be a combo, and the keymap screen then shows `ComboFocusCanvas` and `ComboEditor` in place of the canvas and the key editor (both in `EditorPanel`'s frame).
+
+## Kept true by
+
+`src/ui/every-screen.test.tsx`, `src/ui/Workbench.test.tsx`

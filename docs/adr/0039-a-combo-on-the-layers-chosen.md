@@ -1,6 +1,6 @@
 # 0039. A combo is one combo, on the layers chosen
 
-**Status:** Accepted.
+**Status:** Accepted
 
 ## Context
 
@@ -12,8 +12,16 @@ RMK's combos had one optional `layer`: a combo worked on one layer or on all of 
 - **Every layer named is every layer.** When the chosen layers are all of the keyboard's, the combo is stored as every layer (`maskOfLayers`), so it also works on a layer added later.
 - **A combo kept once per layer is stored once at its first change.** Its first edit in Focus Mode writes it to its own slot with all its copies' layers and empties the copies, as one change (`comboAsOne`); a toast says how many slots that freed. Looking at it changes nothing. Behaviors → Combos edits one slot and does not merge.
 
+## Alternatives
+
+- Every layer or one, a copy per layer (the state before): a combo on four layers used four slots.
+
 ## Consequences
 
 - A combo on several layers uses one slot.
 - A layout file from an older RMK, with a combo repeated per layer, still opens as one combo per group, and is stored once only when the combo is edited.
 - A combo that matches actions is still captured on its lowest layer.
+
+## Kept true by
+
+`src/model/combos.test.ts`, `src/ui/keymap/ComboLayers.click.test.tsx`

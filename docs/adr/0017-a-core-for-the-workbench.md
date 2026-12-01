@@ -1,6 +1,8 @@
 # 0017. A core for the workbench
 
-**Status:** Accepted. Step 2 of the architecture plan (`docs/architecture-review.md`, "The plan, validated"); the later steps (the draft as a wanted image, operations) will add to this record's layout, not change it.
+**Status:** Accepted
+
+**History:** Accepted. Step 2 of the architecture plan (`docs/architecture-review.md`, "The plan, validated"); the later steps (the draft as a wanted image, operations) will add to this record's layout, not change it.
 
 ## Context
 
@@ -19,9 +21,17 @@ A new layer, `src/workbench/`: the open workbench without a screen. It sits betw
 
 **How.** Files move with `git mv`, so their history follows; a file over 500 lines is split by job while it moves (the reducer and `makeIo`), its function bodies unchanged. Nothing behaves differently: tests change only in their imports. The workbench uses its own `WorkbenchDispatch` type, not React's (they are the same function type). `model/workbench-state.ts` keeps the state's types for now: `config/` describes a workbench with them, and splitting domain from application state is a later step.
 
+## Alternatives
+
+- Leave the logic with its screens (the state before): nothing without React could use it, so no operations, Flows or WebMCP.
+
 ## Consequences
 
 - An operation, a Flow runner or a test can build a workbench, change it and write it with no screen: `initialWorkbenchState`, `makeWorkbenchReducer`, `makeIo`.
 - `ui/state.tsx` leaves the size exemption list; the layout is mapped in `docs/ARCHITECTURE.md`.
 - Eleven `ui-never-imports-wire-types` baseline entries go with the files that move.
 - The next steps land here: the draft as a wanted image (`workbench/draft/`), then `operations/` beside `workbench/`, image in, image out.
+
+## Kept true by
+
+`src/architecture/boundaries.test.ts`, `src/workbench/workbench.test.ts`

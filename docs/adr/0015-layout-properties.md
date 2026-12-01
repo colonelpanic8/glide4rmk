@@ -1,6 +1,8 @@
 # 0015. Layout properties, as in GLIDE
 
-**Status:** Accepted (asked by the project owner: GLIDE's Layout properties with what GLIDE4RMK has, GLIDE's icons for it and for Settings).
+**Status:** Accepted
+
+**History:** Accepted (asked by the project owner: GLIDE's Layout properties with what GLIDE4RMK has, GLIDE's icons for it and for Settings).
 
 ## Context
 GLIDE has one Layout properties window (sliders by the layout's name): Details (name, made by, tags, keyboard and Convert), Notes, Firmware options, Lighting, and two code texts. GLIDE4RMK's layout files (RMK TOML, the keyboard's own storage) carry no title, tags, notes or custom code, and its keyboard-wide settings were spread over a Behaviors section (global timing), the Save menu (convert to the other MoErgo board) and the Lighting screen.
@@ -13,6 +15,14 @@ GLIDE has one Layout properties window (sliders by the layout's name): Details (
 - **No Notes, Tags or code tabs** until the file format can keep them.
 - Each part saves as it does elsewhere (Draft or the keyboard). GLIDE's one Apply for the whole window waits for one history (ADR 0013).
 
+## Alternatives
+
+- Keep keyboard-wide settings where they were: a Behaviors section, the Save menu and the Lighting screen.
+
 ## Consequences
 - A new keyboard-wide setting goes in a Layout properties tab, not a new section.
 - When the format can store a title or notes, they join Details and a Notes tab.
+
+## Kept true by
+
+`src/ui/properties/DetailsSection.test.tsx`, `src/ui/properties/LightingSection.test.tsx`

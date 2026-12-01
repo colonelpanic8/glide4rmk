@@ -1,6 +1,8 @@
 # 0022. The base is the last read; what a draft was based on; Live's own send
 
-**Status:** Accepted. Amends ADR 0010 (what Live sends on its own) and ADR 0018 (what `base` holds and where the three-way check gets "what you started from").
+**Status:** Accepted
+
+**History:** Accepted. Amends ADR 0010 (what Live sends on its own) and ADR 0018 (what `base` holds and where the three-way check gets "what you started from").
 
 ## Context
 
@@ -16,8 +18,16 @@ ADR 0018 made the draft the difference between `base` and what you want. Two thi
 - **A Live operation sends only its own items without asking** (`settingNow`); a clashing drafted item it did not set stays in the draft. If its send fails and the keyboard cannot be read, nothing is put back: the change stays in the draft for Send (`commitImage`, `src/workbench/apply.ts`).
 - **The kept draft is written at once** when the workbench unmounts and on `pagehide`, not only after its 0.4 s pause.
 
+## Alternatives
+
+- Let a read either move the base or not (the state before): one way loses the change the three-way check should show, the other leaves the base saying what the keyboard no longer holds.
+
 ## Consequences
 
 - The three-way check holds across reads, refreshes, layer operations and reconnects (`send.test.ts`).
 - In Live a change can wait in the draft until you Send it; Live is not "always on the keyboard".
 - `DraftKeeper`'s effect itself has no test; only its gate (`liveSendDue`) does.
+
+## Kept true by
+
+`src/workbench/draft/send.test.ts`, `src/ui/draft/DraftKeeper.click.test.tsx`

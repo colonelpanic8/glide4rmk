@@ -1,6 +1,6 @@
 # 0042. Pasted behaviors keep their references
 
-**Status:** Accepted.
+**Status:** Accepted
 
 ## Context
 
@@ -13,7 +13,15 @@ Behaviors copy and paste as text (ADR 0020): a tap pattern, a fork, a macro or a
 - **The domain does the walking.** `domain/sources.ts`, the one place that knows where a reference sits in an action, gives `mapKeyActionSlots`, `mapMorseSlots`, `mapForkSlots` and `mapMacroSlots` beside the layer mappers; the operation does not look inside actions itself.
 - Still one operation: GLIDE4RMK Guard judges it once, whole, and it is one Undo step.
 
+## Alternatives
+
+- Paste each behavior on its own (the state before): a tap pattern pasted with its macro still ran the old slot.
+
 ## Consequences
 
 - Copying a chain (a fork, the tap pattern it hands over to, the macro that runs) and pasting it gives a working copy of the chain.
 - The key clipboard's pastes (`paste_keys` and on, `docs/details-and-clipboard-plan.md`) use the same mappers to carry the behaviors keys use.
+
+## Kept true by
+
+`src/workbench/paste-behaviors.test.ts`

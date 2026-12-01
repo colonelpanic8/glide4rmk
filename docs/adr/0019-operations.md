@@ -1,6 +1,8 @@
 # 0019. Operations: named changes from one image to another
 
-**Status:** Accepted. Step 4 of the architecture plan (`docs/architecture-review.md`, "The plan, validated"); the foundation for Flows and WebMCP, which are not built here; imports completed by 0023 as a direct commit, not an operation. Builds on ADR 0018 (the draft is a wanted image) and refines ADR 0016 for the lighting controls.
+**Status:** Accepted; amended by 0023, 0046
+
+**History:** Accepted. Step 4 of the architecture plan (`docs/architecture-review.md`, "The plan, validated"); the foundation for Flows and WebMCP, which are not built here; imports completed by 0023 as a direct commit, not an operation. Builds on ADR 0018 (the draft is a wanted image) and refines ADR 0016 for the lighting controls.
 
 ## Context
 
@@ -20,9 +22,17 @@ Every edit is a commit to what you want (ADR 0018), but the bulk changes do not 
 - *Errors:* a write that fails leaves the items in the draft (Draft) or puts them back as the keyboard holds them (Live); the error shows as a lighting error.
 - *Amended 2026-11-17:* first planned as a per-menu switch writing while you drag (throttled), off by default. The owner wants to see the result on the board without risking flash: one switch in Settings, on, and writes only on Apply.
 
+## Alternatives
+
+- Bulk changes that write piece by piece through io with the history suspended (the state before): not one Undo step, judged piece by piece, sent in Draft.
+
 ## Consequences
 
 - A new bulk change is one operation and its test; staging, Guard, Send, Undo and Live atomicity come with `io.apply`.
 - Transforms, imports and presets are one Undo step, in Draft can be reviewed before they are sent, and in Live leave the keyboard as it was when they fail. Progress counts per write go: a bulk change in Live is one send.
 - `layerOperationApplied`, `layerRewriteDrafted` and the history's suspend go; the Live layer path's own read-back and rollback are replaced by the general ones.
 - The way there is three parts, each green before the next: the layer, catalog, apply path and first operations; the bulk writers; the realtime lighting switch.
+
+## Kept true by
+
+`src/operations/operations.test.ts`, `src/workbench/apply.test.ts`

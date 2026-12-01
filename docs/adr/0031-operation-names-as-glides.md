@@ -1,6 +1,8 @@
 # 0031. Operation names as GLIDE's; a layer's name is an operation
 
-**Status:** Accepted. Does item 11 of `docs/architecture-review.md`; amends ADR 0020's operation names; removes one direct Live write that ADR 0013 lists.
+**Status:** Accepted
+
+**History:** Accepted. Does item 11 of `docs/architecture-review.md`; amends ADR 0020's operation names; removes one direct Live write that ADR 0013 lists.
 
 ## Context
 
@@ -16,7 +18,15 @@ GLIDE's layout operations (`moosylog/glide-src`, `dev/core/operations.js`) are `
 
 When nothing in the repository (code, tests, `flows/`) uses them and one release has shipped with the new names: a PR deletes `FORMER_NAMES` and its two aliases, and a Flow still using an old name then gets "there is no operation called …". Until then a test checks that each former name runs the same operation as its new one.
 
+## Alternatives
+
+- Keep GLIDE4RMK's own names: a Flow or a WebMCP tool would read differently in the two apps.
+
 ## Consequences
 
 - A Flow or a WebMCP call that adds or updates a behavior, or renames a layer, reads the same in GLIDE and GLIDE4RMK, though its input differs.
 - Renaming a layer in Live costs a fresh read and a read-back, as every write on the one path does, instead of one write; it can now be undone.
+
+## Kept true by
+
+`src/operations/operations.test.ts`, `src/operations/flow-operations.test.ts`

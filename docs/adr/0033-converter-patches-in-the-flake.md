@@ -1,6 +1,8 @@
 # 0033. Changes to the MoErgo converter travel as patches in the flake
 
-**Status:** Accepted. First used for MoErgo JSON export of tap patterns (todo 30).
+**Status:** Accepted
+
+**History:** Accepted. First used for MoErgo JSON export of tap patterns (todo 30).
 
 ## Context
 
@@ -13,8 +15,17 @@ The MoErgo converter (`moergo-config`, built into `moergo-config-wasm`) belongs 
 - **The client says it is patched:** `build-rev.json` in the built package lists the patches beside the pinned revision.
 - **CI builds the patched client as it builds any:** the patches are under `nix/`, so they are part of the WASM key (`scripts/wasm-key.mjs`), and a pull request that changes one rebuilds the clients it tests with.
 
+## Alternatives
+
+- A fork of moergo-rmk: it must follow upstream's submodules and releases.
+- Wait for upstream: a fix GLIDE4RMK needs cannot always land first.
+
 ## Consequences
 
 - GLIDE4RMK can ship a converter fix without waiting for upstream or keeping a fork, and the fix is ready to offer upstream as it stands.
 - A session without Nix runs the tests against the clients on `ci/vendor-wasm-out`, which are the unpatched ones until the change that adds a patch is merged; such a session cannot check that change's tests locally.
 - A patch that no longer applies to a new pin fails the WASM build, which is the signal to rebase it or drop it.
+
+## Kept true by
+
+`flake.nix`, `nix/patches/`, `src/config/moergo-export.test.ts`

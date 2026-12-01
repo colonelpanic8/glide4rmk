@@ -1,6 +1,8 @@
 # 0024. Lighting tools on the keymap
 
-**Status:** Accepted. Amends ADR 0016, whose last stage removed these tools with the Lighting screen.
+**Status:** Accepted
+
+**History:** Accepted. Amends ADR 0016, whose last stage removed these tools with the Lighting screen.
 
 ## Context
 
@@ -16,6 +18,10 @@ ADR 0016 moved each key's light to the key editor's RGB Lighting tab and removed
 - **Try out (not saved)**, in the RGB Lighting tab, where the keyboard has an overlay (`lighting.overlay`) and is connected. While on, the tab's choice, the selection and Paint give try-out lights, sent after a 0.2 s pause as one overlay write (`workbench/io-try-out.ts`), optionally with a lifetime. They are not part of the draft, Send or Undo. Switching it off takes them off the keyboard; **Keep these lights on <layer>** stores them as one `set_key_effects` operation, then clears them.
 - **Not coming back:** zones (selecting keys replaces them) and layer presets kept in the browser for firmware without scene storage.
 
+## Alternatives
+
+- Leave these tools out, as ADR 0016's last stage did: selecting several keys, picking keys and trying lights out were wanted back.
+
 ## Consequences
 
 - Drag-select relies on `pointerenter` while a button is held. A touch pointer stays captured by the key it started on, so touch has no drag-select; touch can still select with Select on, one tap per key. Not tried on a device.
@@ -23,3 +29,7 @@ ADR 0016 moved each key's light to the key editor's RGB Lighting tab and removed
 - The overlay is held in the keyboard's memory, not flash (as the io's comment states; not measured here), so trying out costs no wear.
 - The pick, the lit view and trying out live in module stores that end with the workbench. Each such store is made with `createWorkbenchStore(initial)` (`ui/workbench-store.ts`), which registers it; `endWorkbench()`, run when the workbench unmounts, puts every registered store back to its initial value, and the test setup runs it after each test. Stores that outlive the workbench (settings, messages, the link, the behaviors clipboard) are not made with it.
 - None of this has been tried in a browser or on a keyboard; the screen tests render static markup only.
+
+## Kept true by
+
+`src/model/key-selection.test.ts`, `src/ui/keymap/useKeySelection.test.ts`, `src/workbench/io-try-out.test.ts`, `src/model/lighting/try-out.test.ts`

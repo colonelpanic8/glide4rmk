@@ -1,6 +1,6 @@
 # 0050. RGB Studio effects on the keyboard
 
-**Status:** Accepted.
+**Status:** Accepted
 
 ## Context
 
@@ -15,9 +15,17 @@
 - **Two ways onto a layer**, for any keyboard with layer scenes: a still frame, or each key breathing in its brightest colour with its peak where the effect's is, fitted from the effect's loop (found from the drawn frames). One operation, `set_layer_lights`, replaces the layer's own lights, status lights included. The tab says how close the keyboard comes to the effect.
 - **Reactive effects stay in Studio**: they need key presses, which neither a program nor a layer scene receives.
 
+## Alternatives
+
+- Run Studio's JavaScript on the keyboard: the firmware cannot run JavaScript; a layer stores scene cells.
+
 ## Consequences
 
 - A compiled effect runs exactly, apart from f32 rounding (hash-like effects such as Starry and Rain pick other keys than Studio); it is at most 1024 bytes, and the Custom effect also follows RGB Effects' speed and brightness. Rynkbench found all 21 of Studio's ambient presets compile, at 74 to 298 bytes.
 - Every read of the keyboard (connect, Send's fresh read and read-back) reads the program too: up to eight 128-byte pages.
 - A layout file keeps no program (the format is `moergo-rmk`'s), so a file's board runs none and saving a keyboard's layout leaves it out (`docs/todo.md`).
 - The simulated Glove80 runs programs and has a Custom effect, so the tab works without a keyboard; it has not been tried on one.
+
+## Kept true by
+
+`src/model/lighting/studio.test.ts`, `src/ui/properties/StudioSection.click.test.tsx`

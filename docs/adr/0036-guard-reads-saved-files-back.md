@@ -1,6 +1,8 @@
 # 0036. Guard reads every saved file back
 
-**Status:** Accepted. Builds on ADR 0011 (Guard) and ADR 0033 (converter patches).
+**Status:** Accepted
+
+**History:** Accepted. Builds on ADR 0011 (Guard) and ADR 0033 (converter patches).
 
 ## Context
 
@@ -12,9 +14,17 @@ GLIDE4RMK must never save a file it cannot open. It did: the converter wrote a m
 - **Guard speaks for it.** A file the reader refuses is never saved: a Guard note, "Nothing was saved: GLIDE4RMK could not open this … file again (…)". A file that opens as something else is a Guard question, the differences behind Show details (a layer and key, or the part: the lights, the combos …), with Save anyway and Don't save (`savedFileWords`, `ui/guard/words.ts`).
 - **A test saves every layout the app knows.** `workbench/saved-files.test.ts` saves the simulated Glove80 and every test fixture in each format its board writes and requires the check to pass; MoErgo JSON's own refusal of keys it cannot express is the one other outcome allowed. A new fixture is covered by adding it to the harness.
 
+## Alternatives
+
+- Trust the renderer (the state before): a saved Go60 layout was refused on import.
+
 ## Consequences
 
 - A converter change that breaks a round trip fails Checks, and one that slips through stops at the save, not at the next import.
 - Reading back costs one parse in the browser per save; nothing reaches the keyboard.
 - `exportDocument` stays for callers that want the text alone (tests, migration); the save action uses `exportChecked`.
 - What the check sets aside is listed in one place (`saved-check.ts`); a new kind of loss found later is either fixed in the converter or, if a file rightly does not keep it, added there with its reason.
+
+## Kept true by
+
+`src/config/saved-check.test.ts`, `src/workbench/saved-files.test.ts`
