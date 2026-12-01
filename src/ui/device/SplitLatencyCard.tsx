@@ -1,7 +1,7 @@
 // The volatile powered/battery BLE latency policy on a split central.
 
 import { useEffect, useMemo, useState } from "react";
-import type { SplitCentralLatencyState } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { SplitCentralLatencyState } from "../../session/types";
 import { errorMessage } from "../../session/errors";
 import { useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";

@@ -5,7 +5,7 @@
 // A tiny subscribable store holds the active locale (persisted per browser).
 
 import { SETTING_KEYS, createSetting } from "./settings";
-import type { HidKeyCode, ModifierCombination } from "../vendor/rynk-wasm/rynk_wasm";
+import type { HidKeyCode, ModifierCombination } from "../model/action-types";
 
 /** [base, shift?, altgr?, shiftAltgr?]. A single-letter base with no explicit
  *  shift entry derives its shifted character by uppercasing. */
