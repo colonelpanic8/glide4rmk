@@ -13,7 +13,6 @@ import type {
   LightingExtensionState,
   LightingLayerPolicy,
   LightingMutableState,
-  MorseHoldTriggerPosition,
 } from "../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeLightingRule, RynkSession } from "../session/types";
 import type { SyncItem } from "../sync";
@@ -115,7 +114,6 @@ export interface WorkbenchIo {
    *  answered; the reducer already reflects the outcome by then. */
   setSlot<K extends SlotKind>(kind: K, index: number, value: SlotValueOf<K>): Promise<IoWriteResult>;
   setBehavior(config: BehaviorConfig): Promise<IoWriteResult>;
-  setMorseHoldTriggerPositions(positions: MorseHoldTriggerPosition[]): Promise<IoWriteResult>;
   reloadPointingConfig(): Promise<IoWriteResult>;
   disconnect(): void;
   rebootToBootloader(target?: BootloaderTarget): Promise<void>;
@@ -153,6 +151,8 @@ export interface IoFeatures {
   lightingOutputSupported: boolean;
   /** Macro slots and the bytes they share; null without macros. */
   macroSpace: { slots: number; bytes: number } | null;
+  /** Hold-trigger keys the keyboard keeps for all profiles together; null when it keeps none. */
+  holdTriggerCapacity: number | null;
 }
 
 export const NO_IO_FEATURES: IoFeatures = {
@@ -166,6 +166,7 @@ export const NO_IO_FEATURES: IoFeatures = {
   pointingSupported: false,
   lightingOutputSupported: false,
   macroSpace: null,
+  holdTriggerCapacity: null,
 };
 
 /** The io facade's view of the firmware, read from the capability set so the
@@ -183,6 +184,7 @@ export function ioFeaturesFor(bundle: ConnectedBundle): IoFeatures {
     pointingSupported: capabilities.has("pointing"),
     lightingOutputSupported: capabilities.has("lighting.output"),
     macroSpace: macroSpaceOf(capabilities.get("behaviors.macros")),
+    holdTriggerCapacity: capabilities.get("behaviors.profiles.holdTriggers")?.slots ?? null,
   };
 }
 

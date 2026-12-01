@@ -30,6 +30,8 @@ export type {
   MorseProfile,
   /** A named tap-hold timing profile in its slot. */
   MorseProfileEntry,
+  /** A key that may turn a pending tap-hold of one profile into a hold. */
+  MorseHoldTriggerPosition,
   MouseButtons,
   /** The modifier, LED and mouse state a fork matches. */
   StateBits,

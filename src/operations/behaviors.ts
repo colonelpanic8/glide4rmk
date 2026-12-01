@@ -27,6 +27,7 @@ import {
   type AnyBehavior,
   type BehaviorValue,
 } from "./behavior-slots";
+import { HOLD_TRIGGERS_FIELD, withProfileHoldTriggers } from "./hold-triggers";
 import { failed, type InputField, type Operation, type OperationFacts, type OperationResult } from "./types";
 
 /** One behavior slot. */
@@ -67,7 +68,17 @@ export function placed(
   return { image: next, labels: withLabel(labels, kind, slot, { name: kind === "profiles" ? "" : free, description }) };
 }
 
-export const createBehavior: Operation<AnyBehavior & { name?: string; description?: string }> = {
+/** The image with a profile's hold-trigger keys when they are given; any other kind refuses them. */
+function withKeys(image: KeyboardImage, kind: BehaviorKind, slot: number, keys: readonly unknown[] | undefined, facts: OperationFacts): KeyboardImage | string {
+  if (keys === undefined) return image;
+  if (kind !== "profiles") return `Only a profile has keys that make it a hold`;
+  return withProfileHoldTriggers(image, slot, keys, facts);
+}
+
+/** What add_behavior and update_behavior take besides the behavior. */
+type Extras = { name?: string; description?: string; holdTriggers?: unknown[] };
+
+export const createBehavior: Operation<AnyBehavior & Extras> = {
   name: "add_behavior",
   description: "Adds a behavior in the first free slot of its kind, with a name and a description.",
   inputs: [
@@ -75,12 +86,15 @@ export const createBehavior: Operation<AnyBehavior & { name?: string; descriptio
     { name: "value", kind: "value", description: "What the slot holds: a macro's steps, a tap pattern, a fork or a profile's timing." },
     { name: "name", kind: "string", optional: true, description: "Its name; a taken name gets a number." },
     { name: "description", kind: "string", optional: true, description: "What it is for." },
+    HOLD_TRIGGERS_FIELD,
   ],
   run(image, input, facts) {
     const slot = freeSlot(image, input.kind, facts);
     if (slot === null) return failed(`Every ${KIND_WORD[input.kind]} slot is in use`);
     const next = placed(image, facts.labels, facts, input, slot, input.name ?? "", input.description ?? "");
-    return typeof next === "string" ? failed(next) : done(next.image, next.labels);
+    if (typeof next === "string") return failed(next);
+    const keyed = withKeys(next.image, input.kind, slot, input.holdTriggers, facts);
+    return typeof keyed === "string" ? failed(keyed) : done(keyed, next.labels);
   },
 };
 
@@ -108,7 +122,7 @@ function relabeled(
 const NAME_FIELD: InputField = { name: "name", kind: "string", description: "Its name, unique within its kind; empty shows the kind and number (a profile needs one)." };
 const DESCRIPTION_FIELD: InputField = { name: "description", kind: "string", optional: true, description: "What it is for; left out keeps the one it has." };
 
-export const setBehavior: Operation<AnyBehavior & { slot: number; name?: string; description?: string }> = {
+export const setBehavior: Operation<AnyBehavior & Extras & { slot: number }> = {
   name: "update_behavior",
   description: "Sets what one behavior slot holds, and its name and description when given (an editor's Apply).",
   inputs: [
@@ -117,10 +131,13 @@ export const setBehavior: Operation<AnyBehavior & { slot: number; name?: string;
     { name: "value", kind: "value", description: "What the slot holds." },
     { ...NAME_FIELD, optional: true, description: "Its name; left out keeps the one it has." },
     DESCRIPTION_FIELD,
+    HOLD_TRIGGERS_FIELD,
   ],
-  run(image, { kind, slot, value, name, description }, facts) {
+  run(image, { kind, slot, value, name, description, holdTriggers }, facts) {
     const current = kind === "profiles" ? profileName(image, slot) || freeName(`Profile ${slot}`, takenNames(image, facts.labels, kind)) : "";
-    const set = withSlot(image, kind, slot, value, facts, kind === "profiles" && name?.trim() ? name : current);
+    const slotted = withSlot(image, kind, slot, value, facts, kind === "profiles" && name?.trim() ? name : current);
+    if (typeof slotted === "string") return failed(slotted);
+    const set = withKeys(slotted, kind, slot, holdTriggers, facts);
     if (typeof set === "string") return failed(set);
     if (name === undefined && description === undefined) return { ok: true, image: set };
     const next = relabeled(set, facts.labels, facts, { kind, slot }, name ?? behaviorName(set, facts.labels, { kind, slot }), description);

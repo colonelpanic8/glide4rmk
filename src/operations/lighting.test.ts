@@ -50,6 +50,7 @@ const facts: OperationFacts = {
   ledNodes: {},
   labels: noLabels(),
   macroSpace: null,
+  holdTriggerCapacity: null,
 };
 
 describe("clear_layer_lights", () => {

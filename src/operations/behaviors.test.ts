@@ -50,6 +50,7 @@ const facts = (labels: BehaviorLabels = noLabels(), macroBytes = 64): OperationF
   ledNodes: {},
   labels,
   macroSpace: { slots: 4, bytes: macroBytes },
+  holdTriggerCapacity: null,
 });
 
 const run = (name: Parameters<typeof runOperation>[0], input: unknown, on = image(), with_ = facts()) => runOperation(name, on, input as never, with_);
@@ -201,5 +202,44 @@ describe("an editor's Apply", () => {
   it("names a new profile with the value", () => {
     const result = ok(run("set_behavior", { kind: "profiles", slot: 1, value: emptyMorseProfile() as MorseProfile, name: "Thumbs" }));
     expect(result.image.morseProfiles?.[1]?.name).toBe("Thumbs");
+  });
+});
+
+describe("a profile's keys that make it a hold", () => {
+  const keyed = (capacity: number | null) => ({ ...facts(), holdTriggerCapacity: capacity });
+  const profile = emptyMorseProfile() as MorseProfile;
+
+  it("are set with its timing, as one change, the other profiles' kept", () => {
+    const result = ok(run("update_behavior", { kind: "profiles", slot: 1, value: profile, name: "Thumbs", holdTriggers: [{ row: 0, col: 0 }] }, image(), keyed(4)));
+    expect(result.image.morseProfiles?.[1]?.name).toBe("Thumbs");
+    expect(result.image.holdTriggerPositions).toEqual([{ profile: 0, row: 0, col: 1 }, { profile: 1, row: 0, col: 0 }]);
+  });
+
+  it("go with a new profile into its slot", () => {
+    const result = ok(run("add_behavior", { kind: "profiles", value: profile, name: "Fast", holdTriggers: [{ row: 0, col: 1 }] }, image(), keyed(4)));
+    expect(result.image.holdTriggerPositions?.filter((position) => position.profile === 0)).toEqual([{ profile: 0, row: 0, col: 1 }]);
+  });
+
+  it("are kept when left out, and cleared when none are given", () => {
+    expect(ok(run("update_behavior", { kind: "profiles", slot: 0, value: profile, name: "Kept" }, image(), keyed(4))).image.holdTriggerPositions).toEqual([{ profile: 0, row: 0, col: 1 }]);
+    expect(ok(run("update_behavior", { kind: "profiles", slot: 0, value: profile, name: "Kept", holdTriggers: [] }, image(), keyed(4))).image.holdTriggerPositions).toEqual([]);
+  });
+
+  it("must fit the table every profile shares, on a keyboard that has one, and only a profile has them", () => {
+    const two = [{ row: 0, col: 0 }, { row: 0, col: 1 }];
+    expect(run("update_behavior", { kind: "profiles", slot: 1, value: profile, name: "T", holdTriggers: two }, image(), keyed(2))).toMatchObject({ ok: false, message: expect.stringMatching(/^Only 1 more key fit/) });
+    const without = { ...image(), holdTriggerPositions: undefined };
+    expect(run("update_behavior", { kind: "profiles", slot: 1, value: profile, name: "T", holdTriggers: two }, without, keyed(null))).toMatchObject({ ok: false, message: expect.stringMatching(/cannot limit/) });
+    expect(run("update_behavior", { kind: "morse", slot: 1, value: morse("Q"), holdTriggers: two }, image(), keyed(4))).toMatchObject({ ok: false });
+    expect(run("update_behavior", { kind: "profiles", slot: 1, value: profile, name: "T", holdTriggers: [{ row: -1 }] }, image(), keyed(4))).toMatchObject({ ok: false });
+  });
+
+  it("are set for a profile by its name, or the board default's, by set_hold_triggers", () => {
+    const named_ = ok(run("add_behavior", { kind: "profiles", value: profile, name: "Fast" }, image(), keyed(4))).image;
+    const fast = ok(run("set_hold_triggers", { profile: "Fast", keys: [{ row: 0, col: 0 }] }, named_, keyed(4)));
+    expect(fast.image.holdTriggerPositions).toEqual([{ profile: 0, row: 0, col: 0 }]);
+    const board = ok(run("set_hold_triggers", { keys: [{ row: 0, col: 0 }] }, image(), keyed(4)));
+    expect(board.image.holdTriggerPositions).toEqual([{ profile: 0, row: 0, col: 1 }, { profile: 255, row: 0, col: 0 }]);
+    expect(run("set_hold_triggers", { profile: "Nobody", keys: [] }, image(), keyed(4))).toEqual({ ok: false, message: "There is no profile called Nobody" });
   });
 });

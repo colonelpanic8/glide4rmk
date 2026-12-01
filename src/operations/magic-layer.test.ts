@@ -19,6 +19,7 @@ const facts: OperationFacts = {
   ledNodes: {},
   labels: noLabels(),
   macroSpace: null,
+  holdTriggerCapacity: null,
 };
 const KEYS = 6 * 14;
 const empty = (): KeyAction[] => Array.from({ length: KEYS }, (): KeyAction => "No");

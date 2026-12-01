@@ -87,10 +87,10 @@ describe("settings in Draft (ADR 0018)", () => {
       const timing = { ...state().behavior!, combo_timeout_ms: state().behavior!.combo_timeout_ms + 7 };
       expect(await io.setBehavior(timing)).toEqual({ ok: true });
       // Another setting written at once.
-      const positions = [{ profile: 255, row: 0, col: 0 }];
-      dispatch({ type: "fieldWriteStart", field: "morseHoldTriggerPositions", value: positions });
-      await session.behavior.setHoldTriggerPositions(positions);
-      dispatch({ type: "fieldWriteOk", field: "morseHoldTriggerPositions" });
+      const mouse = state().autoMouseLayers;
+      dispatch({ type: "fieldWriteStart", field: "autoMouseLayers", value: mouse });
+      await session.behavior.setAutoMouseLayers(mouse);
+      dispatch({ type: "fieldWriteOk", field: "autoMouseLayers" });
       expect(kinds(state())).toEqual(["behavior"]);
       expect(await io.applyBatch()).toEqual({ ok: true });
       expect(await session.behavior.get()).toEqual(timing);

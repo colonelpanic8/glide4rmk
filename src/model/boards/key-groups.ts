@@ -122,3 +122,17 @@ export const GO60_KEY_GROUPS: KeyGroups = {
   }),
   bottom: rowOf(4, [2, 3, 4], [9, 10, 11], 14),
 };
+
+/** The keys one hand presses in these groups (every group but the home row, which is in the letters, by default), by matrix place. */
+export function handKeys(groups: KeyGroups, hand: Hand, names: readonly KeyGroupName[] = KEY_GROUP_NAMES.filter((name) => name !== "home_row")): { row: number; col: number }[] {
+  return names.flatMap((name) => groups[name].filter((spot) => spot.hand === hand).map(({ row, col }) => ({ row, col })));
+}
+
+/** The hand that presses the key at this place, or null when the groups do not name it. */
+export function handAt(groups: KeyGroups, row: number, col: number): Hand | null {
+  for (const name of KEY_GROUP_NAMES) {
+    const spot = groups[name].find((key) => key.row === row && key.col === col);
+    if (spot) return spot.hand;
+  }
+  return null;
+}

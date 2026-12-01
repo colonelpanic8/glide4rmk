@@ -80,6 +80,18 @@ export const TERMS = {
   "timing.retro":{ technical: "Retro tap", friendly: "Tap when released alone" },
   "timing.release": { technical: "Hold trigger on release", friendly: "Decide on release" },
   "morse.timing": { technical: "Timing", friendly: "Timing" },
+  // A profile's keys that can make it a hold (RMK's positional hold triggers), GLIDE's words in the friendly voice.
+  "holdKeys.title": { technical: "Hold-trigger keys", friendly: "Which keys can make it a hold" },
+  "holdKeys.hint": { technical: "Click keys to list them as positional hold triggers.", friendly: "Click keys to allow only those (for example the other hand)." },
+  "holdKeys.every": { technical: "None listed: any key triggers a hold", friendly: "None selected: every key" },
+  "holdKeys.inherit": { technical: "None listed: the board default's {count}", friendly: "None selected: the board default's {count}" },
+  "holdKeys.some": { technical: "{count} listed", friendly: "Only {count}" },
+  "holdKeys.room": { technical: "{used} of {capacity} entries used by all profiles", friendly: "{used} of {capacity} keys used by all your tap timings" },
+  "holdKeys.otherHand": { technical: "Opposite hand ({hand})", friendly: "The other hand ({hand})" },
+  "holdKeys.hand": { technical: "{hand} hand", friendly: "{hand} hand" },
+  "holdKeys.clear": { technical: "Clear list", friendly: "Clear keys" },
+  "holdKeys.unsupported": { technical: "This firmware has no positional hold triggers.", friendly: "This keyboard cannot choose which keys make a hold." },
+  "holdKeys.unsupportedShort": { technical: "Not in this firmware", friendly: "Not on this keyboard" },
   "morse.does": { technical: "Action", friendly: "Does" },
   // What a key is bound to, in the key editor's behavior line.
   "behavior.tapHold": { technical: "Tap-hold", friendly: "Tap or hold" },

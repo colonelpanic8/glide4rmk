@@ -6,7 +6,6 @@ import type { KeyDecor } from "./KeyboardCanvas";
 import { Button, Chip, Panel, SectionLabel, TextInput, cx } from "./kit";
 import {
   profilePositionCount,
-  replaceProfilePositions,
   type MatrixPosition,
 } from "./profiles";
 import { useWorkbench } from "./state";
@@ -14,7 +13,7 @@ import { useDeviceDraft } from "./device-draft";
 import { emptyMorseProfile } from "../model/slots";
 import { MORSE_MODES } from "./morse-profile";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../model/morse";
-import { SaveBar, WriteStatus } from "./write-status";
+import { SaveBar } from "./write-status";
 import { useTerms, type TermId } from "./terms";
 
 const NUMBER_FIELDS: Array<{ key: keyof MorseProfile; term: TermId }> = [
@@ -58,8 +57,7 @@ function HoldTriggerPositionsPanel({
         .map(({ row, col }) => ({ row, col })),
     [profile, state.morseHoldTriggerPositions],
   );
-  const pending = state.pending.morseHoldTriggerPositions;
-  const { draft, setDraft, dirty, reset } = useDeviceDraft(saved, pending?.status === "pending");
+  const { draft, setDraft, dirty, reset } = useDeviceDraft(saved);
 
   const selected = useMemo(() => new Set(draft.map(positionKey)), [draft]);
   const otherCount = state.morseHoldTriggerPositions.length - saved.length;
@@ -97,10 +95,8 @@ function HoldTriggerPositionsPanel({
     );
   }
 
-  const apply = () => {
-    const positions = replaceProfilePositions(state.morseHoldTriggerPositions, profile, draft);
-    io.setMorseHoldTriggerPositions(positions);
-  };
+  // One operation, as the profile editor's Apply: through Guard and the draft, Draft and Live alike.
+  const apply = () => io.apply("set_hold_triggers", { profile: profile === DEFAULT_TAP_HOLD_PROFILE ? undefined : profileName, keys: draft });
 
   return (
     <Panel className="p-5">
@@ -136,13 +132,10 @@ function HoldTriggerPositionsPanel({
             : `${profileName} currently inherits the board default.`
           : `${draft.length} key${draft.length === 1 ? "" : "s"} selected for this list.`}
       </div>
-      <div className="mt-3">
-        <WriteStatus id="morseHoldTriggerPositions" onRetry={apply} />
-      </div>
       <SaveBar
         className="mt-4 flex gap-2 border-t border-line-soft pt-4"
         dirty={dirty}
-        writing={pending?.status === "pending"}
+        writing={false}
         saveLabel="Save positions"
         onSave={apply}
         onReset={reset}

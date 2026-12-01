@@ -38,6 +38,8 @@ export interface FirmwareFacts {
   forkSlots: number;
   /** Tap-hold profile slots. */
   profileSlots: number;
+  /** Hold-trigger keys all profiles share; null when the firmware keeps none. */
+  holdTriggerSlots: number | null;
   /** Bluetooth host profiles; null without Bluetooth. */
   bleProfiles: number | null;
 }
@@ -67,6 +69,8 @@ export interface FactSource {
     num_ble_profiles: number;
   };
   morseProfileCapacity: number;
+  /** Hold-trigger keys all profiles share; null when the firmware has no such table. */
+  morseHoldTriggerPositionCapacity: number | null;
 }
 
 /** A read that came back `null` means the firmware does not have the surface. */
@@ -90,6 +94,7 @@ export function firmwareFactsOf(source: FactSource): FirmwareFacts {
     macrosWritable: source.caps.macros_writable,
     forkSlots: source.caps.max_forks,
     profileSlots: source.morseProfileCapacity,
+    holdTriggerSlots: source.morseHoldTriggerPositionCapacity,
     bleProfiles: source.caps.ble_enabled ? source.caps.num_ble_profiles : null,
   };
 }
@@ -132,6 +137,7 @@ export function resolveCapabilities(facts: FirmwareFacts): CapabilitySet {
   if (facts.morseSlots > 0) add({ id: "behaviors.morse", slots: facts.morseSlots, reach: "device", readOnly: false });
   if (facts.forkSlots > 0) add({ id: "behaviors.forks", slots: facts.forkSlots, reach: "device", readOnly: false });
   if (facts.profileSlots > 0) add({ id: "behaviors.profiles", slots: facts.profileSlots, reach: "device", readOnly: false });
+  if (facts.holdTriggerSlots !== null && facts.holdTriggerSlots > 0) add({ id: "behaviors.profiles.holdTriggers", slots: facts.holdTriggerSlots, reach: "device", readOnly: false });
   if (facts.bleProfiles !== null) add({ id: "bluetooth", slots: facts.bleProfiles, reach: "device", readOnly: false });
   if (facts.pointing) {
     add({ id: "pointing", reach: "device", readOnly: false });

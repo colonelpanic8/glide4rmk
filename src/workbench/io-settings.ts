@@ -1,5 +1,5 @@
-// The io's settings: combo, morse and fork slots, macros, behavior, morse
-// profiles, hold-trigger positions and pointing. In Draft each changes what
+// The io's settings: combo, morse and fork slots, macros, behavior and
+// pointing. (A profile's hold-trigger keys are an operation's, ADR 0020.) In Draft each changes what
 // you want (ADR 0018); in Live each is an optimistic single-value write that
 // the device's answer settles.
 
@@ -14,13 +14,12 @@ type SettingsIo = Pick<
   WorkbenchIo,
   | "setSlot"
   | "setBehavior"
-  | "setMorseHoldTriggerPositions"
   | "reloadPointingConfig"
 >;
 
 export function settingsIo(context: IoContext): SettingsIo {
   const { session, getState, dispatch, draft } = context;
-  const whole = (kind: "macros" | "behavior" | "holdTriggerPositions", value: unknown) => draft([{ item: { kind }, value }]);
+  const whole = (kind: "macros" | "behavior", value: unknown) => draft([{ item: { kind }, value }]);
 
   /** Run one optimistic write: `start` narrates the intent, then the device
    *  answer settles it as `ok` or `err`. Every single-value write below is
@@ -80,13 +79,6 @@ export function settingsIo(context: IoContext): SettingsIo {
       const drafted = whole("behavior", config);
       if (drafted) return Promise.resolve(drafted);
       return writeField("behavior", config, () => session.behavior.set(config));
-    },
-    setMorseHoldTriggerPositions(positions) {
-      const drafted = whole("holdTriggerPositions", positions);
-      if (drafted) return Promise.resolve(drafted);
-      return writeField("morseHoldTriggerPositions", positions, () =>
-        session.behavior.setHoldTriggerPositions(positions),
-      );
     },
     async reloadPointingConfig() {
       if (busyOf(getState()).pointingBusy) {

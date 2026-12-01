@@ -50,7 +50,6 @@ const FIELD_ITEM: Record<WritableField, SyncItem> = {
   behavior: { kind: "behavior" },
   behaviorOptions: { kind: "behaviorOptions" },
   macros: { kind: "macros" },
-  morseHoldTriggerPositions: { kind: "holdTriggerPositions" },
   autoMouseLayers: { kind: "autoMouseLayers" },
 };
 
