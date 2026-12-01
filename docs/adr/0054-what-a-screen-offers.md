@@ -1,6 +1,6 @@
 # 0054. What a screen offers: capabilities, then `offer()`
 
-**Status:** Accepted.
+**Status:** Accepted
 
 ## Context
 
