@@ -9,17 +9,16 @@ import type {
   LightingRuntimeConditionalSceneStatus,
   LightingState,
 } from "../vendor/rynk-wasm/rynk_wasm";
+import { isBusyError } from "./flash-writes";
+import { decodeLayerState } from "./link-keymap";
 import {
-  decodeLayerState,
-  isBusyError,
-  waitsForFlash,
   readLightingExtensionNames,
   readLightingExtensionParams,
   readLightingOverlay,
   readLightingRuntimeConditionalStatus,
   readLightingRuntimeConditionalScenes,
-  watchdogClient,
-} from "./link-session";
+} from "./link-lighting-reads";
+import { waitsForFlash, watchdogClient } from "./link-watchdog";
 import { isRequest, SessionLog } from "./diagnostics";
 
 const effect: LightingEffect = { Solid: { color: { r: 1, g: 2, b: 3 } } };

@@ -5,7 +5,8 @@
 // (wrong interface, unencrypted BLE link) hung the others forever.
 
 import { connect } from "../vendor/rynk-wasm/rynk_wasm";
-import { LinkSession, REQUEST_TIMEOUT_MS, type LinkSessionHooks } from "./link-session";
+import { LinkSession, type LinkSessionHooks } from "./link-session";
+import { REQUEST_TIMEOUT_MS } from "./link-watchdog";
 import type { RynkByteLink } from "./rynk-link";
 import { initWasm } from "./wasm";
 

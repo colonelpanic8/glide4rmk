@@ -9,7 +9,8 @@ import type {
   RynkClient,
 } from "../vendor/rynk-wasm/rynk_wasm";
 import { SessionLog } from "./diagnostics";
-import { LinkSession, watchdogClient } from "./link-session";
+import { LinkSession } from "./link-session";
+import { watchdogClient } from "./link-watchdog";
 import { EXTENSION_EFFECTS, LAYER_SCENES } from "./lighting-features";
 import type { RynkByteLink } from "./rynk-link";
 import { isUnsupportedError } from "./unsupported";
