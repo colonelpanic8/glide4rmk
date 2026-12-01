@@ -108,7 +108,7 @@ Where a new piece of code goes is one question: what does it need? Only data: `m
    └─▶ dispatch topic… ──▶ reducer ──▶ screens re-render from state
 ```
 
-1. **A screen never writes.** It calls `io` (from `useWorkbench()`). Every key and slot write passes Guard (`ui/guard/guardIo.ts`); a commit is judged by `guardJudge`, which the io calls.
+1. **A screen never writes.** It calls `io` (from `useWorkbench()`). Every key and slot write passes Guard (`ui/guard/guardIo.ts`); a commit is judged by Guard in `io` itself (`workbench/guard.ts`, on by default; the screen's `guardJudge` gives it words and questions).
 2. **`io` decides when.** In Draft a change only changes what you want. In Live a commit is sent at once through the write path; a direct edit is written through the session at once and narrated by actions (`…Start`, then `…Ok` or `…Err`), and `base` takes only what it wrote (ADR 0022).
 3. **The reducer is the only place state changes** (`workbench/reducer.ts`). It is pure; reads and topic events from the keyboard arrive through it too.
 4. **A bulk change is an operation** (ADR 0019): a pure function from the image you want to the next, listed in the catalog (`operations/`). `io.apply(name, input)` runs it and commits the result. A file import is a commit too, without being in the catalog (ADR 0023).

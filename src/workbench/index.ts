@@ -47,3 +47,4 @@ export {
   type WorkbenchIo,
 } from "./io";
 export { factsOf, ledNodesOf, passEverything, type Judge } from "./apply";
+export { guardOf, type GuardVoice } from "./guard";
