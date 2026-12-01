@@ -17,7 +17,8 @@ import { wantOf } from "./draft/want";
 import type { IoContext } from "./io";
 import { busyOf } from "../model/busy-state";
 
-export const REALTIME_KINDS: ReadonlySet<ItemKind> = new Set(["lightingState", "extension", "extensionOverlay", "effectParam"]);
+// The effect program goes with them, so the Custom effect is never chosen without the program it runs (ADR 0050).
+export const REALTIME_KINDS: ReadonlySet<ItemKind> = new Set(["lightingState", "extension", "extensionOverlay", "effectParam", "program"]);
 
 /** The least time between two realtime writes, in milliseconds. */
 export const REALTIME_GAP_MS = 250;
@@ -74,6 +75,7 @@ export function realtimeWriter(
           extension: kinds.has("extension"),
           extensionOverlay: kinds.has("extensionOverlay"),
           paramEffects: params,
+          program: kinds.has("program"),
         }),
         kinds.has("lightingState") ? session.lighting.state() : Promise.resolve(undefined),
       ]);
@@ -106,6 +108,8 @@ export function realtimeWriter(
       } while (again);
     })().finally(() => {
       running = null;
+      // Asked for after the last check of `again`, before this ran.
+      if (again) schedule();
     });
   }
 
