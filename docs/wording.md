@@ -25,6 +25,7 @@ Where each screen stands with the two voices of the app's words (`src/ui/terms.t
 | Layout properties → Details | `ui/properties/DetailsSection.tsx` | Uses | "Halves", "Layers" | the capability record's field names |
 | Layout properties → Firmware options, Add-ons | `ui/properties/FirmwareOptions.tsx`, `AddOnsSection.tsx`, `ModulesKeeper.tsx` | Plain | — | each option's key in the layout file |
 | Layout properties → RGB Lighting, Effects | `ui/properties/LightingSection.tsx`, `EffectsSection.tsx`, `EffectGallery.tsx`, `LayerLightingSettings.tsx` | Partly | "Lighting output", "Effect", "Over it" | effect ids, palette ids, scene counts as the firmware gives them |
+| Layout properties → RGB Studio | `ui/properties/StudioSection.tsx`, `StudioOutput.tsx` | Uses (the three ways onto the keyboard, what they replace, the notes after) | — | the program's bytes and opcodes, as the firmware runs them |
 | Lighting rules (Advanced) | `ui/lighting/ConditionalRulesPanel.tsx`, `FirmwareRulesPanel.tsx`, `StatusSetupsInFlows.tsx` | Partly (cell, Bluetooth profile, setups) | condition names (Layer condition, Connection) | the rule's predicate as encoded (`ble_state`, `led_id`) — the cell already says LED |
 | Review & send | `ui/draft/ReviewWindow.tsx` | Partly | "Keys on …", "Lock and battery lights", "Keyboard settings" | the planned writes, item by item (`set_keymap` row 3), as `planSync` makes them |
 | Connection chip | `ui/draft/ConnectionChip.tsx` | Uses | the two mode sentences | the transport (`webhid`, `ble`) |

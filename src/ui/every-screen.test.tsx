@@ -28,6 +28,7 @@ import { EffectsSection } from "./properties/EffectsSection";
 import { FirmwareOptions } from "./properties/FirmwareOptions";
 import { LayerLightingSettings } from "./properties/LayerLightingSettings";
 import { LightingSection } from "./properties/LightingSection";
+import { StudioSection } from "./properties/StudioSection";
 import { initialWorkbenchState } from "../workbench";
 import { getWording, termFor } from "./terms";
 import { Workbench } from "./Workbench";
@@ -134,6 +135,7 @@ describe.each(BOARDS)("%s", (_board, spec) => {
         expect(lit).toBe(spec.capabilities.lighting_enabled);
         if (lit) expect(draw(<LightingSection />)).toContain('role="switch"');
         if (capabilities.has("lighting.extension")) expect(draw(<EffectsSection />)).toContain('role="switch"');
+        if (capabilities.has("lighting.scenes") || capabilities.has("lighting.program")) expect(draw(<StudioSection />)).toContain('aria-label="Effect code"');
         // RGB Lighting's Advanced parts, which open closed.
         if (capabilities.has("lighting.scenes")) expect(draw(<LayerLightingSettings />)).toContain("lit keys stored");
         if (capabilities.has("lighting.rules")) draw(<ConditionalRulesPanel />);
