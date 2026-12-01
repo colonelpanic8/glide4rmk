@@ -8,6 +8,8 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 - `Replaced by NNNN`: history; the later record holds.
 - `Proposed`: not decided yet.
 
+`src/architecture/docs.test.ts` fails on any other form, on a record a page names that does not exist, and on a file a record's Kept true by names that does not.
+
 **Read these first:** 0001 (layers), 0017 (the workbench core), 0018 and 0022 (the draft as a wanted image), 0012 and 0021 (the write path), 0019 (operations), 0011 (Guard), 0002 (capabilities), 0037 (board facts).
 
 **To add one:** take the next number, copy the shape of a recent record, and run `npm run docs`. The table below is built from each record's `# NNNN. Title` and `**Status:**` line (`scripts/adr-index.mjs`); never edit it by hand. On a merge conflict in it, take either side and run `npm run docs`.
