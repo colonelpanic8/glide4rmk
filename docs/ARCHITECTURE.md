@@ -62,7 +62,7 @@ The full description, with what goes through this path and what does not yet: [s
 | `config/` | Layout files in and out: TOML, MoErgo JSON, the import (`transfer.ts`, `import-layout.ts`), the saved-file check | below `operations/` |
 | `model/` | Plain data and pure rules: key slots, selection, combos, macros, morse, history, lighting, board profiles (`boards/`), the state's types | below `operations/` |
 | `capabilities/` | Capability ids and their resolution from the connect-time facts | nothing outside itself |
-| `session/` | The interface (`types.ts`), the protocol core (`link-session.ts`), transports, simulated boards (`mock/`), files (`offline/`) | below `operations/` |
+| `session/` | The interface (`types.ts`), the protocol core (`link-session.ts`, with its watchdog, keymap and lighting parts in `link-*.ts`), transports, simulated boards (`mock/`), files (`offline/`) | below `operations/` |
 | `vendor/` | The generated WASM clients (`rynk-wasm`, `moergo-config-wasm`), never committed | — |
 
 Below `sync/` the layers are a set, not a stack: `model/` uses types from `session/`, and the offline boards in `session/` parse files with `config/`. Where a new piece of code goes is one question: what does it need? Only data: `model/`. The workbench, the graph or the write path: `workbench/`. React, words or the person's attention: `ui/` (ADR 0017).
