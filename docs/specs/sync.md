@@ -83,7 +83,7 @@ The macro region is one stored item, so a region that both shrinks and changes g
 | Layer policy, wake layers | `lighting.scenes.setLayerPolicy`, `lighting.setWakeLayers` |
 | Effect, overlay slot, effect parameters | `lighting.setExtensionState`, `setExtensionLayers`, `setExtensionParam` |
 
-**The whole rule table, in either mode** (todo 1): `io.applyConditionalScenes` (`lighting.conditionalScenes.replace`, then read back), the condition-rules panel's **Apply rules**. The status setups are operations or Flows, so they go through the write path like any commit (ADR 0035).
+**The condition rules** go through the write path like the scenes: the panel's edits are in the draft (`io.setRules`), sent by Send in Draft and after a pause in Live, and a whole table set at once is the `set_rules` operation. There is no separate Apply. The status setups are operations or Flows too (ADR 0035).
 
 **Not stored:** try-out lights replace the keyboard's overlay (`workbench/io-try-out.ts`); they are not part of the draft or Undo. The Device screen calls the session itself to forget Bluetooth pairings, switch transports automatically and set split latency.
 
@@ -149,7 +149,6 @@ Reads cost no flash, but take time over Bluetooth: every send through the write 
 ## Known limits
 
 - **The direct Live writes** above still bypass the write path: no fresh read, no three-way check (todo 2).
-- **The whole-table write**: the condition-rules panel's Apply (todo 1).
 - **A macro region that shrinks and changes** is written after the keys (see Write order; todo 4).
 - **Every send reads the whole keyboard** before and after. Reading only the parts in the plan would be faster over Bluetooth.
 - **No keyboard, no work.** You keep working when the link is lost, but a keyboard used before cannot be opened without connecting it: its last read is not kept.

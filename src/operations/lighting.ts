@@ -1,6 +1,6 @@
 // Lighting: a key's light on a layer (its scene cell or its status rules, a
 // battery bar over several keys), keys each given their own effect, a layer's
-// lights replaced or cleared, a connection key and a battery bar for Flows to place, and
+// lights replaced or cleared, the rule table replaced, a connection key and a battery bar for Flows to place, and
 // the capacity checks every lighting operation shares (MoErgo's Magic layer:
 // magic-layer.ts). Pure.
 
@@ -115,6 +115,15 @@ export const setLayerLights: Operation<{ layer: number; cells: ReadonlyArray<{ l
       scenes: [...image.scenes.filter((cell) => cell.layer !== layer), ...painted],
       rules: withoutStatusLights(image.runtimeConditionalScenes, layer),
     });
+  },
+};
+
+export const setRules: Operation<{ rules: Rules }> = {
+  name: "set_rules",
+  description: "Replaces the whole condition rule table with these rules, in this order: later rules win keys they share.",
+  inputs: [{ name: "rules", kind: "value", list: true, description: "{ cell: { led_id, effect, conditions }, … } for each rule, top to bottom." }],
+  run(image, { rules }, facts) {
+    return withLighting(image, facts, { rules: [...rules] });
   },
 };
 

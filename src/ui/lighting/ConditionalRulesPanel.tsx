@@ -26,7 +26,7 @@ import type {
 import { useDevice, useWorkbench } from "../state";
 import { busyOf } from "../../model/busy-state";
 import { conditionalTablesEqual } from "../../model/lighting/compare";
-import { ApplyBar, Button, SectionLabel, Segmented, TextInput, cx } from "../kit";
+import { Button, SectionLabel, Segmented, TextInput, cx } from "../kit";
 import { useCapabilities, useCapability } from "../use-capabilities";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from "../icons";
 import { cssEmissiveRgb } from "../../model/lighting/color";
@@ -219,7 +219,7 @@ export function ConditionalRulesPanel() {
     <div>
       <div className="flex items-center justify-between">
         <SectionLabel>Conditional rules</SectionLabel>
-        {dirty && <span className="text-caption text-warn">unapplied</span>}
+        {dirty && state.batchMode && <span className="text-caption text-warn">not sent</span>}
       </div>
       <p className="mt-1 text-small leading-relaxed text-faint">
         Stored on the keyboard · {rules.length}/{ruleTable.slots} rules · applied top to bottom,
@@ -973,23 +973,13 @@ export function ConditionalRulesPanel() {
         </div>
       )}
 
+      {/* The rules being edited are in the draft: Send writes them with everything else, Live after a pause. */}
       {dirty && (
-        <ApplyBar
-          className="mt-2"
-          compact
-          busy={busyOf(state).lightingBusy}
-          apply={{
-            label: "Apply rules",
-            title: "Replace the whole rule table on the keyboard with this order",
-            disabled: busyOf(state).lightingBusy,
-            onClick: () => io.applyConditionalScenes(rules),
-          }}
-          discard={{
-            label: "Revert",
-            disabled: busyOf(state).lightingBusy,
-            onClick: () => io.resetRules(),
-          }}
-        />
+        <div className="mt-2 flex justify-end">
+          <Button variant="ghost" disabled={busyOf(state).lightingBusy} onClick={() => io.resetRules()}>
+            Revert
+          </Button>
+        </div>
       )}
     </div>
   );

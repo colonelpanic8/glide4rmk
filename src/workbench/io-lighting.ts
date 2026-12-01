@@ -3,7 +3,6 @@
 // change what you want (ADR 0018); in Live they are written at once. With
 // realtime lighting on, the lights and effects go at once in both (ADR 0019).
 
-import { conditionalTablesEqual } from "../model/lighting/compare";
 import { errorMessage } from "../session/errors";
 import { paramEffects } from "./lighting-drafts";
 import type { IoContext, WorkbenchIo } from "./io";
@@ -12,7 +11,6 @@ type LightingIo = Pick<
   WorkbenchIo,
   | "refreshLighting"
   | "setLightingState"
-  | "applyConditionalScenes"
   | "setScenePolicy"
   | "setWakeLayers"
   | "setExtensionState"
@@ -83,25 +81,6 @@ export function lightingIo(context: IoContext): LightingIo {
         (lightingState) => dispatch({ type: "lightingStateSet", state: lightingState }),
         (err) => dispatch({ type: "lightingBusy", busy: false, error: errorMessage(err) }),
       );
-    },
-    applyConditionalScenes(cells) {
-      dispatch({ type: "lightingBusy", busy: true, error: null });
-      return (async () => {
-        const lightingState = await session.lighting.conditionalScenes.replace(cells);
-        const readback = await session.lighting.conditionalScenes.read();
-        if (!conditionalTablesEqual(readback, cells)) {
-          throw new Error(
-            `conditional lighting read-back mismatch: wrote ${cells.length} rule(s), ` +
-              `read ${readback.length}`,
-          );
-        }
-        dispatch({ type: "conditionalApplied", state: lightingState, cells: readback });
-        return { ok: true } as const;
-      })().catch((err) => {
-        const message = errorMessage(err);
-        dispatch({ type: "lightingBusy", busy: false, error: message });
-        return { ok: false, message } as const;
-      });
     },
     setScenePolicy(policy) {
       if (draft([{ item: { kind: "layerPolicy" }, value: policy }])) return;

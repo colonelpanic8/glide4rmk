@@ -108,6 +108,24 @@ describe("set_layer_lights", () => {
   });
 });
 
+describe("set_rules", () => {
+  it("replaces the rule table with these rules, in order", () => {
+    const rules = [conditionRule(1, 2), conditionRule(0, 1)];
+    const result = runOperation("set_rules", image({ runtimeConditionalScenes: [conditionRule(2, 5)] }), { rules }, facts);
+    if (!result.ok) throw new Error(result.message);
+    expect(result.image.runtimeConditionalScenes).toEqual(rules);
+  });
+
+  it("refuses on a keyboard without a rule table, and more rules than it holds", () => {
+    expect(runOperation("set_rules", image(), { rules: [conditionRule(0, 1)] }, { ...facts, ruleCapacity: null })).toEqual({
+      ok: false,
+      message: "This keyboard has no rule table.",
+    });
+    const many = Array.from({ length: (facts.ruleCapacity ?? 0) + 1 }, (_, led) => conditionRule(0, led));
+    expect(runOperation("set_rules", image(), { rules: many }, facts)).toMatchObject({ ok: false });
+  });
+});
+
 describe("set_connection_key", () => {
   const input: ConnectionKeyPreset = { layer: 1, row: 0, col: 0, led: 4, kind: { type: "ble", slot: 2 } };
 
