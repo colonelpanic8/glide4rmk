@@ -1,6 +1,8 @@
 # 0014. GLIDE's themes, Settings and key faces
 
-**Status:** Accepted (asked by the project owner: GLIDE's Settings, its themes and its key pictures, all but "Ask to convert custom behaviors"). Replaces how ADR 0005 makes a theme; its token names and its test stay.
+**Status:** Accepted
+
+**History:** Accepted (asked by the project owner: GLIDE's Settings, its themes and its key pictures, all but "Ask to convert custom behaviors"). Replaces how ADR 0005 makes a theme; its token names and its test stay.
 
 ## Context
 GLIDE4RMK had two hand-written themes (dark, light) in `index.css`, a small Settings popover (theme, wording, keyboard layout), and text-only key legends ("Boot", "U2", "L⌘"). GLIDE has six themes made from twelve main colours each, a Settings panel, pictures for system keys and modifiers that read the way the user's computer writes them.
@@ -13,7 +15,15 @@ GLIDE4RMK had two hand-written themes (dark, light) in `index.css`, a small Sett
 - **Layers by name, everywhere:** as GLIDE does, a layer key reads as its layer's name under the layers mark (the number only for an unnamed layer), a key to the layer named Magic shows the MoErgo logo, and every screen line names layers. The label functions take the layout's names (`LayerNames`); screens get them bound through `ui/useKeyText.ts`.
 - **The canvas pans as GLIDE's does:** drag any empty spot at any zoom; at least 80% of the keyboard stays in view (`canvas/pan.ts`, GLIDE's `clampPan`).
 
+## Alternatives
+
+- Keep two hand-written themes and text-only key legends (the state before).
+
 ## Consequences
 - A new colour token: its name in `index.css` `@theme`, its value in `themeTokens`; `themes.test.ts` fails otherwise and checks every theme's contrast.
 - A new key picture: an entry in `keyIconData.ts` and a line in `keyFace.ts`; never a colour in the picture.
 - No custom key decorations yet (GLIDE's per-key pictures and colours); `special-custom` is kept for them.
+
+## Kept true by
+
+`src/ui/theme/themes.test.ts`, `src/ui/theme/colours.test.ts`, `src/ui/keyface/keyFace.test.ts`, `src/architecture/modifier-text.test.ts`, `src/ui/SettingsPanel.test.tsx`

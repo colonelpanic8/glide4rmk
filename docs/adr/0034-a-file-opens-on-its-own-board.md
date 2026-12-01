@@ -1,6 +1,6 @@
 # 0034. A layout file opens on the board it is for
 
-**Status:** Accepted.
+**Status:** Accepted
 
 ## Context
 
@@ -13,8 +13,16 @@ Opening a layout file from the start screen always made an offline Glove80, what
 - **The file is parsed with that board's catalog and LED topology** (`session/offline/document.ts`, `openOfflineDocument`), and the offline board takes the file's trackpad settings when it has them.
 - **A new file is still a Glove80**; the start screen has no board choice yet (`docs/todo.md`).
 
+## Alternatives
+
+- Open every file on one board: a Go60 file read as a Glove80 one.
+
 ## Consequences
 
 - A Go60 file opens with its 60 keys, its lights on the Go60's LEDs, and both trackpads, and saves back as a Go60 file; the test harness opens each fixture on its own board, with the Go60 factory layout as one.
 - Another MoErgo board is a template and a `documentBoard` entry.
 - The firmware's 40% LED ceiling on the Go60 is not modelled: it applies after everything the host sets.
+
+## Kept true by
+
+`src/config/document-board.test.ts`, `src/session/offline/go60.test.ts`

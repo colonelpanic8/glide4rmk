@@ -13,8 +13,17 @@ ADR 0002 made each keyboard function a capability and deferred `offer()` until s
 - **A no names what is missing**, the first of: the connection, a capability, a board fact. The screen hides the part, or greys the control and words the reason itself (`ui/terms.ts`); `capabilities/` holds no words.
 - **One capability is not an offer.** Where a single capability decides, the screen asks `useCapability` directly; `OFFERS` is for conditions that combine.
 
+## Alternatives
+
+- Each screen combines capabilities and profile fields itself (the state before): every new board is a new chance for a screen to forget one, and a reason is worded differently each time.
+- Board facts as capabilities: a profile would then decide what the firmware does; a profile adds facts, the firmware says what it has.
+
 ## Consequences
 
 - A new board without a surface opens every screen without that part, from its capabilities alone; its profile adds facts, never conditions.
 - A new condition (a board preset, a section that needs a connection) is one entry in `OFFERS` with its test, not an `if` in a screen.
 - The probing guard (`src/architecture/probing.ts`) keeps raw firmware fields out of `ui/`; its baseline only shrinks.
+
+## Kept true by
+
+`src/capabilities/offer.test.ts`, `src/capabilities/capabilities.test.ts`, `src/architecture/probing.test.ts`, `src/ui/device/DeviceMode.test.tsx`

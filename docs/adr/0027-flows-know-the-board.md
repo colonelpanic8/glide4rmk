@@ -1,6 +1,8 @@
 # 0027. Flows know the board: key groups, a jq library, needs_keys
 
-**Status:** Accepted. Builds on ADR 0025 (Flows) and ADR 0019 (operations).
+**Status:** Accepted
+
+**History:** Accepted. Builds on ADR 0025 (Flows) and ADR 0019 (operations).
 
 ## Context
 
@@ -14,8 +16,16 @@ A Flow's script got the layers and the board's id, nothing more. So every Flow k
 - **New operations for what Flows do:** `add_layer` (an empty layer right after another; every reference to the layers above follows) and `set_timing_profile` (a profile by name, changed or added; its fields checked). `set_keys` takes a tap-hold's profile by name, so a Flow adds a profile and uses it in one run.
 - **The manifest says what a Flow needs of the board:** `needs_keys` (groups) and `min_keys`, beside `requires` (capabilities). A Flow for another keyboard is not listed; one this keyboard cannot run is listed greyed, with the reason, and cannot be applied. `flows/shared/` is for every board that has what a Flow needs; `flows/<board id>/` is for that board only, and the folders come from the registry.
 
+## Alternatives
+
+- A table of the board's keys in every Flow (the state before): each Flow refused every board it did not list.
+
 ## Consequences
 
 - The home-row mods, their removal, their timing presets and Autoshift ship in `flows/shared/` and work on any board with a home row; the typing-layout Flow works on any board with a letter block. None keeps a board table.
 - Extras come from capabilities only. Declaring an add-on the firmware cannot report (a touchpad on a board that does not say so) in the layout file is not built: the TOML format rejects unknown fields, so it needs a decision on where to keep it.
 - A plain RMK board gets Flows that need no groups (timing presets, Autoshift); giving it groups is a profile in the registry.
+
+## Kept true by
+
+`src/model/boards/key-groups.test.ts`, `src/operations/flows/library.test.ts`

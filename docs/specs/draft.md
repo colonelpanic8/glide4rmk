@@ -1,0 +1,34 @@
+# The draft
+
+What you want, beside what the keyboard holds; the history; and when a change reaches the keyboard. Decisions: ADR 0010, 0018, 0022. How it is written: [sync.md](sync.md).
+
+## What it promises
+
+- **Two pictures.** `state.base` is what the keyboard (or the file) held at the last read, item by item: a full read, a send's read-back, a refresh, a topic, or a Live write's answer. What you want is what the screens show; `wantOf(state)` gives it as one `KeyboardImage`, `withWant(state, image)` sets it (`src/workbench/draft/want.ts`).
+- **The draft is the difference,** item by item (`draftOf`); nothing is staged beside it. The chip's count, Review & send's groups and each group's Discard read it (`src/workbench/draft/changes.ts`).
+- **What a draft was based on** is kept only for drafted items the keyboard changed since (`state.basedOn`, `withBase`), for Send's three-way check.
+- **One commit, one Undo step.** `commitImage` (`src/workbench/apply.ts`) records a commit as patches (items before and after) and the layout notes it changed (labels, add-on modules); the history keeps 100 (`src/workbench/draft/history.ts`). Undo commits the inverse through Guard and the mode, like any edit; in Live it puts the keyboard back.
+- **Draft or Live.** A keyboard starts in Draft: changes wait for Send. In Live a commit goes at once through Send's path, all or nothing; Paint, rules and pointing go 600 ms after the last change, without asking, and a clash with the keyboard waits for an explicit Send (`src/ui/draft/DraftKeeper.tsx`, `liveSendDue` in `src/workbench/draft/selectors.ts`). Live cannot be turned on while the draft has changes.
+- **Nothing lost.** The draft is kept in this browser per keyboard (`SETTING_KEYS.draft`) and offered back on the next connect; closing the page with changes asks first.
+- **Try out is outside all of it:** never in the draft, the history or Send (`src/workbench/io-try-out.ts`).
+
+## Files
+
+| File | Job |
+|---|---|
+| `src/workbench/draft/want.ts` | `wantOf`, `withWant`, `withBase`, `draftWithBasis` |
+| `src/workbench/draft/changes.ts` | The draft as the review lists it, and as kept in the browser |
+| `src/workbench/draft/history.ts` | Commits as patches; Undo and Redo |
+| `src/workbench/draft/send.ts` | Send, and Live's own send (`UNATTENDED`) |
+| `src/workbench/draft/selectors.ts` | What is waiting; whether Undo may travel |
+| `src/workbench/apply.ts` | `commitImage`, `applyOperation` |
+| `src/ui/draft/useDraft.ts`, `DraftKeeper.tsx`, `ConnectionChip.tsx`, `ReviewWindow.tsx` | The hooks, the kept draft, the chip and the review window ([ui/review-and-send.md](ui/review-and-send.md)) |
+
+## Tests
+
+`src/workbench/draft/changes.test.ts`, `history.test.ts`, `send.test.ts`, `settings.test.ts`; `src/workbench/apply.test.ts`; `src/ui/draft/DraftKeeper.click.test.tsx`, `Send.click.test.tsx`, `ConnectionChip.test.tsx`.
+
+## Known limits
+
+- What you want is assembled from about thirty state fields, not stored; a new keyboard item touches `want.ts` both ways (todo 15).
+- Discarding a layer change leaves the references it rewrote in their own groups (todo 8).

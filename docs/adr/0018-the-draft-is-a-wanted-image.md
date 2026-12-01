@@ -1,6 +1,8 @@
 # 0018. The draft is a wanted image beside its base; one history in Draft and Live
 
-**Status:** Accepted. Step 3 of the architecture plan (`docs/architecture-review.md`, "The plan, validated"); reaches the end state of ADR 0013 and refines ADR 0010 and ADR 0012. What `base` holds and what a draft was based on amended by 0022.
+**Status:** Accepted; amended by 0022
+
+**History:** Accepted. Step 3 of the architecture plan (`docs/architecture-review.md`, "The plan, validated"); reaches the end state of ADR 0013 and refines ADR 0010 and ADR 0012. What `base` holds and what a draft was based on amended by 0022.
 
 ## Context
 
@@ -28,6 +30,10 @@ The sync layer already has the shape everything else needs: `KeyboardImage` (one
 
 **Screens read `want`.** What you see is what you want; `base` only marks what is changed. The duplicate fields in `WorkbenchState` (`layers`, `combos`, `scenes` …) become selectors of `want`, module by module.
 
+## Alternatives
+
+- Keep a staged collection per kind (the state before): each kind handled in six places.
+
 ## Consequences
 
 - A new kind of stored item is one field in the image, one planner entry, one writer entry and a word for the review; the draft, Send, the kept draft and the history need nothing.
@@ -35,3 +41,7 @@ The sync layer already has the shape everything else needs: `KeyboardImage` (one
 - Memory: two images and up to 100 patches; a Glove80's image is tens of kilobytes. The draft's item list is computed once per change of `base` or `want`.
 - The way there is two sessions, each shippable. *Part 2:* the two images, commit and the history in Draft; keys, encoders, slots, lighting and rules move onto them; Review, the chip and the kept draft are computed. *Part 3:* the rest joins (macros, layer names and moves, the default layer, settings, profiles, pointing, the lighting controls); Live commits through the same path; the old histories go. *Done when* any `KeyboardImage` can be committed and shows in Review & send, and Undo covers it in Draft and Live.
 - This completes ADR 0013. Rejected: more kinds of staged items (each new kind costs the six places above, and a Flow would need all of them at once).
+
+## Kept true by
+
+`src/workbench/draft/changes.test.ts`, `src/workbench/draft/history.test.ts`, `src/workbench/draft/send.test.ts`

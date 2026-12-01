@@ -1,6 +1,8 @@
 # 0038. The Magic layer is found by its name
 
-**Status:** Accepted. Amends ADR 0035 and ADR 0037.
+**Status:** Accepted
+
+**History:** Accepted. Amends ADR 0035 and ADR 0037.
 
 ## Context
 
@@ -15,8 +17,16 @@ The "MoErgo Magic layer" Flow put the layer where MoErgo's default layout keeps 
 - **Send says which part did not reach the keyboard** ("The lighting rules (60) did not reach the keyboard: …").
 - `describe()` gives `board.magic_layer` as true or false: whether the board has MoErgo's Magic layer, not where.
 
+## Alternatives
+
+- The layer where MoErgo's default layout keeps it (the state before): a layout of your own keeps it elsewhere, and the Flow overwrote another layer.
+
 ## Consequences
 
 - The Flow works on any Glove80 or Go60 layout: one with a Magic layer anywhere, one reaching it only by the Magic key, or one without it.
 - Running it again changes only the Magic layer. Lights an earlier version left on another layer stay until that layer's lights are cleared.
 - On a layout file whose every layer slot is in use, with no Magic layer, the Flow cannot add one and says so. A keyboard has free slots.
+
+## Kept true by
+
+`src/operations/magic-layer.test.ts`, `src/workbench/flows-magic-layer.test.ts`

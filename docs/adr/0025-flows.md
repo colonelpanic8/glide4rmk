@@ -1,6 +1,8 @@
 # 0025. Flows: jq over a description, operations out
 
-**Status:** Accepted. Todo item 6 (the doors), the first part; builds on ADR 0019 (operations) and ADR 0017 (`io`). WebMCP comes later through the same parts.
+**Status:** Accepted
+
+**History:** Accepted. Todo item 6 (the doors), the first part; builds on ADR 0019 (operations) and ADR 0017 (`io`). WebMCP comes later through the same parts.
 
 ## Context
 
@@ -21,6 +23,10 @@ GLIDE's Flows (`docs/specs/flows.md` in glide-src) are `.flows` files: TOML with
 
 The whole layout out and the re-check of it; the 60-position `.layout.keys` stand-in; `keepLayerRefs` (layer moves are operations that already move every reference); a module-wide `window.jq` and run log; `successMessage` and `order` beside `report.message`; launcher entries.
 
+## Alternatives
+
+- GLIDE's Flows as they are, jq over a MoErgo JSON file: the MoErgo codec does not carry behaviors either way.
+
 ## Consequences
 
 - *Amended 2026-11-19:* first behind a feature flag; Flows is a strategic part of GLIDE4RMK, so it is in the top bar from the start, as GLIDE's window rather than a screen. The Transforms screen's alpha layout switch (and `apply_transform`'s `alpha-layout`) is removed: the Different typing layout Flow replaces it. Bulk changes that are one-time setups move to Flows the same way.
@@ -28,3 +34,7 @@ The whole layout out and the re-check of it; the 60-position `.layout.keys` stan
 - WebMCP reads `describe`, lists `catalog()` and calls `io.apply`, which is what a Flow does without jq.
 - GLIDE's own `.flows` files do not run here; a Flow is ported by rewriting its script against the description. Once the MoErgo JSON codec carries behaviors, keys-only GLIDE Flows could run through export, jq and import; not planned.
 - jq-web (ISC) and smol-toml (BSD-3) are new dependencies; jq's 0.8 MB wasm loads only when a Flow runs.
+
+## Kept true by
+
+`src/operations/flows/flows.test.ts`, `src/operations/describe.test.ts`, `src/workbench/flows.test.ts`

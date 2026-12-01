@@ -1,6 +1,8 @@
 # 0020. The Behavior Library: names beside the slots, one editor, every edit an operation
 
-**Status:** Accepted. Takes GLIDE's organization and flow for behaviors (`moosylog/glide-src`: `docs/specs/ui/behaviors.md`, `dev/ui/behaviorLists.jsx`, `behaviorEditor.jsx`, `behaviorUsage.jsx`), not its code. Builds on ADR 0018 (the draft is a wanted image) and ADR 0019 (operations); its operation names amended by 0031 (`add_behavior`, `update_behavior`).
+**Status:** Accepted; amended by 0031, 0046
+
+**History:** Accepted. Takes GLIDE's organization and flow for behaviors (`moosylog/glide-src`: `docs/specs/ui/behaviors.md`, `dev/ui/behaviorLists.jsx`, `behaviorEditor.jsx`, `behaviorUsage.jsx`), not its code. Builds on ADR 0018 (the draft is a wanted image) and ADR 0019 (operations); its operation names amended by 0031 (`add_behavior`, `update_behavior`).
 
 ## Context
 
@@ -19,9 +21,17 @@ RMK stores behaviors as numbered slots: macros (one region, a slot per macro), m
 
 **All your behaviors** moves from Insights to the Behaviors area and replaces the read-only Usage list: filters (Everything, Not used, In use), search, type chips, sort by usage, rows that open to where each is used (click to go) and what it uses, select the unused and delete them, Copy and Paste. The library's rows are GLIDE's: the name, rename in the row, Copy/Paste, Delete with Guard's Show me, and a "used only by unused behaviors" badge. What a screen offers (which kinds, whether paste or create is possible) comes from capabilities.
 
+## Alternatives
+
+- An editor per kind with its own Save and single writes (the state before): not one Undo step, and no names.
+
 ## Consequences
 
 - One more piece of workbench state (`labels`) and its persistence; the history step gains an optional `labels` pair. Nothing changes for the keyboard: labels are never written to it.
 - `io.setSlot`, `io.writeMacros` and `io.deleteMorseProfile` stop being how screens change behaviors; the screens call `io.apply`.
 - Names survive a TOML round trip and a reconnect of the same keyboard; on another computer they come with the file.
 - The way there is four parts, each green before the next: the operations; All your behaviors; the editor shell (Morse, then Macros, Forks, Profiles); the library rows.
+
+## Kept true by
+
+`src/operations/behaviors.test.ts`, `src/model/behavior-labels.test.ts`, `src/ui/behaviors/BehaviorLibrary.test.tsx`

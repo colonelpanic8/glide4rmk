@@ -1,6 +1,8 @@
 # 0016. RGB lighting the GLIDE way
 
-**Status:** Accepted (decided with the project owner); built in four stages, all done. Amended by 0024: several keys, picking keys, the effects gallery, exact timing and Try out come back on the keymap.
+**Status:** Accepted; amended by 0024
+
+**History:** Accepted (decided with the project owner); built in four stages, all done. Amended by 0024: several keys, picking keys, the effects gallery, exact timing and Try out come back on the keymap.
 
 ## Context
 Lighting is its own top-bar area with two tabs, both named for what they are only by context: Lighting (paint keys on an "Overlay" or a layer, status-light presets, condition rules, zones, a brush) and Effects (the firmware's effects and palettes). Beginners do not know what the Overlay is (lights that are never saved and vanish on reboot) or how it relates to the layers. GLIDE has no lighting screen: a key's light is a choice in the key editor's Key Lighting tab (Off, a colour, a status light), Paint turns that choice into a brush over the canvas (one undo step per stroke), and brightness and effects live in Layout properties.
@@ -25,6 +27,14 @@ Lighting is its own top-bar area with two tabs, both named for what they are onl
 - **Stage 3 (done):** the Keymap's sun button is a menu (Show lights, RGB settings…, RGB effects…; `ui/keymap/LightsButton.tsx`); both Layout properties tabs link back ("Paint keys on the Keymap →"); the key's RGB Lighting tab links to RGB settings and, while the keyboard's lights are off, says so with a way to turn them on.
 - **Stage 4 (done):** the Lighting area and its Lighting and Effects screens are gone (`ui/areas.ts`), with what only they used: zones, the overlay brush and its expiry, the LED selection, canvas picking for a connection key or a battery bar, the effects gallery and the overlay-based layer presets of firmware without scene storage. Their keyboard-wide parts moved to RGB Lighting's Advanced: how layers light up (top layer only or every active one, which layers wake the lights, copying lights a pre-scene GLIDE4RMK kept in this browser into the draft) and what the firmware lights on its own. A connection key's light is now the key's own status light; a battery bar is the Glove80 preset or a battery level per key. The overlay's state stays in the reducer for the live view and can come back as "Try out (not saved)".
 
+## Alternatives
+
+- Keep the Lighting screen with its Overlay and layer tabs (the state before): beginners did not know what the Overlay was.
+
 ## Consequences
 - A lighting feature goes either on a key (key editor, Paint) or in Layout properties; there is no lighting screen to add it to.
 - The big lighting panels (`ConditionalRulesPanel`, `LightingMode`) shrink or go as their parts move; their size ceilings only go down.
+
+## Kept true by
+
+`src/ui/keymap/KeyLightFields.test.tsx`, `src/model/lighting/key-light.test.ts`

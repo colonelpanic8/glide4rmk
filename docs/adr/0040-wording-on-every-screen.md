@@ -1,6 +1,8 @@
 # 0040. The app's words on every screen, and a Friendly | RMK pill
 
-**Status:** Accepted. Extends ADR 0006. Which voice is the default is still open.
+**Status:** Accepted
+
+**History:** Accepted. Extends ADR 0006. Which voice is the default is still open.
 
 ## Context
 
@@ -14,9 +16,17 @@ ADR 0006 put the app's own words in one table (`ui/terms.ts`) in two voices and 
 - **The technical voice is named RMK** in Settings and on the pill, as GLIDE names its own ZMK.
 - **Screens are checked in both voices.** `src/test/voices.ts` gives `VOICES` and `speak(voice)`; `every-screen.test.tsx` draws every section on every simulated board in each, and a screen that moves its words into the table gets a test that draws it in both.
 
+## Alternatives
+
+- Move words in only as screens are touched, with nothing to stop a new one: the friendly voice changed some places and not others.
+
 ## Consequences
 
 - A label written into a screen that the table already holds fails the build, and the message names the term to ask for.
 - A term inside a longer sentence ("3 Morse slots free") is not found; such a sentence becomes a term of its own when its screen is worked on (`docs/wording.md` lists what is left).
 - A few technical labels changed to the table's: Settings' keyboard section and Live's lock panel say Device; Bluetooth's are BLE profiles; a lighting rule's cell is an LED; the review window says Morse, not "Morse (tap patterns)"; Profiles' fields use the timing terms the profile editor already used.
 - Whether new people start in Friendly or RMK is still open (ADR 0006); the pill makes either default cheap to live with.
+
+## Kept true by
+
+`src/architecture/wording.test.ts`, `src/ui/wording-screens.test.tsx`

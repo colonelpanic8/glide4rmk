@@ -1,6 +1,8 @@
 # 0007. Six areas, named type sizes
 
-**Status:** Accepted. The area rail and the Library superseded by 0008.
+**Status:** Accepted; replaced in part by 0008
+
+**History:** Accepted. The area rail and the Library superseded by 0008.
 
 ## Context
 
@@ -16,7 +18,15 @@ The workbench had seven modes named after protocol surfaces (Keymap, Lighting, E
 - Questions before something that cannot be taken back go through one dialog (`askConfirm`, `src/ui/messages`), never the browser's `confirm`; short notes that something happened are toasts (`showToast`). A greyed-out `Button` with a `reason` stays focusable and says why.
 - The connect screen lists the ways of connecting that work in this browser first; those that cannot are one line each saying what they need.
 
+## Alternatives
+
+- Keep the seven modes named after the protocol's surfaces, and free pixel sizes (the state before).
+
 ## Consequences
 
 - A plain RMK board shows five areas; an RGB board adds Lighting. A link from one screen to another names a section, and a section the board lacks falls back to the keymap.
 - Sizes moved to the nearest name (11.5 px to 11, 12.5 px to 12), so some text is half a pixel smaller.
+
+## Kept true by
+
+`src/ui/areas.test.ts`, `src/ui/theme/typography.test.ts`

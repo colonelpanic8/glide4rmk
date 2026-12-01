@@ -14,7 +14,15 @@ GLIDE's key editor shows a key as slots: On Tap, On Hold, On Double Tap (and Wit
 - A key that loses its double tap leaves its entry as it was, so undoing the key edit brings the double tap back. An entry no key uses counts as free; empty ones are taken first.
 - The editor offers On Double Tap only with the capability `keys.doubleTap` (a morse table, and three patterns per entry).
 
+## Alternatives
+
+- Show RMK's bindings as they are (TapHold, Morse): a person thinks in what a key does on tap, hold and double tap, as GLIDE shows it.
+
 ## Consequences
 
 - An unused entry keeps its old patterns until another key needs it; the Morse table shows it.
 - With Shift (an RMK fork, which matches every key with the same tap) is not a slot yet.
+
+## Kept true by
+
+`src/model/key-slots.test.ts`, `src/ui/keymap/KeyEditor.test.tsx`

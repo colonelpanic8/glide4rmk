@@ -1,6 +1,6 @@
 # 0041. Key details: one report, three views
 
-**Status:** Accepted.
+**Status:** Accepted
 
 ## Context
 
@@ -14,8 +14,16 @@ GLIDE's key menu has "Show details…": a read-only window with everything about
 - **Read-only, and the system clipboard.** Copy puts the view on show on the system clipboard; it never touches the key clipboard or the layout.
 - Tables are found by their place in the file: tap patterns and macros by slot (the renderer writes every slot up to the last), combos and forks by their place among the filled ones. A test on TailorKey pins this; if the renderer changes, that test fails before the window shows the wrong table.
 
+## Alternatives
+
+- Leave the facts where they are, in the key editor, the hover card and All your behaviors: nothing to read or copy whole.
+
 ## Consequences
 
 - The key's menu has Show details…; layers, combos and behavior rows can take the same three views from builders of their own (`docs/details-and-clipboard-plan.md`). GLIDE has details only on keys.
 - The RMK view renders the whole layout file while the window is open. On a layout that does not render (an incomplete read), it falls back to Rynk's value.
 - GLIDE's Notes section (what "Check my layout" says about the key) waits for those checks.
+
+## Kept true by
+
+`src/workbench/key-report.test.ts`, `src/workbench/key-report-file.test.ts`, `src/ui/keymap/KeyDetails.click.test.tsx`

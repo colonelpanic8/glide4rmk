@@ -14,8 +14,16 @@ GLIDE has GLIDE Guard: everything that protects a layout from being corrupted, b
 - **On by default below the screen** (December 2026): `makeIo` judges every commit with Guard (`workbench/guard.ts`, `guardOf`) unless its caller passes another judge. With nobody to ask (a test, a script, later WebMCP) an ask is a no. The screen's `guardJudge` is the same judge with its words and questions; a test that wants no Guard passes `passEverything`.
 - **One voice:** the shield and "GLIDE4RMK Guard" (`GuardLabel`) wherever Guard speaks. It asks with `askConfirm({ guard: true, details })`: a headline with counts, one calm line, Show details / Reject / Approve. It stops with a labelled note that starts "Nothing was changed: …". It speaks only when it acts. Words: `src/ui/guard/words.ts`. A refusal returns `{ ok: false, guarded: true }` so callers do not add an error of their own.
 
+## Alternatives
+
+- Pieces of protection where each screen remembered them (the state before): an ordinary key edit was never judged, and in Live a broken layout is stored at once.
+
 ## Consequences
 
 - A new rule is one entry in `GUARD_RULES` with its test; screens never decide integrity.
 - Check my layout will show the same rules on demand. Combos, morse, macros and settings join Guard as they join the draft.
 - Undo and redo restore an earlier state and are not judged; draft restore is covered by the check at Send.
+
+## Kept true by
+
+`src/domain/guard.test.ts`, `src/workbench/guard.test.ts`, `src/ui/guard/guardIo.test.ts`

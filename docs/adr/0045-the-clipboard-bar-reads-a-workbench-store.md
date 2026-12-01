@@ -1,6 +1,6 @@
 # 0045. The clipboard bar reads a workbench store
 
-**Status:** Accepted.
+**Status:** Accepted
 
 ## Context
 
@@ -13,7 +13,15 @@ GLIDE's clipboard bar shows what is on the clipboard over the canvas, with Copy 
 - **The bar says what a copy did; a paste ends in a toast.** The copy's message is gone from the pill, a paste's result is `showToast`, and only a refusal goes to the pill, until the next copy or paste. Any paste closes the bar to a chip; the next copy opens it.
 - **The outline comes from the paste's own plan** (`clipLanding`): pointing at Paste outlines exactly the keys `paste_keys` would write, and nothing when it would not land.
 
+## Alternatives
+
+- Keep the clip in localStorage, as GLIDE does: GLIDE4RMK keeps nothing there by hand, and the system clipboard already reaches other tabs.
+
 ## Consequences
 
 - With a clip on the bar, the canvas hint gives way to it, as in GLIDE.
 - Layers and combos on the clipboard (PR 5, 6) and another board's keys (PR 4) join the same store and bar.
+
+## Kept true by
+
+`src/ui/clipboard/ClipboardBar.click.test.tsx`, `src/ui/clipboard/clipBar.test.ts`

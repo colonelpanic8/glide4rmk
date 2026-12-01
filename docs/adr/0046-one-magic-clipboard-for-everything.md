@@ -1,6 +1,8 @@
 # 0046. One Magic Clipboard for everything, and Duplicate is Copy and Paste
 
-**Status:** Accepted. Replaces Duplicate in ADR 0019 (`duplicate_layer`) and ADR 0020 (`duplicate_behavior`).
+**Status:** Accepted
+
+**History:** Accepted. Replaces Duplicate in ADR 0019 (`duplicate_layer`) and ADR 0020 (`duplicate_behavior`).
 
 ## Context
 
@@ -18,9 +20,17 @@ GLIDE's Magic Clipboard copies keys, layers, combos and behaviors, or a group of
 - **Groups in the lists.** Ctrl/⌘-click picks rows in the layer, combo and behavior lists (`ui/clipboard/usePick.ts`), one pick per list, tinted the same in each, with a bar that counts them. In a list (`data-clip-list`), Ctrl/⌘ C and V are the list's, not the canvas's.
 - **Duplicate goes.** Copy, then Paste, makes the copy: `duplicate_layer`, `duplicate_behavior`, `io.duplicateLayer` and `planLayerDuplicate` are removed.
 
+## Alternatives
+
+- A clipboard per kind and a Duplicate beside it (the state before): two ways to do one thing.
+
 ## Consequences
 
 - A Paste for one kind while the clipboard holds another is greyed or refused, saying where that goes ("paste them under the layer list").
 - Duplicate copied a layer's conditional lighting; a pasted layer does not.
 - Behaviors that come with layers or combos are reused or copied as keys' are (ADR 0043), but a copied tap pattern's own layer references are not yet followed by name, and behaviors carried for a combo that is then skipped stay.
 - Left: another board's keys (PR 4) and Paste style (PR 8).
+
+## Kept true by
+
+`src/ui/clipboard/magic-clipboard.click.test.tsx`, `src/operations/clips.test.ts`, `src/operations/paste-layers.test.ts`, `src/operations/paste-combos.test.ts`

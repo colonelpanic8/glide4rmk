@@ -1,6 +1,8 @@
 # 0010. Draft and Live: when changes reach the keyboard
 
-**Status:** Accepted; what Live sends on its own amended by 0022.
+**Status:** Accepted; amended by 0022
+
+**History:** Accepted; what Live sends on its own amended by 0022.
 
 ## Context
 
@@ -14,6 +16,10 @@ GLIDE4RMK edits a keyboard while it is connected. RMK stores every write: unlike
 - **Nothing is lost**: the draft is kept in this browser per keyboard serial (`SETTING_KEYS.draft`) and offered back on the next connect (Restore / Forget); closing the page with changes asks first; in Live, lighting is sent once painting pauses.
 - **Undo works in Draft**: the draft keeps its own steps for staged keys (`draft/draftHistory.ts`); Send and Discard start a new history. Device history stays for Live.
 
+## Alternatives
+
+- Three ways side by side (the state before): keys at once unless Batch, lighting with its own Apply, the rest at once; nothing said whether the keyboard had your change.
+
 ## Consequences
 
 - Combos, morse, macros and device settings still write at once; the review window says so. They join the draft next.
@@ -22,3 +28,7 @@ GLIDE4RMK edits a keyboard while it is connected. RMK stores every write: unlike
 ## Later
 
 - Send now goes through the one write path of ADR 0012: a fresh read, a three-way check, only what differs, one read-back. Combos, morse and forks joined the draft; a kept draft remembers what each change was based on.
+
+## Kept true by
+
+`src/ui/draft/ConnectionChip.test.tsx`, `src/ui/draft/Send.click.test.tsx`, `src/workbench/draft/send.test.ts`

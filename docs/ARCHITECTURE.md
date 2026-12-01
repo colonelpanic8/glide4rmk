@@ -1,150 +1,96 @@
 # Architecture
 
-One map of GLIDE4RMK: why it is built this way, the layers, where a piece of code goes, and how a change travels from a click to the keyboard and back. The decisions behind it are in `docs/adr/`; this page links them and does not repeat them.
+How GLIDE4RMK is built, in one page: the picture, why it holds, how a change travels from a click to the keyboard and back, each layer by its job, the tests that keep it so, and where it does not hold yet. Decisions are in [adr/](adr/README.md), modules in [specs/](specs/README.md); this page links them and does not repeat them.
 
-## Why it is built this way
-
-A keyboard configurator has one job it must never get wrong: what you see is what the keyboard does. Most get there by trust; GLIDE4RMK gets there by construction. Five ideas carry it, and each one removes a whole class of bugs instead of fixing them one at a time.
-
-**1. Two pictures, and a change is the difference between them** (ADR 0018). The workbench holds what the keyboard holds (`base`) and what you want (`want`), both as a `KeyboardImage`. Every edit, one key or a hundred, changes only `want`. Everything else follows from comparing the two: the draft is their difference, Review & send lists it, Send writes only it, the read-back moves `base`, and a crash or a closed tab loses nothing because the difference is kept. There is no second bookkeeping to drift out of step, because there is nothing to keep but two images.
-
-**2. One way to the keyboard** (ADR 0012, `docs/sync.md`). Every write, from every screen, goes the same way: read the keyboard fresh, check that nobody changed the same thing meanwhile, write only what differs, read it back. Nothing is written "to be sure", nothing unchanged is sent, and a change made on the keyboard elsewhere is noticed instead of overwritten. One path means one place to make right, and it is.
-
-**3. A change is a named, pure function** (ADR 0019, ADR 0020). A swap, a layer move, a transform, a new macro, a rename: each is an operation, image in, image out, with typed inputs described as data. It cannot touch the keyboard, ask a question or depend on a screen, so it is tested in milliseconds without a board. Applying it is always the same: Guard judges the result, it becomes one commit and one Undo step, and the mode decides when it is written; in Live it is all or nothing. Because operations are listed in a catalog, a Flow (ADR 0025) calls exactly what a person's click calls, through the same Guard and the same Undo, with no second implementation to trust; an assistant (WebMCP) will too.
-
-**4. A guard that understands the layout** (ADR 0011). Guard reads the reference graph (`domain/`: which key, encoder, combo, fork, tap pattern or macro refers to which layer or slot) and judges the change as a whole, before it is made. It stops what would break a reference and asks about what would cut a layer off, and it says nothing otherwise. It sees an operation's result, not the clicks that led there, so a bulk change is judged like a single key. It also reads every saved file back before it is saved (ADR 0036): a file that would not open again is never written.
-
-**5. Layers that cannot lean the wrong way** (ADR 0001, ADR 0017). Pure data at the bottom, the write path above it, operations above that, the workbench above those, screens on top. The rules are tests (`src/architecture/boundaries.ts`): a screen that reaches for a transport, an operation that reaches for a session, or a core module that reaches for React fails the build. What a screen offers comes from capabilities (ADR 0002), never from the firmware's version or a board's name, so a plain RMK board, a Glove80 and a file opened without a keyboard run the same code.
-
-What this buys, concretely:
-- **Undo means undo,** for every edit, in Draft and Live, and in Live it puts the keyboard back. A whole file import is one step too (ADR 0023).
-- **Nothing half-written.** A send that fails part-way leaves the rest in the draft; a Live change that fails part-way is put back.
-- **Fast, honest tests.** The rules are pure functions; the screens render in a test workbench; a simulated board stands in for the keyboard. The whole suite runs in about a minute and covers what a person can do.
-- **New features are small.** A new bulk change is one operation and its test; staging, Guard, Send, Undo and Live atomicity come with it. The whole Behavior Library (ADR 0020) added seven operations and screens that call them, and no new write path.
-- **Ready for automation.** The catalog is the API: what Flows and WebMCP will call is already what the screens call.
-
-## The layers
+## At a glance
 
 ```
- ui/            screens, React context and hooks, words, themes, key pictures
-   │
- workbench/     the open workbench without a screen: state, reducer, io, draft
-   │
- operations/    named changes, image in, image out: the catalog Flows call (and WebMCP will); `describe`; `flows/`, the .flows contract
-   │
- sync/          the write path: read, plan the difference, write, read back
- layers/        layer structure: rewrite plans for move and delete
- config/        layout files in and out
- domain/        the reference graph (who refers to what, how each behavior is used) and Guard's rules
- model/         plain data and pure functions: keys, slots, macros, lighting, boards
- session/       the one interface to a keyboard; transports and simulated boards behind it
- capabilities/  what a keyboard can do, from its firmware's answers
- vendor/        generated protocol clients (WASM), never committed
+ a click ──▶ ui/  screens: show the state, call io; never write
+              │  io.* (useWorkbench)
+              ▼
+         workbench/  state + reducer + io + the draft ◀── Guard judges first (domain/guard.ts)
+              │            │
+              │            └─ operations/  named changes, image in, image out (Flows call these)
+              │ Send, or at once in Live
+              ▼
+         sync/  read fresh ─▶ plan the difference ─▶ write it ─▶ read back
+              │
+         session/  one interface ─▶ WebHID · Web Serial · Web Bluetooth · Tauri · simulated · file
+              │
+           keyboard ──▶ topic events (layer, battery, lights) ──▶ reducer ──▶ screens
+
+ below, used by all: model/ (plain data, pure rules) · domain/ (reference graph) ·
+                     capabilities/ (what this keyboard can do) · config/ (layout files)
 ```
 
-The picture is the intent. What the tests enforce (`src/architecture/boundaries.ts`, ADR 0001; a new violation fails, old ones are listed in `boundaries.baseline.json` and may only go) is narrower:
-- Nothing below `ui/` imports `ui/` or the app shell; neither do the core layers' tests (they open a workbench with `src/test/harness.ts`).
-- Nothing below `ui/` imports `ui/` or the app shell.
-- Nothing below `workbench/` imports `workbench/`, and nothing below `operations/` imports `operations/`.
-- `operations/` imports only `model/`, `domain/`, `layers/`, the wire types and the pure parts of `sync/` (`image`, `items`, `patch`, `plan`).
-- `domain/` imports only `model/` (and, in `domain/sources.ts` alone, the wire package).
-- `capabilities/` imports nothing outside itself.
-- `sync/`, `workbench/` and `ui/` never import a transport or a simulated board, only the session interface.
-- `ui/` never imports the Rynk wire package (`vendor/rynk-wasm`; a baseline of older files still does).
-- `ui/` never decides what to offer from the firmware: no null test of a connect-time read, no firmware feature field of `caps` (`is_split`, `max_combos` …; geometry stays allowed) (`probing.ts`; older reads are on `probing.baseline.json`, the measure in `docs/architecture-evaluation.md`, idea 6).
-- `ui/` never dispatches an edit, an action that changes what you want; it goes through `io` (`dispatching.ts`; older ones are on `dispatching.baseline.json`, the measure of P5).
+The workbench holds two pictures of the keyboard as `KeyboardImage`s (`sync/image.ts`): `base`, what it held at the last read, and what you want. Every edit changes what you want. The draft is their difference; Send writes only that and reads it back into `base`.
 
-The layers from `sync/` down to `session/` are not ordered among themselves, and the code has imports both ways: `model/` imports types from `session/` (and values from `session/lighting-rules`), `sync/` and `config/`, and `capabilities/` types; `sync/` imports `model/` and `session/`; `config/` imports `model/`, `session/` and `sync/`; `session/` imports `model/` and, from the offline board, `config/` (it parses a file on the board it is for, ADR 0034).
+## Why it holds
 
-| Layer | Holds | Never imports (tested) |
-|---|---|---|
-| `ui/` | Screens (`Workbench.tsx`, areas in `areas.ts`), the context (`state.tsx`), hooks, words (`terms.ts`, `labels.ts`), themes, key faces, the canvas, Guard's questions (`guard/`), module stores that end with the workbench (`createWorkbenchStore`, `workbench-store.ts`) | a transport or simulated board, the wire package |
-| `workbench/` | `open` (`openBundle`: the connect-time read), `initial-state`, `reducer` (+ `reduce-lighting`, `reduce-settings`), `pending`, `lighting-drafts`, `io` (+ `io-keys`, `io-layers`, `io-lighting`, `io-settings`, `io-import`, `io-try-out`), `apply` (`commitImage`), `labels`, `draft/`, `usage` (the usage report from what you want; each behavior's use from `domain`'s `slotUses`, ADR 0053), `layer-impact` | `ui/`, a transport |
-| `operations/` | Each operation (`keys`, `layers`, `lighting`, `transform`, `behaviors` with their slots and Copy text), the `catalog` with `runOperation`, input checks, Guard's view of an image (ADR 0019, 0020); `describe` and `flows/`: the .flows file, choices, jq contract, the fold of a script's calls (ADR 0025) | a session, a reader or writer, `config/`, `workbench/`, `ui/` |
-| `sync/` | `image`, `items`, `patch`, `plan`, `read`, `write`, `conflicts` (ADR 0012, 0021, `docs/sync.md`) | `operations/`, `workbench/`, `ui/`, a transport |
-| `layers/`, `config/`, `domain/`, `firmware/` | Layer rewrites; layout files (`transfer`, `import-layout`, `document`); the graph and Guard (ADR 0011); firmware releases | `operations/`, `workbench/`, `ui/` |
-| `model/` | Key slots, the key selection, combos, macros, morse, pointing, history, transforms, `lighting/` (key lights, effects and timing, try-out, key picks, presets), `boards/`, the workbench state's types | `operations/`, `workbench/`, `ui/` |
-| `capabilities/` | Capability ids and their resolution (ADR 0002) | anything else |
-| `session/` | `types.ts` (the interface), `link-session.ts` (the protocol core), `flash-writes.ts`, transports, `mock/` and `offline/` boards | `operations/`, `workbench/`, `ui/` |
+Each idea removes a class of bugs instead of fixing them one at a time. Where an idea is only partly true in the code, [architecture-evaluation.md](architecture-evaluation.md) shows where, and [todo.md](todo.md) has the item.
 
-Where a new piece of code goes is one question: what does it need? Only data: `model/`. The workbench, the reference graph or the write path: `workbench/`. React, words or the person's attention: `ui/`. ADR 0017 has the details; `AGENTS.md` lists the places for screens.
+1. **Two pictures; a change is their difference** (ADR 0018, 0022). Review & send, Send, Discard, the kept draft and Undo all read the same two images, so there is no second bookkeeping to drift. *Partly:* what you want is assembled from state fields by `wantOf`/`withWant` (`workbench/draft/want.ts`), not stored (todo 15).
+2. **One way to the keyboard** (ADR 0012, 0021; [specs/sync.md](specs/sync.md)). Read fresh, check nobody changed the same thing, write only what differs, read back. *Partly:* Live's single-value writes and the condition rules' Apply skip it (todo 1, 2).
+3. **A change is a named, pure function** (ADR 0019, 0020, 0031). Image in, image out, typed inputs as data, tested in milliseconds. Flows call exactly what a click calls (ADR 0025).
+4. **A guard that understands the layout** (ADR 0011, 0036, 0044). Guard reads the reference graph and judges a change whole, before it is made; it stops what breaks a reference, asks before cutting a layer off, and reads every saved file back. It is on by default in `io` (`workbench/guard.ts`), so a caller other than the screen is judged too; with nobody to ask, a question is a no.
+5. **Layers that cannot lean the wrong way** (ADR 0001, 0017). The rules are tests; a screen that reaches for a transport, or a core module that reaches for React, fails the build.
+6. **Capabilities, not versions or board names** (ADR 0002, 0037). A screen asks what this keyboard can do; a board's facts live in its profile. *Partly:* 46 raw firmware field reads remain on a baseline (todo 14).
 
-## What you want, and what the keyboard holds
-
-- `state.base` is what the keyboard (or the file) held at the last read, for every item (ADR 0022).
-- What you want is not one stored value. The screens read fields of the state (`layers`, the slot tables, `layerDrafts`, `runtimeConditionalDraft`, `pointingDraft`, the settings); `wantOf` (`workbench/draft/want.ts`) assembles them into one `KeyboardImage` and `withWant` writes one back.
-- The draft is the difference, item by item: `draftOf(state)`. `state.basedOn` holds, for drafted items the keyboard changed since, the value the draft was based on, for Send's three-way check.
-- The history is a list of patches of what you want (ADR 0018), up to 100 steps.
+What it buys: Undo covers every edit in Draft and Live, and in Live puts the keyboard back; a send that fails part-way leaves the rest in the draft; a new bulk change is one operation and its test, and staging, Guard, Send, Undo and Live atomicity come with it.
 
 ## How a change flows
 
-```
- a screen                          a key, a light, a drag, Paint, Import, Undo
-   │ io.* (useWorkbench)           Guard first: guardIo for key and slot writes,
-   │                               the io's judge for commits (ADR 0011, 0019)
-   ▼
- io (workbench/io-*.ts)
-   ├─ a commit: io.apply / writeKeys / layer ops / importLayout ──▶ commitImage
-   │     dispatch commit: what you want changes, one Undo step
-   │     Draft: waits for Send
-   │     Live:  sendStaged at once (its own items, no question), all or nothing
-   │
-   ├─ a direct edit: setKey, setSlot, setEncoder, settings, lighting controls
-   │     Draft: what you want changes (keyStage, slotStage, wantSet …)
-   │     Live:  …WriteStart ──▶ session.* ──▶ …Ok / …Err; base takes only that item
-   │
-   ├─ Paint, rules, pointing: dispatch into the draft
-   │     Live: DraftKeeper sends it 0.6 s after the last change (UNATTENDED:
-   │           no question, a clash held back for Send)
-   │
-   └─ Send (io.applyBatch) ──▶ workbench/draft/send.ts
-         readImage ─▶ conflicts(based-on, now, want) ─▶ syncTo(want):
-         planSync (keys by whole row) ─▶ writePlan (setRows …) ─▶ read back
-         read-back ─▶ base: what reached the keyboard leaves the draft
-                                                        │
-                       session (one interface) ─▶ transport ─▶ keyboard
-                                                        │
- topic events (layer, battery, lighting …) ◀────────────┘
-   └─▶ dispatch topic… ──▶ reducer ──▶ screens re-render from state
-```
+1. **Click.** A screen calls `io` from `useWorkbench()` (`ui/state.tsx`). It never calls the session for the layout, and dispatches only its own state (selection, mode, hover).
+2. **Guard.** A key or slot write passes `ui/guard/guardIo.ts`; a commit (operation, import, paste) is judged once, whole, by Guard in `io` itself (`workbench/guard.ts`); the screen's `guardJudge` gives it words and questions. Stop: nothing changes. Ask: only after a yes.
+3. **Commit.** `commitImage` dispatches one `commit`: what you want changes, and the history gains one step of patches (`workbench/draft/history.ts`). The reducer (`workbench/reducer.ts`) is the only place state changes.
+4. **Draft.** In Draft the change waits; the connection chip counts it and Review & send lists it by area and layer (`workbench/draft/changes.ts`). In Live a commit goes at once through Send's path; Paint, rules and pointing go 0.6 s after the last change (`ui/draft/DraftKeeper.tsx`).
+5. **Sync.** Send (`workbench/draft/send.ts`) reads the keyboard (`sync/read.ts`), runs the three-way check (`sync/conflicts.ts`) and asks before overwriting a change made on the keyboard, plans only the difference with keys by whole rows (`sync/plan.ts`), and writes it (`sync/write.ts`).
+6. **Read-back.** What was written is read again into `base`, so what reached the keyboard leaves the draft and what did not stays.
 
-1. **A screen never writes.** It calls `io` (from `useWorkbench()`). Every key and slot write passes Guard (`ui/guard/guardIo.ts`); a commit is judged by Guard in `io` itself (`workbench/guard.ts`, on by default; the screen's `guardJudge` gives it words and questions).
-2. **`io` decides when.** In Draft a change only changes what you want. In Live a commit is sent at once through the write path; a direct edit is written through the session at once and narrated by actions (`…Start`, then `…Ok` or `…Err`), and `base` takes only what it wrote (ADR 0022).
-3. **The reducer is the only place state changes** (`workbench/reducer.ts`). It is pure; reads and topic events from the keyboard arrive through it too.
-4. **A bulk change is an operation** (ADR 0019): a pure function from the image you want to the next, listed in the catalog (`operations/`). `io.apply(name, input)` runs it and commits the result. A file import is a commit too, without being in the catalog (ADR 0023).
-5. **RGB Apply to the keyboard** (ADR 0019): with Settings → RGB Apply on Keyboard (the default), the Apply of RGB Lighting or RGB Effects is still a commit and one Undo step, and `workbench/realtime.ts` writes it at once, in Draft too, and reads it back; nothing is written before Apply. Undo in Draft writes those items back at once as well.
-6. **One Undo** (ADR 0018): every edit is one step of the history; Undo commits the inverse, through Guard and the mode like any edit. Try-out lights are outside it.
+The full description, with what goes through this path and what does not yet: [specs/sync.md](specs/sync.md).
 
-### What goes through the write path, and what does not
+## The layers, by job
 
-Through `sync/` (fresh read, three-way check, only the difference, read back): Send; every commit (operations, `io.writeKeys`, layer move, delete and paste, imports) in Live; Undo and Redo in Live; Live's own send.
+| Layer | Its job | Imports (tested) |
+|---|---|---|
+| `ui/` | Screens, React context and hooks, words (`terms.ts`), themes, key faces, the canvas, Guard's questions (`guard/`), module stores that end with the workbench (`workbench-store.ts`) | anything below; never a transport, a simulated board or the wire package |
+| `workbench/` | The open workbench without a screen: opening a keyboard (`open.ts`), state (`initial-state.ts`), `reducer.ts`, `io.ts` and its parts (`io-keys`, `io-layers`, `io-lighting`, `io-settings`, `io-import`, `io-try-out`), committing (`apply.ts`), the draft (`draft/`), the usage report (`usage.ts`), key details (`key-report.ts`) | every core layer; never `ui/` |
+| `operations/` | Named changes, the catalog (`catalog.ts`), the description Flows read (`describe.ts`), the `.flows` runner (`flows/`) | `model/`, `domain/`, `layers/`, the pure parts of `sync/`; never a session, `config/`, `workbench/` or `ui/` |
+| `sync/` | The write path: `image`, `items`, `patch`, `plan`, `read`, `write`, `conflicts` | `model/`, the session interface |
+| `domain/` | The reference graph (`sources.ts`, the edge table; `graph.ts`; `queries.ts`) and Guard's rules (`guard.ts`) | `model/`; the wire package only in `sources.ts` |
+| `layers/` | Layer move and delete rewrites | below `operations/` |
+| `config/` | Layout files in and out: TOML, MoErgo JSON, the import (`transfer.ts`, `import-layout.ts`), the saved-file check | below `operations/` |
+| `model/` | Plain data and pure rules: key slots, selection, combos, macros, morse, history, lighting, board profiles (`boards/`), the state's types | below `operations/` |
+| `capabilities/` | Capability ids and their resolution from the connect-time facts | nothing outside itself |
+| `session/` | The interface (`types.ts`), the protocol core (`link-session.ts`), transports, simulated boards (`mock/`), files (`offline/`) | below `operations/` |
+| `vendor/` | The generated WASM clients (`rynk-wasm`, `moergo-config-wasm`), never committed | — |
 
-Not yet:
+Below `sync/` the layers are a set, not a stack: `model/` uses types from `session/`, and the offline boards in `session/` parse files with `config/`. Where a new piece of code goes is one question: what does it need? Only data: `model/`. The workbench, the graph or the write path: `workbench/`. React, words or the person's attention: `ui/` (ADR 0017).
 
-- **Direct Live writes** from `workbench/io-*.ts`: `keymap.setKey` (one key), `keymap.setEncoder`, `combos.set` / `morse.set` / `forks.set` (`io.setSlot`), `behavior.set`, `keymap.setDefaultLayer`, `lighting.setState`, `lighting.scenes.setLayerPolicy`, `lighting.setWakeLayers`, `lighting.setExtensionState` / `setExtensionLayers` / `setExtensionParam`. In Draft each of these changes what you want instead.
-- **The whole rule table in either mode:** `io.applyConditionalScenes` (`io-lighting.ts`), the condition-rules panel's Apply rules (todo 1).
-- **Try-out lights:** `lighting.replaceOverlay` and `clearOverlay` (`io-try-out.ts`), never stored.
-- **The Device screen** calls the session itself for Bluetooth pairings, automatic transport switching and split latency; `io` reboots to the bootloader and resets storage.
+## The tests that keep the architecture
 
-## Where to start reading
-
-| To understand | Read |
+| Test | Keeps |
 |---|---|
-| What the workbench holds | `model/workbench-state.ts`, `workbench/initial-state.ts` |
-| How it changes | `workbench/reducer.ts` |
-| How it reaches the keyboard | `workbench/io.ts`, `workbench/apply.ts`, then `docs/sync.md` |
-| What the draft is | `workbench/draft/want.ts`, `workbench/draft/changes.ts`, ADR 0018, 0022 |
-| What protects a layout | `domain/guard.ts`, `ui/guard/guardIo.ts`, ADR 0011 |
-| What a Flow or an assistant can call | `operations/catalog.ts`, `workbench/apply.ts`, ADR 0019 |
-| Importing a file | `config/transfer.ts`, `config/import-layout.ts`, `workbench/io-import.ts`, ADR 0023 |
-| Lighting tools on the keymap | `model/key-selection.ts`, `ui/keymap/useKeySelection.ts`, `ui/keymap/LayerLighting.tsx`, `workbench/io-try-out.ts`, ADR 0024 |
-| Board facts in one place | `model/boards/` (profiles), `capabilities/` (`bluetooth`), `architecture/board-facts.ts`, ADR 0037 |
-| MoErgo's lighting setups as Flows | `model/boards/magic-layer.ts`, `model/lighting/stock-magic-layer.ts`, `flows/shared/moergo-magic-layer.flows`, `operations/magic-layer.ts`, ADR 0035, 0038 |
-| Behavior names and descriptions (labels) | `model/behavior-labels.ts`, `state.labels`, `ui/behaviors/LabelKeeper.tsx`, ADR 0020 |
-| What a keyboard can do | `capabilities/`, ADR 0002 |
-| How a screen gets all this | `ui/state.tsx` (`useWorkbench`), `ui/Workbench.tsx` |
-| How screens are tested | `src/test/workbench.tsx` (`renderInWorkbench`) |
+| `src/architecture/boundaries.test.ts` | The import rules above; `boundaries.baseline.json` lists older screens that import the wire package |
+| `src/architecture/dispatching.test.ts` | Screens dispatch no edits; `dispatching.baseline.json` |
+| `src/architecture/probing.test.ts` | Screens read no raw firmware field; `probing.baseline.json` |
+| `src/architecture/board-facts.test.ts` | Only board profiles name a board (ADR 0037) |
+| `src/architecture/wording.test.ts` | No screen writes a word `ui/terms.ts` holds (ADR 0040) |
+| `src/architecture/modifier-text.test.ts` | No modifier symbol written in code |
+| `src/architecture/file-size.test.ts` | Files at most 500 lines; the listed older ones only shrink |
+| `src/architecture/adr-index.test.ts` | The ADR table matches the records; no number used twice |
+| `src/ui/every-screen.test.tsx` | Every area and section opens on every simulated board |
+| `src/workbench/usage.golden.test.ts`, `src/layers/remap.golden.test.ts` | The graph's answers and the layer rewrites, against golden cases |
+| `tests/e2e/smoke.spec.ts` | In Chromium: each simulated board opens, a key changes, Send writes it, no page error |
 
-## What comes next
+A baseline may only shrink: a fixed entry must be removed from it, and a new violation fails.
 
-What the architecture still lacks is judged in `docs/architecture-evaluation.md` and listed in `docs/todo.md`. Done: the safety net, `workbench/`, the draft as a wanted image, operations. Left: the direct Live writes and whole-table writes onto the write path; capabilities and `offer()` for everything a screen offers; ADR 0019's Realtime switch for lighting; then `describe(image)`, Flows and WebMCP.
+## Known limits
+
+Each is a todo item; the evidence is in [architecture-evaluation.md](architecture-evaluation.md).
+
+- What you want is assembled, not stored (todo 15).
+- Live's single writes and the condition rules' Apply skip the write path (todo 1, 2); the Device screen calls the session itself (todo 12).
+- Screens still dispatch some edits and read raw firmware fields, each on a baseline (todo 13, 14).
+- The simulated board is the only keyboard the tests know (todo 16, 22).
+- Three files are over the size limit (todo 17, 18); the main chunk is over 1 MB (todo 21).

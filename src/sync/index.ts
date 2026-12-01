@@ -1,4 +1,4 @@
-// The one write path (ADR 0012, docs/sync.md): read, plan the difference, write it, read back.
+// The one write path (ADR 0012, docs/specs/sync.md): read, plan the difference, write it, read back.
 export type { KeyboardImage, SlotTable } from "./image";
 export type { StepKind, SyncStep } from "./plan";
 export { planSync, storedItems } from "./plan";

@@ -1,6 +1,8 @@
 # 0029. Opening a keyboard is the workbench's; one harness for core tests
 
-**Status:** Accepted. Moves the connect snapshot that ADR 0017 left in `ui/`; does items 6 and 7 of `docs/architecture-review.md`.
+**Status:** Accepted
+
+**History:** Accepted. Moves the connect snapshot that ADR 0017 left in `ui/`; does items 6 and 7 of `docs/architecture-review.md`.
 
 ## Context
 
@@ -13,7 +15,15 @@
 - **Fixtures:** `glove80-plain.toml` (three layers, no home-row mods, no combos, no Magic layer) for tests that need a realistic board and nothing else; TailorKey stays the golden for round-trips and Flows. The offline Glove80 takes `{ pointing, lighting }` (both on by default) to stand for a Glove80 built without them.
 - **`src/test/image.ts`**: a `KeyboardImage` builder (`layout().layer("Base", row("MO(1) A")).vacant().build()`) for unit and operation tests.
 
+## Alternatives
+
+- Each test wires the workbench by hand (the state before): eleven files, each slightly different, all importing ui/.
+
 ## Consequences
 
 - A new workbench test is a call to `withTestWorkbench`, not twenty lines of wiring; screen tests that click (review P3) build on the same harness.
 - A test that hand-wires on purpose (a screen's delayed state, `apply.test.ts`'s `keepingCurrent` case) still may, with `openBundle` from `workbench/open.ts`.
+
+## Kept true by
+
+`src/test/harness.test.ts`, `src/workbench/open.test.ts`, `src/architecture/boundaries.test.ts`

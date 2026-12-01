@@ -1,6 +1,8 @@
 # 0030. Screen tests that click: happy-dom, per test file, on the core harness
 
-**Status:** Accepted. Builds on ADR 0029's harness; does part (a) of P3 in `docs/architecture-review.md`.
+**Status:** Accepted
+
+**History:** Accepted. Builds on ADR 0029's harness; does part (a) of P3 in `docs/architecture-review.md`.
 
 ## Context
 
@@ -14,8 +16,17 @@ Every screen test rendered static markup (`renderInWorkbench`, `renderToStaticMa
 - **Canvas keys carry `data-key="row,col"`**, a stable handle for tests.
 - `src/test/jq.ts` hides the page from jq-web while it loads, as Emscripten otherwise takes a happy-dom file for a browser and waits for a fetch that never comes.
 
+## Alternatives
+
+- jsdom, as GLIDE uses: it lacks or only stubs PointerEvent, pointer capture on SVG and the clipboard the canvas needs.
+- Browser scripts by hand (the state before): not run by the suite.
+
 ## Consequences
 
 - A gesture, a window that opens or closes, an effect's timing and what reaches the board are tested with `npm run t`; static checks of what a screen shows stay on `renderInWorkbench`, and old tests are not converted for the sake of it.
 - Mounted tests wait on real time where the screen does (Live's pause before its own send is 600 ms), so they cost more than static ones: use them where something must be clicked or must run.
 - The browser smoke test (P3 b) checks what happy-dom cannot: layout, real hit-testing and the production build.
+
+## Kept true by
+
+`src/test/mount.tsx`, `src/ui/draft/Send.click.test.tsx`, `src/ui/keymap/KeymapCenter.click.test.tsx`

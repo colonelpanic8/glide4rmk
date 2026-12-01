@@ -1,6 +1,8 @@
 # 0047. Open without a keyboard opens the file in place of the open one
 
-**Status:** Accepted. Narrows ADR 0023: a file import is a commit only into a connected keyboard.
+**Status:** Accepted
+
+**History:** Accepted. Narrows ADR 0023: a file import is a commit only into a connected keyboard.
 
 ## Context
 
@@ -13,8 +15,16 @@ With a layout open and no keyboard connected, Open imported the file into the op
 - **With a keyboard connected, Import stays a commit** (ADR 0023) and the keyboard's real limits stand. A file with too many layers is refused before anything changes, and the message names the layers that do not fit and how many to delete (`layersThatDoNotFit`, `config/transfer.ts`).
 - A file for the other board now opens on its own board offline, as from the start menu, instead of being converted onto the open one. Converting stays what Import into a keyboard does, and what Save's migration offers.
 
+## Alternatives
+
+- Import into the open layout (ADR 0023): the offline board's size is the open file's, so a larger file was refused.
+
 ## Consequences
 
 - Opening a file offline is not an Undo step: Undo starts over with the new file, as after the start menu.
 - The offline import path in `useDocumentTransfer` remains only for a workbench without the shell's `onOpenFile` (tests mounted without it).
 - Not done: offering to import only the layers that fit; dropping layers can leave keys that switch to a layer that is gone, so it would need Guard's judgement and a choice of which layers.
+
+## Kept true by
+
+`src/ui/open-file.click.test.tsx`
