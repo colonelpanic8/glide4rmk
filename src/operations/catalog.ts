@@ -9,7 +9,8 @@ import { addLayer, deleteLayer, moveLayer, renameLayer } from "./layers";
 import { pasteLayers } from "./paste-layers";
 import { pasteCombos } from "./paste-combos";
 import { setTimingProfile } from "./timing-profiles";
-import { clearLayerLights, setBatteryBar, setConnectionKey, setKeyEffects, setKeyLight } from "./lighting";
+import { clearLayerLights, setBatteryBar, setConnectionKey, setKeyEffects, setKeyLight, setLayerLights } from "./lighting";
+import { runEffectProgram } from "./effect-program";
 import { setMagicLayer } from "./magic-layer";
 import { applyTransform } from "./transform";
 import { renameCombo, setCombos } from "./combos";
@@ -40,10 +41,12 @@ const NAMED = {
   delete_layer: deleteLayer,
   set_key_light: setKeyLight,
   set_key_effects: setKeyEffects,
+  set_layer_lights: setLayerLights,
   clear_layer_lights: clearLayerLights,
   set_connection_key: setConnectionKey,
   set_battery_bar: setBatteryBar,
   set_magic_layer: setMagicLayer,
+  run_effect_program: runEffectProgram,
   apply_transform: applyTransform,
   add_behavior: createBehavior,
   update_behavior: setBehavior,

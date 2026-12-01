@@ -62,6 +62,7 @@ function settingsOf(state: Omit<WorkbenchState, "base">) {
   if (state.lightingExtensionLayers) optional.extensionOverlay = state.lightingExtensionLayers.overlay ?? null;
   const params = Object.entries(state.extensionParams);
   if (params.length > 0) optional.effectParams = Object.fromEntries(params.map(([effect, items]) => [effect, items.map((item) => item.value)]));
+  if (state.effectProgram !== null) optional.program = state.effectProgram;
   return {
     metadata: state.layerMetadata ?? [],
     defaultLayer: state.defaultLayer,
@@ -154,6 +155,7 @@ function withSettings(state: WorkbenchState, want: KeyboardImage): WorkbenchStat
   if (want.extensionOverlay !== undefined && state.lightingExtensionLayers) {
     next.lightingExtensionLayers = { ...state.lightingExtensionLayers, overlay: want.extensionOverlay ?? undefined };
   }
+  if (want.program && state.effectProgram !== null) next.effectProgram = want.program;
   if (want.effectParams) {
     next.extensionParams = Object.fromEntries(
       Object.entries(state.extensionParams).map(([effect, items]) => {
@@ -240,7 +242,7 @@ const WANT_FIELDS = [
   "base", "layers", "encoders", "combos", "morse", "forks", "layerDrafts", "runtimeConditionalDraft", "pointingDraft",
   "layerMetadata", "defaultLayer", "macroOps", "behaviorOptions", "autoMouseLayers", "lightingOutputMode", "behavior",
   "morseProfiles", "morseHoldTriggerPositions", "scenePolicy", "lightingState", "lightingExtension",
-  "lightingExtensionLayers", "extensionParams",
+  "lightingExtensionLayers", "extensionParams", "effectProgram",
 ] as const;
 let last: { fields: unknown[]; draft: Draft } | null = null;
 

@@ -47,6 +47,8 @@ In this order; decisions in ADR 0017 and an update of ADR 0002.
 
 34. **Messages that stay in the canvas pill.** A move's own messages are only replaced, never cleared: "Move cancelled", "Move cancelled: the layer changed", "Wait for both keys to finish writing, then try again" and "Wait for that key to finish writing, then try again" (`ui/keymap/useKeyMoves.ts`) stay until another message takes their place; a swap by mouse and every other edit leave them. A copy or paste clears the pill (#64, ADR 0045); a move does not clear a paste's refusal. Clear the pill on the next action, or make these toasts.
 
+35. **The effect program in a layout file.** RGB Studio's Run on the keyboard keeps the program in the keyboard image (ADR 0050), but the layout file (`moergo-rmk`'s format, read and written by `moergo-config-wasm`) has no place for it: a file's board runs no program, and saving a keyboard's layout leaves its program out without a word. Add the program to the format upstream, or have Save say it is left out.
+
 ## Parked
 
 31. **More RMK keyboards.** What it would take, and why the protocol decides it: `docs/more-rmk-keyboards.md`. Waits on a conversation with colonelpanic8 about upstreaming the fork's Rynk additions.

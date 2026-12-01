@@ -22,6 +22,8 @@ export type CapabilityId =
   | "lighting.output"
   /** Lights put on the keyboard at once and never stored (the overlay). */
   | "lighting.overlay"
+  /** An uploaded effect program the extension's Custom effect runs; `bytes` is the largest it takes. */
+  | "lighting.program"
   | "pointing"
   /** On Double Tap in the key editor; its slots are the morse table's. */
   | "keys.doubleTap"
@@ -48,7 +50,7 @@ export interface Capability {
   id: CapabilityId;
   /** Slots the firmware reserves for this surface, when it has a table. */
   slots?: number;
-  /** Bytes the slots share, when they share a buffer (macros). */
+  /** Bytes the slots share, when they share a buffer (macros), or the largest effect program. */
   bytes?: number;
   /** How far a change goes: live over the link, or only by rebuilding the firmware. */
   reach: "device" | "build";

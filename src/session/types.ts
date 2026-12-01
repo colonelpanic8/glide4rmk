@@ -57,6 +57,7 @@ import type {
   LightingOutputModeState,
   LightingLayerPolicy,
   LightingPhysicalKey,
+  LightingProgramStatus,
   LightingRoute,
   LightingRuntimeConditionalSceneStatus,
   LightingSceneCell,
@@ -192,6 +193,15 @@ export interface LightingOps {
   /** Set one parameter of one effect (the effect need not be the active one);
    *  revision handshake is the backend's job. */
   setExtensionParam(effect: number, index: number, value: number): Promise<LightingState>;
+  /** The effect program the extension's Custom effect runs (MoErgo's
+   *  `custom-effects`): its length, CRC and the largest the keyboard takes.
+   *  Firmware without effect programs rejects as unsupported. */
+  programStatus(): Promise<LightingProgramStatus>;
+  /** The loaded effect program's bytes; empty when none is loaded. */
+  readProgram(): Promise<number[]>;
+  /** Upload an effect program and load it; empty unloads. The keyboard checks
+   *  its CRC and contents and keeps the loaded one if it refuses. */
+  writeProgram(bytes: readonly number[]): Promise<LightingProgramStatus>;
   /** Durable per-layer scenes (firmware feature; localStorage presets are the
    *  fallback). Supported iff the firmware advertises LAYER_SCENES and
    *  sceneStatus() reports capacity > 0; on unsupported firmware

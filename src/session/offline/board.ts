@@ -94,6 +94,8 @@ function surface({ name, spec: template }: OfflineTemplate, snapshot?: RuntimeSn
   const lighting = snapshot?.lighting;
   const wakeLayers = lighting ? layerMask(lighting.wake_layers) : template.lightingControls?.wake_layers ?? 0;
   const extensionEffects = structuredClone(template.extensionEffects!);
+  // A layout file keeps no effect program, so a file's board runs none.
+  delete extensionEffects.programs;
   for (const write of lighting?.effect_params ?? []) {
     const param = extensionEffects.params?.[write.effect]?.[write.index];
     if (param) param.default = write.value;

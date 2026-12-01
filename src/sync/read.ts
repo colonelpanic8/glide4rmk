@@ -25,6 +25,8 @@ export interface ImageFeatures {
   extensionOverlay?: boolean;
   /** The effects whose parameters to read. */
   paramEffects?: number[];
+  /** The effect program. */
+  program?: boolean;
 }
 
 /** Which optional parts an image holds, so a read can hold the same. */
@@ -40,6 +42,7 @@ export function partsOf(image: KeyboardImage): Partial<ImageFeatures> {
     extension: image.extension !== undefined,
     extensionOverlay: image.extensionOverlay !== undefined,
     paramEffects: Object.keys(image.effectParams ?? {}).map(Number),
+    program: image.program !== undefined,
     ...(image.pointing ? { pointingSupported: true } : {}),
   };
 }
@@ -47,7 +50,7 @@ export function partsOf(image: KeyboardImage): Partial<ImageFeatures> {
 /** The optional parts, each read only when asked for (a realtime write's read-back reads only these). */
 export async function readSettings(session: RynkSession, features: ImageFeatures): Promise<Partial<KeyboardImage>> {
   const when = <T,>(wanted: boolean | undefined, read: () => Promise<T>) => (wanted ? read() : Promise.resolve(undefined));
-  const [behavior, profiles, holdTriggers, sceneStatus, lighting, extension, layers, params] = await Promise.all([
+  const [behavior, profiles, holdTriggers, sceneStatus, lighting, extension, layers, params, program] = await Promise.all([
     when(features.behavior, () => session.behavior.get()),
     when(features.morseProfiles, () => session.behavior.profiles()),
     when(features.holdTriggerPositions, () => session.behavior.holdTriggerPositions()),
@@ -56,6 +59,7 @@ export async function readSettings(session: RynkSession, features: ImageFeatures
     when(features.extension, () => session.lighting.extension()),
     when(features.extensionOverlay, () => session.lighting.extensionLayers()),
     Promise.all((features.paramEffects ?? []).map(async (effect) => [effect, (await session.lighting.extensionParams(effect)).map((param) => param.value)] as const)),
+    when(features.program, () => session.lighting.readProgram()),
   ]);
   const parts: Partial<KeyboardImage> = {};
   if (behavior) parts.behavior = behavior;
@@ -66,6 +70,7 @@ export async function readSettings(session: RynkSession, features: ImageFeatures
   if (extension) parts.extension = extension.state;
   if (layers) parts.extensionOverlay = layers.overlay ?? null;
   if (params.length > 0) parts.effectParams = Object.fromEntries(params);
+  if (program) parts.program = program;
   return parts;
 }
 

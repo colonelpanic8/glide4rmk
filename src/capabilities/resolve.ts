@@ -26,6 +26,8 @@ export interface FirmwareFacts {
   outputMode: boolean;
   /** Lights that are shown and never stored: the overlay. */
   overlay: boolean;
+  /** Largest effect program the extension's Custom effect runs; null when the firmware runs none. */
+  programBytes: number | null;
   /** Entries in the morse (tap-dance) table; 0 when the firmware has none. */
   morseSlots: number;
   /** Patterns one morse entry can hold. */
@@ -56,6 +58,8 @@ export interface FactSource {
   lightingOutputMode: unknown;
   /** Whether the firmware answered the overlay read. */
   overlayReadSupported: boolean;
+  /** Largest effect program the firmware takes; null when it runs none. */
+  programCapacity: number | null;
   caps: {
     max_morses: number;
     max_patterns_per_key: number;
@@ -83,6 +87,7 @@ export function firmwareFactsOf(source: FactSource): FirmwareFacts {
     pointing: source.pointingConfig !== null,
     outputMode: source.lightingState !== null && source.lightingOutputMode !== null,
     overlay: source.lightingState !== null && source.overlayReadSupported,
+    programBytes: source.lightingExtension !== null ? (source.programCapacity ?? null) : null,
     morseSlots: source.caps.max_morses,
     morsePatterns: source.caps.max_patterns_per_key,
     macroSlots: source.caps.macro_space_size > 0 ? source.caps.max_macros : 0,
@@ -121,6 +126,9 @@ export function resolveCapabilities(facts: FirmwareFacts): CapabilitySet {
   }
   if (facts.overlay) {
     add({ id: "lighting.overlay", reach: "device", readOnly: false });
+  }
+  if (facts.programBytes !== null) {
+    add({ id: "lighting.program", bytes: facts.programBytes, reach: "device", readOnly: false });
   }
   // A double tap is a morse entry of tap, hold and tap-tap: three patterns.
   if (facts.morseSlots > 0 && facts.morsePatterns >= 3) {

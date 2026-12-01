@@ -89,6 +89,7 @@ import { keymapSegments } from "../flash-writes";
 import { unsupported } from "../unsupported";
 import { emptyCombo, emptyFork, emptyMorse, emptyMorseProfile, noModifiers } from "../../model/slots";
 import { absentSurface } from "./absent";
+import { mockProgramOps } from "./program";
 import { latency } from "./latency";
 import { copyBleProfiles, forgetEveryProfile, forgetProfile, selectProfile, type BleProfiles } from "./ble";
 
@@ -174,6 +175,8 @@ export interface BoardSpec {
      *  from the map advertise none. Omit the whole map to simulate firmware
      *  with an effect pack but no parameter surface. */
     params?: Record<number, ExtensionParamSpec[]>;
+    /** Runs uploaded effect programs, as the MoErgo firmware's `custom-effects` does. */
+    programs?: boolean;
   };
   /** Runtime split-link policy; defaults to 0/1/automatic on split BLE boards. */
   splitCentralLatency?: SplitCentralLatencyState;
@@ -613,6 +616,7 @@ class MockSession implements RynkSession {
     setExtensionLayers: (overlay) => this.setExtensionLayerSelection(overlay),
     extensionParams: (effect) => latency(() => this.readExtensionParams(effect)),
     setExtensionParam: (effect, index, value) => this.setExtensionParamValue(effect, index, value),
+    ...mockProgramOps(() => this.spec.extensionEffects?.programs === true),
     scenes: {
       sceneStatus: () => latency(() => this.sceneStatus()),
       readScenes: () =>
