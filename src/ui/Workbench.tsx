@@ -44,6 +44,7 @@ import { getLocaleId, subscribeLocale } from "./locale";
 import { areaOfSection, areasFor, sectionTerm, type Area, type AreaId, type SectionId } from "./areas";
 import { DocumentTransferContext, useDocumentTransfer, type OpenFile } from "./transfer-actions";
 import { endWorkbench } from "./workbench-store";
+import { useContractHandle } from "./device/useContractHandle";
 /** The sections of the current area, when it has more than one. */
 function SectionTabs({
   sections,
@@ -205,6 +206,7 @@ export function Workbench({
   const flowsOpen = useFlowsOpen();
   const sidePane = usePaneSize(SETTING_KEYS.sidePanelWidth, 300, 220, 440);
   const panelRight = usePreference(PREFERENCES.sidePanelSide) === "right";
+  useContractHandle(bundle.session);
   // Each area remembers the section last shown in it.
   const lastSection = useRef<Partial<Record<AreaId, SectionId>>>({});
   useEffect(() => {
