@@ -18,7 +18,7 @@ import { layerName } from "../layer-names";
 import { LOCALES, activeLocale, getLocaleId, subscribeLocale } from "../locale";
 import { useOs } from "../preferences";
 import { termFor, useWording } from "../terms";
-import { MODIFIER_ORDER, chordText, modifierLook, type Modifier } from "../keyface/modifiers";
+import { MODIFIER_ORDER, chordText, type Modifier } from "../keyface/modifiers";
 import { LIBRARY_KINDS, behaviorTitle } from "../behaviors/library";
 import { cx } from "../kit";
 import { SearchIcon } from "../icons";
@@ -43,7 +43,8 @@ import {
   type TileGroup,
 } from "./pickKey";
 import { GroupTiles } from "./TileButtons";
-import { chipsFor, samePick, tileFor } from "./pickCurrent";
+import { chipsFor, keyWithModifiers, layerChoice, tileFor, withModifierToggled } from "./pickCurrent";
+import { ModifierChips } from "./ModifierChips";
 import { ListedBehaviors, ListedLayers } from "./PickListed";
 
 function armedModifiers(side: "left" | "right", armed: ReadonlySet<Modifier>): ModifierCombination {
@@ -65,67 +66,6 @@ function withArmed(action: Pick, mods: ModifierCombination): Pick {
   return action;
 }
 
-/** The modifier chips: which side, then one chip per modifier as this computer names it. */
-function ModifierChips({
-  side,
-  onSide,
-  armed,
-  onArmed,
-  compact,
-}: {
-  side: "left" | "right";
-  onSide: (side: "left" | "right") => void;
-  armed: ReadonlySet<Modifier>;
-  onArmed: (armed: Set<Modifier>) => void;
-  compact: boolean;
-}) {
-  const os = useOs();
-  return (
-    <>
-      <div className="flex flex-col rounded-lg border border-line bg-raised p-0.5" title="Which side's modifiers">
-        {(["left", "right"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => onSide(value)}
-            className={cx(
-              "cursor-pointer rounded-md px-2 text-small font-semibold uppercase",
-              compact ? "py-0" : "py-0.5",
-              side === value ? "bg-hover text-ink" : "text-faint hover:text-mute",
-            )}
-          >
-            {value === "left" ? "L" : "R"}
-          </button>
-        ))}
-      </div>
-      {MODIFIER_ORDER.map((id) => {
-        const on = armed.has(id);
-        const look = modifierLook(id, os);
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={on}
-            title={`${look.word}: click it, then a key`}
-            onClick={() => {
-              const next = new Set(armed);
-              if (on) next.delete(id);
-              else next.add(id);
-              onArmed(next);
-            }}
-            className={cx(
-              "flex min-w-12 cursor-pointer items-center justify-center rounded-lg border px-2 font-bold transition-colors",
-              compact ? "h-8 min-w-8 text-body" : "h-12 text-ui",
-              on ? "border-accent bg-accent-dim/40 text-accent" : "border-line bg-raised text-mute hover:text-ink",
-            )}
-          >
-            {look.symbol}
-          </button>
-        );
-      })}
-    </>
-  );
-}
 
 /** Your macros and tap patterns, by name, for the search. */
 function useBehaviorEntries() {
@@ -230,6 +170,19 @@ export function PickKey({
   const withModifiers = scope !== "keycode";
   const mods = armedModifiers(side, armed);
 
+  // On a key (A, Alt+F4) the chips add or remove a modifier on it, as GLIDE's
+  // do; on anything else they arm a modifier for the next key picked.
+  const onKey = keyWithModifiers(current) !== null;
+  const keyMods = keyWithModifiers(current)?.mods;
+  const litMods = onKey ? new Set(MODIFIER_ORDER.filter((id) => keyMods?.[`${side}_${id}`])) : armed;
+  const toggle = (modifier: Modifier) => {
+    const next = onKey ? withModifierToggled(current, side, modifier) : null;
+    if (next) return onPick(next);
+    const nextArmed = new Set(armed);
+    if (nextArmed.has(modifier)) nextArmed.delete(modifier);
+    else nextArmed.add(modifier);
+    setArmed(nextArmed);
+  };
   const pick = (tile: Tile) => {
     onPick(tile.action === "Transparent" ? "Transparent" : withArmed(tile.action, mods));
     setArmed(new Set());
@@ -249,10 +202,9 @@ export function PickKey({
   const [scrollTo, setScrollTo] = useState<{ id: string } | null>(null);
   useEffect(() => {
     if (follow === undefined) return;
-    // A character that needs Shift is its own tile; only a key with modifiers no tile is arms the chips.
-    const chips = picked && current !== null && samePick(picked.tile.action, current) ? null : chipsFor(current);
-    setSide(chips?.side ?? "left");
-    setArmed(new Set(chips?.armed ?? []));
+    // The chips start on the side the key's modifiers are on.
+    setSide(chipsFor(current)?.side ?? "left");
+    setArmed(new Set());
     if (!picked) return;
     setQuery("");
     if (pickedInMore) setShowMore(true);
@@ -278,7 +230,7 @@ export function PickKey({
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
-        {withModifiers && <ModifierChips side={side} onSide={setSide} armed={armed} onArmed={setArmed} compact={compact} />}
+        {withModifiers && <ModifierChips side={side} onSide={setSide} lit={litMods} onToggle={toggle} onKey={onKey} compact={compact} />}
         <div className="relative min-w-48 flex-1">
           <SearchIcon size={15} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-mute" />
           <input
@@ -304,9 +256,11 @@ export function PickKey({
           )}
         </div>
       </div>
-      {withModifiers && !compact && (
+      {withModifiers && (onKey || !compact) && (
         <p className="text-small text-mute">
-          {armed.size > 0
+          {onKey
+            ? termFor("pick.modsOnKey", wording)
+            : armed.size > 0
             ? `Now click a key: ${chordText(mods, os)} goes with it (not with layers or actions).`
             : "For combinations like Shift+A: click a modifier first, then the key."}
         </p>
@@ -336,7 +290,7 @@ export function PickKey({
       <div ref={scroller} onScroll={followScroll} className="relative min-h-0 flex-1 overflow-y-auto pr-1">
         {searching && found.length === 0 && <p className="py-6 text-center text-body text-faint">Nothing matches “{query}”.</p>}
         <div className={cx("flex flex-col", compact ? "gap-3" : "gap-4")}>
-          {!searching && listsGroup(offer, "layers") && <ListedLayers layers={layers} offered={offered} onPick={pick} />}
+          {!searching && listsGroup(offer, "layers") && <ListedLayers key={follow} layers={layers} offered={offered} current={layerChoice(current, "tap")} onPick={pick} />}
           {!searching && <ListedBehaviors group={listedBehaviors} picked={picked?.tile.id} onPick={pick} />}
           {found.map((group) => (
             <section key={group.id + group.name} data-group={group.id} className="flex flex-col gap-2">

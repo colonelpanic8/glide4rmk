@@ -3,7 +3,8 @@
 // Behaviors) and the tile that is it, bordered and scrolled to. Also what a
 // behavior's editor uses to open its picker on the action being edited. No React.
 
-import type { Action } from "../../model/action-types";
+import type { Action, ModifierCombination } from "../../model/action-types";
+import { noModifiers } from "../../model/slots";
 import type { KeySlots, Slot } from "../../model/key-slots";
 import { KEY_OF_MODIFIER } from "../../model/modifier-keys";
 import type { EditorTab } from "./editorTabs";
@@ -81,4 +82,24 @@ export function chipsFor(value: Pick | null): { side: "left" | "right"; armed: M
   const on = (side: "left" | "right") => MODIFIER_ORDER.filter((modifier) => pair[1][`${side}_${modifier}`]);
   const side = on("right").length > on("left").length ? "right" : "left";
   return { side, armed: on(side) };
+}
+
+/** The key a value types and its modifiers: a plain key or a key with
+ *  modifiers; null for anything else (a layer, a macro, a held modifier). */
+export function keyWithModifiers(value: Pick | null): { hid: string; mods: ModifierCombination } | null {
+  const action = record(value);
+  const pair = action?.KeyWithModifier as [string, ModifierCombination] | undefined;
+  if (pair) return { hid: pair[0], mods: pair[1] };
+  const key = action?.Key as { Hid?: string } | undefined;
+  return key && typeof key.Hid === "string" ? { hid: key.Hid, mods: noModifiers() } : null;
+}
+
+/** The key with one modifier on `side` turned on or off, as GLIDE's chips do on
+ *  the current key: no modifiers left is the plain key again. */
+export function withModifierToggled(value: Pick | null, side: "left" | "right", modifier: Modifier): Action | null {
+  const key = keyWithModifiers(value);
+  if (!key) return null;
+  const flag = `${side}_${modifier}` as keyof ModifierCombination;
+  const mods = { ...key.mods, [flag]: !key.mods[flag] };
+  return (Object.values(mods).some(Boolean) ? { KeyWithModifier: [key.hid, mods] } : { Key: { Hid: key.hid } }) as Action;
 }

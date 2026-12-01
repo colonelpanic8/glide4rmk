@@ -1,7 +1,7 @@
-// The small action picker a behavior's slot uses (a tap-hold's tap or hold, a
-// tap pattern's action, a fork's keys, a combo's output): Keys (Pick Key,
-// compact), Mods (a modifier held) and Layers. It opens on the action being
-// edited. Split from ActionEditor.tsx, which uses its layer list too.
+// The small action picker the advanced editors use for a slot (a tap-hold's
+// tap or hold, a combo's output): Keys (Pick Key, compact), Mods (a modifier
+// held) and Layers. ActionEditor.tsx uses its layer list too. The behavior
+// editors have their own, BehaviorPicker (ui/behaviors/editor/).
 
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -13,9 +13,8 @@ import { ModGrid } from "./ModGrid";
 import { noModifiers } from "../../model/slots";
 import { Button, cx } from "../kit";
 import { PickKey } from "./PickKey";
-import { isTapPattern, type Pick } from "./pickKey";
+import { isTapPattern } from "./pickKey";
 import { LAYER_ACTION_KINDS, layerAction, type LayerActionKind } from "./layer-kinds";
-import { layerChoice } from "./pickCurrent";
 import { PICKED_TILE } from "./pickTiles";
 import { useTerms } from "../terms";
 
@@ -52,14 +51,11 @@ function Keycap({
 export function LayerPicker({
   numLayers,
   onPick,
-  current = null,
 }: {
   numLayers: number;
   onPick: (action: Action) => void;
-  /** The layer switch being edited: it opens on its way, with its layer bordered. */
-  current?: { kind: LayerActionKind; layer: number } | null;
 }) {
-  const [kind, setKind] = useState<LayerActionKind>(current?.kind ?? "LayerOn");
+  const [kind, setKind] = useState<LayerActionKind>("LayerOn");
   const term = useTerms();
   const hint = term(LAYER_ACTION_KINDS.find((k) => k.id === kind)!.hint);
   return (
@@ -84,7 +80,7 @@ export function LayerPicker({
       <div className="text-small text-faint">{hint}</div>
       <div className="flex flex-wrap gap-1.5">
         {Array.from({ length: numLayers }, (_, n) => (
-          <Keycap key={n} wide active={current?.kind === kind && current.layer === n} onClick={() => onPick(layerAction(kind, n))}>
+          <Keycap key={n} wide onClick={() => onPick(layerAction(kind, n))}>
             L{n}
           </Keycap>
         ))}
@@ -93,34 +89,15 @@ export function LayerPicker({
   );
 }
 
-/** Mini action picker for tap-hold slots — also reused by the advanced
- *  editors (morse pattern actions) that commit a bare `Action`. It opens on
- *  `current`: its tab, with its tile, modifiers or layer marked (give it a
- *  `key` per thing edited, so another one opens on its own). */
-export function SlotPicker({
-  numLayers,
-  onPick,
-  onWholeKey,
-  current = null,
-  fill = false,
-}: {
-  numLayers: number;
-  onPick: (action: Action) => void;
-  /** Where a whole key fits (a fork's key or output): Keys also offers Same as
-   *  layer below and your tap patterns, and picking one comes here. */
-  onWholeKey?: (pick: "Transparent" | { Morse: number }) => void;
-  /** The value being edited: an action, or a whole key where one fits. */
-  current?: Pick | null;
-  /** As tall as its place (a behavior editor's pane), rather than capped. */
-  fill?: boolean;
-}) {
-  const held = current !== null && typeof current === "object" && "Modifier" in current ? current.Modifier : null;
-  const layer = layerChoice(current, "tap");
-  const [tab, setTab] = useState<"keys" | "mods" | "layers">(held ? "mods" : layer ? "layers" : "keys");
-  const [mods, setMods] = useState<ModifierCombination>(held ?? noModifiers());
+/** Mini action picker for the advanced editors' slots (a tap-hold's tap or
+ *  hold, a combo's output) that commit a bare `Action`. The behavior editors
+ *  use BehaviorPicker (ui/behaviors/editor/). */
+export function SlotPicker({ numLayers, onPick }: { numLayers: number; onPick: (action: Action) => void }) {
+  const [tab, setTab] = useState<"keys" | "mods" | "layers">("keys");
+  const [mods, setMods] = useState<ModifierCombination>(noModifiers());
   const os = useOs();
   return (
-    <div className={cx("flex flex-col gap-2.5 rounded-lg border border-line-soft bg-well/60 p-2.5", fill && "min-h-0 flex-1")}>
+    <div className="flex flex-col gap-2.5 rounded-lg border border-line-soft bg-well/60 p-2.5">
       <div className="flex gap-1">
         {(["keys", "mods", "layers"] as const).map((t) => (
           <button
@@ -139,15 +116,10 @@ export function SlotPicker({
       {tab === "keys" && (
         <PickKey
           compact
-          fill={fill}
-          scope={onWholeKey ? "key" : "slot"}
-          offer={onWholeKey ? { behaviors: true } : undefined}
-          current={current}
-          follow=""
+          scope="slot"
           onPick={(pick) => {
-            // A slot's picker offers actions only (pickKey.ts narrowTo); a whole key goes to its own place.
-            if (pick === "Transparent" || isTapPattern(pick)) onWholeKey?.(pick);
-            else onPick(pick);
+            // A slot's picker offers actions only (pickKey.ts narrowTo).
+            if (pick !== "Transparent" && !isTapPattern(pick)) onPick(pick);
           }}
         />
       )}
@@ -164,7 +136,7 @@ export function SlotPicker({
         </div>
       )}
       {tab === "layers" && (
-        <LayerPicker numLayers={numLayers} onPick={onPick} current={layer && layer.kind !== "HoldTap" ? { kind: layer.kind, layer: layer.layer } : null} />
+        <LayerPicker numLayers={numLayers} onPick={onPick} />
       )}
     </div>
   );

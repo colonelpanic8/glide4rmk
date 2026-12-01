@@ -5,7 +5,7 @@
 // keys and More conditions (LEDs, mouse buttons, what stops it, what it keeps).
 
 import { useState } from "react";
-import type { Action, Fork, KeyAction } from "../../../model/action-types";
+import type { Fork, KeyAction } from "../../../model/action-types";
 import { emptyFork } from "../../../model/slots";
 import { labelAt } from "../../../model/behavior-labels";
 import { same } from "../../../model/deep-equal";
@@ -14,7 +14,7 @@ import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
 import { SectionLabel } from "../../kit";
-import { SlotPicker } from "../../keymap/SlotPicker";
+import { BehaviorPicker } from "./BehaviorPicker";
 import type { Pick } from "../../keymap/pickKey";
 import { ModGrid } from "../../keymap/ModGrid";
 import { StateBitsEditor } from "../../advanced/bits";
@@ -23,7 +23,7 @@ import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
 import { EditorShell, type EditorCard } from "./EditorShell";
 import { ActionCap } from "./ActionCap";
-import { FORK_PARTS, ForkSentence, type ForkPart } from "./ForkSentence";
+import { FORK_PARTS, ForkSentence } from "./ForkSentence";
 import { useApply } from "./useApply";
 
 /** What the picker shows for a fork's key or output: one action, Same as layer
@@ -36,8 +36,15 @@ function pickOf(binding: KeyAction): Pick | null {
   return null;
 }
 
+/** A pick as a fork's key or output: Same as layer below and a tap pattern are whole keys, anything else one action. */
+function bindingOf(pick: Pick): KeyAction {
+  if (pick === "Transparent" || pick === "No") return pick;
+  if (typeof pick === "object" && "Morse" in pick) return { Morse: pick.Morse };
+  return { Single: pick };
+}
+
 export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: () => void }) {
-  const { bundle, state } = useWorkbench();
+  const { state } = useWorkbench();
   const wording = useWording();
   const term = useTerms();
   const keyText = useKeyText();
@@ -70,7 +77,8 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
   ];
   const part = FORK_PARTS.find((entry) => entry.id === selected)?.id ?? null;
   const edit = setDraft;
-  const setPart = (target: ForkPart, action: Action) => edit({ ...draft, [target]: { Single: action } });
+  /** What a key or output sends, in plain words: one action as the keys say it, a whole binding described. */
+  const plain = (binding: KeyAction) => (typeof binding === "object" && "Single" in binding ? keyText.label(binding.Single) : keyText.describe(binding));
 
   return (
     <EditorShell
@@ -92,13 +100,12 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
           {pickOf(draft[part]) === null && (
             <p className="text-small text-mute">{term("fork.wholeBinding", { binding: keyText.describe(draft[part]) })}</p>
           )}
-          <SlotPicker
-            key={part}
-            numLayers={bundle.caps.num_layers}
-            current={pickOf(draft[part])}
-            fill
-            onPick={(action) => setPart(part, action)}
-            onWholeKey={(pick) => edit({ ...draft, [part]: pick })}
+          <BehaviorPicker
+            value={pickOf(draft[part])}
+            text={plain(draft[part]) || term("action.none")}
+            follow={part}
+            wholeKey
+            onPick={(pick) => edit({ ...draft, [part]: bindingOf(pick) })}
           />
         </>
       ) : (

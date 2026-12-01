@@ -20,15 +20,19 @@ function Caption({ children }: { children: string }) {
 export function ListedLayers({
   layers,
   offered,
+  current = null,
   onPick,
 }: {
   layers: ReadonlyArray<{ index: number; name: string }>;
   /** Whether the caller takes this layer action. */
   offered: (tile: Tile) => boolean;
+  /** The layer switch being edited: it opens on its way, with its layer bordered. */
+  current?: { kind: string; layer: number } | null;
   onPick: (tile: Tile) => void;
 }) {
   const term = useTerms();
-  const [kind, setKind] = useState<LayerActionKind>("LayerOn");
+  const start = LAYER_ACTION_KINDS.find((option) => option.id === current?.kind)?.id ?? "LayerOn";
+  const [kind, setKind] = useState<LayerActionKind>(start);
   const how = LAYER_ACTION_KINDS.find((option) => option.id === kind);
   const tiles = layers
     .map((layer) => actionTile(`layer:${kind}:${layer.index}`, layer.name, layerAction(kind, layer.index)))
@@ -59,7 +63,7 @@ export function ListedLayers({
       </div>
       <div className="flex flex-wrap gap-1.5" title={how ? term(how.hint) : undefined}>
         {tiles.map((tile) => (
-          <TileButton key={tile.id} tile={tile} compact onPick={onPick} />
+          <TileButton key={tile.id} tile={tile} compact on={tile.id === `layer:${current?.kind}:${current?.layer}`} onPick={onPick} />
         ))}
       </div>
     </section>

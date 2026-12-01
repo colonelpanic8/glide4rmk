@@ -9,7 +9,7 @@ import { clampDelay, type MacroStep, type SendKind } from "../../../model/macros
 import { withSendKind } from "../../../model/macro-draft";
 import { useKeyText } from "../../useKeyText";
 import { useTerms } from "../../terms";
-import { PickKey } from "../../keymap/PickKey";
+import { BehaviorPicker } from "./BehaviorPicker";
 import { Segmented, TextInput } from "../../kit";
 
 export const SEND_KINDS: ReadonlyArray<{ value: SendKind; label: string; hint: string }> = [
@@ -53,22 +53,10 @@ export function useStepText(): (step: MacroStep) => { kind: string; body: string
   };
 }
 
-/** The picker a macro step uses: keys, layers and your macros (a tap pattern
- *  is a whole key, so a step cannot send one). It fills the rest of the pane. */
+/** The picker + Add uses for a new step: keys, layers and your macros (a tap
+ *  pattern is a whole key, so a step cannot send one). */
 export function StepPicker({ onPick, allow }: { onPick: (action: Action) => void; allow: (pick: Pick) => boolean }) {
-  return (
-    <PickKey
-      compact
-      fill
-      scope="slot"
-      offer={{ keys: true, layers: true, behaviors: true }}
-      allow={allow}
-      onPick={(pick) => {
-        if (typeof pick === "object" && "Morse" in pick) return;
-        if (pick !== "Transparent") onPick(pick);
-      }}
-    />
-  );
+  return <BehaviorPicker value={null} follow="add" allow={allow} onPick={(pick) => onPick(pick as Action)} />;
 }
 
 export function SendKindChoice({ value, onChange }: { value: SendKind; onChange: (kind: SendKind) => void }) {
@@ -134,8 +122,13 @@ export function StepEditor({
       <div className={panelClass}>
         <SendKindChoice value={step.kind} onChange={(kind) => onChange(withSendKind(step, kind))} />
       </div>
-      <div className="rounded-lg border border-line-strong bg-raised px-3 py-1.5 font-mono text-body font-semibold text-ink">{stepText(step).body}</div>
-      <StepPicker allow={allow} onPick={(action) => onChange({ kind: step.kind, action })} />
+      <BehaviorPicker
+        value={step.action}
+        text={stepText(step).body}
+        follow={`step${number}`}
+        allow={allow}
+        onPick={(pick) => onChange({ kind: step.kind, action: pick as Action })}
+      />
     </>
   );
 }
