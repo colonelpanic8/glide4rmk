@@ -12,9 +12,9 @@ import { noModifiers } from "../../model/slots";
 import { decodeMacros, macroPreview } from "../../model/macros";
 import { DEFAULT_TAP_HOLD_PROFILE, morsePatternGlyph } from "../../model/morse";
 import { useWorkbench } from "../state";
-import { morseProfileSummary } from "../morse-profile";
 import { Button, SectionLabel, Segmented, cx } from "../kit";
 import { PickKey } from "./PickKey";
+import { ProfileSelect } from "./ProfileSelect";
 import { isTapPattern } from "./pickKey";
 import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "./action-catalog";
 import { useKeyText } from "../useKeyText";
@@ -44,7 +44,6 @@ function TapHoldEditor({
   const keyText = useKeyText();
   const initial =
     typeof current === "object" && "TapHold" in current ? current.TapHold : null;
-  const { state } = useWorkbench();
   const [tap, setTap] = useState<Action>(initial?.[0] ?? "No");
   const [hold, setHold] = useState<Action>(initial?.[1] ?? "No");
   const [profile, setProfile] = useState<number>(initial?.[2] ?? DEFAULT_TAP_HOLD_PROFILE);
@@ -83,27 +82,9 @@ function TapHoldEditor({
         numLayers={numLayers}
         onPick={(a) => (slot === "tap" ? setTap(a) : setHold(a))}
       />
-      <label className="flex items-center justify-between gap-3 text-body text-mute">
-        Timing profile
-        <select
-          value={profile}
-          onChange={(event) => setProfile(Number(event.target.value))}
-          className="max-w-72 rounded-md border border-line bg-raised px-2 py-1.5 text-body text-ink"
-        >
-          <option value={DEFAULT_TAP_HOLD_PROFILE}>Board default</option>
-          {profile !== DEFAULT_TAP_HOLD_PROFILE &&
-            !state.morseProfiles.some((entry) => entry.index === profile) && (
-              <option value={profile}>Missing profile · slot {profile}</option>
-            )}
-          {state.morseProfiles.map((entry) => (
-            <option key={entry.index} value={entry.index}>
-              {entry.name} · {morseProfileSummary(entry.profile)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <ProfileSelect value={profile} onChange={setProfile} />
       <div className="text-small leading-relaxed text-faint">
-        Profiles are durable runtime configuration. Edit them under Advanced → Profiles;
+        Profiles are kept on the keyboard. Edit them under Behaviors → Profiles;
         TOML export represents this binding inline as MT, LT, or TH with a shared profile.
       </div>
       <Button

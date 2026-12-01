@@ -29,7 +29,6 @@ import { KeyEditor } from "./keymap/KeyEditor";
 import { useEditorBeside } from "./keymap/EditorPanel";
 import { PREFERENCES, usePreference } from "./preferences";
 import { AdvancedSection } from "./advanced/AdvancedMode";
-import { ProfilesMode } from "./ProfilesMode";
 import { FlowsWindow } from "./flows/FlowsWindow";
 import { useFlowsOpen } from "./flows/store";
 import { DeviceMode } from "./device/DeviceMode";
@@ -141,11 +140,10 @@ function SectionView({ section }: { section: SectionId }) {
     case "morse":
     case "macros":
     case "forks":
+    case "profiles":
     case "transforms":
     case "usage":
       return <AdvancedSection section={section} />;
-    case "profiles":
-      return <ProfilesMode />;
     case "device":
       return <DeviceMode />;
   }

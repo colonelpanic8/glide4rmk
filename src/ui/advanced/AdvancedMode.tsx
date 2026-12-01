@@ -1,5 +1,5 @@
-// The Behaviors area's screens: All your behaviors, the editors (combos,
-// morse, macros, forks) and the keymap-wide transforms. The area shell
+// The Behaviors area's screens: All your behaviors, the combos, each
+// behavior kind's list (morse, macros, forks, profiles) and the keymap-wide transforms. The area shell
 // draws the section tabs and decides which sections the firmware offers
 // (src/ui/areas.ts), so each screen here renders without a nav of its own.
 
@@ -9,7 +9,7 @@ import { TransformsTab } from "./TransformsTab";
 import { AllBehaviors } from "../behaviors/AllBehaviors";
 import { KindList } from "../behaviors/KindList";
 
-export type AdvancedSectionId = "combos" | "morse" | "macros" | "forks" | "transforms" | "usage";
+export type AdvancedSectionId = "combos" | "morse" | "macros" | "forks" | "profiles" | "transforms" | "usage";
 
 export function AdvancedSection({ section }: { section: AdvancedSectionId }) {
   switch (section) {
@@ -21,6 +21,8 @@ export function AdvancedSection({ section }: { section: AdvancedSectionId }) {
       return <KindList kind="macros" />;
     case "forks":
       return <KindList kind="forks" />;
+    case "profiles":
+      return <KindList kind="profiles" />;
     case "transforms":
       return <TransformsTab nav={null} />;
     case "usage":

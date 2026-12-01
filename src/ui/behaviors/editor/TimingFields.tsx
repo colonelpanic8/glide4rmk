@@ -1,26 +1,38 @@
-// Tap timing, a tap pattern's own or a profile's: each field left empty
-// follows the keyboard's defaults. RMK's words in the technical voice.
+// Tap timing, a tap pattern's own or a profile's: every field of it (named
+// once, in model/morse-timing.ts), each left empty following the keyboard's
+// defaults. RMK's words in the technical voice.
 
 import type { MorseMode, MorseProfile } from "../../../model/action-types";
+import { withSwitch, type TimingMillis, type TimingSwitch } from "../../../model/morse-timing";
 import { TextInput } from "../../kit";
 import { MORSE_MODES } from "../../morse-profile";
 import { useTerms, type TermId } from "../../terms";
 
-type Millis = "hold_timeout_ms" | "gap_timeout_ms" | "prior_idle_time_ms";
-type Switch = "unilateral_tap" | "enable_flow_tap" | "retro_tap" | "hold_trigger_on_release";
-
 const SELECT = "rounded-lg border border-line bg-well px-2 py-1 text-body text-ink";
 const ROW = "flex items-center justify-between gap-3 text-body text-mute";
 
+/** The fields in the order they are shown, each with its words. */
+const FIELDS: ReadonlyArray<{ millis: TimingMillis; term: TermId } | { switch: TimingSwitch; term: TermId }> = [
+  { millis: "hold_timeout_ms", term: "timing.hold" },
+  { millis: "gap_timeout_ms", term: "timing.gap" },
+  { millis: "quick_tap_timeout_ms", term: "timing.quickTap" },
+  { switch: "unilateral_tap", term: "timing.unilateral" },
+  { switch: "opposite_hand_hold", term: "timing.oppositeHold" },
+  { switch: "enable_flow_tap", term: "timing.flow" },
+  { millis: "prior_idle_time_ms", term: "timing.idle" },
+  { switch: "retro_tap", term: "timing.retro" },
+  { switch: "hold_trigger_on_release", term: "timing.release" },
+];
+
 export function TimingFields({ value, onChange }: { value: MorseProfile; onChange: (next: MorseProfile) => void }) {
   const term = useTerms();
-  const millis = (label: TermId, key: Millis) => (
-    <label className={ROW}>
+  const millis = (label: TermId, key: TimingMillis) => (
+    <label key={key} className={ROW}>
       {term(label)}
       <span className="flex items-center gap-1.5">
         <TextInput
           type="number"
-          min={50}
+          min={0}
           max={5000}
           placeholder="default"
           value={value[key] ?? ""}
@@ -31,12 +43,12 @@ export function TimingFields({ value, onChange }: { value: MorseProfile; onChang
       </span>
     </label>
   );
-  const choice = (label: TermId, key: Switch) => (
-    <label className={ROW}>
+  const choice = (label: TermId, key: TimingSwitch) => (
+    <label key={key} className={ROW}>
       {term(label)}
       <select
         value={value[key] === undefined ? "default" : value[key] ? "on" : "off"}
-        onChange={(event) => onChange({ ...value, [key]: event.target.value === "default" ? undefined : event.target.value === "on" })}
+        onChange={(event) => onChange(withSwitch(value, key, event.target.value === "default" ? undefined : event.target.value === "on"))}
         className={SELECT}
       >
         <option value="default">Default</option>
@@ -62,13 +74,7 @@ export function TimingFields({ value, onChange }: { value: MorseProfile; onChang
           ))}
         </select>
       </label>
-      {millis("timing.hold", "hold_timeout_ms")}
-      {millis("timing.gap", "gap_timeout_ms")}
-      {choice("timing.unilateral", "unilateral_tap")}
-      {choice("timing.flow", "enable_flow_tap")}
-      {millis("timing.idle", "prior_idle_time_ms")}
-      {choice("timing.retro", "retro_tap")}
-      {choice("timing.release", "hold_trigger_on_release")}
+      {FIELDS.map((field) => ("millis" in field ? millis(field.term, field.millis) : choice(field.term, field.switch)))}
     </div>
   );
 }

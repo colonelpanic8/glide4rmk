@@ -96,7 +96,7 @@ describe("key editor", () => {
     const html = editor(TAP_HOLD);
     expect(html).toContain("Clear On Hold");
     expect(html).toContain("Tap-hold");
-    expect(html).toContain("Keyboard default timing");
+    expect(html).toContain("Default profile");
     expect(html).toMatch(/aria-label="Timing"[^>]*>[\s\S]*?aria-label="Clear On Hold"/);
     expect(html).not.toContain("Hold timing");
   });

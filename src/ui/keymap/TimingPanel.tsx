@@ -69,7 +69,7 @@ export function TimingPanel({
     <div className="flex flex-col gap-3 rounded-xl border border-accent/40 bg-raised p-3" aria-label={term("morse.timing")}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-body font-semibold text-ink">{term("morse.timing")}</span>
-        <span className="truncate font-mono text-small text-mute">{name || "Keyboard default"}</span>
+        <span className="truncate font-mono text-small text-mute">{name || term("profile.default")}</span>
       </div>
       {tapHold && <ProfileSelect value={tapHold[2]} onChange={(profile) => void io.setKey(layer, row, col, withProfile(action, profile))} />}
       <TimingFields value={draft} onChange={setDraft} />

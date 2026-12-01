@@ -1,9 +1,10 @@
 // Which behavior the editor window shows (ADR 0020): one at a time, opened
 // from the library, All your behaviors or a kind's list; nothing when closed.
+// It ends with the workbench (ADR 0024): the next keyboard opens with no editor.
 
-import { useSyncExternalStore } from "react";
 import type { LibraryKind } from "../library";
 import type { BehaviorFocus } from "../focus";
+import { createWorkbenchStore, useWorkbenchStore } from "../../workbench-store";
 
 export interface EditorTarget {
   kind: LibraryKind;
@@ -11,27 +12,16 @@ export interface EditorTarget {
   focus: BehaviorFocus;
 }
 
-let target: EditorTarget | null = null;
-const listeners = new Set<() => void>();
-const changed = () => listeners.forEach((listener) => listener());
+const target = createWorkbenchStore<EditorTarget | null>(null);
 
 export function openBehaviorEditor(kind: LibraryKind, focus: BehaviorFocus): void {
-  target = { kind, focus };
-  changed();
+  target.set({ kind, focus });
 }
 
 export function closeBehaviorEditor(): void {
-  target = null;
-  changed();
+  target.set(null);
 }
 
 export function useBehaviorEditor(): EditorTarget | null {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => target,
-    () => null,
-  );
+  return useWorkbenchStore(target);
 }

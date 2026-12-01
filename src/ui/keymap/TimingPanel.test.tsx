@@ -32,7 +32,7 @@ describe("the key editor's timing panel", () => {
   it("saves the keyboard's default timing, once changed, as the key's own profile", () => {
     const own = { TapHold: [{ Key: { Hid: "F" } }, { Key: { Hid: "LShift" } }, 255] } as KeyAction;
     const html = panel([[own, own]], own);
-    expect(html).toContain("Keyboard default");
+    expect(html).toContain("Default profile");
     expect(html).toContain("Saved as a new profile");
     expect(html).toContain("Timing_LH_C2R3");
   });
