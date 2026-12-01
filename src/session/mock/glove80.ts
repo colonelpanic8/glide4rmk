@@ -559,7 +559,9 @@ export const glove80Board: BoardSpec = {
       "Keyfall",
       "Shockwave",
       "Comet",
+      "Custom",
     ],
+    programs: true,
     palettes: [
       "Afterburn",
       "Amber",

@@ -59,7 +59,9 @@ export type SyncStep =
   | { kind: "lightingState"; value: LightingMutableState }
   | { kind: "extension"; value: LightingExtensionState }
   | { kind: "extensionOverlay"; value: number | null }
-  | { kind: "effectParam"; effect: number; index: number; value: number };
+  | { kind: "effectParam"; effect: number; index: number; value: number }
+  /** The whole effect program, loaded at once. */
+  | { kind: "program"; value: number[] };
 
 export type StepKind = SyncStep["kind"];
 
@@ -153,6 +155,8 @@ function planSettings(from: KeyboardImage, to: KeyboardImage, out: Record<"creat
   whole("holdTriggerPositions");
   whole("layerPolicy");
   whole("lightingState");
+  // Loaded before an effect that runs it is chosen.
+  if (both("program") && !same(from.program, to.program)) out.change.push({ kind: "program", value: to.program! });
   whole("extension");
   whole("extensionOverlay");
   for (const [key, values] of Object.entries(to.effectParams ?? {})) {

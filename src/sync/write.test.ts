@@ -4,6 +4,8 @@ import { glove80Board } from "../session/mock/glove80";
 import type { RynkSession } from "../session/types";
 import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
 import { planSync, readImage, SyncStopped, syncTo, type KeyboardImage } from "./index";
+import { compileStudioProgram } from "../model/lighting/program-compile";
+import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../model/lighting/studio";
 
 const FEATURES = { scenesSupported: true, conditionalScenesSupported: true, pointingSupported: false, lightingOutputSupported: false, layerMetadata: true };
 const COLS = glove80Board.capabilities.num_cols;
@@ -37,6 +39,19 @@ function recording(session: RynkSession, fails: (layer: number, row: number) => 
 }
 
 describe("syncTo", () => {
+  it("loads an effect program and reads it back", async () => {
+    const effect = parseStudioEffect(STARTER_EFFECT);
+    if ("error" in effect) throw new Error(effect.error);
+    const compiled = compileStudioProgram(effect, defaultParams(effect), { loopMs: 0 });
+    if ("error" in compiled) throw new Error(compiled.error);
+    const session = await open();
+    const features = { ...FEATURES, program: true };
+    const now = await readImage(session, features);
+    expect(now.program).toEqual([]);
+    const { readback } = await syncTo(session, now, { ...now, program: [...compiled.bytes] }, features);
+    expect(readback.program).toEqual([...compiled.bytes]);
+  });
+
   it("stores only the rows that change and reads back what was wanted", async () => {
     const session = await open();
     const now = await readImage(session, FEATURES);

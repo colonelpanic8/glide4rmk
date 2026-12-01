@@ -77,6 +77,8 @@ export function itemName(item: SyncItem, names: GuardNames): string {
       return `Tap-hold profile ${item.index + 1}`;
     case "effectParam":
       return `RGB effect ${item.effect}: setting ${item.index + 1}`;
+    case "program":
+      return "RGB effect program";
     default:
       return item.kind.replace(/([A-Z])/g, " $1").toLowerCase();
   }

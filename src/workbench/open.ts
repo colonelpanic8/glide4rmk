@@ -95,6 +95,8 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
   let lightingExtensionLayers: LightingExtensionLayers | null = null;
   let extensionEffectNames: string[] = [];
   let extensionPaletteNames: string[] = [];
+  let programCapacity: number | null = null;
+  let effectProgram: number[] = [];
   if (caps.lighting_enabled) {
     [topology, lightingCaps, lightingState] = await Promise.all([
       requiredRead("lighting topology", session.lighting.topology(), EMPTY_TOPOLOGY),
@@ -187,6 +189,14 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
       lightingExtensionLayers = null;
       extensionEffectNames = [];
       extensionPaletteNames = [];
+    }
+    // Effect programs (MoErgo's `custom-effects`) are optional; the extension's Custom effect runs them.
+    if (lightingExtension) {
+      const status = await optionalRead("effect program status", session.lighting.programStatus(), null);
+      if (status && status.capacity > 0) {
+        programCapacity = status.capacity;
+        effectProgram = await requiredRead("effect program", session.lighting.readProgram(), []);
+      }
     }
   }
 
@@ -331,6 +341,8 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     lightingExtensionLayers,
     extensionEffectNames,
     extensionPaletteNames,
+    programCapacity,
+    effectProgram,
     combos,
     morse,
     forks,

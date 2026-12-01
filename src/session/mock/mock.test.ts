@@ -19,6 +19,8 @@ import { isUnsupportedError } from "../unsupported";
 import { mockProvider, type BoardSpec } from "./board";
 import { stub48Board } from "./stub48";
 import { plain36Board } from "./plain36";
+import { compileStudioProgram } from "../../model/lighting/program-compile";
+import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../../model/lighting/studio";
 
 beforeAll(() => initSync({ module: readFileSync("src/vendor/moergo-config-wasm/moergo_config_wasm_bg.wasm") }));
 
@@ -519,6 +521,34 @@ describe("runtime conditional scenes", () => {
   });
 });
 
+describe("effect programs", () => {
+  const program = () => {
+    const effect = parseStudioEffect(STARTER_EFFECT);
+    if ("error" in effect) throw new Error(effect.error);
+    const compiled = compileStudioProgram(effect, defaultParams(effect), { loopMs: 0 });
+    if ("error" in compiled) throw new Error(compiled.error);
+    return [...compiled.bytes];
+  };
+
+  it("loads a program its Custom effect runs, refuses a broken one whole and unloads on empty", async () => {
+    await withSession(glove80Board, async (session) => {
+      expect(await session.lighting.readProgram()).toEqual([]);
+      const bytes = program();
+      expect(await session.lighting.writeProgram(bytes)).toMatchObject({ capacity: 1024, len: bytes.length });
+      await expect(session.lighting.writeProgram([1, 2, 3])).rejects.toThrow(/refused the program/);
+      expect(await session.lighting.readProgram()).toEqual(bytes);
+      expect((await session.lighting.writeProgram([])).len).toBe(0);
+    });
+  });
+
+  it("is unsupported on firmware without them", async () => {
+    await withSession(ortho60Board, async (session) => {
+      const failure = await session.lighting.programStatus().catch((error: unknown) => error);
+      expect(isUnsupportedError(failure)).toBe(true);
+    });
+  });
+});
+
 describe("lighting extension effects", () => {
   it("advertises EXTENSION_EFFECTS and serves discovery plus both name lists", async () => {
     await withSession(glove80Board, async (session) => {
@@ -542,6 +572,7 @@ describe("lighting extension effects", () => {
         "Keyfall",
         "Shockwave",
         "Comet",
+        "Custom",
       ]);
       const palettes = await session.lighting.extensionNames("Palettes");
       expect(palettes).toHaveLength(16);

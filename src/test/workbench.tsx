@@ -87,6 +87,8 @@ function neutralBundle(): Record<string, unknown> {
     runtimeConditionalScenes: [],
     lightingExtension: null,
     lightingExtensionLayers: null,
+    programCapacity: null,
+    effectProgram: [],
     combos: [],
     morse: [],
     forks: [],
