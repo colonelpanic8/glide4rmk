@@ -15,7 +15,7 @@ import { useWorkbench } from "../../state";
 import { termFor, useTerms, useWording } from "../../terms";
 import { useKeyText } from "../../useKeyText";
 import { Button, SectionLabel } from "../../kit";
-import { SlotPicker } from "../../keymap/SlotPicker";
+import { BehaviorPicker } from "./BehaviorPicker";
 import { morseProfileSummary } from "../../morse-profile";
 import { LIBRARY_KINDS } from "../library";
 import type { BehaviorFocus } from "../focus";
@@ -24,10 +24,21 @@ import { TimingFields } from "./TimingFields";
 import { ActionCap } from "./ActionCap";
 import { useApply } from "./useApply";
 
-function PatternEditor({ elements, action, onElements, onAction }: { elements: MorseElement[]; action: Action; onElements: (next: MorseElement[]) => void; onAction: (next: Action) => void }) {
+function PatternEditor({
+  index,
+  elements,
+  action,
+  onElements,
+  onAction,
+}: {
+  index: number;
+  elements: MorseElement[];
+  action: Action;
+  onElements: (next: MorseElement[]) => void;
+  onAction: (next: Action) => void;
+}) {
   const term = useTerms();
   const keyText = useKeyText();
-  const { bundle } = useWorkbench();
   const full = elements.length >= MAX_MORSE_ELEMENTS;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -45,10 +56,8 @@ function PatternEditor({ elements, action, onElements, onAction }: { elements: M
           ▬ Hold
         </Button>
       </div>
-      <SectionLabel>
-        {term("morse.does")}: <span className="font-mono normal-case tracking-normal text-ink">{keyText.label(action) || "nothing"}</span>
-      </SectionLabel>
-      <SlotPicker numLayers={bundle.caps.num_layers} onPick={onAction} current={action} fill />
+      <SectionLabel>{term("morse.does")}</SectionLabel>
+      <BehaviorPicker value={action} text={keyText.label(action) || term("action.none")} follow={`pattern${index}`} onPick={(pick) => onAction(pick as Action)} />
     </div>
   );
 }
@@ -117,6 +126,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
       {entry ? (
         <PatternEditor
           key={index}
+          index={index}
           elements={patternElements(entry[0])}
           action={entry[1]}
           onElements={(elements) => setDraft(withPattern(draft, index, elements))}

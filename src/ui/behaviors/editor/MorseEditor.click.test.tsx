@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// The tap pattern editor's picker opens on the action being edited: its tab,
-// with its tile, modifiers or layer bordered; each pattern card shows its
-// action as a key face.
+// The tap pattern editor's picker (BehaviorPicker) is GLIDE's: what the pattern
+// sends, then the modifier chips, the layers with how they switch, your
+// behaviors and the keys, opening on the pattern's action, bordered.
 
 import { describe, expect, it } from "vitest";
 import type { Action, Morse } from "../../../model/action-types";
@@ -12,65 +12,74 @@ import { VOICES, speak } from "../../../test/voices";
 import { MorseEditor } from "./MorseEditor";
 
 const key = (hid: string) => ({ Key: { Hid: hid } }) as Action;
-// Tap: F4. Tap tap: layer 2 while held. Hold: Ctrl held.
+// Tap: F4. Tap tap: layer 2 while held. Hold: Ctrl held. Tap hold: Alt+F4.
 const morse: Morse = {
   ...emptyMorse(),
   actions: [
     [2, key("F4")],
     [4, { LayerOn: 2 }],
     [3, { Modifier: { ...noModifiers(), left_ctrl: true } } as Action],
+    [5, { KeyWithModifier: ["F4", { ...noModifiers(), left_alt: true }] } as Action],
   ],
 } as Morse;
 
-async function open(): Promise<Mounted> {
-  return mountWorkbench(<MorseEditor focus={0} onClose={() => {}} />, { board: { ...glove80Board, seedMorse: [morse] }, mode: "draft" });
-}
+const open = (): Promise<Mounted> =>
+  mountWorkbench(<MorseEditor focus={0} onClose={() => {}} />, { board: { ...glove80Board, seedMorse: [morse] }, mode: "draft" });
 
-const cards = (page: Mounted) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] .group > button:first-child")];
-const tab = (page: Mounted, name: string) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] button")].find((one) => one.textContent === name)!;
-const marked = (page: Mounted) => [...page.page.querySelectorAll<HTMLElement>('[role=dialog] [aria-pressed="true"], [role=dialog] button.border-select')];
+const cards = (page: Mounted) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] [data-card-id] button:first-of-type, [role=dialog] .group > button:first-child")];
+/** A pattern's card by its taps and holds, as it shows them (● tap, ▬ hold). */
+const card = (page: Mounted, pattern: string) => cards(page).find((one) => one.textContent?.replace(/\s/g, "").includes(pattern))!;
+const bordered = (page: Mounted) => [...page.page.querySelectorAll('[data-tile][aria-pressed="true"]')].map((one) => one.getAttribute("data-tile"));
+const chip = (page: Mounted, word: string) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] button[aria-pressed]")].find((one) => one.title.endsWith(word) || one.title.startsWith(`${word}:`));
+const value = (page: Mounted) => page.page.querySelector('[data-testid="behavior-value"]')?.textContent;
+const action = (page: Mounted, at: number) => page.state().morse[0]?.actions[at]?.[1];
 
 describe("the tap pattern editor's picker", () => {
   for (const voice of VOICES) {
-    it(`opens on a key's tile in Keys (${voice})`, async () => {
+    it(`says what the pattern sends and borders its key (${voice})`, async () => {
       speak(voice);
       const page = await open();
-      await page.click(cards(page)[1]);
-      expect(tab(page, "keys").className).toContain("bg-raised");
-      expect(page.page.querySelector('[data-tile="key:F4"]')?.getAttribute("aria-pressed")).toBe("true");
+      await page.click(card(page, "F4●F4"));
+      expect(value(page)).toBe("F4");
+      expect(bordered(page)).toEqual(["key:F4"]);
     });
   }
 
-  it("opens on a layer switch in Layers, with its way and its layer bordered", async () => {
+  it("lists the layers with how they switch, on the pattern's way and layer", async () => {
     const page = await open();
-    await page.click(cards(page)[2]);
-    expect(tab(page, "layers").className).toContain("bg-raised");
-    expect(marked(page).map((one) => one.textContent)).toContain("L2");
+    await page.click(card(page, "●●"));
+    expect(page.page.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toMatch(/Momentary|While held/);
+    expect(bordered(page)).toEqual(["layer:LayerOn:2"]);
   });
 
-  it("opens on a held modifier in Mods, with it on", async () => {
+  it("borders the modifier key for a held modifier", async () => {
     const page = await open();
-    await page.click(cards(page)[3]);
-    expect(tab(page, "mods").className).toContain("bg-raised");
-    expect(page.page.querySelectorAll('[role=dialog] [aria-pressed="true"]').length).toBeGreaterThan(0);
+    await page.click(card(page, "Ctrl▬"));
+    expect(bordered(page)).toEqual(["key:LCtrl"]);
   });
 
-  it("draws each pattern's action as a key face on its card", async () => {
+  it("lights a key's modifiers, and a chip adds or removes one on it", async () => {
     const page = await open();
-    expect(cards(page)[1].querySelector(".bg-cap")).not.toBeNull();
-    expect(cards(page)[1].textContent).toContain("F4");
+    await page.click(card(page, "●▬"));
+    expect(bordered(page)).toEqual(["key:F4"]);
+    expect(chip(page, "Alt")?.getAttribute("aria-pressed")).toBe("true");
+    expect(page.shows("Click a modifier to add or remove it on the current key.")).toBe(true);
+    await page.click(chip(page, "Ctrl")!);
+    await page.click(chip(page, "Alt")!);
+    await page.click(page.button(/^Apply/));
+    await page.until(() => JSON.stringify(action(page, 3)) === JSON.stringify({ KeyWithModifier: ["F4", { ...noModifiers(), left_ctrl: true }] }), "Ctrl+F4 applied");
   });
 });
 
-describe("a key with modifiers in the picker", () => {
-  const withAlt: Morse = { ...emptyMorse(), actions: [[2, { KeyWithModifier: ["F4", { ...noModifiers(), left_alt: true }] } as Action]] } as Morse;
-  const chip = (page: Mounted, word: string) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] button[aria-pressed]")].find((one) => one.title.startsWith(`${word}:`));
-
-  it("borders the key and lights its modifier's chip", async () => {
-    const page = await mountWorkbench(<MorseEditor focus={0} onClose={() => {}} />, { board: { ...glove80Board, seedMorse: [withAlt] }, mode: "draft" });
+describe("your behaviors in the tap pattern picker", () => {
+  it("lists your macros, not tap patterns (a pattern sends one action), and picks one", async () => {
+    const page = await mountWorkbench(<MorseEditor focus={0} onClose={() => {}} />, { fixture: "tailorkey", mode: "draft" });
     await page.click(cards(page)[1]);
-    expect(page.page.querySelector('[data-tile="key:F4"]')?.getAttribute("aria-pressed")).toBe("true");
-    expect(chip(page, "Alt")?.getAttribute("aria-pressed")).toBe("true");
-    expect(chip(page, "Ctrl")?.getAttribute("aria-pressed")).toBe("false");
+    expect(page.page.querySelector('[data-tile^="macro:"]')).not.toBeNull();
+    expect(page.page.querySelector('[data-tile^="morse:"]')).toBeNull();
+    await page.click(page.page.querySelector<HTMLElement>('[data-tile="macro:1"]')!);
+    expect(page.page.querySelector('[data-tile="macro:1"]')?.getAttribute("aria-pressed")).toBe("true");
+    await page.click(page.button(/^Apply/));
+    await page.until(() => JSON.stringify(page.state().morse[0].actions[0][1]) === JSON.stringify({ TriggerMacro: 1 }), "the macro applied");
   });
 });

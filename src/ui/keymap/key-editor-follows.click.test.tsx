@@ -86,3 +86,16 @@ describe("the key editor follows the selected key", () => {
     expect(pressed(page)).toContain("char:W");
   });
 });
+
+describe("the modifier chips on the selected key", () => {
+  it("add or remove a modifier on it, as GLIDE's do", async () => {
+    const page = await onTailorKey();
+    await click(page, Q);
+    const ctrl = [...page.page.querySelectorAll<HTMLElement>("button[aria-pressed]")].find((one) => one.title === "Add Ctrl")!;
+    await page.click(ctrl);
+    expect(page.state().layers[0][2 * 14 + 1]).toEqual({ Single: { KeyWithModifier: ["Q", { left_ctrl: true, left_shift: false, left_alt: false, left_gui: false, right_ctrl: false, right_shift: false, right_alt: false, right_gui: false }] } });
+    expect(pressed(page)).toContain("char:Q");
+    await page.click([...page.page.querySelectorAll<HTMLElement>("button[aria-pressed]")].find((one) => one.title === "Remove Ctrl")!);
+    expect(page.state().layers[0][2 * 14 + 1]).toEqual({ Single: { Key: { Hid: "Q" } } });
+  });
+});

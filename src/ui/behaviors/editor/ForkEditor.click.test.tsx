@@ -86,3 +86,15 @@ describe("a fork's key or output that is a whole key", () => {
     expect(page.shows(/A pick replaces it|Pick something to replace it/)).toBe(true);
   });
 });
+
+describe("your behaviors in the fork picker", () => {
+  it("lists your macros and tap patterns, and a macro is picked as one action", async () => {
+    const page = await mountWorkbench(<ForkEditor focus={0} onClose={() => {}} />, { fixture: "tailorkey", mode: "draft" });
+    await page.click(sentence(page).querySelectorAll<HTMLElement>("button[aria-pressed]")[5]);
+    expect(page.page.querySelector('[data-tile^="morse:"]')).not.toBeNull();
+    await page.click(page.page.querySelector<HTMLElement>('[data-tile="macro:1"]')!);
+    expect(page.page.querySelector('[data-tile="macro:1"]')?.getAttribute("aria-pressed")).toBe("true");
+    await page.click(page.button(/^Apply/));
+    await page.until(() => JSON.stringify(page.state().forks[0].positive_output) === JSON.stringify({ Single: { TriggerMacro: 1 } }), "the fork applied");
+  });
+});

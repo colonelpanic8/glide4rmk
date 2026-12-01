@@ -59,6 +59,7 @@ export const TERMS = {
   "ble.profiles": { technical: "BLE profiles", friendly: "Bluetooth profiles" },
   "ble.profile": { technical: "Profile", friendly: "Bluetooth profile" },
   // The key picker: its tabs that are not one word in both voices (ActionEditor), and its group of keys that control the keyboard.
+  "pick.modsOnKey": { technical: "Click a modifier to add or remove it on the current key.", friendly: "Click a modifier to add or remove it on the current key." },
   "pick.toggleChip": { technical: "Toggle", friendly: "Toggle" },
   "pick.keys": { technical: "Keys", friendly: "Keys" },
   "pick.mods": { technical: "Mods", friendly: "Modifiers" },
