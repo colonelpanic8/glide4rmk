@@ -22,8 +22,9 @@ export interface ContractPromise {
   says: string;
   /** Writes to the keyboard (and puts back what it changed). */
   writes?: true;
-  /** Whether it applies to a keyboard with these capabilities. */
-  appliesTo?(caps: DeviceCapabilities): boolean;
+  /** Whether it applies to a keyboard with these capabilities (some ask the
+   *  keyboard: pointing has no capability flag, only an answer or "unsupported"). */
+  appliesTo?(caps: DeviceCapabilities, session: RynkSession): boolean | Promise<boolean>;
   check(session: RynkSession, caps: DeviceCapabilities): Promise<void>;
 }
 
@@ -40,6 +41,33 @@ async function rejectsUnsupported(what: string, call: () => Promise<unknown>): P
   }
   throw new Error(`${what} answered, though the keyboard says it lacks it`);
 }
+
+/** Whether a read answers, or fails as "unsupported"; any other failure is a broken promise. */
+async function answers<T>(what: string, call: () => Promise<T>): Promise<{ value: T } | null> {
+  try {
+    return { value: await call() };
+  } catch (error) {
+    expect(isUnsupportedError(error), `${what} failed, but not as "unsupported": ${String(error)}`);
+    return null;
+  }
+}
+
+async function rejects(what: string, call: () => Promise<unknown>): Promise<void> {
+  try {
+    await call();
+  } catch {
+    return;
+  }
+  throw new Error(`${what} was accepted`);
+}
+
+/** Whether this keyboard answers for its pointing configuration (the capability's only sign). */
+async function hasPointing(session: RynkSession): Promise<boolean> {
+  return (await answers("pointing.get()", () => session.pointing.get())) !== null;
+}
+
+/** Whether the session reaches the keyboard over Bluetooth: switching profile would drop it. */
+const overBluetooth = (session: RynkSession) => session.kind === "webbluetooth" || session.kind === "nativeble";
 
 /** A key action no layout uses by chance, to see a write arrive. */
 const PROBE_KEY = { Single: { Key: { Hid: "F24" } } } as unknown as KeyAction;
@@ -106,6 +134,52 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
     async check(session) {
       await rejectsUnsupported("lighting.state()", () => session.lighting.state());
       await rejectsUnsupported("lighting.scenes.readScenes()", () => session.lighting.scenes.readScenes());
+    },
+  },
+  {
+    id: "bluetooth-profiles",
+    says: "The connection reports the Bluetooth profiles the capabilities count (then the dongle's, if any), the selected one among them; none without Bluetooth.",
+    async check(session, caps) {
+      expect(caps.ble_enabled || caps.num_ble_profiles === 0, `no Bluetooth, yet ${caps.num_ble_profiles} profiles counted`);
+      const connection = await session.device.connectionStatus();
+      const count = caps.num_ble_profiles + (caps.dongle_profile === undefined ? 0 : 1);
+      expect(connection.ble.length === count, `${connection.ble.length} Bluetooth profiles reported; the capabilities count ${count}`);
+      if (count > 0) expect(connection.selected >= 0 && connection.selected < count, `profile ${connection.selected} is selected, of ${count}`);
+    },
+  },
+  {
+    id: "lighting-tables-sized",
+    says: "The scene and rule tables hold no more than the capacity they report, and say how many they hold; a keyboard without one fails its reads as unsupported.",
+    async check(session, caps) {
+      const scenes = await answers("lighting.scenes.sceneStatus()", () => session.lighting.scenes.sceneStatus());
+      if (scenes && scenes.value.capacity > 0) {
+        const cells = await session.lighting.scenes.readScenes();
+        expect(cells.length === scenes.value.scene_len, `${cells.length} scene cells read; the status says ${scenes.value.scene_len}`);
+        expect(cells.length <= scenes.value.capacity, `${cells.length} scene cells; the capacity is ${scenes.value.capacity}`);
+        expect(cells.every((cell) => cell.layer < caps.num_layers), "a scene cell names a layer the keyboard does not have");
+      } else if (!scenes) {
+        await rejectsUnsupported("lighting.scenes.readScenes()", () => session.lighting.scenes.readScenes());
+      }
+      const rules = await answers("lighting.conditionalScenes.status()", () => session.lighting.conditionalScenes.status());
+      if (rules) {
+        const table = await session.lighting.conditionalScenes.read();
+        expect(table.length === rules.value.cell_len, `${table.length} rules read; the status says ${rules.value.cell_len}`);
+        expect(table.length <= rules.value.capacity, `${table.length} rules; the capacity is ${rules.value.capacity}`);
+      } else {
+        await rejectsUnsupported("lighting.conditionalScenes.read()", () => session.lighting.conditionalScenes.read());
+      }
+      if (!caps.lighting_enabled) expect(!scenes && !rules, "a keyboard without lighting answered for a scene or rule table");
+    },
+  },
+  {
+    id: "pointing-config",
+    says: "A keyboard with pointing reads a configuration whose counts fit its lists; one without says so (unsupported), never a made-up configuration.",
+    async check(session) {
+      const read = await answers("pointing.get()", () => session.pointing.get());
+      if (!read) return;
+      const config = read.value;
+      expect(config.device_count <= config.devices.length, `${config.device_count} pointing devices counted, ${config.devices.length} listed`);
+      expect(config.override_count <= config.overrides.length, `${config.override_count} pointing overrides counted, ${config.overrides.length} listed`);
     },
   },
   {
@@ -180,6 +254,44 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
       expect(sameValue(await session.macros.read(), before), "the macro region does not read back as written");
     },
   },
+  {
+    id: "bluetooth-switch",
+    says: "Selecting another Bluetooth profile reads back as selected, and a profile past the last is refused; without Bluetooth, selecting one is refused. Not run over Bluetooth, whose link it would drop.",
+    writes: true,
+    appliesTo: (_, session) => !overBluetooth(session),
+    async check(session, caps) {
+      const before = await session.device.connectionStatus();
+      if (caps.num_ble_profiles === 0) {
+        await rejects("selecting Bluetooth profile 0 on a keyboard without one", () => session.device.switchBleProfile(0));
+        return;
+      }
+      await rejects(`selecting Bluetooth profile ${before.ble.length}`, () => session.device.switchBleProfile(before.ble.length));
+      if (caps.num_ble_profiles < 2) return;
+      const other = before.selected === 0 ? 1 : 0;
+      try {
+        await session.device.switchBleProfile(other);
+        expect((await session.device.connectionStatus()).selected === other, `profile ${other} does not read back as selected`);
+      } finally {
+        await session.device.switchBleProfile(before.selected);
+      }
+    },
+  },
+  {
+    id: "pointing-round-trip",
+    says: "The pointing configuration written back as read is read back unchanged, its revision moved on; only where the keyboard has pointing.",
+    writes: true,
+    appliesTo: (_, session) => hasPointing(session),
+    async check(session) {
+      const before = await session.pointing.get();
+      const written = await session.pointing.set(before);
+      expect(written.revision !== before.revision, "the revision did not move on after a write");
+      const after = await session.pointing.get();
+      const { revision: _was, ...kept } = before;
+      const { revision: _now, ...read } = after;
+      expect(sameValue(read, kept), "the pointing configuration does not read back as written");
+      expect(after.revision === written.revision, "the revision read back is not the one the write answered");
+    },
+  },
 ];
 
 export interface ContractResult {
@@ -195,7 +307,7 @@ export async function runContract(session: RynkSession, options: { writes?: bool
   const results: ContractResult[] = [];
   for (const promise of SESSION_CONTRACT) {
     const { id, says } = promise;
-    if ((promise.writes && !options.writes) || (promise.appliesTo && !promise.appliesTo(caps))) {
+    if ((promise.writes && !options.writes) || (promise.appliesTo && !(await promise.appliesTo(caps, session)))) {
       results.push({ id, says, outcome: "skipped" });
       continue;
     }
