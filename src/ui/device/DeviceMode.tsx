@@ -3,7 +3,7 @@
 
 import { KeyboardCanvas } from "../KeyboardCanvas";
 import { useDevice, useWorkbench } from "../state";
-import { useCapability } from "../use-capabilities";
+import { useCapability, useOffer } from "../use-capabilities";
 import { Chip, Panel, Row, SectionLabel } from "../kit";
 import { BatteryGlyph } from "../icons";
 import { KIND_LABEL } from "../session-labels";
@@ -34,6 +34,13 @@ export function DeviceMode() {
   const device = useDevice();
   const { info, caps, protocol, build, lightingCaps } = bundle;
   const bluetooth = useCapability("bluetooth");
+  const combos = useCapability("combos");
+  const macros = useCapability("behaviors.macros");
+  const lighting = useCapability("lighting.state");
+  const split = useCapability("split");
+  const storage = useCapability("storage");
+  const bulk = useCapability("transfer.bulk");
+  const splitLatency = useOffer("device.splitLatency");
   const battery = device.battery !== "Unavailable" ? device.battery.Available : null;
   const conn = device.connection;
 
@@ -85,18 +92,16 @@ export function DeviceMode() {
               </Row>
               <Row label="Layers">{caps.num_layers}</Row>
               <Row label="Encoders">{caps.num_encoders}</Row>
-              <Row label={term("section.combos")}>{caps.max_combos}</Row>
-              <Row label="Macro space">{caps.macro_space_size} B</Row>
-              <Row label="LEDs">
-                {lightingCaps ? lightingCaps.led_count : "—"}
-              </Row>
+              {combos && <Row label={term("section.combos")}>{combos.slots}</Row>}
+              {macros && <Row label="Macro space">{macros.bytes ?? 0} B</Row>}
+              {lighting && lightingCaps && <Row label="LEDs">{lightingCaps.led_count}</Row>}
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {caps.storage_enabled && <Chip>storage</Chip>}
-              {caps.lighting_enabled && <Chip>lighting</Chip>}
-              {caps.is_split && <Chip>split · {caps.num_split_peripherals}p</Chip>}
+              {storage && <Chip>storage</Chip>}
+              {lighting && <Chip>lighting</Chip>}
+              {split && <Chip>split · {split.slots}p</Chip>}
               {bluetooth && <Chip>BLE · {bluetooth.slots} profiles</Chip>}
-              {caps.bulk_transfer_supported && <Chip>bulk transfer</Chip>}
+              {bulk && <Chip>bulk transfer</Chip>}
             </div>
           </Panel>
 
@@ -115,7 +120,7 @@ export function DeviceMode() {
                   </div>
                   <div className="text-body text-mute">
                     {battery.charge_state}
-                    {caps.is_split ? " · central half" : ""}
+                    {split ? " · central half" : ""}
                   </div>
                 </div>
               </div>
@@ -152,7 +157,7 @@ export function DeviceMode() {
 
         {bluetooth && bluetooth.slots > 0 && <BleCard />}
 
-        {caps.is_split && bluetooth && <SplitLatencyCard />}
+        {splitLatency.offered && <SplitLatencyCard />}
 
         <MatrixTester />
 

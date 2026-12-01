@@ -35,7 +35,15 @@ export type CapabilityId =
   /** Which keys can make a profile's tap-hold a hold; its slots the entries all profiles share. */
   | "behaviors.profiles.holdTriggers"
   /** Bluetooth, its slots the host profiles the firmware keeps (the Glove80's RMK build four, the Go60's three). */
-  | "bluetooth";
+  | "bluetooth"
+  /** Combos: its slots the combo table, `perSlot` the keys one combo can hold. */
+  | "combos"
+  /** A split board: its slots the peripheral halves beside the central one. */
+  | "split"
+  /** Changes are kept in the keyboard's flash, so they survive a restart. */
+  | "storage"
+  /** Many keys in one transfer. */
+  | "transfer.bulk";
 
 /** The capabilities that are tables with a fixed number of slots. */
 export type TableCapabilityId =
@@ -47,7 +55,9 @@ export type TableCapabilityId =
   | "behaviors.forks"
   | "behaviors.profiles"
   | "behaviors.profiles.holdTriggers"
-  | "bluetooth";
+  | "bluetooth"
+  | "combos"
+  | "split";
 
 export interface Capability {
   id: CapabilityId;
@@ -55,6 +65,8 @@ export interface Capability {
   slots?: number;
   /** Bytes the slots share, when they share a buffer (macros), or the largest effect program. */
   bytes?: number;
+  /** What one slot can hold, when that is limited: a combo's keys, a morse entry's patterns. */
+  perSlot?: number;
   /** How far a change goes: live over the link, or only by rebuilding the firmware. */
   reach: "device" | "build";
   /** Whether the surface cannot be written at all. */

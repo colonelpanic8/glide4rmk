@@ -8,7 +8,7 @@ The table is built from each record's `# NNNN. Title` and `**Status:**` line by 
 | # | Decision | Status |
 |---|---|---|
 | [0001](0001-layering.md) | Layers depend downward only | Accepted |
-| [0002](0002-capability-contract.md) | Every keyboard function is a declared capability | Proposed |
+| [0002](0002-capability-contract.md) | Every keyboard function is a declared capability | Accepted |
 | [0003](0003-derived-graph-and-policy.md) | Entities are stored, the graph is derived, one policy engine decides | Proposed |
 | [0004](0004-own-model-rmk-first.md) | A neutral model of our own; the first release is RMK only | Accepted |
 | [0005](0005-themes.md) | Dark and light themes under one set of token names | Accepted; how a theme is made replaced by 0014 |
@@ -60,6 +60,7 @@ The table is built from each record's `# NNNN. Title` and `**Status:**` line by 
 | [0051](0051-a-profiles-keys-that-make-a-hold.md) | A profile's keys that make a hold | Accepted |
 | [0052](0052-one-profile-editor.md) | One profile editor | Accepted |
 | [0053](0053-one-answer-for-how-a-behavior-is-used.md) | One answer for how a behavior is used | Accepted |
+| [0054](0054-what-a-screen-offers.md) | What a screen offers: capabilities, then `offer()` | Accepted |
 <!-- /adr-index -->
 
 The glossary is in [../glossary.md](../glossary.md).

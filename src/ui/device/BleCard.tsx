@@ -8,7 +8,7 @@ import { Button, Chip, Panel, SectionLabel, cx } from "../kit";
 import { BatteryGlyph, BleIcon } from "../icons";
 import { readBleStatus } from "./ble-status";
 import { bleProfilesOf } from "../../capabilities";
-import { useCapabilities } from "../use-capabilities";
+import { useCapabilities, useOffer } from "../use-capabilities";
 import { useTerms } from "../terms";
 
 const BLE_STATE_LABEL: Record<string, string> = {
@@ -21,8 +21,11 @@ export function BleCard() {
   const { bundle, dispatch } = useWorkbench();
   const term = useTerms();
   const device = useDevice();
-  const { caps, session } = bundle;
-  const profiles = bleProfilesOf(useCapabilities());
+  const { session } = bundle;
+  const capabilities = useCapabilities();
+  const profiles = bleProfilesOf(capabilities);
+  // The peripheral halves beside the central one; 0 on a board that is not split.
+  const halves = useOffer("device.peripherals").offered ? (capabilities.get("split")?.slots ?? 0) : 0;
   const [peripherals, setPeripherals] = useState<Array<PeripheralStatus | null>>([]);
   const [arming, setArming] = useState<number | null>(null);
   const [armingAll, setArmingAll] = useState(false);
@@ -48,10 +51,10 @@ export function BleCard() {
   }, [session, device.connection, dispatch]);
 
   useEffect(() => {
-    if (!caps.is_split || caps.num_split_peripherals === 0) return;
+    if (halves === 0) return;
     let cancelled = false;
-    setPeripherals(Array.from({ length: caps.num_split_peripherals }, () => null));
-    for (let slot = 0; slot < caps.num_split_peripherals; slot++) {
+    setPeripherals(Array.from({ length: halves }, () => null));
+    for (let slot = 0; slot < halves; slot++) {
       session.device.peripheralStatus(slot).then(
         (peripheral) => {
           if (!cancelled) {
@@ -64,7 +67,7 @@ export function BleCard() {
     return () => {
       cancelled = true;
     };
-  }, [session, caps.is_split, caps.num_split_peripherals]);
+  }, [session, halves]);
 
   const refreshConnection = async (expectedProfile?: number) => {
     const result = await readBleStatus(session, expectedProfile);
@@ -236,7 +239,7 @@ export function BleCard() {
         </div>
       </div>
 
-      {caps.is_split && peripherals.length > 0 && (
+      {halves > 0 && peripherals.length > 0 && (
         <div className="mt-3">
           <div className="text-small font-medium uppercase tracking-wider text-faint">
             Peripherals
