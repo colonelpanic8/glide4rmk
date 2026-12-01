@@ -1,11 +1,11 @@
 // The persisted policy that lets the USB cable pick the output transport.
 
 import { useEffect, useState } from "react";
-import { errorMessage } from "../../session/errors";
 import { useWorkbench } from "../state";
 
+/** Shown only where the keyboard has Bluetooth (DeviceMode asks the capability). */
 export function AutoSwitchToggle() {
-  const { bundle } = useWorkbench();
+  const { bundle, io } = useWorkbench();
   const session = bundle.session;
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,14 +30,10 @@ export function AutoSwitchToggle() {
   const toggle = async (next: boolean) => {
     setBusy(true);
     setError(null);
-    try {
-      await session.device.setAutoSwitchTransport(next);
-      setEnabled(next);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
+    const result = await io.setFollowCable(next);
+    if (result.ok) setEnabled(next);
+    else setError(result.message);
+    setBusy(false);
   };
 
   return (

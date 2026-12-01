@@ -72,4 +72,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0053](0053-one-answer-for-how-a-behavior-is-used.md) | One answer for how a behavior is used | Accepted |
 | [0054](0054-what-a-screen-offers.md) | What a screen offers: capabilities, then `offer()` | Accepted |
 | [0055](0055-live-edits-are-commits.md) | Live's single edits are commits | Accepted |
+| [0056](0056-device-settings-skip-the-draft.md) | Device settings skip the draft | Accepted |
 <!-- /adr-index -->

@@ -23,6 +23,17 @@ describe("the io writes only through the write path (todo 2)", () => {
     ]);
   });
 
+  it("lets the device part write device settings and nothing else, and no other part write them (ADR 0056)", () => {
+    const found = findLiveWrites({
+      "src/workbench/io-device.ts": "session.device.switchBleProfile(1); session.device.setAutoSwitchTransport(true); session.keymap.setKey(0, 0, 0, a);",
+      "src/workbench/io-settings.ts": "session.device.setSplitCentralLatency(policy);",
+    });
+    expect(found.map((one) => `${one.from} ${one.to}`)).toEqual([
+      "src/workbench/io-device.ts session.keymap.setKey",
+      "src/workbench/io-settings.ts session.device.setSplitCentralLatency",
+    ]);
+  });
+
   it("finds none in the tree", () => {
     const found = findLiveWrites(readSourcesUnder("src/workbench"));
     expect(found, `${LIVE_WRITE_WHY}\n${found.map((one) => `${one.from}: ${one.to}`).join("\n")}`).toEqual([]);

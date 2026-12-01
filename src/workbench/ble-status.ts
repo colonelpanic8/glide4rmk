@@ -1,5 +1,5 @@
-import type { RynkSession } from "../../session/types";
-import { selectedBle, type ConnectionStatus, type SelectedBle } from "../../model/device-state";
+import type { RynkSession } from "../session/types";
+import { selectedBle, type ConnectionStatus, type SelectedBle } from "../model/device-state";
 
 interface BleReadback {
   connection: ConnectionStatus;

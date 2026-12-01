@@ -33,6 +33,8 @@ interface OfferRule {
 
 /** Everything a screen offers that needs more than one capability, or more than the firmware. */
 export const OFFERS = {
+  /** Device: the Bluetooth profiles and Follow the cable, settings of a keyboard on the other end (ADR 0056). */
+  "device.bluetooth": { needs: ["bluetooth"], connected: true },
   /** Device: the peripheral halves' state. */
   "device.peripherals": { needs: ["split"], connected: true },
   /** Device: the split link's latency over Bluetooth. */

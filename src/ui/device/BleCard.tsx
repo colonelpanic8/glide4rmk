@@ -6,7 +6,7 @@ import { errorMessage } from "../../session/errors";
 import { useDevice, useWorkbench } from "../state";
 import { Button, Chip, Panel, SectionLabel, cx } from "../kit";
 import { BatteryGlyph, BleIcon } from "../icons";
-import { readBleStatus } from "./ble-status";
+import { readBleStatus } from "../../workbench";
 import { bleProfilesOf } from "../../capabilities";
 import { useCapabilities, useOffer } from "../use-capabilities";
 import { useTerms } from "../terms";
@@ -18,7 +18,7 @@ const BLE_STATE_LABEL: Record<string, string> = {
 };
 
 export function BleCard() {
-  const { bundle, dispatch } = useWorkbench();
+  const { bundle, dispatch, io } = useWorkbench();
   const term = useTerms();
   const device = useDevice();
   const { session } = bundle;
@@ -69,52 +69,32 @@ export function BleCard() {
     };
   }, [session, halves]);
 
-  const refreshConnection = async (expectedProfile?: number) => {
-    const result = await readBleStatus(session, expectedProfile);
-    dispatch({ type: "topicConnection", connection: result.connection });
-  };
-
   const busy = switching !== null || clearing !== null || clearingAll;
 
   const switchSlot = async (slot: number) => {
     setSwitching(slot);
     setError(null);
-    try {
-      await session.device.switchBleProfile(slot);
-      await refreshConnection(slot);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setSwitching(null);
-    }
+    const result = await io.switchBleProfile(slot);
+    if (!result.ok) setError(result.message);
+    setSwitching(null);
   };
 
   const clearSlot = async (slot: number) => {
     setClearing(slot);
     setError(null);
-    try {
-      await session.device.clearBleProfile(slot);
-      await refreshConnection();
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setClearing(null);
-      setArming(null);
-    }
+    const result = await io.forgetBleProfile(slot);
+    if (!result.ok) setError(result.message);
+    setClearing(null);
+    setArming(null);
   };
 
   const clearAll = async () => {
     setClearingAll(true);
     setError(null);
-    try {
-      await session.device.clearAllBleProfiles();
-      await refreshConnection();
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setClearingAll(false);
-      setArmingAll(false);
-    }
+    const result = await io.forgetAllBleProfiles();
+    if (!result.ok) setError(result.message);
+    setClearingAll(false);
+    setArmingAll(false);
   };
 
   return (

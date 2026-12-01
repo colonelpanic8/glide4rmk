@@ -1,0 +1,38 @@
+// @vitest-environment happy-dom
+// The Device screen's own settings (ADR 0056): Bluetooth profiles and Follow the
+// cable go through io at once in either mode; a board without Bluetooth or a
+// split shows none of them.
+
+import { describe, expect, it } from "vitest";
+import { glove80Board } from "../../session/mock/glove80";
+import { plain36Board } from "../../session/mock/plain36";
+import { mountWorkbench } from "../../test/mount";
+import { DeviceMode } from "./DeviceMode";
+
+describe("the Device screen's own settings", () => {
+  it("switches a Glove80's Bluetooth profile and turns on Follow the cable, in Draft, with nothing drafted", async () => {
+    const page = await mountWorkbench(<DeviceMode />, { board: glove80Board, mode: "draft" });
+    await page.until(() => page.shows("Follow the cable"), "the Follow-the-cable row");
+    await page.click(page.button("Switch", 1));
+    await page.until(() => page.state().device.connection?.selected === 2, "profile 2 selected");
+    expect((await page.bench.session.device.connectionStatus()).selected).toBe(2);
+    const follow = page.page.querySelector('input[type="checkbox"]')!;
+    await page.click(follow);
+    await page.until(() => (follow as HTMLInputElement).checked, "Follow the cable on");
+    expect(await page.bench.session.device.autoSwitchTransport()).toBe(true);
+    expect(page.state().history.past).toHaveLength(0);
+    expect(page.shows("Split link latency")).toBe(true);
+  });
+
+  it("shows no Bluetooth, Follow the cable or split link on the plain 36", async () => {
+    const page = await mountWorkbench(<DeviceMode />, { board: plain36Board, mode: "live" });
+    await page.wait(50);
+    for (const hidden of ["Follow the cable", "Clear all", "Split link latency", "Peripherals", "BLE"]) expect(page.shows(hidden)).toBe(false);
+  });
+
+  it("shows none of them for a Glove80 file without lighting or pointing", async () => {
+    const page = await mountWorkbench(<DeviceMode />, { fixture: "plain", board: { lighting: false, pointing: false }, mode: "draft" });
+    await page.wait(50);
+    for (const hidden of ["Follow the cable", "Split link latency"]) expect(page.shows(hidden)).toBe(false);
+  });
+});

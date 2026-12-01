@@ -41,6 +41,8 @@ export function DeviceMode() {
   const storage = useCapability("storage");
   const bulk = useCapability("transfer.bulk");
   const splitLatency = useOffer("device.splitLatency");
+  // Bluetooth profiles and Follow the cable: settings of a keyboard with a radio, not of a file.
+  const radio = useOffer("device.bluetooth").offered && (bluetooth?.slots ?? 0) > 0;
   const firmwareUpdate = useOffer("device.firmwareUpdate");
   const battery = device.battery !== "Unavailable" ? device.battery.Available : null;
   const conn = device.connection;
@@ -143,20 +145,22 @@ export function DeviceMode() {
               {conn ? (
                 <>
                   <Row label="USB">{conn.usb}</Row>
-                  <Row label="BLE">
-                    {selectedBle(conn).state} · profile {conn.selected}
-                  </Row>
+                  {radio && (
+                    <Row label="BLE">
+                      {selectedBle(conn).state} · profile {conn.selected}
+                    </Row>
+                  )}
                   <Row label="Preferred">{CONNECTION_LABEL[conn.preferred] ?? conn.preferred}</Row>
                 </>
               ) : (
                 <Row label="Status">unknown</Row>
               )}
-              <AutoSwitchToggle />
+              {radio && <AutoSwitchToggle />}
             </div>
           </Panel>
         </div>
 
-        {bluetooth && bluetooth.slots > 0 && <BleCard />}
+        {radio && <BleCard />}
 
         {splitLatency.offered && <SplitLatencyCard />}
 

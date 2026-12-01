@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { RynkSession } from "../../session/types";
-import type { ConnectionStatus } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { RynkSession } from "../session/types";
+import type { ConnectionStatus } from "../vendor/rynk-wasm/rynk_wasm";
 import { readBleStatus } from "./ble-status";
 
 const connection = (selected: number): ConnectionStatus => ({
