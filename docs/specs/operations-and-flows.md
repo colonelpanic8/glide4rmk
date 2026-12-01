@@ -20,5 +20,5 @@ Every bulk change is a named, pure function from one image of the keyboard to th
 
 ## Known limits
 
-- The condition rules' Apply is not an operation yet (todo 1). A file import is a commit, not an operation, by decision (ADR 0023).
+- A file import is a commit, not an operation, by decision (ADR 0023).
 - GLIDE's own Flows are rewritten by hand (todo 26, 27).

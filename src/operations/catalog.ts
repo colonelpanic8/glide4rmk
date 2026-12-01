@@ -10,7 +10,7 @@ import { pasteLayers } from "./paste-layers";
 import { pasteCombos } from "./paste-combos";
 import { setTimingProfile } from "./timing-profiles";
 import { setHoldTriggers } from "./hold-triggers";
-import { clearLayerLights, setBatteryBar, setConnectionKey, setKeyEffects, setKeyLight, setLayerLights } from "./lighting";
+import { clearLayerLights, setBatteryBar, setConnectionKey, setKeyEffects, setKeyLight, setLayerLights, setRules } from "./lighting";
 import { runEffectProgram } from "./effect-program";
 import { setMagicLayer } from "./magic-layer";
 import { applyTransform } from "./transform";
@@ -44,6 +44,7 @@ const NAMED = {
   set_key_effects: setKeyEffects,
   set_layer_lights: setLayerLights,
   clear_layer_lights: clearLayerLights,
+  set_rules: setRules,
   set_connection_key: setConnectionKey,
   set_battery_bar: setBatteryBar,
   set_magic_layer: setMagicLayer,

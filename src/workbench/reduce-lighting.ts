@@ -3,7 +3,7 @@
 
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { sameOverlayLights } from "../model/lighting/compare";
-import { wantOf, withLightingRead, withRead, withWant } from "./draft/want";
+import { withLightingRead, withRead } from "./draft/want";
 import { cellsToRecord, layerSceneCells, lightingDraftFor, withLayerDraft } from "./lighting-drafts";
 import { busyOf, withBusy } from "../model/busy-state";
 
@@ -22,7 +22,6 @@ const LIGHTING_ACTION_TYPES = [
   "tryOutFailed",
   "conditionalDraft",
   "conditionalDraftReset",
-  "conditionalApplied",
   "scenePolicySet",
   "wakeLayersSet",
   "extensionStateSet",
@@ -96,14 +95,6 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
       return withBusy({ ...state, runtimeConditionalDraft: act.cells }, { lightingError: null });
     case "conditionalDraftReset":
       return withBusy({ ...state, runtimeConditionalDraft: state.runtimeConditionalScenes }, { lightingError: null });
-    case "conditionalApplied":
-      return withBusy(
-        withLightingRead(
-          withWant(withRead(state, { runtimeConditionalScenes: act.cells }), { ...wantOf(state), runtimeConditionalScenes: act.cells }),
-          act.state,
-        ),
-        DONE,
-      );
     case "scenePolicySet":
       return withBusy(
         withLightingRead(withRead({ ...state, scenePolicy: state.scenePolicy ?? act.policy }, { layerPolicy: act.policy }), act.state),

@@ -407,11 +407,6 @@ export type WorkbenchAction =
   | { type: "tryOutFailed"; error: string }
   | { type: "conditionalDraft"; cells: RuntimeLightingRule[] }
   | { type: "conditionalDraftReset" }
-  | {
-      type: "conditionalApplied";
-      state: LightingState;
-      cells: RuntimeLightingRule[];
-    }
   | { type: "scenePolicySet"; state: LightingState; policy: LightingLayerPolicy }
   | {
       type: "extensionStateSet";

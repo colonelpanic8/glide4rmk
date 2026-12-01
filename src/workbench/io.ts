@@ -3,7 +3,7 @@
 // and go through the one write path. Paint, the rules and pointing being edited,
 // and dropping or restoring the draft change what you want only (io-drafts). Most others change what you want in Draft
 // and write through the session at once in Live, narrating through `dispatch`;
-// `applyConditionalScenes` writes the whole rule table in either mode, and try-out lights are never drafted. Its parts are by job (io-keys, io-layers, io-lighting,
+// Try-out lights are never drafted. Its parts are by job (io-keys, io-layers, io-lighting,
 // io-settings, io-import, io-try-out, io-drafts); this file is the contract and puts them together.
 
 import type {
@@ -93,11 +93,6 @@ export interface WorkbenchIo {
   setLightingState(state: LightingMutableState): void;
   setScenePolicy(policy: LightingLayerPolicy): void;
   setWakeLayers(layers: number): Promise<IoWriteResult>;
-  /** Atomically replace the mutable conditional table with this exact order
-   *  (only when the firmware has such a table). */
-  applyConditionalScenes(
-    cells: RuntimeLightingRule[],
-  ): Promise<IoWriteResult>;
   /** Select an extension effect/palette, then write any staged parameter
    *  values for the selected effect (only when the firmware supports it). */
   setExtensionState(
