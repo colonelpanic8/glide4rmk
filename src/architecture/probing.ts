@@ -10,7 +10,7 @@
 //    the live `state.`, which asks for presence the long way round; or
 //  - any read of a firmware feature field of `caps` (`is_split`, `max_combos`,
 //    `ble_enabled` …), however the screen reached `caps`: what a screen offers
-//    from it is a capability's to say (docs/architecture-review.md, P4).
+//    from it is a capability's to say (docs/architecture-evaluation.md, idea 6).
 //    Geometry (`num_layers`, `num_rows`, `num_cols`, `num_encoders`) is the
 //    board's shape, not a feature, and stays allowed.
 //
