@@ -18,8 +18,8 @@ export interface OfflineDocument {
 
 /** Opens `text` on its own board, or a new Glove80 layout when there is no
  *  file. The config wasm must be initialised. */
-export function openOfflineDocument(text: string | null, options?: OfflineBoardOptions): OfflineDocument {
-  if (text === null) return { board: "glove80", session: openOfflineBoard("glove80", undefined, options), parsed: null };
+export function openOfflineDocument(text: string | null, options?: OfflineBoardOptions, newBoard: MoErgoBoard = "glove80"): OfflineDocument {
+  if (text === null) return { board: newBoard, session: openOfflineBoard(newBoard, undefined, options), parsed: null };
   const board = documentBoard(text);
   const parsed = parseDocument(text, offlineCatalog(board), offlineTopology(board));
   return { board, session: openOfflineBoard(board, parsed.snapshot, options), parsed };

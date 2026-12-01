@@ -38,4 +38,10 @@ describe("connect screen", () => {
     expect(html).toContain("This browser cannot reach a keyboard");
     expect(html).toContain("New Glove80 layout");
   });
+
+  it("offers a new layout for every board whose files open here", () => {
+    const html = screen([]);
+    expect(html).toContain("New Glove80 layout");
+    expect(html).toContain("New Go60 layout");
+  });
 });

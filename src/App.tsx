@@ -14,6 +14,7 @@ import { Workbench } from "./ui/Workbench";
 import { setLink } from "./ui/draft/link";
 import type { ConnectedBundle } from "./workbench";
 import { errorMessage } from "./session/errors";
+import type { MoErgoBoard } from "./model/boards/transfer";
 
 const MOCKS_ENABLED = import.meta.env.VITE_ENABLE_MOCKS === "1";
 
@@ -108,15 +109,15 @@ export default function App() {
   }, []);
 
   /** A layout file (or a new one) opened on its own board, without a keyboard. */
-  const loadOffline = useCallback(async (file?: File): Promise<ConnectedBundle> => {
+  const loadOffline = useCallback(async (file?: File, newBoard?: MoErgoBoard): Promise<ConnectedBundle> => {
     const { openOfflineDocument } = await import("./session/offline/document");
     await initConfigWasm();
     const sourceText = file ? await file.text() : null;
-    const opened = openOfflineDocument(sourceText);
+    const opened = openOfflineDocument(sourceText, undefined, newBoard);
     try {
       const loaded = await openBundle(opened.session);
       loaded.workspace = {
-        name: file?.name ?? "untitled-glove80.toml",
+        name: file?.name ?? `untitled-${opened.board}.toml`,
         sourceText,
         format: opened.parsed?.format ?? "toml",
       };
@@ -128,11 +129,11 @@ export default function App() {
   }, []);
 
   const openOffline = useCallback(
-    async (file?: File) => {
+    async (file?: File, newBoard?: MoErgoBoard) => {
       setNotice(null);
       setOfflineBusy(true);
       try {
-        adopt(await loadOffline(file), null);
+        adopt(await loadOffline(file, newBoard), null);
       } catch (error) {
         setNotice(`Could not open configuration: ${errorMessage(error)}`);
       } finally {
@@ -261,7 +262,7 @@ export default function App() {
       offlineBusy={offlineBusy}
       onConnect={connect}
       onOpenFile={(file) => void openOffline(file)}
-      onNewFile={() => void openOffline()}
+      onNewFile={(board) => void openOffline(undefined, board)}
     />
   );
 }
