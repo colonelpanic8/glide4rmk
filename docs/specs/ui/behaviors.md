@@ -28,7 +28,7 @@ Side panel                                  All your behaviors (a section)
 | All your behaviors: filters, search, kinds, sort, rows that open to their uses, select and delete the unused, Copy and Paste | `src/ui/behaviors/AllBehaviors.tsx`, `AllBehaviorsRow.tsx`, `all-behaviors.ts` |
 | A kind's list (Profiles with the default profile's row) | `src/ui/behaviors/KindList.tsx`, `profile-default` |
 | The editor shell and each kind's editor; one picker | `src/ui/behaviors/editor/` (`BehaviorPicker.tsx`, `MacroEditor.tsx`, `MorseEditor.tsx`, `ForkEditor.tsx`, `ProfileEditor.tsx`, `HoldTriggerKeys.tsx`) |
-| Rows built from the usage report | `src/ui/behaviors/library.ts`, `src/workbench/usage.ts` |
+| Rows built from the usage report | `src/workbench/behavior-rows.ts` (which rows, how used, what they store; `behaviorRowsInputOf` for callers without a screen), worded by `src/ui/behaviors/library.ts` |
 | Names and descriptions kept per keyboard | `src/ui/behaviors/LabelKeeper.tsx`, `src/model/behavior-labels.ts` |
 
 ## States

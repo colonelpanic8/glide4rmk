@@ -17,10 +17,9 @@ Who refers to what, worked out in one place, so the usage report, Guard, layer r
 
 ## Tests
 
-`src/domain/graph.test.ts`, `sources.test.ts`, `guard.test.ts`; `src/workbench/usage.golden.test.ts` (golden cases: do not regenerate them to make a change pass), `usage.kinds.test.ts`, `usage.sites.test.ts`, `usage.test.ts`, `layer-impact.test.ts`; `src/layers/remap.golden.test.ts`.
+`src/domain/graph.test.ts`, `sources.test.ts`, `guard.test.ts`; `src/workbench/usage.golden.test.ts` (golden cases: do not regenerate them to make a change pass), `usage.kinds.test.ts`, `usage.sites.test.ts`, `usage.test.ts`, `layer-impact.test.ts`, `behavior-rows.test.ts`; `src/layers/remap.golden.test.ts`.
 
 ## Known limits
 
 - A combo's or a fork's trigger still counts as a layer activator for reachability and Guard (todo 7).
 - Not yet rows of the table: a combo's scope layer in the rewrite, tri-layer, pointing overrides, auto-mouse layers, lighting scenes and rule conditions, wake masks; the layer rewrite handles them itself.
-- Library rows are still built in `src/ui/behaviors/library.ts` (todo 11).
