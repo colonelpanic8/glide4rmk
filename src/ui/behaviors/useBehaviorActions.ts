@@ -8,7 +8,6 @@ import { useWorkbench } from "../state";
 import { askConfirm, showToast } from "../messages/store";
 import { labelAt } from "../../model/behavior-labels";
 import { valueOf, type CopiedBehavior } from "../../operations";
-import { wantOf } from "../../workbench/draft/want";
 import type { SiteTarget } from "../../workbench/usage";
 import type { BehaviorFocus } from "./focus";
 import { useMagicClipboard } from "../clipboard/useMagicClipboard";
@@ -47,7 +46,7 @@ export function useBehaviorActions() {
   };
 
   const copied = (rows: readonly LibraryRow[]): CopiedBehavior[] => {
-    const image = wantOf(state);
+    const image = state.want;
     return rows.flatMap((row) => {
       const value = valueOf(image, row.kind, row.index);
       if (!value) return [];

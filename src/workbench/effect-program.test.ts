@@ -7,7 +7,8 @@ import { withTestWorkbench } from "../test/harness";
 import { glove80Board } from "../session/mock/glove80";
 import { compileStudioProgram } from "../model/lighting/program-compile";
 import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../model/lighting/studio";
-import { draftOf } from "./draft/want";
+import { draftOf } from "./draft/base";
+import { effectProgramOf } from "../model/wanted";
 
 const CUSTOM = glove80Board.extensionEffects!.effects.indexOf("Custom");
 
@@ -40,7 +41,7 @@ describe("an effect program", () => {
       expect(await io.travel("redo")).toEqual({ ok: true });
       expect((await io.applyBatch()).ok).toBe(true);
       expect(await session.lighting.readProgram()).toEqual(program());
-      expect(state().effectProgram).toEqual(program());
+      expect(effectProgramOf(state())).toEqual(program());
     });
   });
 

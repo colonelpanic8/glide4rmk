@@ -55,11 +55,11 @@ describe("Make default", () => {
 
   it("a layout with such a key opens, shows it, saves it back and can replace it", async () => {
     const page = await mountWorkbench(<Keymap />, { board: openOfflineDocument(withDefaultKey()).session, mode: "draft" });
-    expect(page.state().layers[0][0]).toEqual({ Single: { DefaultLayer: 1 } });
+    expect(page.state().want.layers[0][0]).toEqual({ Single: { DefaultLayer: 1 } });
     expect(page.canvasKey(0, 0).textContent).toMatch(/DF1|Lower/);
     expect(exportDocument(page.state(), offlineGlove80Catalog(), "toml")).toContain("DF(1)");
     await page.bench.io.setKey(0, 0, 0, key("F1"));
-    expect(page.state().layers[0][0]).toEqual(key("F1"));
+    expect(page.state().want.layers[0][0]).toEqual(key("F1"));
     await page.unmount();
   });
 });

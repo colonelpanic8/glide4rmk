@@ -13,6 +13,7 @@ import type { BoardSpec } from "../../../session/mock/board";
 import { mountWorkbench, type Mounted } from "../../../test/mount";
 import { VOICES, speak } from "../../../test/voices";
 import { ProfileEditor } from "./ProfileEditor";
+import { holdTriggerPositionsOf } from "../../../model/wanted";
 
 const fast: MorseProfileEntry = { index: 2, name: "Fast", profile: { ...emptyMorseProfile(), hold_timeout_ms: 180 } };
 const board: BoardSpec = { ...glove80Board, seedMorseProfiles: [fast], seedHoldTriggerPositions: [] };
@@ -44,8 +45,8 @@ describe("a profile's keys that can make it a hold", () => {
     await page.click(page.canvasKey(3, 12));
     const undo = page.state().history.past.length;
     await page.click(page.button(/^Apply/));
-    await page.until(() => page.state().morseHoldTriggerPositions.length === 1, "applied");
-    expect(page.state().morseHoldTriggerPositions).toEqual([{ profile: 2, row: 3, col: 12 }]);
+    await page.until(() => holdTriggerPositionsOf(page.state()).length === 1, "applied");
+    expect(holdTriggerPositionsOf(page.state())).toEqual([{ profile: 2, row: 3, col: 12 }]);
     expect(page.state().history.past.length).toBe(undo + 1);
     expect(await sent(page)).toEqual([]);
   });
@@ -55,7 +56,7 @@ describe("a profile's keys that can make it a hold", () => {
     await page.click(card(page, "keys"));
     await page.click(page.canvasKey(3, 12));
     await page.click(page.button(/^Apply/));
-    await page.until(() => page.state().morseHoldTriggerPositions.length === 1, "applied");
+    await page.until(() => holdTriggerPositionsOf(page.state()).length === 1, "applied");
     await page.wait(50);
     expect(await sent(page)).toEqual([{ profile: 2, row: 3, col: 12 }]);
   });

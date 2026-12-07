@@ -12,7 +12,7 @@ import { draftEditCount } from "./draft/selectors";
 import { sameValue } from "../model/deep-equal";
 import { applyPatch, itemKey, patchBetween, valueAt, withValues, type SyncItem } from "../sync";
 import { recordStep, travel } from "./draft/history";
-import { atBase, wantOf, withBase, withBasisInUse, withItemsAtBase, withRead, withStored, withWant } from "./draft/want";
+import { atBase, withBase, withBasisInUse, withItemsAtBase, withRead, withStored, withWant } from "./draft/base";
 import { labelsFor } from "./labels";
 import { notesOf, withNotes } from "./notes";
 import { isLightingAction, reduceLighting } from "./reduce-lighting";
@@ -42,7 +42,7 @@ function movedLayer(layer: number, order: readonly number[]): number {
 /** Pointing read back after its write: the keyboard holds it, so the base
  *  takes it from what you want (ADR 0018); anything else drafted stays in the draft. */
 function withLiveBase(state: WorkbenchState, items: readonly SyncItem[]): WorkbenchState {
-  const want = wantOf(state);
+  const want = state.want;
   const held = items.filter((item) => valueAt(state.base, item) !== undefined);
   return { ...state, base: withValues(state.base, held.map((item) => ({ item, value: valueAt(want, item) }))) };
 }
@@ -56,7 +56,7 @@ const COMMITS = new Set<WorkbenchAction["type"]>([
 ]);
 
 function withStep(before: WorkbenchState, after: WorkbenchState, join: boolean): WorkbenchState {
-  const changes = patchBetween(wantOf(before), wantOf(after));
+  const changes = patchBetween(before.want, after.want);
   const notes =
     sameValue(notesOf(before), notesOf(after)) ? undefined : { before: notesOf(before), after: notesOf(after) };
   const history = recordStep(after.history, changes, join, notes);
@@ -95,7 +95,7 @@ export function makeWorkbenchReducer(cols: number) {
         const moved = travel(state.history, act.direction);
         if (!moved) return state;
         const notes = moved.step.notes?.[act.direction === "undo" ? "before" : "after"] ?? {};
-        return { ...withNotes(withWant(state, applyPatch(wantOf(state), moved.patch)), notes), history: moved.history };
+        return { ...withNotes(withWant(state, applyPatch(state.want, moved.patch)), notes), history: moved.history };
       }
       case "historyStroke":
         return { ...state, history: { ...state.history, stroke: act.open ? "open" : "none" } };
@@ -116,10 +116,10 @@ export function makeWorkbenchReducer(cols: number) {
       case "draftRevert":
         return withItemsAtBase(state, act.items);
       case "wantSet":
-        return withWant(state, withValues(wantOf(state), act.values));
+        return withWant(state, withValues(state.want, act.values));
       case "notesLoaded": {
         const { labels } = act.notes;
-        return withNotes(state, labels ? { ...act.notes, labels: labelsFor(labels, wantOf(state)) } : act.notes);
+        return withNotes(state, labels ? { ...act.notes, labels: labelsFor(labels, state.want) } : act.notes);
       }
       case "notesSet":
         return withNotes(state, act.notes);
@@ -135,7 +135,7 @@ export function makeWorkbenchReducer(cols: number) {
           ...state.basedOn.filter(({ item }) => !restored.has(itemKey(item))),
           ...act.patch.filter(({ before }) => before !== undefined).map(({ item, before }) => ({ item, value: before })),
         ];
-        return withWant({ ...state, basedOn }, applyPatch(wantOf(state), act.patch, "after"));
+        return withWant({ ...state, basedOn }, applyPatch(state.want, act.patch, "after"));
       }
       case "batchApplyStart":
         return withBusy(state, { batchBusy: true, batchError: null });

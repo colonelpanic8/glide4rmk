@@ -30,8 +30,10 @@ describe("Pick Key", () => {
 
   it("lists layers and your behaviors above the keys when the caller turns them on, without what it does not take", () => {
     const state = {
-      layerMetadata: [{ occupied: true, name: "Base" }, { occupied: true, name: "Lower" }],
-      macroOps: [[{ Char: 104 }], [{ Char: 105 }]] as MacroOp[][],
+      want: {
+        metadata: [{ occupied: true, name: "Base" }, { occupied: true, name: "Lower" }],
+        macroOps: [[{ Char: 104 }], [{ Char: 105 }]] as MacroOp[][],
+      },
     };
     const allow = (pick: unknown) => !(typeof pick === "object" && pick !== null && "TriggerMacro" in pick && pick.TriggerMacro === 1);
     const html = renderInWorkbench(<PickKey compact scope="slot" offer={{ layers: true, behaviors: true }} allow={allow} onPick={() => {}} />, { state });

@@ -7,7 +7,6 @@ import type { LayoutNotes } from "../model/history";
 import { errorMessage } from "../session/errors";
 import { isUnsupportedError } from "../session/unsupported";
 import { commitImage } from "./apply";
-import { wantOf } from "./draft/want";
 import type { IoContext, IoWriteResult } from "./io";
 import { labelsFor } from "./labels";
 
@@ -43,7 +42,7 @@ export async function importLayout(
     }
   }
   const state = getState();
-  const layout = file.onto(state, wantOf(state), pointingUnread);
+  const layout = file.onto(state, state.want, pointingUnread);
   const written = await commitImage(context, layout.image, { notes: notes.labels ? { ...notes, labels: labelsFor(notes.labels, layout.image) } : notes });
   return { layout, written };
 }

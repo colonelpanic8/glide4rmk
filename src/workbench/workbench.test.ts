@@ -18,7 +18,7 @@ import { conditionalTablesEqual, stagedBetween } from "../model/lighting/compare
 import { lightingBaseFor, lightingDraftFor } from "./lighting-drafts";
 import { canTravel, draftEditCount, pointingDraftDirty } from "./draft/selectors";
 import { normalizePointingConfig } from "../model/pointing";
-import { draftOf, keptWant, wantOf } from "./draft/want";
+import { draftOf, keptWant } from "./draft/base";
 import { testState, type DeepPartial } from "../test/state";
 import { writePlan } from "../sync";
 import { makeIo } from "./io";
@@ -26,6 +26,7 @@ import { makeWorkbenchReducer } from "./reducer";
 import { type WorkbenchAction, type WorkbenchState } from "../model/workbench-state";
 import { busyOf } from "../model/busy-state";
 import { deviceOf } from "../model/device-state";
+import { extensionParamsOf } from "../model/wanted";
 
 const reducer = makeWorkbenchReducer(2);
 
@@ -42,12 +43,11 @@ const LIGHTING: LightingState = {
 };
 
 /** A workbench whose keyboard holds what it shows, unless `over.base` says otherwise. */
-function baseState(over: DeepPartial<WorkbenchState> = {}): WorkbenchState {
+function baseState({ want, ...over }: DeepPartial<WorkbenchState> = {}): WorkbenchState {
   return testState({
     state: {
-      layers: [[], []],
+      want: { layers: [[], []], layerPolicy: "EffectiveOnly", ...want },
       lightingState: LIGHTING,
-      scenePolicy: "EffectiveOnly",
       compiledScenePolicy: "EffectiveOnly",
       morseHoldTriggerPositionCapacity: null,
       ...over,
@@ -57,16 +57,16 @@ function baseState(over: DeepPartial<WorkbenchState> = {}): WorkbenchState {
 
 describe("what you want is stored (ADR 0058)", () => {
   it("an edit sets state.want, and the draft is its difference from the base", () => {
-    const state = baseState({ layers: [["No"], ["No"]] });
+    const state = baseState({ want: { layers: [["No"], ["No"]] } });
     const next = reducer(state, { type: "keyStage", layer: 1, row: 0, col: 0, action: "Transparent" });
     expect(next.want.layers[1][0]).toBe("Transparent");
     expect(next.base.layers[1][0]).toBe("No");
-    expect(wantOf(next)).toBe(next.want);
+    expect(next.want).toBe(next.want);
     expect(draftOf(next).changes.map(({ item }) => item)).toEqual([{ kind: "key", layer: 1, offset: 0 }]);
   });
 
   it("keeps only what the keyboard keeps: no part the base lacks, no names where it keeps none", () => {
-    const base = wantOf(baseState());
+    const base = baseState().want;
     expect(base.metadata).toEqual([]);
     const want = { ...base, metadata: [{ occupied: true, name: "Base" }], program: [1, 2] };
     expect(keptWant(base, want)).toEqual(base);
@@ -82,14 +82,14 @@ describe("layer lighting drafts", () => {
       { layer: 1, led_id: 5, effect: solid(9) },
       { layer: 0, led_id: 2, effect: solid(3) },
     ];
-    const s = reducer(baseState({ scenes }), { type: "paint", cells: [cell(7, 7)], layer: 1 });
-    expect(s.layerDrafts[1]).toEqual({ 5: cell(5, 9), 7: cell(7, 7) });
+    const s = reducer(baseState({ want: { scenes } }), { type: "paint", cells: [cell(7, 7)], layer: 1 });
+    expect(lightingDraftFor(s, 1)).toEqual({ 5: cell(5, 9), 7: cell(7, 7) });
     expect(stagedBetween(lightingDraftFor(s, 1), lightingBaseFor(s, 1))).toEqual(new Set([7]));
-    expect(s.layerDrafts[0]).toBeUndefined();
+    expect(lightingDraftFor(s, 0)).toEqual(lightingBaseFor(s, 0));
   });
 
   it("go back to what the layer stores on draftReset", () => {
-    let s = baseState({ scenes: [{ layer: 0, led_id: 2, effect: solid(3) }] });
+    let s = baseState({ want: { scenes: [{ layer: 0, led_id: 2, effect: solid(3) }] } });
     s = reducer(s, { type: "erase", ledIds: [2], layer: 0 });
     expect(stagedBetween(lightingDraftFor(s, 0), lightingBaseFor(s, 0))).toEqual(new Set([2]));
     s = reducer(s, { type: "draftReset", layer: 0 });
@@ -97,7 +97,7 @@ describe("layer lighting drafts", () => {
   });
 
   it("follow a new stored table where unchanged and keep their changes elsewhere", () => {
-    let s = baseState({ scenes: [{ layer: 0, led_id: 2, effect: solid(3) }] });
+    let s = baseState({ want: { scenes: [{ layer: 0, led_id: 2, effect: solid(3) }] } });
     // Layer 0 touched but unchanged; layer 1 changed.
     s = reducer(s, { type: "paint", cells: [cell(9, 9)], layer: 0 });
     s = reducer(s, { type: "erase", ledIds: [9], layer: 0 });
@@ -105,8 +105,8 @@ describe("layer lighting drafts", () => {
 
     s = reducer(s, { type: "lightingRefresh", state: LIGHTING, overlay: [], scenes: [{ layer: 0, led_id: 4, effect: solid(4) }] });
 
-    expect(s.layerDrafts[0]).toEqual({ 4: cell(4, 4) });
-    expect(s.layerDrafts[1]).toEqual({ 8: cell(8, 8) });
+    expect(lightingDraftFor(s, 0)).toEqual({ 4: cell(4, 4) });
+    expect(lightingDraftFor(s, 1)).toEqual({ 8: cell(8, 8) });
   });
 });
 
@@ -118,7 +118,7 @@ describe("try-out lights", () => {
     const s = reducer(before, { type: "tryOutSet", cells: [lit(2, 2, 5000)], erase: [1] });
     expect(s.tryOut).toEqual({ 2: lit(2, 2, 5000) });
     expect(s.applied).toBe(before.applied);
-    expect(wantOf(s)).toEqual(wantOf(before));
+    expect(s.want).toEqual(before.want);
     expect(draftEditCount(s)).toBe(0);
     expect(s.history).toBe(before.history);
   });
@@ -182,32 +182,32 @@ describe("conditional rule tables", () => {
 
     // Clean draft (matches what is on the device) follows the push.
     const clean = reducer(
-      baseState({ runtimeConditionalScenes: stored, runtimeConditionalDraft: stored }),
+      baseState({ want: { runtimeConditionalScenes: stored } }),
       { type: "lightingRefresh", state: LIGHTING, overlay: [], runtimeConditional: pushed },
     );
-    expect(clean.runtimeConditionalScenes).toEqual(pushed);
-    expect(clean.runtimeConditionalDraft).toEqual(pushed);
+    expect(clean.base.runtimeConditionalScenes).toEqual(pushed);
+    expect(clean.want.runtimeConditionalScenes).toEqual(pushed);
 
     // Staged edits survive: the device's table advances, and the table they
     // were made from is kept, so Send can ask before it overwrites the push.
     const staged = [rule(1, 1), rule(9, 9)];
     const dirty = reducer(
-      baseState({ runtimeConditionalScenes: stored, runtimeConditionalDraft: staged }),
+      baseState({ base: { runtimeConditionalScenes: stored }, want: { runtimeConditionalScenes: staged } }),
       { type: "lightingRefresh", state: LIGHTING, overlay: [], runtimeConditional: pushed },
     );
-    expect(dirty.runtimeConditionalScenes).toEqual(pushed);
+    expect(dirty.base.runtimeConditionalScenes).toEqual(pushed);
     expect(dirty.basedOn).toEqual([{ item: { kind: "rules" }, value: stored }]);
-    expect(dirty.runtimeConditionalDraft).toEqual(staged);
+    expect(dirty.want.runtimeConditionalScenes).toEqual(staged);
   });
 
   it("leaves both tables alone when the push carries no conditional data", () => {
     const stored = [rule(1, 1)];
     const next = reducer(
-      baseState({ runtimeConditionalScenes: stored, runtimeConditionalDraft: stored }),
+      baseState({ want: { runtimeConditionalScenes: stored } }),
       { type: "lightingRefresh", state: LIGHTING, overlay: [] },
     );
-    expect(next.runtimeConditionalScenes).toEqual(stored);
-    expect(next.runtimeConditionalDraft).toEqual(stored);
+    expect(next.base.runtimeConditionalScenes).toEqual(stored);
+    expect(next.want.runtimeConditionalScenes).toEqual(stored);
   });
 });
 
@@ -219,7 +219,7 @@ describe("layer-state snapshots", () => {
       activeLayers: [1, 2, 4],
       complete: true,
     });
-    expect(next.defaultLayer).toBe(1);
+    expect(next.want.defaultLayer).toBe(1);
     expect(deviceOf(next).activeLayers).toEqual([1, 2, 4]);
     expect(deviceOf(next).currentLayer).toBe(4);
     expect(deviceOf(next).layerStateComplete).toBe(true);
@@ -233,7 +233,7 @@ describe("extension parameters", () => {
 
   it("records a loaded list against the effect it describes", () => {
     const next = reducer(baseState(), { type: "extensionParamsLoaded", effect: 6, items: params });
-    expect(next.extensionParams).toEqual({ 6: params });
+    expect(extensionParamsOf(next)).toEqual({ 6: params });
   });
 
   it("keeps every effect's list, so base and overlay parameters coexist", () => {
@@ -244,7 +244,7 @@ describe("extension parameters", () => {
       reducer(baseState(), { type: "extensionParamsLoaded", effect: 6, items: params }),
       { type: "extensionParamsLoaded", effect: 2, items: overlayParams },
     );
-    expect(next.extensionParams).toEqual({ 6: params, 2: overlayParams });
+    expect(extensionParamsOf(next)).toEqual({ 6: params, 2: overlayParams });
   });
 
   /** A session stub with just the extension surface the io facade touches. */
@@ -312,10 +312,10 @@ describe("pointing configuration state", () => {
   it("stages and discards a pointing document without touching the applied copy", () => {
     const applied = pointing(4);
     const staged = pointing(4, 3);
-    let state = baseState({ pointingConfig: applied, pointingDraft: applied });
+    let state = baseState({ want: { pointing: applied } });
     state = reducer(state, { type: "pointingDraftSet", config: staged });
     expect(pointingDraftDirty(state)).toBe(true);
-    expect(state.pointingConfig?.devices[0].mode).toEqual(pointing(4).devices[0].mode);
+    expect(state.base.pointing?.devices[0].mode).toEqual(pointing(4).devices[0].mode);
 
     state = reducer(state, { type: "pointingDraftReset" });
     expect(pointingDraftDirty(state)).toBe(false);
@@ -332,7 +332,7 @@ describe("pointing configuration state", () => {
   });
 
   it("keeps staged pointing in the draft until the keyboard copy is reloaded", async () => {
-    let state = baseState({ pointingConfig: pointing(2), pointingDraft: pointing(2, 9), batchMode: true });
+    let state = baseState({ base: { pointing: pointing(2) }, want: { pointing: pointing(2, 9) }, batchMode: true });
     expect(draftOf(state).changes.map(({ item }) => item.kind)).toEqual(["pointing"]);
     const session = { pointing: { get: vi.fn(async () => pointing(3, 4)) } } as unknown as RynkSession;
     const dispatch = (action: WorkbenchAction) => {
@@ -340,15 +340,13 @@ describe("pointing configuration state", () => {
     };
     const io = makeIo(session, () => state, dispatch, { cols: 2, onDisconnect: () => {} });
     await expect(io.reloadPointingConfig()).resolves.toEqual({ ok: true });
-    expect(state.pointingConfig?.revision).toBe(3);
+    expect(state.base.pointing?.revision).toBe(3);
     expect(pointingDraftDirty(state)).toBe(false);
     expect(draftOf(state).changes).toEqual([]);
   });
 
   it("recovers a config the connect-time read failed to fetch", async () => {
     let state = baseState({
-      pointingConfig: null,
-      pointingDraft: null,
       busy: { pointingError: "io error: Other" },
     });
     const session = {
@@ -360,8 +358,8 @@ describe("pointing configuration state", () => {
     const io = makeIo(session, () => state, dispatch, { cols: 2, onDisconnect: () => {} });
 
     await expect(io.reloadPointingConfig()).resolves.toEqual({ ok: true });
-    expect(state.pointingConfig?.revision).toBe(4);
-    expect(state.pointingDraft).not.toBeNull();
+    expect(state.base.pointing?.revision).toBe(4);
+    expect(state.want.pointing).not.toBeNull();
     expect(busyOf(state).pointingError).toBeNull();
   });
 });
@@ -369,13 +367,15 @@ describe("pointing configuration state", () => {
 describe("layer management state", () => {
   it("keeps the selected logical layer selected after a reorder", () => {
     const state = baseState({
-      uiLayer: 1,
-      layerMetadata: [
+      want: {
+        metadata: [
         { occupied: true, name: "Base" },
         { occupied: true, name: "Nav" },
       ],
+      },
+      uiLayer: 1,
     });
-    const next = reducer(state, { type: "commit", image: wantOf(state), layerOrder: [1, 0] });
+    const next = reducer(state, { type: "commit", image: state.want, layerOrder: [1, 0] });
     expect(next.uiLayer).toBe(0);
   });
 });
@@ -388,30 +388,28 @@ describe("batch mode", () => {
   });
 
   it("stages key edits locally with last-write-wins over one device baseline", () => {
-    let s = baseState({ batchMode: true, layers: [["No", "No"], []] });
+    let s = baseState({ want: { layers: [["No", "No"], []] }, batchMode: true });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("A") });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("B") });
 
-    expect(s.layers[0][0]).toEqual(key("B"));
+    expect(s.want.layers[0][0]).toEqual(key("B"));
     expect(draftOf(s).changes).toEqual([{ item: { kind: "key", layer: 0, offset: 0 }, before: "No", after: key("B") }]);
     expect(draftEditCount(s)).toBe(1);
   });
 
   it("unstages a key edited back to what the device holds", () => {
-    let s = baseState({ batchMode: true, layers: [[key("A"), "No"], []] });
+    let s = baseState({ want: { layers: [[key("A"), "No"], []] }, batchMode: true });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("B") });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("A") });
 
     expect(draftEditCount(s)).toBe(0);
-    expect(s.layers[0][0]).toEqual(key("A"));
+    expect(s.want.layers[0][0]).toEqual(key("A"));
   });
 
   it("discard restores staged keys and encoders to their device values", () => {
-    let s = baseState({
-      batchMode: true,
-      layers: [[key("A"), "No"], []],
-      encoders: { "0:1": enc("A") },
-    });
+    const read: EncoderAction[] = [];
+    read[1] = enc("A");
+    let s = baseState({ want: { layers: [[key("A"), "No"], []], encoders: [read, []] }, batchMode: true });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("B") });
     s = reducer(s, { type: "encoderStage", layer: 0, id: 1, action: enc("B") });
     // An encoder never read before staging has no baseline to restore.
@@ -421,13 +419,13 @@ describe("batch mode", () => {
     s = reducer(s, { type: "batchDiscard" });
 
     expect(draftEditCount(s)).toBe(0);
-    expect(s.layers[0][0]).toEqual(key("A"));
-    expect(s.encoders["0:1"]).toEqual(enc("A"));
-    expect("0:2" in s.encoders).toBe(false);
+    expect(s.want.layers[0][0]).toEqual(key("A"));
+    expect(s.want.encoders[0][1]).toEqual(enc("A"));
+    expect(s.want.encoders[0][2]).toBeUndefined();
   });
 
   it("refuses to leave batch mode while edits are staged", () => {
-    let s = baseState({ batchMode: true, layers: [["No", "No"], []] });
+    let s = baseState({ want: { layers: [["No", "No"], []] }, batchMode: true });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 0, action: key("A") });
 
     expect(reducer(s, { type: "batchMode", enabled: false }).batchMode).toBe(true);
@@ -437,14 +435,14 @@ describe("batch mode", () => {
   });
 
   it("lets undo travel through drafted edits, but not while the draft is being sent", () => {
-    let s = baseState({ batchMode: true, layers: [["No", "No"], []] });
+    let s = baseState({ want: { layers: [["No", "No"], []] }, batchMode: true });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 1, action: key("B") });
     expect(canTravel(s, "undo")).toBe(true);
     expect(canTravel(reducer(s, { type: "batchApplyStart" }), "undo")).toBe(false);
   });
 
   it("does not let undo travel while a layer operation runs", () => {
-    let s = baseState({ batchMode: true, layers: [["No", "No"], []] });
+    let s = baseState({ want: { layers: [["No", "No"], []] }, batchMode: true });
     s = reducer(s, { type: "keyStage", layer: 0, row: 0, col: 1, action: key("B") });
     const running = reducer(s, { type: "layerOperationStart" });
     expect(canTravel(running, "undo")).toBe(false);

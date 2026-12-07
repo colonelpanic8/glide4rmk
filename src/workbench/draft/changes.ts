@@ -13,7 +13,7 @@ import { stagedBetween } from "../../model/lighting/compare";
 import { valueAt, type KeyboardImage, type PatchEntry, type SyncItem } from "../../sync";
 import { layerSceneCells, lightingBaseFor } from "../lighting-drafts";
 import { layerStructure, type LayerStructure } from "../../model/layer-structure";
-import { draftOf, draftWithBasis, wantOf } from "./want";
+import { draftOf, draftWithBasis } from "./base";
 
 export type DraftArea =
   | "keys"
@@ -122,7 +122,7 @@ export function draftGroups(state: WorkbenchState): DraftGroup[] {
     if (found) found.count += count;
     else groups.push({ ...group, count });
   }
-  const structure = layerStructure(state.base.metadata, wantOf(state).metadata);
+  const structure = layerStructure(state.base.metadata, state.want.metadata);
   const shown = structure ? foldIntoLayers(groups, structure) : groups;
   return shown.sort((a, b) => AREA_ORDER.indexOf(a.area) - AREA_ORDER.indexOf(b.area) || (a.layer ?? 0) - (b.layer ?? 0));
 }

@@ -14,7 +14,6 @@ import { readImage } from "../../sync";
 import { withTestWorkbench, type TestBoard } from "../../test/harness";
 import { withTailorKey } from "../../test/tailorkey";
 import { guardJudge } from "./guardIo";
-import { wantOf } from "../../workbench/draft/want";
 
 const COLS = 14;
 const guarded = { io: (bundle: Parameters<typeof guardJudge>[0]) => ({ judge: guardJudge(bundle) }) };
@@ -26,7 +25,7 @@ async function tailorKeyClip(): Promise<KeyClip> {
   let copied: KeyClip | null = null;
   await withTailorKey(async (_io, state) => {
     const keys = [1, 2, 3, 4].map((col) => ({ row: 3, col }));
-    copied = copyKeys(wantOf(state()), { board: "glove80", cols: COLS, labels: state().labels }, 0, keys);
+    copied = copyKeys(state().want, { board: "glove80", cols: COLS, labels: state().labels }, 0, keys);
   });
   return copied!;
 }
@@ -35,7 +34,7 @@ describe("a paste cannot break the layout", () => {
   for (const mode of ["draft", "live"] as const) {
     it(`refuses keys naming a layer or slot the keyboard does not have, in ${mode}`, async () => {
       await withTestWorkbench({ fixture: "plain" } as TestBoard, { mode, ...guarded }, async ({ io, state }) => {
-        const before = wantOf(state());
+        const before = state().want;
         const actions = [
           { Morse: 99 },
           { Single: { TriggerMacro: 99 } },
@@ -46,14 +45,14 @@ describe("a paste cannot break the layout", () => {
           const result = await io.apply("paste_keys", { layer: 0, row: 0, col: 0, text: serializeKeyAction(action as KeyAction) });
           expect(result, JSON.stringify(action)).toMatchObject({ ok: false, guarded: true });
         }
-        expect(wantOf(state())).toEqual(before);
+        expect(state().want).toEqual(before);
       });
     });
   }
 
   it("refuses a clip whose behaviors are not whole, before anything changes", async () => {
     await withTestWorkbench({ fixture: "plain" } as TestBoard, { mode: "draft", ...guarded }, async ({ io, state }) => {
-      const before = wantOf(state());
+      const before = state().want;
       const broken = [
         [{ kind: "morse", slot: 0, value: { profile: {}, actions: [[1, { Key: { Hid: "NotAKey" } }]] } }],
         [{ kind: "morse", slot: 0, value: { profile: { hold_timeout_ms: -5 }, actions: [[1, tapA]] } }],
@@ -66,13 +65,13 @@ describe("a paste cannot break the layout", () => {
       for (const behaviors of broken) {
         expect(await io.apply("paste_keys", { layer: 0, row: 0, col: 0, text: clip(behaviors) }), JSON.stringify(behaviors)).toMatchObject({ ok: false });
       }
-      expect(wantOf(state())).toEqual(before);
+      expect(state().want).toEqual(before);
     });
   });
 
   it("still takes every behavior a real layout holds", async () => {
     await withTailorKey(async (_io, state) => {
-      const image = wantOf(state());
+      const image = state().want;
       for (const kind of BEHAVIOR_KINDS) {
         for (const value of slotsOf(image, kind) ?? []) if (value) expect(behaviorFits(kind, value), kind).toBe(true);
       }
@@ -83,7 +82,7 @@ describe("a paste cannot break the layout", () => {
     const text = serializeKeyClip(await tailorKeyClip());
     await withTestWorkbench(glove80Board, { mode: "live", ...guarded }, async ({ io, state, session }) => {
       expect(await io.apply("paste_keys", { layer: 0, row: 3, col: 1, text })).toEqual({ ok: true });
-      const want = wantOf(state());
+      const want = state().want;
       const read = await readImage(session, {
         scenesSupported: false,
         conditionalScenesSupported: false,

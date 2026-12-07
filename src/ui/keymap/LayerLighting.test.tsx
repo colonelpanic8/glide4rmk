@@ -25,11 +25,11 @@ function markup(ledId: number, writable = true): string {
   const value = testWorkbench({
     bundle: { sceneStatus: writable ? { capacity: 100 } : null },
     state: {
+      want: {
+        scenes: [],
+      },
       uiLayer: 0,
-      layerMetadata: null,
       compiledScenes,
-      scenes: [],
-      layerDrafts: {},
       busy: { lightingBusy: false, lightingError: null },
     },
     dispatch: () => {},
@@ -50,7 +50,7 @@ describe("several keys selected", () => {
         sceneStatus: { capacity: 100 },
         model: { keys: [{ row: 0, col: 0, ledId: 4 }, { row: 0, col: 1, ledId: 5 }, { row: 0, col: 2 }] },
       },
-      state: { uiLayer: 0, layerMetadata: null, compiledScenes, scenes: [], layerDrafts: {}, selection },
+      state: { want: { scenes: [] }, uiLayer: 0, compiledScenes, selection },
     });
 
   it("says how many, how many cannot be lit, that their lights differ, and offers to go back to the one key the editor shows", () => {
@@ -88,7 +88,7 @@ describe("clearing the layer's lights", () => {
   const draw = (state: TestWorkbenchParts["state"]) =>
     renderInWorkbench(<LayerLighting ledId={4} />, {
       bundle: { sceneStatus: { capacity: 100 }, runtimeConditionalStatus: { capacity: 32 } },
-      state: { uiLayer: 0, layerMetadata: [{ occupied: true, name: "Base" }], compiledScenes, scenes: [], layerDrafts: {}, ...state },
+      state: { uiLayer: 0, compiledScenes, ...state, want: { metadata: [{ occupied: true, name: "Base" }], scenes: [], ...state?.want } },
     });
   const button = (html: string) => /<button[^>]*>Clear Base&#x27;s lights…<\/button>/.exec(html)?.[0];
 
@@ -96,13 +96,13 @@ describe("clearing the layer's lights", () => {
     expect(button(draw({}))).toContain('aria-disabled="true"');
     expect(button(draw({}))).toContain('title="No key has a light of its own on Base"');
     // Another layer's lights are not this layer's.
-    expect(button(draw({ scenes: [{ layer: 1, led_id: 5, effect: compiledScenes[0].effect }] }))).toContain('aria-disabled="true"');
+    expect(button(draw({ want: { scenes: [{ layer: 1, led_id: 5, effect: compiledScenes[0].effect }] } }))).toContain('aria-disabled="true"');
   });
 
   it("is offered for a stored colour and for a key's status light", () => {
-    expect(button(draw({ scenes: [{ layer: 0, led_id: 5, effect: compiledScenes[0].effect }] }))).not.toContain('aria-disabled="true"');
+    expect(button(draw({ want: { scenes: [{ layer: 0, led_id: 5, effect: compiledScenes[0].effect }] } }))).not.toContain('aria-disabled="true"');
     const usb = withStatusLight([], 0, 6, { kind: "usb" });
-    expect(button(draw({ runtimeConditionalScenes: usb, runtimeConditionalDraft: usb }))).not.toContain('aria-disabled="true"');
+    expect(button(draw({ want: { runtimeConditionalScenes: usb } }))).not.toContain('aria-disabled="true"');
   });
 });
 
@@ -152,7 +152,7 @@ describe("try out (not saved)", () => {
   const draw = (bundle: TestWorkbenchParts["bundle"]) =>
     renderInWorkbench(<LayerLighting ledId={4} />, {
       bundle: { sceneStatus: { capacity: 100 }, runtimeConditionalStatus: { capacity: 32 }, lightingState: lighting, ...bundle },
-      state: { uiLayer: 0, layerMetadata: [{ occupied: true, name: "Base" }], compiledScenes, scenes: [], layerDrafts: {}, lightingState: lighting },
+      state: { want: { metadata: [{ occupied: true, name: "Base" }], scenes: [] }, uiLayer: 0, compiledScenes, lightingState: lighting },
     });
   const keyboard = { session: { kind: "webhid" as const }, overlayReadSupported: true };
   const choice = (html: string, title: string) => new RegExp(`<button[^>]*role="radio"[^>]*>(?:(?!</button>).)*${title}`).exec(html)?.[0] ?? "";

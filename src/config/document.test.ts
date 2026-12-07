@@ -9,6 +9,7 @@ import { ruleFromWire } from "../session/lighting-rules";
 import type { Morse } from "../vendor/rynk-wasm/rynk_wasm";
 import { GO60_KEYS } from "../model/boards/go60";
 import type { LightingTopology } from "../session/types";
+import { behaviorOf, holdTriggerPositionsOf, morseProfilesOf } from "../model/wanted";
 
 // The document module is a wasm binding, so the tests load the same package the
 // app does. `--target web` init wants a fetch; under Node the bytes are handed
@@ -533,8 +534,75 @@ describe("snapshotFromState", () => {
     forkDocument.layers[0][0] = { value: "&parang_left" };
     const liveForks = parseDocument(JSON.stringify(forkDocument), CATALOG).snapshot.behaviors!.forks!;
     const state = testState({ state: {
-      defaultLayer: parsed.snapshot.default_layer,
-      layers: parsed.snapshot.layers,
+      want: {
+        defaultLayer: parsed.snapshot.default_layer,
+        layers: parsed.snapshot.layers,
+        layerPolicy: lighting.scene_policy,
+        scenes: lighting.scenes,
+        runtimeConditionalScenes: (lighting.conditional_scenes ?? []).map(ruleFromWire),
+        // The behavior tables a `TD(n)` cell resolves through. A document
+        // describes these too, so an export that dropped them would make an
+        // import a one-way door.
+        // Device reads include every capacity slot. The shared Rust document
+        // renderer owns canonical trimming, so this adapter passes them through.
+        morse: [
+          ...LIVE_MORSE,
+          { profile: LIVE_MORSE[0].profile, actions: [] },
+          { profile: LIVE_MORSE[0].profile, actions: [] },
+        ],
+        behavior: {
+          combo_timeout_ms: 50,
+          oneshot_timeout_ms: 1000,
+          tap_interval_ms: 200,
+          tap_capslock_interval_ms: 350,
+          morse_default_profile: LIVE_MORSE[0].profile,
+          morse_prior_idle_time_ms: 120,
+        },
+        behaviorOptions: {
+          tri_layer: undefined,
+          combo_prior_idle_ms: 90,
+          oneshot_activate_on_keypress: false,
+          oneshot_quick_release: true,
+          morse_enable_flow_tap: true,
+          morse_prior_idle_ms: 120,
+          morse_default_profile: LIVE_MORSE[0].profile,
+        },
+        morseProfiles: [{
+          index: 0,
+          name: "profile_000",
+          profile: { ...LIVE_MORSE[0].profile, hold_timeout_ms: 175, prior_idle_time_ms: 110 },
+        }],
+        holdTriggerPositions: [
+          { profile: 255, row: 2, col: 8 },
+          { profile: 0, row: 2, col: 1 },
+        ],
+        autoMouseLayers: [],
+        combos: [],
+        forks: liveForks,
+        macroOps: [],
+        metadata: [{ occupied: true, name: "Renamed" }],
+        pointing: {
+          revision: 9,
+          device_count: 1,
+          devices: [
+            {
+              device_id: 0,
+              mode: {
+                Cursor: {
+                  multiplier_x: 1,
+                  multiplier_y: 1,
+                  divisor_x: 1,
+                  divisor_y: 1,
+                  invert_x: false,
+                  invert_y: false,
+                },
+              },
+            },
+          ],
+          override_count: 0,
+          overrides: [],
+        },
+      },
       lightingState: {
         revision: 1,
         output_enabled: true,
@@ -544,82 +612,17 @@ describe("snapshotFromState", () => {
       },
       lightingOutputMode: { mode: lighting.output_mode, powered: true, wake_active: false, effective_enabled: true },
       lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
-      scenePolicy: lighting.scene_policy,
-      scenes: lighting.scenes,
-      runtimeConditionalScenes: (lighting.conditional_scenes ?? []).map(ruleFromWire),
       lightingExtension: { revision: 1, effect_count: 2, palette_count: 2, state: lighting.effects! },
       lightingExtensionLayers: { overlay: lighting.overlay },
-      // The behavior tables a `TD(n)` cell resolves through. A document
-      // describes these too, so an export that dropped them would make an
-      // import a one-way door.
-      // Device reads include every capacity slot. The shared Rust document
-      // renderer owns canonical trimming, so this adapter passes them through.
-      morse: [
-        ...LIVE_MORSE,
-        { profile: LIVE_MORSE[0].profile, actions: [] },
-        { profile: LIVE_MORSE[0].profile, actions: [] },
-      ],
-      behavior: {
-        combo_timeout_ms: 50,
-        oneshot_timeout_ms: 1000,
-        tap_interval_ms: 200,
-        tap_capslock_interval_ms: 350,
-        morse_default_profile: LIVE_MORSE[0].profile,
-        morse_prior_idle_time_ms: 120,
-      },
-      behaviorOptions: {
-        tri_layer: undefined,
-        combo_prior_idle_ms: 90,
-        oneshot_activate_on_keypress: false,
-        oneshot_quick_release: true,
-        morse_enable_flow_tap: true,
-        morse_prior_idle_ms: 120,
-        morse_default_profile: LIVE_MORSE[0].profile,
-      },
       morseProfileCapacity: 16,
-      morseProfiles: [{
-        index: 0,
-        name: "profile_000",
-        profile: { ...LIVE_MORSE[0].profile, hold_timeout_ms: 175, prior_idle_time_ms: 110 },
-      }],
       morseHoldTriggerPositionCapacity: 32,
-      morseHoldTriggerPositions: [
-        { profile: 255, row: 2, col: 8 },
-        { profile: 0, row: 2, col: 1 },
-      ],
-      autoMouseLayers: [],
-      combos: [],
-      forks: liveForks,
-      macroOps: [],
-      layerMetadata: [{ occupied: true, name: "Renamed" }],
-      pointingConfig: {
-        revision: 9,
-        device_count: 1,
-        devices: [
-          {
-            device_id: 0,
-            mode: {
-              Cursor: {
-                multiplier_x: 1,
-                multiplier_y: 1,
-                divisor_x: 1,
-                divisor_y: 1,
-                invert_x: false,
-                invert_y: false,
-              },
-            },
-          },
-        ],
-        override_count: 0,
-        overrides: [],
-      },
     } });
 
     const snapshot = snapshotFromState(state);
-    expect(snapshot.behaviors?.morses).toEqual(state.morse);
+    expect(snapshot.behaviors?.morses).toEqual(state.want.morse);
     expect(snapshot.layer_names).toEqual([{ occupied: true, name: "Renamed" }]);
     expect(snapshot.pointing).toMatchObject({ revision: 9, device_count: 1, override_count: 0 });
-    expect(snapshot.pointing?.devices.slice(0, 1)).toEqual(state.pointingConfig?.devices);
+    expect(snapshot.pointing?.devices.slice(0, 1)).toEqual(state.base.pointing?.devices);
     expect(snapshot.pointing?.devices).toHaveLength(4);
     expect(snapshot.pointing?.overrides).toHaveLength(16);
     const text = renderDocument(snapshot, CATALOG, "toml", MINIMAL);
@@ -635,12 +638,12 @@ describe("snapshotFromState", () => {
     // rendering the table rather than only the keymap that indexes it.
     expect(again.snapshot.behaviors?.morses).toEqual(LIVE_MORSE);
     expect(again.snapshot.behaviors?.forks).toEqual(liveForks);
-    expect(again.snapshot.behaviors?.morse_profiles).toEqual(state.morseProfiles);
+    expect(again.snapshot.behaviors?.morse_profiles).toEqual(morseProfilesOf(state));
     expect(again.snapshot.behaviors?.hold_trigger_positions).toEqual(
-      state.morseHoldTriggerPositions,
+      holdTriggerPositionsOf(state),
     );
-    expect(again.snapshot.behaviors?.options).toEqual(state.behaviorOptions);
-    expect(again.snapshot.behaviors?.config).toEqual(state.behavior);
+    expect(again.snapshot.behaviors?.options).toEqual(state.want.behaviorOptions);
+    expect(again.snapshot.behaviors?.config).toEqual(behaviorOf(state));
     expect(text).toContain("[behavior.morse.profiles.profile_000]");
     expect(text).toContain("hold_trigger_key_positions");
     expect(text).toContain("[[fork]]");
@@ -654,20 +657,18 @@ describe("snapshotFromState", () => {
     const parsed = parseDocument(named, CATALOG);
     expect(parsed.snapshot.bluetooth_name).toBe("Glove80 {slot}");
     const state = testState({ state: {
-      defaultLayer: 0,
-      layers: parsed.snapshot.layers,
+      want: {
+        defaultLayer: 0,
+        layers: parsed.snapshot.layers,
+        autoMouseLayers: [],
+        morse: [],
+        combos: [],
+        forks: [],
+        macroOps: [],
+      },
       lightingState: null,
       lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
-      scenePolicy: null,
-      morseProfiles: [],
       morseHoldTriggerPositionCapacity: null,
-      morseHoldTriggerPositions: [],
-      autoMouseLayers: [],
-      morse: [],
-      combos: [],
-      forks: [],
-      macroOps: [],
-      layerMetadata: null,
     } });
 
     expect(renderDocument(snapshotFromState(state), CATALOG, "toml", named)).not.toContain(
@@ -687,25 +688,24 @@ describe("snapshotFromState", () => {
       effect: { Blink: { color: { r: 255, g: 0, b: 0 }, period_ms: 600, phase_ms: 0, duty } },
     });
     const state = testState({ state: {
-      defaultLayer: 0,
-      layers: parsed.snapshot.layers,
+      want: {
+        defaultLayer: 0,
+        layers: parsed.snapshot.layers,
+        layerPolicy: lighting.scene_policy,
+        scenes: [blink(7, 128), blink(8, 30)],
+        runtimeConditionalScenes: [],
+        autoMouseLayers: [],
+        morse: [],
+        combos: [],
+        forks: [],
+        macroOps: [],
+      },
       lightingState: { revision: 1, output_enabled: true, output_brightness: lighting.brightness, background: lighting.background, overlay_len: 0 },
       lightingOutputMode: { mode: lighting.output_mode, powered: true, wake_active: false, effective_enabled: true },
       lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
-      scenePolicy: lighting.scene_policy,
-      scenes: [blink(7, 128), blink(8, 30)],
-      runtimeConditionalScenes: [],
       lightingExtension: null,
       lightingExtensionLayers: null,
-      morseProfiles: [],
       morseHoldTriggerPositionCapacity: null,
-      morseHoldTriggerPositions: [],
-      autoMouseLayers: [],
-      morse: [],
-      combos: [],
-      forks: [],
-      macroOps: [],
-      layerMetadata: null,
     } });
 
     const again = parseDocument(exportDocument(state, CATALOG, "toml"), CATALOG);

@@ -4,7 +4,6 @@ import { testWorkbench, type DeepPartial } from "../../test/workbench";
 import { getMessages, resetMessages } from "../messages/store";
 import type { KeyWrite, WorkbenchIo, WorkbenchState } from "../../workbench";
 import { guardIo, guardJudge } from "./guardIo";
-import { storedImage } from "../../workbench/draft/want";
 
 const key = (code: string): KeyAction => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 const mo = (layer: number): KeyAction => ({ Single: { LayerOn: layer } }) as KeyAction;
@@ -14,7 +13,7 @@ function setup(state: DeepPartial<WorkbenchState> = {}) {
   const writes: KeyWrite[] = [];
   const workbench = testWorkbench({
     bundle: { caps: { num_cols: 2, num_layers: 2 } },
-    state: { layers: [[key("A"), mo(1)], [key("B"), "No"]], ...state },
+    state: { ...state, want: { layers: [[key("A"), mo(1)], [key("B"), "No"]], ...state.want } },
   });
   const inner = {
     setKey: async (layer: number, row: number, col: number, action: KeyAction) => {
@@ -74,7 +73,7 @@ describe("guardIo", () => {
 
   it("keeps a broken draft off the keyboard at Send", async () => {
     const { io, writes } = setup({
-      layers: [[mo(7), mo(1)], [key("B"), "No"]],
+      want: { layers: [[mo(7), mo(1)], [key("B"), "No"]] },
       base: { layers: [[key("A"), mo(1)], [key("B"), "No"]] },
     });
     expect(await io.applyBatch()).toMatchObject({ ok: false, guarded: true });
@@ -84,7 +83,7 @@ describe("guardIo", () => {
   it("judges an operation's result as one change: a swap asks nothing, a cut-off asks", async () => {
     const workbench = testWorkbench({ bundle: { caps: { num_cols: 2, num_layers: 2 } }, state: {} });
     const judge = guardJudge(workbench.bundle);
-    const image = (layers: KeyAction[][]) => ({ ...storedImage(workbench.state), layers, metadata: [] });
+    const image = (layers: KeyAction[][]) => ({ ...workbench.state.want, layers, metadata: [] });
     const before = image([[key("A"), mo(1)], [key("B"), "No"]]);
     expect(await judge(before, image([[mo(1), key("A")], [key("B"), "No"]]))).toEqual({ ok: true });
     expect(getMessages().confirm).toBeNull();

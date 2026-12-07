@@ -4,7 +4,7 @@
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { normalizePointingConfig } from "../model/pointing";
 import { withBusy } from "../model/busy-state";
-import { withWant } from "./draft/want";
+import { withWant } from "./draft/base";
 
 const SETTINGS_ACTION_TYPES = [
   "pointingDraftSet",
@@ -35,7 +35,7 @@ export function reduceSettings(state: WorkbenchState, act: SettingsAction): Work
     case "pointingReloaded": {
       const config = normalizePointingConfig(act.config);
       // The keyboard holds it: the reducer then puts it in the base too.
-      return withBusy({ ...withWant(state, { ...state.want, pointing: structuredClone(config) }), pointingConfig: config }, { pointingBusy: false, pointingError: null });
+      return withBusy(withWant(state, { ...state.want, pointing: config }), { pointingBusy: false, pointingError: null });
     }
   }
 }

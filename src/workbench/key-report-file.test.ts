@@ -10,7 +10,7 @@ describe("a key as the layout file writes it, on TailorKey", () => {
     await withTailorKey(async (_io, state, _env, bundle) => {
       const text = exportDocument(state(), offlineGlove80Catalog(), "toml");
       const report = buildKeyReport(state(), bundle.caps.num_cols, { layer: 0, row: 3, col: 1 });
-      const shown = keyFromFile(report, text, state());
+      const shown = keyFromFile(report, text, state().want);
       expect(shown.split("\n").slice(0, 2)).toEqual(["# Base · row 3, column 1", "MT(KC_A,LGui,HRM_pinky_v1_TK)"]);
       expect(shown).toContain("[behavior.morse.profiles.HRM_pinky_v1_TK]\n");
       expect(shown).not.toContain("[behavior.morse.profiles.HRM_ring_v1_TK]");
@@ -21,10 +21,10 @@ describe("a key as the layout file writes it, on TailorKey", () => {
     await withTailorKey(async (_io, state, _env, bundle) => {
       const text = exportDocument(state(), offlineGlove80Catalog(), "toml");
       const cols = bundle.caps.num_cols;
-      const dance = keyFromFile(buildKeyReport(state(), cols, { layer: 0, row: 0, col: 6 }), text, state());
+      const dance = keyFromFile(buildKeyReport(state(), cols, { layer: 0, row: 0, col: 6 }), text, state().want);
       expect(dance).toContain('[[morse]]\nname = "morse 2"');
       expect(dance).toContain('[[fork]]\nname = "fork 0"\ntrigger = "TD(2)"');
-      const corner = keyFromFile(buildKeyReport(state(), cols, { layer: 0, row: 0, col: 12 }), text, state());
+      const corner = keyFromFile(buildKeyReport(state(), cols, { layer: 0, row: 0, col: 12 }), text, state().want);
       const combo = corner.slice(corner.indexOf("[[combo]]"));
       expect(combo).toMatch(/^\[\[combo\]\]\nname = "combo 0"/);
       expect(combo).toContain("layer = 0");

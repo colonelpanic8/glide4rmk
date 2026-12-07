@@ -11,7 +11,7 @@ import { DEFAULT_TIMING } from "../model/lighting/effect";
 import { tryOutPlan } from "../model/lighting/try-out";
 import type { KeyLight } from "../model/lighting/key-light";
 import { ledNodesOf } from "./apply";
-import { draftOf, wantOf } from "./draft/want";
+import { draftOf } from "./draft/base";
 import { type WorkbenchIo } from "./io";
 import { TRY_OUT_PAUSE_MS } from "./io-try-out";
 import { lightingDraftFor } from "./lighting-drafts";
@@ -43,7 +43,7 @@ describe("try-out lights", () => {
         await sent();
         expect((await session.lighting.readOverlay()).map((cell) => cell.led_id).sort()).toEqual([3, 4]);
         expect(Object.keys(state().applied)).toEqual(["3", "4"]);
-        expect(wantOf(state())).toEqual(wantOf(before));
+        expect(state().want).toEqual(before.want);
         expect(draftOf(state()).changes).toEqual([]);
         expect(state().history).toBe(before.history);
         expect(state().base).toEqual(before.base);

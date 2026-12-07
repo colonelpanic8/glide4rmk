@@ -9,7 +9,6 @@ import { forkIsEmpty, morseIsEmpty } from "../model/slots";
 import { labelAt, type BehaviorKind, type BehaviorLabels } from "../model/behavior-labels";
 import type { BehaviorUse, Ref } from "../domain";
 import type { WorkbenchState } from "../model/workbench-state";
-import { wantOf } from "./draft/want";
 import { analyzeUsage, usageInputOf, type SiteRef, type UsageReport } from "./usage";
 import { macroOpsOf, morseProfilesOf } from "../model/wanted";
 
@@ -140,7 +139,7 @@ export function unusedBehaviorRows(input: BehaviorRowsInput): BehaviorRow[] {
 /** The rows' input from what you want now: for a Flow or WebMCP, which have no screen to read it. */
 export function behaviorRowsInputOf(state: WorkbenchState, cols: number): BehaviorRowsInput {
   return {
-    usage: analyzeUsage(usageInputOf(wantOf(state), cols)),
+    usage: analyzeUsage(usageInputOf(state.want, cols)),
     macroOps: macroOpsOf(state),
     morse: state.want.morse,
     forks: state.want.forks,

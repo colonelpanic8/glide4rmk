@@ -32,7 +32,7 @@ const card = (page: Mounted, pattern: string) => cards(page).find((one) => one.t
 const bordered = (page: Mounted) => [...page.page.querySelectorAll('[data-tile][aria-pressed="true"]')].map((one) => one.getAttribute("data-tile"));
 const chip = (page: Mounted, word: string) => [...page.page.querySelectorAll<HTMLElement>("[role=dialog] button[aria-pressed]")].find((one) => one.title.endsWith(word) || one.title.startsWith(`${word}:`));
 const value = (page: Mounted) => page.page.querySelector('[data-testid="behavior-value"]')?.textContent;
-const action = (page: Mounted, at: number) => page.state().morse[0]?.actions[at]?.[1];
+const action = (page: Mounted, at: number) => page.state().want.morse[0]?.actions[at]?.[1];
 
 describe("the tap pattern editor's picker", () => {
   for (const voice of VOICES) {
@@ -80,7 +80,7 @@ describe("your behaviors in the tap pattern picker", () => {
     await page.click(page.page.querySelector<HTMLElement>('[data-tile="macro:1"]')!);
     expect(page.page.querySelector('[data-tile="macro:1"]')?.getAttribute("aria-pressed")).toBe("true");
     await page.click(page.button(/^Apply/));
-    await page.until(() => JSON.stringify(page.state().morse[0].actions[0][1]) === JSON.stringify({ TriggerMacro: 1 }), "the macro applied");
+    await page.until(() => JSON.stringify(page.state().want.morse[0].actions[0][1]) === JSON.stringify({ TriggerMacro: 1 }), "the macro applied");
   });
 });
 

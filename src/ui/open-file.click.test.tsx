@@ -38,13 +38,13 @@ describe("Open, with no keyboard connected", () => {
   it("opens a file with more layers than the open one, as the start menu does", async () => {
     const openFile = vi.fn<OpenFile>(async () => {});
     const page = await mountWorkbench(<Shell />, { fixture: "plain", mode: "draft", openFile });
-    expect(page.state().layers).toHaveLength(3);
+    expect(page.state().want.layers).toHaveLength(3);
     await choose(page, tailorKey());
     expect(openFile).toHaveBeenCalledWith(expect.objectContaining({ name: "tailorkey.toml" }));
     expect(page.shows(/Could not/)).toBe(false);
     // What the start menu opens: the file on its own board, with all its layers.
     await withTestWorkbench({ fixture: "tailorkey" }, { mode: "draft" }, async ({ state }) => {
-      expect(state().layers).toHaveLength(9);
+      expect(state().want.layers).toHaveLength(9);
     });
   });
 
@@ -56,7 +56,7 @@ describe("Open, with no keyboard connected", () => {
     expect(page.shows("Open tailorkey.toml?")).toBe(true);
     await page.click(page.button("Cancel"));
     expect(openFile).not.toHaveBeenCalled();
-    expect(page.state().layers[0][0]).toEqual(key("A"));
+    expect(page.state().want.layers[0][0]).toEqual(key("A"));
     await choose(page, tailorKey());
     const go = [...page.page.querySelectorAll("dialog button, [role=dialog] button")].find((button) => button.textContent === "Open the file");
     await page.click(go!);
@@ -71,7 +71,7 @@ describe("Open, with no keyboard connected", () => {
     await choose(page, tailorKey());
     expect(page.shows("Could not open tailorkey.toml")).toBe(true);
     expect(page.shows("60 keys a layer")).toBe(true);
-    expect(page.state().layers).toHaveLength(3);
+    expect(page.state().want.layers).toHaveLength(3);
   });
 });
 

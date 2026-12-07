@@ -19,11 +19,11 @@ describe("the condition rules reach the keyboard only through the write path (to
 
   it("set_rules replaces the table as one commit, judged and undone as one step", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state }) => {
-      const before = state().runtimeConditionalDraft;
+      const before = state().want.runtimeConditionalScenes;
       expect(await io.apply("set_rules", { rules: [rule(1), rule(2)] })).toMatchObject({ ok: true });
-      expect(state().runtimeConditionalDraft).toHaveLength(2);
+      expect(state().want.runtimeConditionalScenes).toHaveLength(2);
       await io.travel("undo");
-      expect(state().runtimeConditionalDraft).toEqual(before);
+      expect(state().want.runtimeConditionalScenes).toEqual(before);
     });
   });
 

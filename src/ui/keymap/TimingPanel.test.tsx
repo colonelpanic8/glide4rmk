@@ -10,7 +10,7 @@ const homeRowMod = { TapHold: [{ Key: { Hid: "F" } }, { Key: { Hid: "LShift" } }
 function panel(layers: KeyAction[][], action: KeyAction) {
   return renderInWorkbench(<TimingPanel layer={0} row={0} col={0} action={action} keyName="LH-C2R3" onClose={() => {}} />, {
     bundle: { caps: { num_cols: 2 } },
-    state: { layers, morseProfileCapacity: 4, morseProfiles: [HRM] },
+    state: { morseProfileCapacity: 4, want: { layers, morseProfiles: [HRM] } },
   });
 }
 

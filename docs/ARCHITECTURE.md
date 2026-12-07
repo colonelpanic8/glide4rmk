@@ -29,7 +29,7 @@ The workbench holds two pictures of the keyboard as `KeyboardImage`s (`sync/imag
 
 Each idea removes a class of bugs instead of fixing them one at a time. Where an idea is only partly true in the code, [architecture-evaluation.md](architecture-evaluation.md) shows where, and [todo.md](todo.md) has the item.
 
-1. **Two pictures; a change is their difference** (ADR 0018, 0022). Review & send, Send, Discard, the kept draft and Undo all read the same two images, so there is no second bookkeeping to drift. *Partly:* what you want is assembled from state fields by `wantOf`/`withWant` (`workbench/draft/want.ts`), not stored (todo 15).
+1. **Two pictures; a change is their difference** (ADR 0018, 0022). Review & send, Send, Discard, the kept draft and Undo all read the same two images, so there is no second bookkeeping to drift. Both are stored: `state.base` and `state.want` (ADR 0058, `workbench/draft/base.ts`); screens read `want` directly or through `model/wanted.ts`.
 2. **One way to the keyboard** (ADR 0012, 0021; [specs/sync.md](specs/sync.md)). Read fresh, check nobody changed the same thing, write only what differs, read back.
 3. **A change is a named, pure function** (ADR 0019, 0020, 0031). Image in, image out, typed inputs as data, tested in milliseconds. Flows call exactly what a click calls (ADR 0025).
 4. **A guard that understands the layout** (ADR 0011, 0036, 0044). Guard reads the reference graph and judges a change whole, before it is made; it stops what breaks a reference, asks before cutting a layer off, and reads every saved file back. It is on by default in `io` (`workbench/guard.ts`), so a caller other than the screen is judged too; with nobody to ask, a question is a no.
@@ -92,6 +92,5 @@ A baseline may only shrink: a fixed entry must be removed from it, and a new vio
 
 Each is a todo item; the evidence is in [architecture-evaluation.md](architecture-evaluation.md).
 
-- What you want is assembled, not stored (todo 15).
 - The simulated board is the only keyboard the tests know (todo 22); a real keyboard is checked against the session contract by hand (`src/session/contract.ts`).
 - One file is over the size limit (`session/mock/glove80.ts`); the main chunk is over 1 MB (todo 21).

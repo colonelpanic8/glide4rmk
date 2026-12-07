@@ -50,8 +50,8 @@ describe("the fork editor", () => {
     await page.click(chip(page, "Ctrl"));
     expect(chip(page, "Ctrl").getAttribute("aria-pressed")).toBe("true");
     await page.click(page.button(/^Apply/));
-    await page.until(() => page.state().forks[0].match_any.modifiers.left_ctrl === true, "the fork applied");
-    expect(page.state().forks[0].match_any.modifiers.right_ctrl).toBe(true);
+    await page.until(() => page.state().want.forks[0].match_any.modifiers.left_ctrl === true, "the fork applied");
+    expect(page.state().want.forks[0].match_any.modifiers.right_ctrl).toBe(true);
   });
 
   it("names one side when only one is set", async () => {
@@ -70,7 +70,7 @@ describe("a fork's key or output that is a whole key", () => {
     expect(page.page.querySelector('[data-tile="morse:0"]')?.getAttribute("aria-pressed")).toBe("true");
     await page.click(page.page.querySelector<HTMLElement>('[data-tile="morse:1"]')!);
     await page.click(page.button(/^Apply/));
-    await page.until(() => JSON.stringify(page.state().forks[0].trigger) === JSON.stringify({ Morse: 1 }), "the fork applied");
+    await page.until(() => JSON.stringify(page.state().want.forks[0].trigger) === JSON.stringify({ Morse: 1 }), "the fork applied");
   });
 
   it("offers Same as layer below for what it sends otherwise", async () => {
@@ -95,7 +95,7 @@ describe("your behaviors in the fork picker", () => {
     await page.click(page.page.querySelector<HTMLElement>('[data-tile="macro:1"]')!);
     expect(page.page.querySelector('[data-tile="macro:1"]')?.getAttribute("aria-pressed")).toBe("true");
     await page.click(page.button(/^Apply/));
-    await page.until(() => JSON.stringify(page.state().forks[0].positive_output) === JSON.stringify({ Single: { TriggerMacro: 1 } }), "the fork applied");
+    await page.until(() => JSON.stringify(page.state().want.forks[0].positive_output) === JSON.stringify({ Single: { TriggerMacro: 1 } }), "the fork applied");
   });
 });
 
@@ -105,7 +105,7 @@ describe("swapping a fork's outputs", () => {
     expect(page.page.querySelector('[data-grip="trigger"]')).toBeNull();
     await page.drag(page.page.querySelector('[data-grip="negative_output"]')!, page.page.querySelector('[data-card-id="positive_output"]')!);
     await page.click(page.button(/^Apply/));
-    await page.until(() => JSON.stringify(page.state().forks[0].positive_output) === JSON.stringify(fork.negative_output), "the swap applied");
-    expect(page.state().forks[0].negative_output).toEqual(fork.positive_output);
+    await page.until(() => JSON.stringify(page.state().want.forks[0].positive_output) === JSON.stringify(fork.negative_output), "the swap applied");
+    expect(page.state().want.forks[0].negative_output).toEqual(fork.positive_output);
   });
 });

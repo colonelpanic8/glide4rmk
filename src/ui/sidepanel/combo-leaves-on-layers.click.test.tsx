@@ -26,7 +26,7 @@ describe("Layers, with a combo open in Focus Mode", () => {
       await page.dispatch({ type: "select", selection: { type: "combo", index: 0 } });
       await page.click(listButton(page, /^Layers$/));
       expect(page.state().selection).toBeNull();
-      expect(page.state().combos[0]).toEqual(combo);
+      expect(page.state().want.combos[0]).toEqual(combo);
       expect(listButton(page, /^Layers$/).getAttribute("aria-pressed")).toBe("true");
     });
   }
@@ -37,7 +37,7 @@ describe("Layers, with a combo open in Focus Mode", () => {
     await page.dispatch({ type: "select", selection: { type: "combo", index: 0 } });
     await page.click(listButton(page, /^Layers$/));
     expect(page.state().selection).toBeNull();
-    expect(page.state().combos[0]).toEqual(emptyCombo());
+    expect(page.state().want.combos[0]).toEqual(emptyCombo());
   });
 
   it("leaves a key selection alone", async () => {

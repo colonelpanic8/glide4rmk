@@ -3,7 +3,7 @@
 
 import type { WorkbenchState } from "../../model/workbench-state";
 import { pointingConfigsEqual } from "../../model/pointing";
-import { draftOf } from "./want";
+import { draftOf } from "./base";
 import { busyOf } from "../../model/busy-state";
 
 /** How many keys, encoders and slots the draft changes, unsent. */

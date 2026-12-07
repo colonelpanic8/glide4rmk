@@ -23,7 +23,6 @@ import {
 } from "../operations/flows";
 import { patchBetween } from "../sync";
 import { commitImage, factsOf } from "./apply";
-import { wantOf } from "./draft/want";
 import type { IoContext } from "./io";
 import type { ConnectedBundle } from "../model/workbench-state";
 import { resolveBoardProfile } from "../model/boards/profiles";
@@ -93,7 +92,7 @@ export async function runFlow(
   const wrongChoice = checkChoices(flow.choices, values);
   if (wrongChoice) return stop(wrongChoice);
 
-  const before = wantOf(context.getState());
+  const before = context.getState().want;
   const view = describe(before, env.board);
   logLine(log, `Keyboard: ${view.keyboard ?? "other"}, ${view.layers.length} layers`);
   const { program, lineOffset } = flowProgram(flow.choices, values, flow.script);
@@ -117,7 +116,7 @@ export async function runFlow(
 
   // The script read what you wanted when it started; if that has changed
   // since, its operations may no longer be what it meant.
-  if (patchBetween(before, wantOf(context.getState())).length > 0) {
+  if (patchBetween(before, context.getState().want).length > 0) {
     return stop(`Your layout changed while ${flow.title} ran, so nothing was changed. Run it again.`);
   }
   const folded = foldCalls(before, calls, factsOf(context.getState(), context));

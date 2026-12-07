@@ -12,14 +12,12 @@ describe("firmware rule legends", () => {
         model: { keys: [{ row: 0, col: 0, address: "LH1", label: "Esc", ledId: 4 }] },
       },
       state: {
-        layers: [[{ Single: { Key: { Hid: "A" } } }], [{ Single: { Key: { Hid: "B" } } }]],
+        want: { layers: [[{ Single: { Key: { Hid: "A" } } }], [{ Single: { Key: { Hid: "B" } } }]], defaultLayer: 0 },
         device: { activeLayers: [1], battery: "Unavailable", peripheralBattery: "Unavailable" },
-        defaultLayer: 0,
         compiledScenes: [{ layer: 0, led_id: 4, effect: { Solid: { color: { r: 255, g: 0, b: 0 } } } }],
         conditionalScenes: [],
         lightingOutputMode: null,
         lightingControls: { wake_layers: 0 },
-        layerMetadata: null,
       },
     });
 

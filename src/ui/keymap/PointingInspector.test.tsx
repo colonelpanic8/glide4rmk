@@ -15,9 +15,6 @@ function markup(state: DeepPartial<WorkbenchState>): string {
     state: {
       selection: { type: "pointing", id: 0 },
       uiLayer: 0,
-      layerMetadata: null,
-      pointingConfig: null,
-      pointingDraft: null,
       busy: { pointingBusy: false, pointingError: null },
       ...state,
     },

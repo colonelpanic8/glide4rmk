@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { KeyAction } from "../../model/action-types";
 import { withTestWorkbench, type TestBoard } from "../../test/harness";
 import { plain36Board } from "../../session/mock/plain36";
-import { draftOf } from "./want";
+import { draftOf } from "./base";
 
 const key = (hid: string) => ({ Single: { Key: { Hid: hid } } }) as unknown as KeyAction;
 

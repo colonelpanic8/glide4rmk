@@ -34,9 +34,9 @@ const pick = (page: Mounted, text: string, value: string) => choose(page, contro
 describe("the condition rules panel", () => {
   it("adds a rule and narrows it by every kind of condition, in the draft", async () => {
     const page = await mountWorkbench(<ConditionalRulesPanel />, { board: glove80Board, mode: "draft" });
-    const before = page.state().runtimeConditionalDraft.length;
+    const before = page.state().want.runtimeConditionalScenes.length;
     await page.click(page.button("Add rule"));
-    const rules = () => page.state().runtimeConditionalDraft;
+    const rules = () => page.state().want.runtimeConditionalScenes;
     const last = (): Rule => rules()[rules().length - 1];
     expect(rules()).toHaveLength(before + 1);
     expect(page.shows(`Rule ${before + 1}`)).toBe(true);
@@ -83,10 +83,10 @@ describe("the condition rules panel", () => {
 
   it("moves, re-points, removes and reverts", async () => {
     const page = await mountWorkbench(<ConditionalRulesPanel />, { board: glove80Board, mode: "draft" });
-    const start = page.state().runtimeConditionalDraft;
+    const start = page.state().want.runtimeConditionalScenes;
     await page.click(page.button("Add rule"));
     await toggle(page, "Layer condition");
-    const rules = () => page.state().runtimeConditionalDraft;
+    const rules = () => page.state().want.runtimeConditionalScenes;
     const added = rules()[rules().length - 1];
     await page.click(page.page.querySelectorAll('button[title="Move earlier — later rules win"]')[rules().length - 1]);
     expect(rules()[rules().length - 2]).toBe(added);

@@ -4,42 +4,70 @@
 import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import { normalizePointingConfig } from "../model/pointing";
 import { cellsToRecord } from "./lighting-drafts";
-import { storedImage } from "./draft/want";
 import { emptyHistory } from "./draft/history";
 import { noLabels } from "../model/behavior-labels";
+import { mutableLighting, profileSlots, type KeyboardImage } from "../sync";
+
+type Reports = Pick<WorkbenchState, "lightingState" | "lightingOutputMode" | "lightingExtension" | "lightingExtensionLayers" | "extensionParams">;
+
+/** The parts of an image the lighting reports hold: the controls, the wake
+ *  layers, the effect and its overlay, each read effect's parameter values.
+ *  A part is absent where the keyboard has no such report. */
+export function reportedParts(reports: Reports): Partial<KeyboardImage> & Pick<KeyboardImage, "wakeLayers"> {
+  const parts: Partial<KeyboardImage> & Pick<KeyboardImage, "wakeLayers"> = { wakeLayers: reports.lightingOutputMode?.wake_layers ?? 0 };
+  if (reports.lightingState) parts.lightingState = mutableLighting(reports.lightingState);
+  if (reports.lightingExtension) parts.extension = reports.lightingExtension.state;
+  if (reports.lightingExtensionLayers) parts.extensionOverlay = reports.lightingExtensionLayers.overlay ?? null;
+  const params = Object.entries(reports.extensionParams);
+  if (params.length > 0) parts.effectParams = Object.fromEntries(params.map(([effect, items]) => [effect, items.map((item) => item.value)]));
+  return parts;
+}
+
+/** What the keyboard (or the file) holds, as the connect snapshot read it. */
+export function imageOfBundle(bundle: ConnectedBundle): KeyboardImage {
+  const image: KeyboardImage = {
+    metadata: bundle.layerMetadata ?? [],
+    layers: bundle.layers,
+    encoders: bundle.layers.map(() => []),
+    defaultLayer: bundle.defaultLayer,
+    combos: bundle.combos,
+    morse: bundle.morse,
+    forks: bundle.forks,
+    macroOps: bundle.macroOps,
+    behaviorOptions: bundle.behaviorOptions,
+    autoMouseLayers: bundle.autoMouseLayers,
+    scenes: bundle.scenes,
+    runtimeConditionalScenes: bundle.runtimeConditionalScenes,
+    pointing: bundle.pointingConfig ? normalizePointingConfig(bundle.pointingConfig) : null,
+    ...reportedParts({ ...bundle, extensionParams: {} }),
+  };
+  if (bundle.behavior) image.behavior = bundle.behavior;
+  if (bundle.morseProfileCapacity > 0) image.morseProfiles = profileSlots(bundle.morseProfileCapacity, bundle.morseProfiles);
+  if (bundle.morseHoldTriggerPositionCapacity !== null) image.holdTriggerPositions = bundle.morseHoldTriggerPositions;
+  if (bundle.sceneStatus?.policy) image.layerPolicy = bundle.sceneStatus.policy;
+  if (bundle.programCapacity !== null) image.program = bundle.effectProgram;
+  return image;
+}
 
 export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
   const applied = cellsToRecord(bundle.overlay);
-  const opened: Omit<WorkbenchState, "base" | "want"> = {
+  const base = imageOfBundle(bundle);
+  return {
+    base,
+    want: base,
     basedOn: [],
     mode: "keymap",
     uiLayer: bundle.currentLayer,
-    defaultLayer: bundle.defaultLayer,
-    layers: bundle.layers,
-    layerMetadata: bundle.layerMetadata,
-    pointingConfig: bundle.pointingConfig
-      ? normalizePointingConfig(bundle.pointingConfig)
-      : null,
-    pointingDraft: bundle.pointingConfig
-      ? normalizePointingConfig(bundle.pointingConfig)
-      : null,
-    encoders: {},
     lightingState: bundle.lightingState,
     lightingOutputMode: bundle.lightingOutputMode,
     applied,
     tryOut: { ...applied },
-    layerDrafts: {},
-    scenes: bundle.scenes,
     compiledScenes: bundle.compiledScenes,
     conditionalScenes: bundle.conditionalScenes,
     lightingControls: bundle.lightingControls,
-    runtimeConditionalScenes: bundle.runtimeConditionalScenes,
-    runtimeConditionalDraft: bundle.runtimeConditionalScenes,
     lightingExtension: bundle.lightingExtension,
     lightingExtensionLayers: bundle.lightingExtensionLayers,
     extensionParams: {},
-    effectProgram: bundle.programCapacity === null ? null : bundle.effectProgram,
-    scenePolicy: bundle.sceneStatus?.policy ?? null,
     compiledScenePolicy: bundle.compiledSceneStatus?.policy ?? null,
     selection: null,
     history: emptyHistory(),
@@ -58,18 +86,9 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
       pointingError: bundle.pointingReadError ?? null,
     },
     hoverLeds: null,
-    combos: bundle.combos,
-    morse: bundle.morse,
-    forks: bundle.forks,
-    macroOps: bundle.macroOps,
-    behavior: bundle.behavior,
-    behaviorOptions: bundle.behaviorOptions,
     morseProfileCapacity: bundle.morseProfileCapacity,
-    morseProfiles: bundle.morseProfiles,
     morseHoldTriggerPositionCapacity: bundle.morseHoldTriggerPositionCapacity,
-    morseHoldTriggerPositions: bundle.morseHoldTriggerPositions,
     autoMouseLayerCapacity: bundle.autoMouseLayerCapacity,
-    autoMouseLayers: bundle.autoMouseLayers,
     device: {
       battery: bundle.battery,
       peripheralBattery: bundle.peripheralBattery,
@@ -81,6 +100,4 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
       modifierState: bundle.modifierState,
     },
   };
-  const base = storedImage(opened);
-  return { ...opened, base, want: base };
 }

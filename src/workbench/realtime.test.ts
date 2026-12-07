@@ -4,11 +4,12 @@ import { glove80Board } from "../session/mock/glove80";
 import type { RynkSession } from "../session/types";
 import { type WorkbenchIo } from "./io";
 import type { WorkbenchState } from "../model/workbench-state";
-import { draftOf } from "./draft/want";
+import { draftOf } from "./draft/base";
 import { mutableLighting } from "../sync";
 import { busyOf } from "../model/busy-state";
 import { compileStudioProgram } from "../model/lighting/program-compile";
 import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../model/lighting/studio";
+import { extensionLayersOf, extensionOf, lightingStateOf } from "../model/wanted";
 
 /** A simulated Glove80 with realtime lighting on, in Live or Draft. */
 async function withBoard(draft: boolean, check: (session: RynkSession, io: WorkbenchIo, state: () => WorkbenchState) => Promise<void>) {
@@ -22,7 +23,7 @@ describe("realtime lighting (ADR 0019)", () => {
   it("in Draft: brightness reaches the keyboard at once and leaves nothing in the draft", async () => {
     await withBoard(true, async (session, io, state) => {
       io.setLightingState({ ...lights(state()), output_brightness: 42 });
-      expect(state().lightingState?.output_brightness).toBe(42);
+      expect(lightingStateOf(state())?.output_brightness).toBe(42);
       await io.realtimeSettled();
       expect((await session.lighting.state()).output_brightness).toBe(42);
       expect(draftOf(state()).changes).toEqual([]);
@@ -43,7 +44,7 @@ describe("realtime lighting (ADR 0019)", () => {
 
   it("in Draft: Undo puts the keyboard back too", async () => {
     await withBoard(true, async (session, io, state) => {
-      const before = state().lightingState!.output_brightness;
+      const before = lightingStateOf(state())!.output_brightness;
       io.setLightingState({ ...lights(state()), output_brightness: before === 7 ? 8 : 7 });
       await io.realtimeSettled();
       expect(await io.travel("undo")).toEqual({ ok: true });
@@ -65,11 +66,11 @@ describe("realtime lighting (ADR 0019)", () => {
 
   it("in Live: a failed write puts the controls back as the keyboard holds them", async () => {
     await withBoard(false, async (session, io, state) => {
-      const before = state().lightingState!.output_brightness;
+      const before = lightingStateOf(state())!.output_brightness;
       vi.spyOn(session.lighting, "setState").mockRejectedValueOnce(new Error("busy"));
       io.setLightingState({ ...lights(state()), output_brightness: before === 3 ? 4 : 3 });
       await io.realtimeSettled();
-      expect(state().lightingState?.output_brightness).toBe(before);
+      expect(lightingStateOf(state())?.output_brightness).toBe(before);
       expect(draftOf(state()).changes).toEqual([]);
     });
   });
@@ -93,8 +94,8 @@ describe("realtime lighting (ADR 0019)", () => {
 
   it("an effect's speed goes at once too", async () => {
     await withBoard(true, async (session, io, state) => {
-      const extension = state().lightingExtension!.state;
-      for (const speed of [11, 22, 33]) io.setExtensionState({ ...extension, speed }, [], state().lightingExtensionLayers?.overlay);
+      const extension = extensionOf(state())!.state;
+      for (const speed of [11, 22, 33]) io.setExtensionState({ ...extension, speed }, [], extensionLayersOf(state())?.overlay);
       await io.realtimeSettled();
       expect((await session.lighting.extension()).state.speed).toBe(33);
       expect(draftOf(state()).changes).toEqual([]);

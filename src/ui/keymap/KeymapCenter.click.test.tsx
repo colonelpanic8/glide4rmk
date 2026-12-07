@@ -15,7 +15,7 @@ const COLS = 14; // the Glove80's matrix
 const hid = (key: string): KeyAction => ({ Single: { Key: { Hid: key } } }) as KeyAction;
 const place = (row: number, col: number) => ({ row, col });
 const chosen = (page: Mounted) => selectedKeys(page.state().selection);
-const onLayer0 = (page: Mounted, row: number, col: number) => page.state().layers[0][row * COLS + col];
+const onLayer0 = (page: Mounted, row: number, col: number) => page.state().want.layers[0][row * COLS + col];
 async function onBoard(page: Mounted, row: number, col: number): Promise<KeyAction> {
   const layers = await page.bench.session.keymap.readAll();
   return layers[0].actions[row * COLS + col];

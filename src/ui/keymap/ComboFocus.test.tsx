@@ -40,10 +40,10 @@ function Focus() {
 
 function render(node: ReactNode, combos: ComboDefinition[], open: number | null) {
   const state = initialWorkbenchState(bundle);
-  const all = state.combos.map((_, i) => combos[i] ?? emptyCombo());
+  const all = state.want.combos.map((_, i) => combos[i] ?? emptyCombo());
   const value = testWorkbench({
     bundle,
-    state: { ...state, combos: all, selection: open === null ? null : { type: "combo", index: open } },
+    state: { ...state, want: { ...state.want, combos: all }, selection: open === null ? null : { type: "combo", index: open } },
   });
   return renderToStaticMarkup(<WorkbenchContext value={value}>{node}</WorkbenchContext>);
 }

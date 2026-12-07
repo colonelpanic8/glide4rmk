@@ -1,4 +1,5 @@
 import { withTestWorkbench } from "../../test/harness";
+import { lightingDraftFor } from "../lighting-drafts";
 import { describe, expect, it } from "vitest";
 import type { KeyAction } from "../../model/action-types";
 import { glove80Board } from "../../session/mock/glove80";
@@ -7,8 +8,9 @@ import type { WorkbenchAction, WorkbenchState } from "../../model/workbench-stat
 import type { PatchEntry } from "../../sync";
 import { type WorkbenchIo } from "../io";
 import { emptyHistory, HISTORY_LIMIT, recordStep, travel, type History } from "./history";
-import { draftOf } from "./want";
+import { draftOf } from "./base";
 import { noLabels, withLabel, type BehaviorLabels } from "../../model/behavior-labels";
+import { layerMetadataOf } from "../../model/wanted";
 
 const key = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 const change = (offset: number, before: KeyAction, after: KeyAction): PatchEntry => ({ item: { kind: "key", layer: 0, offset }, before, after });
@@ -64,32 +66,32 @@ async function workbench(draft: boolean, check: (h: { session: RynkSession; io: 
 describe("one history in Draft", () => {
   it("undoes keys, a renamed layer and a Discard, newest first", async () => {
     await workbench(true, async ({ io, state, dispatch }) => {
-      const original = state().layers[0][0];
+      const original = state().want.layers[0][0];
       await io.setKey(0, 0, 0, key("F13"));
       expect(await io.renameLayer(1, "Nav")).toEqual({ ok: true });
       dispatch({ type: "batchDiscard" });
       expect(draftOf(state()).changes).toEqual([]);
 
       expect(await io.travel("undo")).toEqual({ ok: true }); // the Discard
-      expect(state().layers[0][0]).toEqual(key("F13"));
-      expect(state().layerMetadata![1].name).toBe("Nav");
+      expect(state().want.layers[0][0]).toEqual(key("F13"));
+      expect(layerMetadataOf(state())![1].name).toBe("Nav");
       await io.travel("undo"); // the name
-      expect(state().layerMetadata![1].name).not.toBe("Nav");
+      expect(layerMetadataOf(state())![1].name).not.toBe("Nav");
       await io.travel("undo"); // the key
-      expect(state().layers[0][0]).toEqual(original);
+      expect(state().want.layers[0][0]).toEqual(original);
       expect(draftOf(state()).changes).toEqual([]);
       await io.travel("redo");
-      expect(state().layers[0][0]).toEqual(key("F13"));
+      expect(state().want.layers[0][0]).toEqual(key("F13"));
     });
   });
 
   it("keeps several keys written as one change (a swap) as one step", async () => {
     await workbench(true, async ({ io, state }) => {
-      const [a, b] = state().layers[0];
+      const [a, b] = state().want.layers[0];
       await io.writeKeys([{ layer: 0, row: 0, col: 0, action: b }, { layer: 0, row: 0, col: 1, action: a }]);
       expect(state().history.past).toHaveLength(1);
       await io.travel("undo");
-      expect(state().layers[0].slice(0, 2)).toEqual([a, b]);
+      expect(state().want.layers[0].slice(0, 2)).toEqual([a, b]);
     });
   });
 
@@ -105,7 +107,7 @@ describe("one history in Draft", () => {
 describe("one history in Live", () => {
   it("undoes a key written at once and a layer's lighting in turn, and the keyboard follows", async () => {
     await workbench(false, async ({ session, io, state, dispatch }) => {
-      const original = state().layers[0][0];
+      const original = state().want.layers[0][0];
       await io.setKey(0, 0, 0, key("F13"));
       dispatch({ type: "historyStroke", open: true });
       dispatch({ type: "paint", cells: [{ led_id: 3, effect: RED, ttl_ms: undefined }], layer: 1 });
@@ -114,7 +116,7 @@ describe("one history in Live", () => {
       expect(state().history.past).toHaveLength(2);
 
       expect(await io.travel("undo")).toEqual({ ok: true }); // the whole stroke
-      expect(Object.keys(state().layerDrafts[1] ?? {})).not.toContain("3");
+      expect(Object.keys(lightingDraftFor(state(), 1))).not.toContain("3");
       expect(draftOf(state()).changes).toEqual([]);
 
       expect(await io.travel("undo")).toEqual({ ok: true }); // the key, written back

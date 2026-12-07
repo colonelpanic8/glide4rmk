@@ -7,10 +7,11 @@ import type { KeyAction } from "../../model/action-types";
 import { makeIo } from "../io";
 import type { WorkbenchAction, WorkbenchState } from "../../model/workbench-state";
 import { mutableLighting } from "../../sync";
-import { draftOf } from "./want";
+import { draftOf } from "./base";
 import { liveSendDue, sendWaits } from "./selectors";
 import { UNATTENDED } from "./send";
 import { busyOf } from "../../model/busy-state";
+import { lightingStateOf, outputModeOf } from "../../model/wanted";
 
 const key = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 const light = (led_id: number) => ({ led_id, effect: { Solid: { color: { r: 255, g: 0, b: 0 } } }, ttl_ms: undefined });
@@ -51,7 +52,7 @@ describe("Send", () => {
 
   it("stores nothing for a key drafted back to what the keyboard holds", async () => {
     await inDraft(async ({ session, io, state }) => {
-      const original = state().layers[0][0];
+      const original = state().want.layers[0][0];
       await io.setKey(0, 0, 0, key("F13"));
       await io.setKey(0, 0, 0, original);
       const before = storedSegmentsOf(session);
@@ -91,7 +92,7 @@ describe("Send", () => {
 
   it("sends a drafted morse entry with the keys, and keeps what it was based on in the draft", async () => {
     await inDraft(async ({ session, io, state }) => {
-      const entry = { profile: state().morse[0].profile, actions: [[1, { Key: { Hid: "F13" } }]] } as never;
+      const entry = { profile: state().want.morse[0].profile, actions: [[1, { Key: { Hid: "F13" } }]] } as never;
       await io.setSlot("morse", 0, entry);
       expect(draftOf(state()).changes).toMatchObject([{ item: { kind: "slot", table: "morse", index: 0 }, after: entry }]);
       expect(await io.applyBatch()).toEqual({ ok: true });
@@ -109,14 +110,14 @@ describe("Send", () => {
       const result = await io.applyBatch({ confirmOverwrite: async (items) => { asked = items; return false; } });
       expect(asked).toEqual([{ kind: "key", layer: 0, offset: 0 }]);
       expect(result).toMatchObject({ ok: false, guarded: true });
-      expect(state().layers[0][0]).toEqual(key("F13"));
+      expect(state().want.layers[0][0]).toEqual(key("F13"));
       expect((await session.keymap.readAll())[0].actions[0]).toEqual(key("F20"));
     }, true, { ...glove80Board, seedScenes: [], compiledScenes: [], conditionalScenes: [], seedRuntimeConditionalScenes: [] });
   });
 
   it("still asks about a setting changed on the keyboard after a lighting refresh read it", async () => {
     await inDraft(async ({ session, io, state, seen }) => {
-      const held = state().lightingOutputMode!.wake_layers;
+      const held = outputModeOf(state())!.wake_layers;
       const [mine, theirs] = [0b10, 0b100, 0b1000].filter((layers) => layers !== held);
       expect(await io.setWakeLayers(mine)).toEqual({ ok: true });
       await session.lighting.setWakeLayers(theirs); // changed elsewhere meanwhile
@@ -126,13 +127,13 @@ describe("Send", () => {
       const result = await io.applyBatch({ confirmOverwrite: async (items) => { asked = items; return false; } });
       expect(asked).toEqual([{ kind: "wakeLayers" }]);
       expect(result).toMatchObject({ ok: false, guarded: true });
-      expect(state().lightingOutputMode?.wake_layers).toBe(mine);
+      expect(outputModeOf(state())?.wake_layers).toBe(mine);
     });
   });
 
   it("drops a drafted item from the draft when a read finds the keyboard already holds it", async () => {
     await inDraft(async ({ session, io, state, seen }) => {
-      const held = state().lightingOutputMode!.wake_layers;
+      const held = outputModeOf(state())!.wake_layers;
       const mine = held === 0b10 ? 0b100 : 0b10;
       expect(await io.setWakeLayers(mine)).toEqual({ ok: true });
       await session.lighting.setWakeLayers(mine);
@@ -145,8 +146,8 @@ describe("Send", () => {
   it("in Live: a change made now does not take along a drafted item the keyboard changed meanwhile", async () => {
     await inDraft(async ({ session, io, state, dispatch }) => {
       const item = { kind: "key" as const, layer: 1, offset: 0 };
-      const first = state().layers[0][0];
-      dispatch({ type: "draftRestore", patch: [{ item, before: state().layers[1][0], after: key("F13") }] });
+      const first = state().want.layers[0][0];
+      dispatch({ type: "draftRestore", patch: [{ item, before: state().want.layers[1][0], after: key("F13") }] });
       await session.keymap.setKey(1, 0, 0, key("F20")); // changed elsewhere meanwhile
       expect(await io.writeKeys([{ layer: 0, row: 0, col: 0, action: key("F14") }])).toEqual({ ok: true });
       const layers = await session.keymap.readAll();
@@ -171,28 +172,28 @@ describe("Send", () => {
       await session.keymap.setKey(0, 0, 0, key("F20")); // changed elsewhere meanwhile
       expect(await io.applyBatch({ confirmOverwrite: async () => false })).toMatchObject({ ok: false, guarded: true });
       dispatch({ type: "batchDiscard" });
-      expect(state().layers[0][0]).toEqual(key("F20"));
+      expect(state().want.layers[0][0]).toEqual(key("F20"));
       expect(draftOf(state()).changes).toEqual([]);
     });
   });
 
   it("discarding one item the keyboard changed, after a read saw it, lands on what was read", async () => {
     await inDraft(async ({ session, io, state, dispatch, seen }) => {
-      const held = state().lightingOutputMode!.wake_layers;
+      const held = outputModeOf(state())!.wake_layers;
       const [mine, theirs] = [0b10, 0b100, 0b1000].filter((layers) => layers !== held);
       expect(await io.setWakeLayers(mine)).toEqual({ ok: true });
       await session.lighting.setWakeLayers(theirs); // changed elsewhere meanwhile
       io.refreshLighting();
       await seen("lightingRefresh");
       dispatch({ type: "draftRevert", items: [{ kind: "wakeLayers" }] });
-      expect(state().lightingOutputMode?.wake_layers).toBe(theirs);
+      expect(outputModeOf(state())?.wake_layers).toBe(theirs);
       expect(draftOf(state()).changes).toEqual([]);
     });
   });
 
   it("a held-back lighting control still has what it was based on after a send that wrote lights", async () => {
     await inDraft(async ({ session, io, state, dispatch }) => {
-      const held = mutableLighting(state().lightingState!);
+      const held = mutableLighting(lightingStateOf(state())!);
       const item = { kind: "lightingState" as const };
       dispatch({ type: "draftRestore", patch: [{ item, before: held, after: { ...held, output_brightness: held.output_brightness === 40 ? 41 : 40 } }] });
       await session.lighting.setState({ ...held, output_brightness: held.output_brightness === 60 ? 61 : 60 }); // changed elsewhere meanwhile
@@ -234,8 +235,8 @@ describe("Live's own send, once edits pause", () => {
       dispatch({
         type: "draftRestore",
         patch: [
-          { item: clash, before: state().layers[1][0], after: key("F13") },
-          { item: fine, before: state().layers[1][1], after: key("F14") },
+          { item: clash, before: state().want.layers[1][0], after: key("F13") },
+          { item: fine, before: state().want.layers[1][1], after: key("F14") },
         ],
       });
       await session.keymap.setKey(1, 0, 0, key("F20")); // changed elsewhere meanwhile
