@@ -1,6 +1,6 @@
 # 0053. One answer for how a behavior is used
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0061
 
 ## Context
 
@@ -21,7 +21,7 @@ How a behavior is used was worked out in three places: the usage report counted 
 ## Consequences
 
 - Fourteen golden usage cases changed, each only because a trigger no longer counts (the golden test says which).
-- A trigger still turns a layer on for reachability and activators (Guard's facts are unchanged); whether a trigger should count there is left open.
+- A trigger still turned a layer on for reachability and activators (Guard's facts were unchanged); ADR 0061 settles that it does not.
 - Guard sees encoders and the macros a macro runs, so deleting what only those use asks first.
 
 ## Kept true by

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction } from "../model/action-types";
+import type { ComboDefinition, KeyAction } from "../model/action-types";
 import { withTestWorkbench, type TestBoard } from "../test/harness";
 import { plain36Board } from "../session/mock/plain36";
 import { passEverything } from "./apply";
@@ -34,6 +34,30 @@ describe("Guard is the io's judge unless a caller passes another", () => {
       expect(ways.length).toBeGreaterThan(0);
       const cut = ways.map((index) => ({ layer: 0, row: Math.floor(index / cols), col: index % cols, action: "No" as KeyAction }));
       expect(await io.writeKeys(cut)).toMatchObject({ ok: false, guarded: true });
+      expect(waysToLayer1(state().want.layers)).toEqual(ways);
+    });
+  });
+
+  // ADR 0061: what a combo sends turns a layer on; its trigger keys do not.
+  const combo = (actions: KeyAction[], output: KeyAction) =>
+    ({ Actions: { actions, output, layers: 0xffffffff } }) as unknown as ComboDefinition;
+  const plainKey = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
+  const cutWaysToLayer1 = (layers: KeyAction[][], cols: number) =>
+    waysToLayer1(layers).map((index) => ({ layer: 0, row: Math.floor(index / cols), col: index % cols, action: "No" as KeyAction }));
+
+  it.each(BOARDS)("on %s, keeps a layer reachable through a combo's output", async (_, board) => {
+    await withTestWorkbench(board, { mode: "draft" }, async ({ io, state, bundle }) => {
+      expect(await io.setSlot("combos", 0, combo([plainKey("Q"), plainKey("W")], layerOn(1)))).toMatchObject({ ok: true });
+      expect(await io.writeKeys(cutWaysToLayer1(state().want.layers, bundle.caps.num_cols))).toMatchObject({ ok: true });
+      expect(waysToLayer1(state().want.layers)).toEqual([]);
+    });
+  });
+
+  it.each(BOARDS)("on %s, does not count a combo's trigger key as a way to a layer", async (_, board) => {
+    await withTestWorkbench(board, { mode: "draft" }, async ({ io, state, bundle }) => {
+      expect(await io.setSlot("combos", 0, combo([plainKey("Q"), layerOn(1)], plainKey("X")))).toMatchObject({ ok: true });
+      const ways = waysToLayer1(state().want.layers);
+      expect(await io.writeKeys(cutWaysToLayer1(state().want.layers, bundle.caps.num_cols))).toMatchObject({ ok: false, guarded: true });
       expect(waysToLayer1(state().want.layers)).toEqual(ways);
     });
   });

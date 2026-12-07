@@ -152,6 +152,43 @@ describe("combos and forks", () => {
   });
 });
 
+describe("what turns a layer on (ADR 0061)", () => {
+  const forkOf = (trigger: KeyAction, output: KeyAction): Fork => ({
+    trigger,
+    negative_output: output,
+    positive_output: output,
+    match_any: noStateBits(),
+    match_none: noStateBits(),
+    kept_modifiers: noStateBits().modifiers,
+    bindable: false,
+    layers: 0xffffffff,
+  });
+  const reach = (built: GraphSource) => [...reachableLayers(attributedEdges(buildGraph(built)), 0)].sort();
+  const layers = [[key("A"), key("B")], [key("C"), "No"]] as KeyAction[][];
+
+  it("leaves a layer reached only through a combo's or a fork's trigger unreachable", () => {
+    const combo = { Actions: { actions: [key("A"), mo(1)], output: key("X"), layers: 0xffffffff } } as ComboDefinition;
+    expect(reach(source({ layers, combos: [combo] }))).toEqual([0]);
+    expect(reach(source({ layers, forks: [forkOf(mo(1), key("X"))] }))).toEqual([0]);
+    // Also when the trigger is a tap pattern whose hold names the layer.
+    const viaMorse = { Actions: { actions: [key("A"), { Morse: 0 }], output: key("X"), layers: 0xffffffff } } as ComboDefinition;
+    const toLayer1: Morse = { profile: {} as Morse["profile"], actions: [[2, { LayerOn: 1 }]] };
+    expect(reach(source({ layers, combos: [viaMorse], morse: [toLayer1] }))).toEqual([0]);
+    expect(activators(attributedEdges(buildGraph(source({ layers, combos: [combo] }))))).toEqual(new Map());
+  });
+
+  it("reaches a layer a combo's or a fork's output turns on", () => {
+    const combo = { Actions: { actions: [key("A"), key("B")], output: mo(1), layers: 0xffffffff } } as ComboDefinition;
+    expect(reach(source({ layers, combos: [combo] }))).toEqual([0, 1]);
+    expect(reach(source({ layers, forks: [forkOf(key("A"), mo(1))] }))).toEqual([0, 1]);
+  });
+
+  it("still sees a trigger that names a missing layer", () => {
+    const combo = { Actions: { actions: [key("A"), mo(7)], output: key("X"), layers: 0xffffffff } } as ComboDefinition;
+    expect(dangling(buildGraph(source({ layers, combos: [combo] }))).map((e) => refKey(e.to))).toEqual(["layer:7"]);
+  });
+});
+
 describe("how a behavior is used", () => {
   it("is used by a key, only by a tap pattern nothing uses, or not at all", () => {
     const macroMorse: Morse = { profile: {} as Morse["profile"], actions: [[2, { TriggerMacro: 0 }]] };

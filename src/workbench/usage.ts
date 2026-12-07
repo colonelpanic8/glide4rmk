@@ -268,10 +268,16 @@ export function analyzeUsage(input: UsageInput, decode: typeof decodeMacros = de
     }
     return usage;
   });
-  for (const [target, entries] of activatorsByLayer) {
-    if (target >= input.layers.length) {
-      warnings.push(`Layer ${target} does not exist but is referenced by ${siteOfEntry(entries[0])}.`);
-    }
+  // A layer that does not exist, named by anything that would turn it on: a
+  // trigger turns no layer on, but naming a missing one is still broken.
+  const missingLayers = new Map<number, Attributed>();
+  for (const entry of attributed) {
+    const to = entry.edge.to;
+    if (entry.edge.kind !== "activates" || to.kind !== "layer" || to.index < input.layers.length) continue;
+    if (!missingLayers.has(to.index)) missingLayers.set(to.index, entry);
+  }
+  for (const [target, entry] of missingLayers) {
+    warnings.push(`Layer ${target} does not exist but is referenced by ${siteOfEntry(entry)}.`);
   }
 
   // Behavior slots: one answer for each (domain's slotUses), so a count and a

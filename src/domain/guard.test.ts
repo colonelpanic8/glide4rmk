@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
+import type { ComboDefinition, KeyAction, Morse } from "../vendor/rynk-wasm/rynk_wasm";
 import { cellRef, judgeChange, layerRef, slotRef } from "./index";
 import type { GraphSource, GuardInput } from "./index";
 
@@ -55,6 +55,24 @@ describe("Guard", () => {
     const before = side([[key("A"), { Morse: 0 }], [key("B"), "No"]], { morse });
     const after = side([[key("A"), key("C")], [key("B"), "No"]], { morse });
     expect(judgeChange(before, after)[0]).toMatchObject({ subject: layerRef(1), places: [cellRef(0, 1)] });
+  });
+
+  it("counts a combo's output as a way to a layer, and its trigger keys as none (ADR 0061)", () => {
+    const combo = (actions: KeyAction[], output: KeyAction) => ({ Actions: { actions, output, layers: 0xffffffff } }) as ComboDefinition;
+    const layers: KeyAction[][] = [[key("A"), mo(1)], [key("B"), "No"]];
+    const cut: KeyAction[][] = [[key("A"), key("C")], [key("B"), "No"]];
+    // A combo whose output turns layer 1 on keeps it reachable: no question.
+    const output = { combos: [combo([key("A"), key("C")], mo(1))] };
+    expect(judgeChange(side(layers, output), side(cut, output))).toEqual([]);
+    // A combo that only has the layer key among its triggers does not.
+    const trigger = { combos: [combo([key("A"), mo(1)], key("X"))] };
+    expect(judgeChange(side(layers, trigger), side(cut, trigger))).toEqual([
+      { rule: "unreachable-layer", tier: "ask", subject: layerRef(1), places: [cellRef(0, 1)] },
+    ]);
+    // Taking a combo's output away asks, naming the combo.
+    expect(judgeChange(side(cut, output), side(cut, { combos: [combo([key("A"), key("C")], key("X"))] }))).toEqual([
+      { rule: "unreachable-layer", tier: "ask", subject: layerRef(1), places: [slotRef("combo", 0)] },
+    ]);
   });
 
   it("stops a key that points at a layer or slot that does not exist", () => {

@@ -52,13 +52,21 @@ export function attributedEdges(graph: Graph): Attributed[] {
   return out;
 }
 
+/** The layer an entry turns on: an activating edge to a layer that is
+ *  performed. A combo's or a fork's trigger turns nothing on, since it is only
+ *  matched against what a key does; its output does (ADR 0061). */
+function layerTurnedOn(entry: Attributed): number | undefined {
+  if (entry.trigger || entry.edge.kind !== "activates" || entry.edge.to.kind !== "layer") return undefined;
+  return entry.edge.to.index;
+}
+
 /** What can turn each layer on, by layer index, in order of first mention. A
- *  layer nothing mentions has no entry. */
+ *  layer nothing turns on has no entry; a trigger turns nothing on. */
 export function activators(attributed: readonly Attributed[]): Map<number, Attributed[]> {
   const byLayer = new Map<number, Attributed[]>();
   for (const entry of attributed) {
-    if (entry.edge.kind !== "activates" || entry.edge.to.kind !== "layer") continue;
-    const layer = entry.edge.to.index;
+    const layer = layerTurnedOn(entry);
+    if (layer === undefined) continue;
     const list = byLayer.get(layer);
     if (list) list.push(entry);
     else byLayer.set(layer, [entry]);
@@ -66,15 +74,17 @@ export function activators(attributed: readonly Attributed[]): Map<number, Attri
   return byLayer;
 }
 
-/** Layers that can be reached from a starting layer. An owner scoped to a layer
+/** Layers that can be reached from a starting layer, through what turns a layer
+ *  on (never a trigger). An owner scoped to a layer
  *  only helps once that layer is reached; one that applies everywhere (scope
  *  null) helps from every reached layer. */
 export function reachableLayers(attributed: readonly Attributed[], start: number): Set<number> {
   const scoped = new Map<number | null, Set<number>>();
   for (const entry of attributed) {
-    if (entry.edge.kind !== "activates" || entry.edge.to.kind !== "layer") continue;
+    const layer = layerTurnedOn(entry);
+    if (layer === undefined) continue;
     const set = scoped.get(entry.scope) ?? new Set<number>();
-    set.add(entry.edge.to.index);
+    set.add(layer);
     scoped.set(entry.scope, set);
   }
   const everywhere = [...(scoped.get(null) ?? [])];
