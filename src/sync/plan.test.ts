@@ -113,6 +113,13 @@ describe("the planner", () => {
     expect(shrunk.map((s) => s.kind)).toEqual(["keys", "macros"]);
   });
 
+  it("puts a region that shrinks and reworks a kept macro before the keys", () => {
+    const two = [[{ Text: "a" }], [{ Text: "b" }]] as never;
+    const reworked = [[{ Text: "b" }]] as never;
+    const plan = planSync(image({ macroOps: two }), withKeys(image({ macroOps: reworked }), 0, [key("X"), key("B"), key("C"), key("D")]));
+    expect(plan.map((s) => s.kind)).toEqual(["macros", "keys"]);
+  });
+
   it("leaves a part out when one side did not read it", () => {
     expect(planSync(image({ macroOps: [[{ Text: "a" }]] as never }), image())).toEqual([]);
   });

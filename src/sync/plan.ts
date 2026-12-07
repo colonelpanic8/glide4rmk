@@ -105,8 +105,11 @@ export function planSync(from: KeyboardImage, to: KeyboardImage, cols: number): 
     });
   }
   if (to.macroOps && from.macroOps && !same(from.macroOps, to.macroOps)) {
-    // One stored item: grown or reworked macros go before the keys that run them, shrunk ones after.
-    (to.macroOps.length < from.macroOps.length ? remove : create).push({ kind: "macros", value: to.macroOps });
+    // One stored item. Only a region that just drops macros from its end goes after the keys
+    // (they stop running those first); one that grows or reworks a macro it keeps goes before
+    // them, so no key already rewritten runs a macro that is not there yet.
+    const onlyDrops = to.macroOps.length < from.macroOps.length && same(from.macroOps.slice(0, to.macroOps.length), to.macroOps);
+    (onlyDrops ? remove : create).push({ kind: "macros", value: to.macroOps });
   }
   to.metadata.forEach((value, layer) => {
     if (same(from.metadata[layer], value)) return;
