@@ -17,6 +17,7 @@ import {
   withMagicLayerScene,
   withProfiles,
 } from "../model/lighting/stock-magic-layer";
+import { needsRoom, sceneBudget } from "../model/lighting/scene-budget";
 import { withKeys } from "./keys";
 import { addLayer } from "./layers";
 import { withLighting } from "./lighting";
@@ -76,7 +77,7 @@ export const setMagicLayer: Operation<{ layer?: number; keys?: boolean }> = {
     if (typeof bound === "string") return failed(bound);
     const rules = withMagicLayerRules(bound.runtimeConditionalScenes, table, target, base.layers.length, keys);
     let scenes = !keys || facts.sceneCapacity === null ? undefined : withMagicLayerScene(bound.scenes, table, target);
-    if (scenes && scenes.length > facts.sceneCapacity!) {
+    if (scenes && needsRoom(sceneBudget(bound.scenes, facts.sceneCapacity!), sceneBudget(scenes, facts.sceneCapacity!))) {
       // The dark half is how it looks, not what it does: without room, the half stays lit.
       scenes = withMagicLayerScene(bound.scenes, table, target, false);
       notes.push(`The left half stays lit: the keyboard holds ${facts.sceneCapacity} scene cells, and your other layers' lights use them`);

@@ -39,6 +39,12 @@ export function withLayerCells(budget: SceneBudget, layer: number, cells: number
 /** Cells used beyond the capacity; 0 when it fits. */
 export const overBy = (budget: SceneBudget): number => Math.max(0, budget.used - budget.capacity);
 
+/** Whether going from `before` to `after` needs room the keyboard lacks: over
+ *  its capacity with more cells than before. A change that frees cells always
+ *  passes, so a layout over the limit (a file made for a bigger table) can be
+ *  brought under it a layer at a time. */
+export const needsRoom = (before: SceneBudget, after: SceneBudget): boolean => overBy(after) > 0 && after.used > before.used;
+
 /** "Base (80), Lower (80) and Magic (44)": the layers that use most first. */
 export function layerShares(budget: SceneBudget, metadata: readonly { name: string }[] | null | undefined): string {
   const named = [...budget.layers].sort((a, b) => b.cells - a.cells || a.layer - b.layer).map((entry) => `${layerName(metadata, entry.layer)} (${entry.cells})`);

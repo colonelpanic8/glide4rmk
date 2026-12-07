@@ -20,7 +20,7 @@ import {
 } from "../../model/lighting/studio";
 import { compileStudioProgram } from "../../model/lighting/program-compile";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
-import { sceneBudget, withLayerCells } from "../../model/lighting/scene-budget";
+import { needsRoom, sceneBudget, withLayerCells } from "../../model/lighting/scene-budget";
 import { runStudioProgram } from "../../model/lighting/program-vm";
 import { renderInWorker } from "../lighting/studioRunner";
 import { useCapability } from "../use-capabilities";
@@ -139,10 +139,12 @@ export function useStudio() {
   }, [mode, sample, loop, keys, stillAtMs, periodMs, programFrames]);
 
   // The keyboard's cells once these lights replace the layer's: what Put needs room for.
-  const budget = useMemo(
-    () => (scenes && lights && mode !== "program" ? withLayerCells(sceneBudget(state.want.scenes, scenes.slots), layer, lights.cells.length) : null),
-    [scenes, lights, mode, state.want.scenes, layer],
-  );
+  const [budget, noRoom] = useMemo(() => {
+    if (!scenes || !lights || mode === "program") return [null, false] as const;
+    const now = sceneBudget(state.want.scenes, scenes.slots);
+    const after = withLayerCells(now, layer, lights.cells.length);
+    return [after, needsRoom(now, after)] as const;
+  }, [scenes, lights, mode, state.want.scenes, layer]);
 
   return {
     source,
@@ -169,6 +171,8 @@ export function useStudio() {
     lights,
     /** The scene cells all layers would use with these lights on `layer`; null in Run or before they are drawn. */
     budget,
+    /** Put would add cells the keyboard has no room for (the same rule as set_layer_lights). */
+    noRoom,
     put: () => io.apply("set_layer_lights", { layer, cells: lights?.cells ?? [] }),
     /** The keyboard runs effect programs and has the effect that runs them. */
     canRun,
