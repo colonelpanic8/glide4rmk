@@ -20,4 +20,10 @@ describe("the Device screen and Details offer what the capabilities say", () => 
     for (const hidden of ["Halves", "BLE profiles"]) expect(details).not.toContain(hidden);
     expect(details).toContain("Layers");
   });
+
+  it("gives the lighting report for the firmware team, on every board", async () => {
+    const report = (html: string) => /data-lighting-report[^>]*>([^<]*)</.exec(html)?.[1];
+    expect(report(await renderOnBoard(glove80Board, <DeviceMode />))).toMatch(/^GLIDE4RMK lighting: board Glove80 \(glove80\);.*scene cells \d+ stored of 160/);
+    expect(report(await renderOnBoard(plain36Board, <DeviceMode />))).toContain("effects none; scene cells none");
+  });
 });
