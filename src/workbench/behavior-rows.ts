@@ -11,6 +11,7 @@ import type { BehaviorUse, Ref } from "../domain";
 import type { WorkbenchState } from "../model/workbench-state";
 import { wantOf } from "./draft/want";
 import { analyzeUsage, usageInputOf, type SiteRef, type UsageReport } from "./usage";
+import { macroOpsOf, morseProfilesOf } from "../model/wanted";
 
 export const BEHAVIOR_ORDER: readonly BehaviorKind[] = ["macros", "morse", "forks", "profiles"];
 
@@ -140,10 +141,10 @@ export function unusedBehaviorRows(input: BehaviorRowsInput): BehaviorRow[] {
 export function behaviorRowsInputOf(state: WorkbenchState, cols: number): BehaviorRowsInput {
   return {
     usage: analyzeUsage(usageInputOf(wantOf(state), cols)),
-    macroOps: state.macroOps,
-    morse: state.morse,
-    forks: state.forks,
-    profiles: state.morseProfiles,
+    macroOps: macroOpsOf(state),
+    morse: state.want.morse,
+    forks: state.want.forks,
+    profiles: morseProfilesOf(state),
     labels: state.labels,
   };
 }

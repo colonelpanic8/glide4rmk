@@ -33,6 +33,7 @@ import { modifierLook } from "../keyface/modifiers";
 import { detectOs } from "../preferences";
 import { useTryOut } from "./useTryOut";
 import { TryOutPanel, TryOutSwitch } from "./TryOut";
+import { layerMetadataOf, lightingStateOf } from "../../model/wanted";
 
 const [RED] = LED_PRESETS;
 
@@ -130,7 +131,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
   };
   const unusable = leds.length === 0 && !view.brush;
   const unlit = keys.length - leds.length;
-  const name = layerName(state.layerMetadata, layer);
+  const name = layerName(layerMetadataOf(state), layer);
   const clearLayer = async () => {
     const count = lights.layerLights;
     const yes = await askConfirm({
@@ -144,7 +145,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
     if (result.ok) showToast(`${name}'s lights cleared`, { tone: "ok" });
     else if (!result.guarded) showToast(`Nothing was cleared: ${result.message}`, { tone: "danger" });
   };
-  const lightsOff = state.lightingState?.output_enabled === false;
+  const lightsOff = lightingStateOf(state)?.output_enabled === false;
 
   return (
     <div className="flex flex-col gap-3">

@@ -31,6 +31,7 @@ import { ConnectionChip } from "./draft/ConnectionChip";
 import { SettingsPanel } from "./SettingsPanel";
 import { appShortcut } from "./keyface/modifiers";
 import { detectOs } from "./preferences";
+import { layerMetadataOf } from "../model/wanted";
 
 function BatteryReadout({ battery, split }: { battery: BatteryStatus; split: boolean }) {
   const available = battery !== "Unavailable" ? battery.Available : null;
@@ -110,7 +111,7 @@ export function TopBar({
   const offline = bundle.session.kind === "offline";
   const { workspaceName } = useSharedDocumentTransfer();
   const split = useCapability("split") !== undefined;
-  const activeLabel = [...new Set([state.defaultLayer, ...device.activeLayers])]
+  const activeLabel = [...new Set([state.want.defaultLayer, ...device.activeLayers])]
     .sort((a, b) => a - b)
     .join(" | ");
 
@@ -134,7 +135,7 @@ export function TopBar({
             className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-raised px-2 py-1.5 text-body font-semibold text-ink sm:hidden"
           >
             <MenuIcon size={14} />
-            <span className="max-w-[72px] truncate">{layerName(state.layerMetadata, state.uiLayer)}</span>
+            <span className="max-w-[72px] truncate">{layerName(layerMetadataOf(state), state.uiLayer)}</span>
           </button>
         )}
         <div className="h-5 w-px shrink-0 bg-line max-sm:hidden" />
@@ -188,7 +189,7 @@ export function TopBar({
         <div
           key={activeLabel}
           className="animate-pop max-sm:hidden sm:order-1"
-          title={`Active layers: ${activeLabel}. Default layer: ${state.defaultLayer}.`}
+          title={`Active layers: ${activeLabel}. Default layer: ${state.want.defaultLayer}.`}
         >
           <Chip tone="accent" className="tnum">
             <span className="size-1.5 rounded-full bg-accent" />

@@ -12,6 +12,7 @@ import { useKeyText } from "../useKeyText";
 import { morseProfileSummary } from "../morse-profile";
 import { LIBRARY_KINDS } from "../behaviors/library";
 import { modifierText } from "../keyface/modifiers";
+import { timingInputOf } from "../../model/wanted";
 
 export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doubleTapFork: number | null }) {
   const { state } = useWorkbench();
@@ -20,8 +21,8 @@ export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doub
   const keyText = useKeyText();
   if (typeof action !== "object" || "Single" in action || "Tap" in action) return null;
 
-  const timing = keyTiming(action, state);
-  const forks = keyForks(action, state.forks).filter((index) => index !== doubleTapFork);
+  const timing = keyTiming(action, timingInputOf(state));
+  const forks = keyForks(action, state.want.forks).filter((index) => index !== doubleTapFork);
   const forkWord = termFor(LIBRARY_KINDS.forks.one, wording);
   let kind: string;
   let name: string;
@@ -50,7 +51,7 @@ export function KeyBehavior({ action, doubleTapFork }: { action: KeyAction; doub
         </span>
       )}
       {forks.map((index) => {
-        const fork = state.forks[index];
+        const fork = state.want.forks[index];
         const when = modifierText(fork.match_any.modifiers, keyText.os) || "its condition";
         return (
           <span key={index} className="truncate text-small text-mute">

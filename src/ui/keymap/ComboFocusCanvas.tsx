@@ -59,7 +59,7 @@ export function ComboFocusCanvas({ focus }: { focus: ComboFocus }) {
   const { bundle, state } = useWorkbench();
   const cols = bundle.caps.num_cols;
   // A key that is the same as the layer below takes part with what it does there.
-  const actionAt = (key: KeyView) => actionThrough(state.layers, focus.layer, key.row * cols + key.col);
+  const actionAt = (key: KeyView) => actionThrough(state.want.layers, focus.layer, key.row * cols + key.col);
 
   const { done } = focus;
   useEffect(() => {

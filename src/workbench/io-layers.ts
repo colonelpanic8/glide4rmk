@@ -13,6 +13,7 @@ import { draftEditCount, pointingDraftDirty } from "./draft/selectors";
 import { draftOf, wantOf } from "./draft/want";
 import type { IoContext, IoFeatures, IoWriteResult, WorkbenchIo } from "./io";
 import { busyOf } from "../model/busy-state";
+import { layerMetadataOf } from "../model/wanted";
 
 type LayerIo = Pick<
   WorkbenchIo,
@@ -24,8 +25,8 @@ type LayerOperation = (image: KeyboardImage, facts: OperationFacts) => Operation
 
 /** Why the keyboard's layers cannot be rewritten safely now; null when they can. */
 function unsafeToRewrite(state: WorkbenchState, features: IoFeatures): string | null {
-  if (state.layerMetadata === null) return "this firmware does not support persistent layer metadata";
-  if (state.behaviorOptions === null) {
+  if (layerMetadataOf(state) === null) return "this firmware does not support persistent layer metadata";
+  if (state.want.behaviorOptions === null) {
     return "behavior options could not be read, so layer references cannot be rewritten safely";
   }
   if (!features.pointingSupported) {

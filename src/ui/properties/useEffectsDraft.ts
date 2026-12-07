@@ -16,6 +16,7 @@ import { useBusy, useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { SETTING_KEYS, readSetting, writeSetting } from "../settings";
 import { same } from "../../model/deep-equal";
+import { extensionLayersOf, extensionOf, extensionParamsOf } from "../../model/wanted";
 
 /** Staged parameter values, keyed by the effect whose list they describe. */
 type ParamDrafts = Record<number, number[]>;
@@ -33,8 +34,8 @@ const ON_VALUE = 128;
 export function useEffectsDraft() {
   const { bundle, state, io } = useWorkbench();
   const { lightingBusy, lightingError } = useBusy();
-  const extension = state.lightingExtension;
-  const extensionLayers = state.lightingExtensionLayers;
+  const extension = extensionOf(state);
+  const extensionLayers = extensionLayersOf(state);
 
   const device = useMemo<LightingExtensionState | null>(() => (extension ? { ...extension.state } : null), [extension]);
   const { draft, setDraft, dirty: selectionDirty, reset: resetDraft } = useDeviceDraft(device);
@@ -67,7 +68,7 @@ export function useEffectsDraft() {
     for (const effect of staged) loadParams(effect);
   }, [staged, loadParams]);
 
-  const store = state.extensionParams;
+  const store = extensionParamsOf(state);
   // Parameter drafts follow the keyboard while untouched, and are keyed by
   // effect so switching effects never carries values over.
   const [paramDrafts, setParamDrafts] = useState<ParamDrafts>({});

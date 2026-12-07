@@ -29,6 +29,7 @@ import { useTerms } from "../terms";
 import { RuleList } from "./rules/RuleList";
 import { MoveLayerRules } from "./rules/MoveLayerRules";
 import { RuleEditor } from "./rules/RuleEditor";
+import { layerMetadataOf } from "../../model/wanted";
 
 const DEFAULT_EFFECT = { Solid: { color: { r: 40, g: 160, b: 255 } } } as const;
 
@@ -45,14 +46,14 @@ export function ConditionalRulesPanel() {
     const labels = new Map<number, string>();
     for (const key of bundle.model.keys) {
       if (key.ledId === undefined) continue;
-      const label = lightingKeyLegend(text, key, state.layers, bundle.caps.num_cols, LIVE_VIEW, device.activeLayers, state.defaultLayer);
+      const label = lightingKeyLegend(text, key, state.want.layers, bundle.caps.num_cols, LIVE_VIEW, device.activeLayers, state.want.defaultLayer);
       labels.set(key.ledId, keyAddressWithLegend({ ...key, label }));
     }
     return labels;
-  }, [bundle.model, bundle.caps.num_cols, state.layers, device.activeLayers, state.defaultLayer, text]);
+  }, [bundle.model, bundle.caps.num_cols, state.want.layers, device.activeLayers, state.want.defaultLayer, text]);
 
   const ledOptions = useMemo(() => [...ledLabels.keys()].sort((a, b) => a - b), [ledLabels]);
-  const nameOf = (layer: number) => layerName(state.layerMetadata, layer);
+  const nameOf = (layer: number) => layerName(layerMetadataOf(state), layer);
 
   // Battery conditions name a lighting node: the central half is node 0 and
   // each split peripheral follows. Nothing here invents nodes the device did
@@ -62,10 +63,10 @@ export function ConditionalRulesPanel() {
 
   if (!runtimeConditionalSupported(ruleTable) || ruleTable === undefined) return null;
 
-  const rules = state.runtimeConditionalDraft;
+  const rules = state.want.runtimeConditionalScenes;
   const selectedIndex = selectedRule === null ? -1 : rules.indexOf(selectedRule);
   const selected = selectedIndex === -1 ? null : selectedIndex;
-  const dirty = !conditionalTablesEqual(rules, state.runtimeConditionalScenes);
+  const dirty = !conditionalTablesEqual(rules, state.base.runtimeConditionalScenes);
   const full = rules.length >= ruleTable.slots;
   const ledName = (id: number) => ledLabels.get(id) ?? `LED ${id}`;
   const numLayers = bundle.caps.num_layers;

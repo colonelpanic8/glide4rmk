@@ -6,7 +6,7 @@ import { arrayEntries, keyToken, table } from "../config/toml-fragment";
 import { comboIsEmpty } from "../model/combos";
 import { forkIsEmpty } from "../model/slots";
 import { rynkNotation } from "../model/rynk-notation";
-import type { WorkbenchState } from "../model/workbench-state";
+import type { KeyboardImage } from "../sync";
 import type { KeyReport } from "./key-report";
 
 /** The heading line: the layer by name, the cell and the board's address. */
@@ -23,7 +23,7 @@ export function keyAsRynk(report: KeyReport): string {
  *  file writes in slot order (tap patterns, macros) are found by slot; combos
  *  and forks, written without their empty slots, by their place among the
  *  filled ones. */
-export function keyFromFile(report: KeyReport, text: string, state: Pick<WorkbenchState, "combos" | "forks">): string {
+export function keyFromFile(report: KeyReport, text: string, want: Pick<KeyboardImage, "combos" | "forks">): string {
   const token = keyToken(text, report.layer.index, report.offset);
   const parts = [[heading(report), token ?? rynkNotation(report.action)].join("\n")];
   const filled = <T>(items: readonly T[], empty: (item: T) => boolean, index: number) =>
@@ -36,12 +36,12 @@ export function keyFromFile(report: KeyReport, text: string, state: Pick<Workben
           ? arrayEntries(text, "morse")[used.index]
           : used.kind === "macro"
             ? arrayEntries(text, "macro")[used.index]
-            : arrayEntries(text, "fork")[filled(state.forks, forkIsEmpty, used.index)];
+            : arrayEntries(text, "fork")[filled(want.forks, forkIsEmpty, used.index)];
     if (piece) parts.push(piece);
   }
   const combos = arrayEntries(text, "combo");
   for (const { index } of report.combos) {
-    const piece = combos[filled(state.combos, comboIsEmpty, index)];
+    const piece = combos[filled(want.combos, comboIsEmpty, index)];
     if (piece) parts.push(piece);
   }
   return parts.join("\n\n");

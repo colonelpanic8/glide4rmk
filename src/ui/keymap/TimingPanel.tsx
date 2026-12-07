@@ -18,6 +18,7 @@ import { Button } from "../kit";
 import { ProfileSelect } from "./ProfileSelect";
 import { TimingFields } from "../behaviors/editor/TimingFields";
 import { LIBRARY_KINDS } from "../behaviors/library";
+import { morseProfilesOf, timingInputOf } from "../../model/wanted";
 
 export function TimingPanel({
   layer,
@@ -38,7 +39,7 @@ export function TimingPanel({
   const { state, io } = useWorkbench();
   const term = useTerms();
   const wording = useWording();
-  const timing = keyTiming(action, state);
+  const timing = keyTiming(action, timingInputOf(state));
   const [draft, setDraft] = useState(() => structuredClone(timing?.profile));
   const shared = timing !== null && timing.source.kind !== "default" && timing.users > 1;
   // Changing one key is what the key editor is for: a shared timing is copied unless asked.
@@ -51,7 +52,7 @@ export function TimingPanel({
   const kind = termFor(LIBRARY_KINDS[source.kind === "morse" ? "morse" : "profiles"].one, wording);
   const copies = source.kind === "default" || (shared && onlyThisKey);
   const tapHold = typeof action === "object" && "TapHold" in action ? action.TapHold : null;
-  const taken = source.kind === "morse" ? namesOf(state.labels, "morse") : state.morseProfiles.map((entry) => entry.name);
+  const taken = source.kind === "morse" ? namesOf(state.labels, "morse") : morseProfilesOf(state).map((entry) => entry.name);
   const copied = copyName(name, keyName, taken);
   const changed = !same(draft, timing.profile);
 

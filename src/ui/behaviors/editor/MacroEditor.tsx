@@ -21,6 +21,7 @@ import { MacroStepList, stepId } from "./MacroStepList";
 import { MacroAdd } from "./MacroAdd";
 import { MacroSpace } from "./MacroSpace";
 import { useApply } from "./useApply";
+import { macroOpsOf } from "../../../model/wanted";
 
 const ROOT = "macro";
 const indexOf = (id: string) => (id.startsWith("s") ? Number(id.slice(1)) : -1);
@@ -44,7 +45,7 @@ function useUndoKey(undo: (() => void) | undefined) {
 export function MacroEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: () => void }) {
   const { state } = useWorkbench();
   const wording = useWording();
-  const region = state.macroOps;
+  const region = macroOpsOf(state);
   const free = region.findIndex((ops) => ops.length === 0);
   const slot = focus === "new" ? null : focus;
   const at = slot ?? (free >= 0 ? free : region.length);

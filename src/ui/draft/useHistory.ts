@@ -13,6 +13,7 @@ import { showToast } from "../messages/store";
 import { sameValue } from "../../model/deep-equal";
 import { busyOf } from "../../model/busy-state";
 import { useOs, type Os } from "../preferences";
+import { layerMetadataOf } from "../../model/wanted";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -26,11 +27,11 @@ export function stepLabel(step: HistoryStep, state: WorkbenchState, os: Os): str
   const [first] = step.changes;
   if (kinds.size === 1 && first.item.kind === "key") {
     if (step.changes.length > 1) return plural(step.changes.length, "key");
-    const text = keyActionGlyph(first.after as never, state.morse, { os, names: layerNamesOf(state.layerMetadata) }).text;
-    return `${text || "an empty key"} on ${layerName(state.layerMetadata, first.item.layer)}`;
+    const text = keyActionGlyph(first.after as never, state.want.morse, { os, names: layerNamesOf(layerMetadataOf(state)) }).text;
+    return `${text || "an empty key"} on ${layerName(layerMetadataOf(state), first.item.layer)}`;
   }
   if (kinds.size === 1 && first.item.kind === "lighting") {
-    return step.changes.length === 1 ? `RGB Lighting on ${layerName(state.layerMetadata, first.item.layer)}` : "RGB Lighting";
+    return step.changes.length === 1 ? `RGB Lighting on ${layerName(layerMetadataOf(state), first.item.layer)}` : "RGB Lighting";
   }
   return plural(step.changes.length, "change");
 }
@@ -89,6 +90,6 @@ export function useHistory(state: WorkbenchState, io: WorkbenchIo, dispatch: (ac
     }),
     // Labels name layers and morse entries as they are now.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [past, future, writing, state.layerMetadata, state.morse, os, travel, dispatch],
+    [past, future, writing, layerMetadataOf(state), state.want.morse, os, travel, dispatch],
   );
 }

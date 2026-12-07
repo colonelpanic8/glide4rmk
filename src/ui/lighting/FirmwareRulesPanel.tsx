@@ -12,6 +12,7 @@ import { LIVE_VIEW, previewActiveLayers } from "../../model/lighting/preview";
 import { layersInMask } from "../../model/lighting/wake-layers";
 import { lightingKeyLegend } from "./keyLegend";
 import { useTextContext } from "../useKeyText";
+import { layerMetadataOf, lightingControlsOf, outputModeOf } from "../../model/wanted";
 
 export function FirmwareRulesPanel() {
   const { bundle, state } = useWorkbench();
@@ -19,8 +20,8 @@ export function FirmwareRulesPanel() {
   const text = useTextContext();
   const total = state.compiledScenes.length + state.conditionalScenes.length;
   const activeLayers = useMemo(
-    () => previewActiveLayers(LIVE_VIEW, device.activeLayers, state.defaultLayer),
-    [device.activeLayers, state.defaultLayer],
+    () => previewActiveLayers(LIVE_VIEW, device.activeLayers, state.want.defaultLayer),
+    [device.activeLayers, state.want.defaultLayer],
   );
   const batteries = useMemo(
     () => new Map([[0, device.battery], [1, device.peripheralBattery]]),
@@ -31,18 +32,16 @@ export function FirmwareRulesPanel() {
     for (const key of bundle.model.keys) {
       if (key.ledId !== undefined) {
         const label = lightingKeyLegend(
-          text, key, state.layers, bundle.caps.num_cols,
-          LIVE_VIEW, device.activeLayers, state.defaultLayer,
+          text, key, state.want.layers, bundle.caps.num_cols,
+          LIVE_VIEW, device.activeLayers, state.want.defaultLayer,
         );
         result.set(key.ledId, keyAddressWithLegend({ ...key, label }));
       }
     }
     return result;
-  }, [bundle.model, bundle.caps.num_cols, state.layers, device.activeLayers, state.defaultLayer, text]);
-  const nameOf = useCallback(
-    (layer: number) => layerName(state.layerMetadata, layer),
-    [state.layerMetadata],
-  );
+  }, [bundle.model, bundle.caps.num_cols, state.want.layers, device.activeLayers, state.want.defaultLayer, text]);
+  const metadata = layerMetadataOf(state);
+  const nameOf = useCallback((layer: number) => layerName(metadata, layer), [metadata]);
   const groups = useMemo(
     () =>
       firmwareRuleGroups(
@@ -69,7 +68,7 @@ export function FirmwareRulesPanel() {
   const outputMode = state.lightingOutputMode;
   if (total === 0 && outputMode === null) return null;
   const { output_toggle_user_action: toggleAction } = state.lightingControls;
-  const wakeLayers = state.lightingOutputMode?.wake_layers ?? state.lightingControls.wake_layers;
+  const wakeLayers = outputModeOf(state)?.wake_layers ?? lightingControlsOf(state).wake_layers;
   const wakeLayerList = layersInMask(wakeLayers, bundle.caps.num_layers);
   return (
     <div>

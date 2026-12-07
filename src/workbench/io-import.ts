@@ -28,7 +28,7 @@ export async function importLayout(
   let pointingUnread: string | undefined;
   // A missing configuration can mean the connect-time read failed, not that
   // the keyboard has none: ask once more.
-  if (file.reads.pointing && getState().pointingConfig === null) {
+  if (file.reads.pointing && getState().base.pointing === null) {
     try {
       dispatch({ type: "pointingReloaded", config: await session.pointing.get() });
     } catch (error) {

@@ -33,9 +33,9 @@ export function useComboFocus() {
   if (index === null) return null;
 
   const numLayers = bundle.caps.num_layers;
-  const stored = state.combos[index];
+  const stored = state.want.combos[index];
   const inUse = stored !== undefined && !comboIsEmpty(stored);
-  const asOne = inUse ? comboAsOne(state.combos, index, numLayers, emptyCombo()) : [{ slot: index, combo: newPositionCombo() }];
+  const asOne = inUse ? comboAsOne(state.want.combos, index, numLayers, emptyCombo()) : [{ slot: index, combo: newPositionCombo() }];
   const combo = asOne[0].combo;
   const copies = asOne.length - 1;
   /** The change, in this slot; a combo still stored once per layer becomes one combo first. */
@@ -57,9 +57,9 @@ export function useComboFocus() {
     maxKeys,
     keys: comboTriggerCount(combo),
     needs: comboNeeds(combo),
-    twins: comboTwins(state.combos, index),
+    twins: comboTwins(state.want.combos, index),
     /** The combos with the same keys, as the app names them. */
-    twinTitles: comboTwins(state.combos, index).map((twin) => comboTitle(state.labels, twin)),
+    twinTitles: comboTwins(state.want.combos, index).map((twin) => comboTitle(state.labels, twin)),
     /** The layers it works on, lowest first; undefined when it works on every layer. */
     layers: comboLayers(combo),
     layer,
@@ -92,7 +92,7 @@ export function useComboFocus() {
     discard() {
       close();
       if (!inUse) return;
-      const before = asOne.map(({ slot }) => ({ slot, combo: state.combos[slot], name: labelAt(state.labels, "combos", slot)?.name ?? "" }));
+      const before = asOne.map(({ slot }) => ({ slot, combo: state.want.combos[slot], name: labelAt(state.labels, "combos", slot)?.name ?? "" }));
       void io.apply("set_combos", { combos: asOne.map(({ slot }) => ({ slot, combo: emptyCombo() })) });
       showToast("Combo discarded", { action: { label: "Undo", run: () => void io.apply("set_combos", { combos: before }) } });
     },

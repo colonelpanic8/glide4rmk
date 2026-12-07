@@ -15,6 +15,7 @@ import { MoreIcon, WarningIcon } from "../icons";
 import { PICKED } from "../clipboard/listKeys";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
+import { layerMetadataOf } from "../../model/wanted";
 
 function warningOf(combo: ComboDefinition, twins: number): string | null {
   const needs = comboNeeds(combo);
@@ -99,7 +100,7 @@ export function ComboCard({
   const action = keyText.glyph(comboOutput(combo)).text || "No action";
   // A combo of actions is matched on its own layer, else the default one.
   const actionAt = (row: number, col: number): KeyAction =>
-    actionThrough(state.layers, layer ?? state.defaultLayer, row * bundle.caps.num_cols + col);
+    actionThrough(state.want.layers, layer ?? state.want.defaultLayer, row * bundle.caps.num_cols + col);
 
   return (
     <div
@@ -174,7 +175,7 @@ export function ComboCard({
       {(view === "cards" || warning) && (
         <div className="flex flex-wrap items-center gap-1.5 pl-1">
           {view === "cards" &&
-            sorted.map((one) => <LayerChip key={one ?? "all"}>{one === undefined ? "All Layers" : layerName(state.layerMetadata, one)}</LayerChip>)}
+            sorted.map((one) => <LayerChip key={one ?? "all"}>{one === undefined ? "All Layers" : layerName(layerMetadataOf(state), one)}</LayerChip>)}
           {warning && (
             <span className="flex items-center gap-1 text-small font-semibold text-warn">
               <WarningIcon size={11} /> {warning}

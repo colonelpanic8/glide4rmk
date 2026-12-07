@@ -24,6 +24,7 @@ import { usePick } from "../clipboard/usePick";
 import { ListPaste, PickBar } from "../clipboard/ListClipboard";
 import { onClipKeys } from "../clipboard/listKeys";
 import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
+import { layerMetadataOf } from "../../model/wanted";
 
 type View = "cards" | "list";
 const comboView = createSetting<View>(SETTING_KEYS.comboView, (raw) => (raw === "list" ? "list" : "cards"));
@@ -63,16 +64,16 @@ export function ComboList() {
   const title = (index: number) => comboTitle(state.labels, index);
   const capacity = useCapability("combos")?.slots ?? 0;
   const editing = state.selection?.type === "combo" ? state.selection.index : null;
-  const used = state.combos.filter((combo) => !comboIsEmpty(combo)).length;
-  const free = state.combos.findIndex(comboIsEmpty);
+  const used = state.want.combos.filter((combo) => !comboIsEmpty(combo)).length;
+  const free = state.want.combos.findIndex(comboIsEmpty);
   const needle = query.trim().toLowerCase();
-  const groups = comboGroups(state.combos);
+  const groups = comboGroups(state.want.combos);
   if (editing !== null && !groups.some((group) => group.includes(editing))) groups.push([editing]);
   const rows = groups
-    .map((slots) => ({ slots, index: slots[0], combo: state.combos[slots[0]] }))
+    .map((slots) => ({ slots, index: slots[0], combo: state.want.combos[slots[0]] }))
     .filter(({ combo, slots }) => comboTriggerCount(combo) > 0 || (editing !== null && slots.includes(editing)))
     .filter(({ slots }) => {
-      const layers = groupLayers(state.combos, slots);
+      const layers = groupLayers(state.want.combos, slots);
       return layerFilter === null || layers === undefined || layers.includes(layerFilter);
     })
     .filter(
@@ -105,7 +106,7 @@ export function ComboList() {
   /** Deletes the combo on every layer it is on, as one change. */
   const remove = (index: number) => {
     const slots = groups.find((group) => group.includes(index)) ?? [index];
-    const before = slots.map((slot) => ({ slot, combo: state.combos[slot], name: labelAt(state.labels, "combos", slot)?.name ?? "" }));
+    const before = slots.map((slot) => ({ slot, combo: state.want.combos[slot], name: labelAt(state.labels, "combos", slot)?.name ?? "" }));
     if (editing !== null && slots.includes(editing)) dispatch({ type: "select", selection: null });
     void io.apply("set_combos", { combos: slots.map((slot) => ({ slot, combo: emptyCombo() })) });
     showToast(term("combo.deleted", { name: title(index) }), { action: { label: "Undo", run: () => void io.apply("set_combos", { combos: before }) } });
@@ -143,7 +144,7 @@ export function ComboList() {
               <option value="">All Layers</option>
               {Array.from({ length: bundle.caps.num_layers }, (_, layer) => (
                 <option key={layer} value={layer}>
-                  {layerName(state.layerMetadata, layer)}
+                  {layerName(layerMetadataOf(state), layer)}
                 </option>
               ))}
             </select>
@@ -168,8 +169,8 @@ export function ComboList() {
           onRename={(name) => void rename(index, name)}
           onRenameEnd={() => setRenaming(null)}
           combo={combo}
-          layers={groupLayers(state.combos, slots) ?? [undefined]}
-          twins={comboTwins(state.combos, index).length}
+          layers={groupLayers(state.want.combos, slots) ?? [undefined]}
+          twins={comboTwins(state.want.combos, index).length}
           view={view}
           open={editing !== null && slots.includes(editing) && pick.picked.size === 0}
           picked={pick.isPicked(index)}

@@ -65,7 +65,7 @@ export function useKeyMoves() {
     };
   }, [dragging]);
 
-  const actionAt = (place: KeyPlace) => state.layers[layer]?.[place.row * cols + place.col] ?? "No";
+  const actionAt = (place: KeyPlace) => state.want.layers[layer]?.[place.row * cols + place.col] ?? "No";
   const legend = (place: KeyPlace) => keyText.glyph(actionAt(place)).text || "an empty key";
 
   const drop = async (source: KeyView, destination: KeyView, fromLayer: number, copy: boolean) => {

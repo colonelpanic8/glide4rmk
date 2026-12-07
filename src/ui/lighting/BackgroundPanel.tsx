@@ -12,6 +12,7 @@ import { cssRgb, hsvToRgb } from "../../model/lighting/color";
 import { ApplyBar, Segmented, cx } from "../kit";
 import { BigSwitch } from "../properties/BigSwitch";
 import { useTerms } from "../terms";
+import { lightingStateOf, outputModeOf } from "../../model/wanted";
 
 const MODES: LightingBackgroundMode[] = ["Solid", "Breathe"];
 
@@ -74,7 +75,7 @@ export function BackgroundPanel() {
   const { state, io } = useWorkbench();
   const term = useTerms();
   const busy = useBusy();
-  const device = state.lightingState;
+  const device = lightingStateOf(state);
 
   const mutable = useMemo(
     () =>
@@ -103,7 +104,7 @@ export function BackgroundPanel() {
         on={draft.output_enabled}
         onChange={(output_enabled) => setDraft({ ...draft, output_enabled })}
       />
-      {!draft.output_enabled && state.lightingOutputMode?.wake_layers ? (
+      {!draft.output_enabled && outputModeOf(state)?.wake_layers ? (
         <p className="text-small leading-relaxed text-warn">A wake layer still turns the lights on while it is active.</p>
       ) : null}
       <div className="mt-1 flex flex-col gap-2">

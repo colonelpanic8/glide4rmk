@@ -63,7 +63,7 @@ export function KeymapCenter() {
   const shiftedEverywhere = usePreference(PREFERENCES.shiftedCharacters) === "all";
   const capabilities = useCapabilities();
   const cols = bundle.caps.num_cols;
-  const layer = state.layers[state.uiLayer];
+  const layer = state.want.layers[state.uiLayer];
   const layerLightingAvailable = capabilities.has("lighting.scenes") || capabilities.has("lighting.compiled");
   const [showLighting, setShowLighting] = useState(true);
   const moves = useKeyMoves();
@@ -75,11 +75,11 @@ export function KeymapCenter() {
   useEffect(() => {
     latestStateRef.current = state;
   });
-  const pointingDevices = state.pointingDraft
-    ? activePointingDevices(state.pointingDraft)
+  const pointingDevices = state.want.pointing
+    ? activePointingDevices(state.want.pointing)
     : [];
-  const pointingOverrides = state.pointingDraft
-    ? activePointingOverrides(state.pointingDraft)
+  const pointingOverrides = state.want.pointing
+    ? activePointingOverrides(state.want.pointing)
     : [];
   const pointingModeFor = (deviceId: number) =>
     pointingOverrides.find(
@@ -120,7 +120,7 @@ export function KeymapCenter() {
     () =>
       lit ? stagedBetween(lightingDraftFor(state, state.uiLayer), lightingBaseFor(state, state.uiLayer)) : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lit, state.layerDrafts, state.scenes, state.uiLayer],
+    [lit, state.want.scenes, state.base.scenes, state.uiLayer],
   );
 
   const hoveredRow = useHoveredBehavior();
@@ -133,7 +133,7 @@ export function KeymapCenter() {
       sceneEffects && key.ledId !== undefined ? sceneEffects.get(key.ledId) : undefined;
     // A light that is off (black) leaves the key as it is: its own face and special colour.
     const sceneEffect = scene && !isDark(scene) ? scene : undefined;
-    const glyph = action !== undefined ? keyFace(action, state.morse, face) : { text: "" };
+    const glyph = action !== undefined ? keyFace(action, state.want.morse, face) : { text: "" };
     // As in GLIDE: what Shift types shows on the base layer, or on every layer.
     if (!shiftedEverywhere && state.uiLayer !== 0) glyph.top = undefined;
     // A key with no binding at all shows the board's label.
@@ -332,7 +332,7 @@ export function KeymapCenter() {
       {drag && moves.carry && (
         <CarriedKey
           carry={moves.carry}
-          glyph={keyFace(layer?.[drag.source.row * cols + drag.source.col] ?? "No", state.morse, face)}
+          glyph={keyFace(layer?.[drag.source.row * cols + drag.source.col] ?? "No", state.want.morse, face)}
           over={drag.destination !== null}
         />
       )}

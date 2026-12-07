@@ -20,7 +20,7 @@ export function useTextContext(): TextContext {
 export function useKeyText() {
   const { state } = useWorkbench();
   const text = useTextContext();
-  const morse = state.morse;
+  const morse = state.want.morse;
   return useMemo(
     () => ({
       names: text.names,

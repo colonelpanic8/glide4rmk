@@ -20,6 +20,7 @@ import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "./action-catalog";
 import { useKeyText } from "../useKeyText";
 import { termFor, useWording, type TermId, type Wording } from "../terms";
 import { useCapabilities } from "../use-capabilities";
+import { macroOpsOf } from "../../model/wanted";
 
 type Tab =
   | "keys"
@@ -134,7 +135,8 @@ function PickList<T extends string>({
 
 function MacroPickerTab({ onCommit }: { onCommit: (action: KeyAction) => void }) {
   const { state } = useWorkbench();
-  const macros = useMemo(() => decodeMacros(state.macroOps), [state.macroOps]);
+  const macroOps = macroOpsOf(state);
+  const macros = useMemo(() => decodeMacros(macroOps), [macroOps]);
   if (macros.length === 0) {
     return (
       <div className="py-6 text-center text-body leading-relaxed text-faint">
@@ -167,7 +169,7 @@ function MacroPickerTab({ onCommit }: { onCommit: (action: KeyAction) => void })
 
 function MorsePickerTab({ onCommit }: { onCommit: (action: KeyAction) => void }) {
   const { state } = useWorkbench();
-  const configured = state.morse
+  const configured = state.want.morse
     .map((m, n) => ({ morse: m, n }))
     .filter(({ morse }) => morse.actions.length > 0);
   return (

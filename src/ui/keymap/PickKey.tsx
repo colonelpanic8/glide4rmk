@@ -47,6 +47,7 @@ import { GroupTiles } from "./TileButtons";
 import { chipsFor, keyWithModifiers, layerChoice, tileFor, withModifierToggled } from "./pickCurrent";
 import { ModifierChips } from "./ModifierChips";
 import { ListedBehaviors, ListedLayers } from "./PickListed";
+import { layerMetadataOf, macroOpsOf, morseProfilesOf } from "../../model/wanted";
 
 function armedModifiers(side: "left" | "right", armed: ReadonlySet<Modifier>): ModifierCombination {
   const mods = noModifiers();
@@ -72,7 +73,10 @@ function withArmed(action: Pick, mods: ModifierCombination): Pick {
 function useBehaviorEntries() {
   const { state } = useWorkbench();
   const wording = useWording();
-  const { macroOps, morse, labels, morseProfiles } = state;
+  const { labels } = state;
+  const { morse } = state.want;
+  const macroOps = macroOpsOf(state);
+  const morseProfiles = morseProfilesOf(state);
   return useMemo(() => {
     const decoded = decodeMacros(macroOps);
     return behaviorEntries({
@@ -148,8 +152,8 @@ export function PickKey({
     setInView(top?.dataset.group ?? null);
   };
 
-  const layers = (state.layerMetadata ?? [])
-    .map((metadata, index) => ({ index, occupied: metadata.occupied, name: layerName(state.layerMetadata, index) }))
+  const layers = (layerMetadataOf(state) ?? [])
+    .map((metadata, index) => ({ index, occupied: metadata.occupied, name: layerName(layerMetadataOf(state), index) }))
     .filter((layer) => layer.occupied);
   const searching = query.trim() !== "";
   // What the scope and the caller take: a tile neither takes is not shown.

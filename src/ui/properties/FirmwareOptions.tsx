@@ -8,6 +8,7 @@ import { useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { SaveBar } from "../write-status";
 import { TextInput } from "../kit";
+import { behaviorOf } from "../../model/wanted";
 
 /** The millisecond knobs this card edits. `BehaviorConfig` also carries the
  *  default morse profile, which is a struct and belongs to the morse editor. */
@@ -61,7 +62,7 @@ const FIELDS: Array<{
 
 export function FirmwareOptions() {
   const { state, io } = useWorkbench();
-  const saved = state.behavior;
+  const saved = behaviorOf(state);
   const [writing, setWriting] = useState(false);
   const { draft, setDraft, dirty, reset } = useDeviceDraft(saved, writing);
   const [justSaved, setJustSaved] = useState(false);

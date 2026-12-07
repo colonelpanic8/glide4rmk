@@ -22,6 +22,7 @@ import { SwitchLayer, type LayerKind } from "./SwitchLayer";
 import { ComboLayerPicker } from "./ComboLayerPicker";
 import type { ComboFocus } from "./useComboFocus";
 import { useKeyText } from "../useKeyText";
+import { layerMetadataOf } from "../../model/wanted";
 
 function LayerChoice({ focus }: { focus: ComboFocus }) {
   const { bundle, state } = useWorkbench();
@@ -29,7 +30,7 @@ function LayerChoice({ focus }: { focus: ComboFocus }) {
     <ComboLayerPicker
       layers={focus.layers}
       numLayers={bundle.caps.num_layers}
-      nameOf={(layer) => layerName(state.layerMetadata, layer)}
+      nameOf={(layer) => layerName(layerMetadataOf(state), layer)}
       onToggle={(layer) => void focus.toggleLayer(layer)}
       onEveryLayer={(on) => void focus.setEveryLayer(on)}
     />
@@ -67,7 +68,7 @@ export function ComboEditor({ focus, size }: { focus: ComboFocus; size: number }
   const side = (
     <>
       <EditorHeading
-        glyph={keyFace(output, state.morse, faceContext)}
+        glyph={keyFace(output, state.want.morse, faceContext)}
         title={`Combo ${focus.title}`}
         detail={`${focus.keys} of ${focus.maxKeys} keys pressed together`}
         onDone={focus.done}

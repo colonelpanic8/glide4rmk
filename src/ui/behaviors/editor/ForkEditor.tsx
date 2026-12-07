@@ -49,7 +49,7 @@ export function ForkEditor({ focus, onClose }: { focus: BehaviorFocus; onClose: 
   const term = useTerms();
   const keyText = useKeyText();
   const slot = focus === "new" ? null : focus;
-  const original: Fork = slot === null ? emptyFork() : (state.forks[slot] ?? emptyFork());
+  const original: Fork = slot === null ? emptyFork() : (state.want.forks[slot] ?? emptyFork());
   const ownName = slot === null ? "" : (labelAt(state.labels, "forks", slot)?.name ?? "");
   const [draft, setDraft] = useState<Fork>(() => structuredClone(original));
   const [name, setName] = useState(ownName);

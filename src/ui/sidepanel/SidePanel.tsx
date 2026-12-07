@@ -28,6 +28,7 @@ import { usePick } from "../clipboard/usePick";
 import { ListPaste, PickBar } from "../clipboard/ListClipboard";
 import { onClipKeys, PICKED } from "../clipboard/listKeys";
 import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
+import { layerMetadataOf } from "../../model/wanted";
 
 /** GLIDE's drop line (its .drop-line-before/after): where a dragged layer lands,
  *  a 3 px accent line with a glow in the gap above or below the row. */
@@ -78,18 +79,19 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
   const [name, setName] = useState("");
   // A layer added or removed elsewhere ends a rename; a refreshed copy of the
   // same names (switching layer on a keyboard) must not, or double-click never sticks.
-  const layerCount = state.layerMetadata?.length;
+  const metadata = layerMetadataOf(state);
+  const layerCount = metadata?.length;
   useEffect(() => setRenaming(null), [layerCount]);
 
   const numLayers = bundle.caps.num_layers;
-  const layers = state.layerMetadata
-    ? state.layerMetadata.flatMap((metadata, layer) => (metadata.occupied ? [layer] : []))
+  const layers = metadata
+    ? metadata.flatMap((entry, layer) => (entry.occupied ? [layer] : []))
     : Array.from({ length: numLayers }, (_, layer) => layer);
-  const canRename = state.layerMetadata !== null;
+  const canRename = metadata !== null;
   const structureSupported =
-    state.layerMetadata !== null &&
+    metadata !== null &&
     capabilities.has("pointing") &&
-    state.behaviorOptions !== null &&
+    state.want.behaviorOptions !== null &&
     (!capabilities.has("lighting.state") || capabilities.has("lighting.output"));
   const block = !structureSupported
     ? "This keyboard cannot change its layers yet"
@@ -100,16 +102,16 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
         : null;
 
   const remove = (layer: number) => {
-    const label = layerName(state.layerMetadata, layer);
+    const label = layerName(layerMetadataOf(state), layer);
     // Say what still uses the layer now, before reading the keyboard to find out.
     const blockers = layerDeletionBlockers(
       {
-        layers: state.layers,
+        layers: state.want.layers,
         cols: bundle.caps.num_cols,
-        layerMetadata: state.layerMetadata,
-        combos: state.combos,
-        morse: state.morse,
-        forks: state.forks,
+        layerMetadata: layerMetadataOf(state),
+        combos: state.want.combos,
+        morse: state.want.morse,
+        forks: state.want.forks,
       },
       layer,
     );
@@ -178,7 +180,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
 
   const act = (layer: number, id: string) => {
     if (id === "rename") {
-      setName(layerName(state.layerMetadata, layer));
+      setName(layerName(layerMetadataOf(state), layer));
       setRenaming(layer);
     } else if (id === "copy") copy(pick.rowsFor(layer));
     else if (id === "paste") paste();
@@ -194,7 +196,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
         const picked = pick.isPicked(layer);
         // While rows are picked the active layer drops its own highlight.
         const active = layer === state.uiLayer && pick.picked.size === 0;
-        const label = layerName(state.layerMetadata, layer);
+        const label = layerName(layerMetadataOf(state), layer);
         if (renaming === layer) {
           return (
             <form
@@ -292,7 +294,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
         <RowMenu
           x={menu.at.x}
           y={menu.at.y}
-          label={layerName(state.layerMetadata, menu.at.id)}
+          label={layerName(layerMetadataOf(state), menu.at.id)}
           items={items(menu.at.id)}
           onAction={(id) => menu.at && act(menu.at.id, id)}
           onClose={menu.close}

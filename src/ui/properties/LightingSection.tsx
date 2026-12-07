@@ -23,7 +23,7 @@ export function LightingSection() {
   const layers = capabilities.has("lighting.scenes");
   const firmware = capabilities.has("lighting.compiled");
   const [advanced, setAdvanced] = useState(false);
-  const count = state.runtimeConditionalDraft.length;
+  const count = state.want.runtimeConditionalScenes.length;
 
   return (
     <div className="flex flex-col gap-4">

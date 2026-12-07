@@ -69,7 +69,7 @@ export function MorseEditor({ focus, onClose }: { focus: BehaviorFocus; onClose:
   const term = useTerms();
   const keyText = useKeyText();
   const slot = focus === "new" ? null : focus;
-  const original: Morse = slot === null ? emptyMorse() : (state.morse[slot] ?? emptyMorse());
+  const original: Morse = slot === null ? emptyMorse() : (state.want.morse[slot] ?? emptyMorse());
   const ownName = slot === null ? "" : (labelAt(state.labels, "morse", slot)?.name ?? "");
   const [draft, setDraft] = useState<Morse>(() => (slot === null ? withNewPattern(emptyMorse()) : structuredClone(original)));
   const [name, setName] = useState(ownName);

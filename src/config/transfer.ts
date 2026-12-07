@@ -127,11 +127,11 @@ function preflightLighting(
       throw new Error(`${label}: configuration needs ${count} entries, but this keyboard holds ${status.capacity}. No settings were written.`);
     }
   };
-  if (!same(desired.scenes, state.scenes)) {
+  if (!same(desired.scenes, state.base.scenes)) {
     checkCapacity("Lighting scenes", desired.scenes.length, bundle.sceneStatus);
   }
   const rules = desired.conditional_scenes?.map(ruleFromWire);
-  if (rules === undefined || same(rules, state.runtimeConditionalScenes)) return;
+  if (rules === undefined || same(rules, state.base.runtimeConditionalScenes)) return;
   checkCapacity("Conditional lighting", rules.length, bundle.runtimeConditionalStatus);
   // The tagged rule API supersedes the legacy conditional-scene bits and carries
   // every predicate these branches gate on, so it satisfies them all. Firmware

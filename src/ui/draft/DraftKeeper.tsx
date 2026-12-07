@@ -91,7 +91,7 @@ export function DraftKeeper() {
       document.removeEventListener("visibilitychange", leave);
       window.removeEventListener("pagehide", leave);
     };
-  }, [due, draft.size, state.layerDrafts, state.runtimeConditionalDraft]);
+  }, [due, draft.size, state.want.scenes, state.want.runtimeConditionalScenes]);
 
   return null;
 }

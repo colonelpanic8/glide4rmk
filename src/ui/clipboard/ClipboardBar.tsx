@@ -54,7 +54,7 @@ function ClipPicture({ held, model, height }: { held: HeldClip; model: KeyboardM
   if (held.kind !== "keys" || held.count > 1) return null;
   return (
     <span data-testid="clip-face" className="block shrink-0 rounded-md border border-line-strong bg-cap" style={{ height, width: height }}>
-      <KeyPreview glyph={keyFace(held.clip.keys[0].action, state.morse, face)} />
+      <KeyPreview glyph={keyFace(held.clip.keys[0].action, state.want.morse, face)} />
     </span>
   );
 }

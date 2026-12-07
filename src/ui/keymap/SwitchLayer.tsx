@@ -12,6 +12,7 @@ import { cx } from "../kit";
 import { LAYER_KINDS, type LayerKind } from "./layer-kinds";
 import { useTerms } from "../terms";
 import { PICKED_TILE } from "./pickTiles";
+import { layerMetadataOf } from "../../model/wanted";
 
 export type { LayerKind } from "./layer-kinds";
 
@@ -32,7 +33,7 @@ export function SwitchLayer({
   const { state } = useWorkbench();
   const term = useTerms();
   const [kind, setKind] = useState<LayerKind>(current?.kind ?? "LayerOn");
-  const layers = (state.layerMetadata ?? [])
+  const layers = (layerMetadataOf(state) ?? [])
     .map((metadata, index) => ({ index, occupied: metadata.occupied }))
     .filter((layer) => layer.occupied);
   return (
@@ -68,7 +69,7 @@ export function SwitchLayer({
             )}
           >
             <span className="font-mono text-caption text-faint">{layer.index}</span>
-            {layerName(state.layerMetadata, layer.index)}
+            {layerName(layerMetadataOf(state), layer.index)}
           </button>
         ))}
       </div>
