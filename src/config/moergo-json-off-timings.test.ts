@@ -10,7 +10,7 @@ import { openOfflineDocument } from "../session/offline/document";
 import { offlineCatalog } from "../session/offline/board";
 import { fixtureText, withTestWorkbench } from "../test/harness";
 
-const FILES = ["glove80-ignition"] as const;
+const FILES = ["glove80-ignition", "go60-ignition"] as const;
 
 /** The file's first hold-tap. */
 const holdTapOf = (text: string) => (JSON.parse(text) as { holdTaps: Array<Record<string, unknown>> }).holdTaps[0];

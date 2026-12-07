@@ -25,4 +25,4 @@ A MoErgo Layout Editor file whose hold-tap has `quickTapMs: -1` would not open: 
 
 ## Kept true by
 
-`src/config/off-timings.test.ts`, `src/config/moergo-json-off-timings.test.ts`, `src/workbench/saved-files.test.ts` (the `glove80-ignition` fixture)
+`src/config/off-timings.test.ts`, `src/config/moergo-json-off-timings.test.ts`, `src/workbench/saved-files.test.ts` (the `glove80-ignition` and `go60-ignition` fixtures)
