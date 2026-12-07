@@ -10,7 +10,6 @@ const BUDGET = 500;
 
 /** Files already over budget, with the size they may not exceed. */
 const OVER_BUDGET: Record<string, number> = {
-  "src/session/mock/board.ts": 1488,
   "src/session/mock/glove80.ts": 625,
 };
 

@@ -26,7 +26,7 @@ How to use it: take one item per PR and strike it there, with the PR's number (`
 15. **Store what you want.** Why: what you want is assembled from about thirty state fields by `wantOf`/`withWant`, so a new keyboard item touches eight places. Where: `model/workbench-state.ts`, `workbench/draft/want.ts`, `workbench/reducer.ts`, ADR 0018, 0032. Done when: the state holds `want` as a `KeyboardImage`, the separate drafts are parts of it and `want.ts` is gone. L.
 16. ~~**Contract tests for the session.** Why: the simulated board is a second firmware with nothing tying it to RMK. Where: `session/types.ts`, `session/mock/`, `session/link-session.ts`. Done when: one suite of contract tests runs on the simulated board and can run on a real keyboard (by hand, with a flag). M.~~ #98
 17. ~~**Split the condition rules panel by job.** Why: 1,056 lines, exempt from the size rule, and changed often. Where: `ui/lighting/ConditionalRulesPanel.tsx`. Done when: off the list in `src/architecture/file-size.test.ts`. M, with item 1.~~ #104
-18. **Split the protocol core and the simulated board by topic.** Why: 1,513 and 1,486 lines. Where: `session/link-session.ts`, `session/mock/board.ts`. Done when: both are off the size list. M each.
+18. ~~**Split the protocol core and the simulated board by topic.** Why: 1,513 and 1,486 lines. Where: `session/link-session.ts`, `session/mock/board.ts`. Done when: both are off the size list. M each.~~ #105, #106
 
 ## Tests and speed
 
