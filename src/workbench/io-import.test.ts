@@ -63,18 +63,11 @@ async function onBoard(
   });
 }
 
-/** A simulated Glove80 holding only what a TOML file round-trips (a file
- *  cannot say a zero prior-idle time: it reads back as the default). */
-const simulated = async () => {
-  const session = openOfflineGlove80();
-  await session.behavior.set({ ...(await session.behavior.get()), morse_prior_idle_time_ms: 120 });
-  return session;
-};
 const baseLayer = async (session: RynkSession) => (await session.keymap.readAll())[0].actions;
 
 describe("importing a layout file", () => {
   it("in Draft: becomes draft changes, writes nothing until Send, and Undo takes it back as one step", async () => {
-    await onBoard(await simulated(), true, async ({ session, io, state, file, importText }) => {
+    await onBoard(openOfflineGlove80(), true, async ({ session, io, state, file, importText }) => {
       const before = await baseLayer(session);
       const stored = storedSegmentsOf(session);
       const text = file((snapshot) => {
@@ -100,7 +93,7 @@ describe("importing a layout file", () => {
   });
 
   it("in Live: stores only the changed rows, and the keyboard reads back as the file", async () => {
-    await onBoard(await simulated(), false, async ({ session, bundle, state, file, importText }) => {
+    await onBoard(openOfflineGlove80(), false, async ({ session, bundle, state, file, importText }) => {
       const cols = bundle.caps.num_cols;
       const stored = storedSegmentsOf(session);
       let wanted: KeyAction[][] = [];
@@ -124,7 +117,7 @@ describe("importing a layout file", () => {
   });
 
   it("stores nothing when the file is the layout the keyboard already holds", async () => {
-    await onBoard(await simulated(), false, async ({ session, state, file, importText }) => {
+    await onBoard(openOfflineGlove80(), false, async ({ session, state, file, importText }) => {
       const stored = storedSegmentsOf(session);
       const setRows = vi.spyOn(session.keymap, "setRows");
       const { layout, written } = await importText(file(() => {}));
@@ -137,7 +130,7 @@ describe("importing a layout file", () => {
   });
 
   it("leaves a drafted setting the file does not describe in the draft", async () => {
-    await onBoard(await simulated(), true, async ({ session, io, state, file, importText }) => {
+    await onBoard(openOfflineGlove80(), true, async ({ session, io, state, file, importText }) => {
       const timing = { ...behaviorOf(state())!, combo_timeout_ms: behaviorOf(state())!.combo_timeout_ms + 7 };
       expect(await io.setBehavior(timing)).toEqual({ ok: true });
       const macros = encodeMacros([{ steps: [hidStep("tap", "A")] }]);
@@ -159,7 +152,7 @@ describe("importing a layout file", () => {
   });
 
   it("writes the behaviors imported keys use before the keys", async () => {
-    await onBoard(await simulated(), false, async ({ session, state, file, importText }) => {
+    await onBoard(openOfflineGlove80(), false, async ({ session, state, file, importText }) => {
       const slot = 3;
       expect(state().want.morse[slot].actions).toEqual([]);
       const morse: Morse = {
@@ -197,7 +190,7 @@ describe("importing a layout file", () => {
 
   it("asks Guard once for the whole import, and changes nothing when it says no", async () => {
     const judge = vi.fn(async () => ({ ok: false as const, message: "Rejected, so nothing was changed", guarded: true as const }));
-    await onBoard(await simulated(), false, async ({ session, state, file, importText }) => {
+    await onBoard(openOfflineGlove80(), false, async ({ session, state, file, importText }) => {
       const before = await baseLayer(session);
       const text = file((snapshot) => {
         snapshot.layers[0][0] = letter("Q");
@@ -214,7 +207,7 @@ describe("importing a layout file", () => {
   });
 
   it("reads the pointing configuration again when the connect-time read failed, and writes the file's", async () => {
-    const session = await simulated();
+    const session = openOfflineGlove80();
     const config = addPointingDevice(normalizePointingConfig(await session.pointing.get()), 2);
     await onBoard(session, false, async ({ state, file, importText }) => {
       expect(state().base.pointing).toBeNull();

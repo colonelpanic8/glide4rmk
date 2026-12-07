@@ -12,6 +12,7 @@ The promises every session keeps are listed once, as checks, in `src/session/con
 - **Bluetooth as counted:** the connection reports exactly the host profiles the capabilities count, then the dongle's if there is one, and the selected one is among them; a keyboard without Bluetooth counts and reports none.
 - **The lighting tables as sized:** the scene table and the rule table each hold no more than the capacity their status reports, and as many as it says; a scene names a layer the keyboard has.
 - **Pointing where it is:** a keyboard with pointing reads a configuration whose counts fit its lists.
+- **The prior-idle time is one setting:** the behavior timing and the behavior options report the same value (a layout file keeps it once; the simulated boards keep it once too, whichever is written).
 - **What is missing says so:** a keyboard without lighting fails its lighting reads as unsupported (`isUnsupportedError`), never with made-up values; so does a keyboard without a scene table, a rule table or pointing, for that surface.
 - **Writes read back as written** (checked only when asked, and put back afterwards): a row, without touching the other rows; a combo, morse or fork slot, without touching the others; the behavior timing; the macro region; another Bluetooth profile selected (and one past the last refused; any refused without Bluetooth), never over a Bluetooth link, which it would drop; the pointing configuration written back as read, its revision moved on, only where the keyboard has pointing (a promise may ask the keyboard whether it applies: `appliesTo(caps, session)`).
 
@@ -26,7 +27,7 @@ The promises every session keeps are listed once, as checks, in `src/session/con
 
 ## Tests
 
-`src/session/contract.test.ts`; `errors.test.ts`; `link-session.test.ts`, `link-session.session.test.ts`; `src/session/mock/mock.test.ts`.
+`src/session/contract.test.ts`; `src/workbench/prior-idle.test.ts` (a prior-idle time of 0 through a TOML file on the plain fixture and the Glove80; the plain 36 has no file); `errors.test.ts`; `link-session.test.ts`, `link-session.session.test.ts`; `src/session/mock/mock.test.ts`.
 
 ## Known limits
 
