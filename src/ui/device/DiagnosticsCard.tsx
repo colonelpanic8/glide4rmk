@@ -1,15 +1,54 @@
-// Session request trace, with a way to get it off the machine.
+// Session request trace, with a way to get it off the machine, and the
+// lighting report: one line for the firmware team (workbench/lighting-report.ts).
 
 import { useEffect, useState } from "react";
 import { isRequest, sessionLog } from "../../session/diagnostics";
+import { lightingReport } from "../../workbench/lighting-report";
 import { Button, Chip, Panel, SectionLabel, cx } from "../kit";
+import { useWorkbench } from "../state";
+
+/** Copies `text`, and says so for two seconds; clipboard access can be denied, and the text is on show anyway. */
+function useCopy(): [copied: boolean, copy: (text: string) => Promise<void>] {
+  const [copied, setCopied] = useState(false);
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return [copied, copy];
+}
+
+/** The lighting report, to paste to the firmware team. */
+function LightingReport() {
+  const { bundle, state } = useWorkbench();
+  const [copied, copy] = useCopy();
+  const line = lightingReport(bundle, state);
+  return (
+    <div className="mt-4 border-t border-line-soft pt-3">
+      <div className="text-body font-semibold text-ink">Lighting report</div>
+      <p className="mt-1 text-small leading-relaxed text-faint">
+        One line for the firmware team: the board, the firmware as it reports itself, its effects, and the scene cells it holds and uses.
+      </p>
+      <div className="mt-2 rounded-md border border-line-soft bg-well p-2 font-mono text-small leading-relaxed break-words text-mute" data-lighting-report>
+        {line}
+      </div>
+      <Button variant="outline" className="mt-2" onClick={() => void copy(line)}>
+        {copied ? "Copied" : "Copy lighting report"}
+      </Button>
+    </div>
+  );
+}
 
 /** The recent request trace, with a way to get it off the machine. Console
  *  logs are not reachable in the desktop app, so the copy button is the point
  *  of this panel — a stalled or failing op is visible here after the fact. */
 export function DiagnosticsCard() {
   const [, setTick] = useState(0);
-  const [copied, setCopied] = useState(false);
+  const [copied, copyText] = useCopy();
 
   // The log is mutated outside React; poll while the panel is open.
   useEffect(() => {
@@ -21,16 +60,7 @@ export function DiagnosticsCard() {
   const recent = records.slice(-12);
   const failures = records.filter((r) => isRequest(r) && r.outcome !== "ok").length;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(sessionLog.format());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard access can be denied; the trace is still readable below.
-      setCopied(false);
-    }
-  };
+  const copy = () => copyText(sessionLog.format());
 
   return (
     <Panel className="p-4">
@@ -87,6 +117,7 @@ export function DiagnosticsCard() {
           Clear
         </Button>
       </div>
+      <LightingReport />
     </Panel>
   );
 }

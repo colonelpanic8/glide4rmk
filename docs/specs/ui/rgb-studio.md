@@ -45,6 +45,10 @@ Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the 
 - The budget: "{used} of {capacity} scene cells with this, all layers: Base (80), Lower (36)", the capacity from the `lighting.scenes` capability, counted over what you want with the effect in place of the layer's lights. Over it, the line turns red and Put is greyed out with the same words as the operation's refusal: "This layout needs {N} scene cells; the keyboard holds {capacity}, all layers together. They are used by {layers}. Clear a layer's lights, or light fewer keys, to free {over}."
 - A refused Put or Run shows the operation's reason as a danger toast; Guard speaks for itself.
 
+## Reporting to the firmware team
+
+Device → Session diagnostics → **Lighting report**: one line to paste, "GLIDE4RMK lighting: board Glove80 (glove80); transport webhid; firmware "…"; RMK …; Rynk …; effects 12, Custom no, programs no; scene cells 120 stored of 160, 204 wanted; left half 40 LEDs, 60 stored cells; right half 40 LEDs, 60 stored cells; firmware version from the central half only", with **Copy lighting report**. The halves come from which half the keyboard puts each LED on; the firmware build is only what the central half reports. Built by `src/workbench/lighting-report.ts` (tested in `lighting-report.test.ts`, shown by `src/ui/device/DiagnosticsCard.tsx`).
+
 ## What adapts
 
 The ways onto the keyboard follow capabilities: `lighting.program` with a Custom effect for Run, `lighting.scenes` for Put.
