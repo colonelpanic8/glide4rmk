@@ -3,7 +3,8 @@
 
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { sameOverlayLights } from "../model/lighting/compare";
-import { withLightingRead, withRead } from "./draft/want";
+import { withLightingRead, withRead, withWant } from "./draft/want";
+import type { KeyboardImage } from "../sync";
 import { cellsToRecord, layerSceneCells, lightingDraftFor, withLayerDraft } from "./lighting-drafts";
 import { busyOf, withBusy } from "../model/busy-state";
 
@@ -65,15 +66,15 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
     case "paint": {
       const draft = { ...lightingDraftFor(state, act.layer) };
       for (const cell of act.cells) draft[cell.led_id] = cell;
-      return withBusy({ ...state, ...withLayerDraft(state, act.layer, draft) }, { lightingError: null });
+      return withBusy(withLayerDraft(state, act.layer, draft), { lightingError: null });
     }
     case "erase": {
       const draft = { ...lightingDraftFor(state, act.layer) };
       for (const id of act.ledIds) delete draft[id];
-      return { ...state, ...withLayerDraft(state, act.layer, draft) };
+      return withLayerDraft(state, act.layer, draft);
     }
     case "draftReset":
-      return withBusy({ ...state, ...withLayerDraft(state, act.layer, layerSceneCells(state.scenes, act.layer)) }, { lightingError: null });
+      return withBusy(withLayerDraft(state, act.layer, layerSceneCells(state.base.scenes, act.layer)), { lightingError: null });
     case "lightingBusy":
       return withBusy(state, { lightingBusy: act.busy, lightingError: act.error === undefined ? busyOf(state).lightingError : act.error });
     case "tryOutSet": {
@@ -89,20 +90,17 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
     case "tryOutFailed":
       return withBusy(state, { lightingError: act.error });
     case "conditionalDraft":
-      return withBusy({ ...state, runtimeConditionalDraft: act.cells }, { lightingError: null });
+      return withBusy(withWant(state, { ...state.want, runtimeConditionalScenes: act.cells }), { lightingError: null });
     case "conditionalDraftReset":
-      return withBusy({ ...state, runtimeConditionalDraft: state.runtimeConditionalScenes }, { lightingError: null });
+      return withBusy(withWant(state, { ...state.want, runtimeConditionalScenes: state.base.runtimeConditionalScenes }), { lightingError: null });
     case "extensionParamsLoaded": {
       const values = act.items.map((param) => param.value);
       const known = state.extensionParams[act.effect];
       // An effect read for the first time is what the keyboard holds; one read
       // again is a read like any other: drafted values stay.
       if (!known || known.length !== values.length) {
-        return {
-          ...state,
-          base: { ...state.base, effectParams: { ...state.base.effectParams, [act.effect]: values } },
-          extensionParams: { ...state.extensionParams, [act.effect]: act.items },
-        };
+        const effectParams = (image: KeyboardImage) => ({ ...image, effectParams: { ...image.effectParams, [act.effect]: values } });
+        return { ...state, base: effectParams(state.base), want: effectParams(state.want), extensionParams: { ...state.extensionParams, [act.effect]: act.items } };
       }
       const next = withRead(state, { effectParams: { ...state.base.effectParams, [act.effect]: values } });
       const wanted = next.extensionParams[act.effect];

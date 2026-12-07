@@ -106,14 +106,11 @@ export function makeWorkbenchReducer(cols: number) {
         return withBusy({ ...state, batchMode: act.enabled }, { batchError: null });
       }
       case "keyStage":
-        return { ...state, layers: setLayerKey(state.layers, cols, act.layer, act.row, act.col, act.action) };
+        return withWant(state, { ...state.want, layers: setLayerKey(state.want.layers, cols, act.layer, act.row, act.col, act.action) });
       case "encoderStage":
-        return { ...state, encoders: { ...state.encoders, [`${act.layer}:${act.id}`]: act.action } };
-      case "slotStage": {
-        const table = [...state[act.kind]] as unknown[];
-        table[act.index] = act.value;
-        return { ...state, [act.kind]: table };
-      }
+        return withWant(state, withValues(state.want, [{ item: { kind: "encoder", layer: act.layer, id: act.id }, value: act.action }]));
+      case "slotStage":
+        return withWant(state, withValues(state.want, [{ item: { kind: "slot", table: act.kind, index: act.index }, value: act.value }]));
       case "batchDiscard":
         return withBusy(atBase(state), { batchError: null });
       case "draftRevert":

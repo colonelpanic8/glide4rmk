@@ -10,7 +10,7 @@ import { noLabels } from "../model/behavior-labels";
 
 export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
   const applied = cellsToRecord(bundle.overlay);
-  const opened: Omit<WorkbenchState, "base"> = {
+  const opened: Omit<WorkbenchState, "base" | "want"> = {
     basedOn: [],
     mode: "keymap",
     uiLayer: bundle.currentLayer,
@@ -81,5 +81,6 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
       modifierState: bundle.modifierState,
     },
   };
-  return { ...opened, base: storedImage(opened) };
+  const base = storedImage(opened);
+  return { ...opened, base, want: base };
 }

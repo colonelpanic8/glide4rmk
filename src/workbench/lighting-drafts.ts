@@ -4,6 +4,8 @@
 
 import type { LightingOverlayCell, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
 import type { WorkbenchState } from "../model/workbench-state";
+import { sceneTableWithLayer } from "../model/lighting/preview";
+import { withWant } from "./draft/want";
 
 /** The effects whose parameters are in play, base first and deduplicated —
  *  both slots may point at the same effect, which has one parameter set. */
@@ -37,13 +39,14 @@ export function lightingDraftFor(state: Pick<WorkbenchState, "layerDrafts" | "sc
   return state.layerDrafts[layer] ?? layerSceneCells(state.scenes, layer);
 }
 
-/** A layer's draft written back into `layerDrafts`. */
+/** The workbench with a layer's lights as you want them (`want.scenes`). */
 export function withLayerDraft(
   state: WorkbenchState,
   layer: number,
   draft: Record<number, LightingOverlayCell>,
-): Partial<WorkbenchState> {
-  return { layerDrafts: { ...state.layerDrafts, [layer]: draft } };
+): WorkbenchState {
+  const next = withWant(state, { ...state.want, scenes: sceneTableWithLayer(state.want.scenes, layer, draft) });
+  return { ...next, layerDrafts: { ...next.layerDrafts, [layer]: draft } };
 }
 
 /** What a layer's draft is staged against: its stored scene cells. */

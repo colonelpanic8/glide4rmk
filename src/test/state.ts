@@ -8,7 +8,7 @@
 import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import type { KeyboardImage } from "../sync";
 import { initialWorkbenchState } from "../workbench/initial-state";
-import { storedImage } from "../workbench/draft/want";
+import { imageOfFields, storedImage } from "../workbench/draft/want";
 
 /** Every field optional, all the way down; field names and types still checked. */
 export type DeepPartial<T> = T extends (...args: never[]) => unknown
@@ -126,5 +126,7 @@ export function testState(parts: TestStateParts = {}): WorkbenchState {
     device: { ...initial.device, ...overrides?.device },
     busy: { ...initial.busy, ...overrides?.busy },
   };
-  return { ...opened, base: { ...storedImage(opened), ...(parts.state?.base as Partial<KeyboardImage>) } };
+  const base = { ...storedImage(opened), ...(parts.state?.base as Partial<KeyboardImage>) };
+  // What you want is what the fields given show (ADR 0058's first step).
+  return { ...opened, base, want: imageOfFields({ ...opened, base }) };
 }

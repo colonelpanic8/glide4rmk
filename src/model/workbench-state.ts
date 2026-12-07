@@ -183,10 +183,12 @@ export type SlotValueOf<K extends SlotKind> = K extends "combos"
     : Fork;
 
 export interface WorkbenchState {
-  /** What the keyboard (or the file) held at the last read, read-back or save.
-   *  What you want is what the fields below show; the draft is the difference
-   *  (ADR 0018, workbench/draft/want.ts). */
+  /** What the keyboard (or the file) held at the last read, read-back or save. */
   base: KeyboardImage;
+  /** What you want; the draft is its difference from `base` (ADR 0018, 0058).
+   *  Every edit, commit, Undo and read sets it (workbench/draft/want.ts); the
+   *  wanted fields below follow it, read only, until the screens read it. */
+  want: KeyboardImage;
   /** For each drafted item the keyboard changed after you did: the value your
    *  change was based on, which Send's three-way check starts from (ADR 0012). */
   basedOn: readonly { item: SyncItem; value: unknown }[];
