@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { ComboDefinition, KeyAction } from "../model/action-types";
+import type { ComboDefinition, Fork, KeyAction } from "../model/action-types";
 import { withTestWorkbench, type TestBoard } from "../test/harness";
 import { plain36Board } from "../session/mock/plain36";
+import { glove80Board } from "../session/mock/glove80";
+import { layerMetadataOf } from "../model/wanted";
 import { passEverything } from "./apply";
 
 const layerOn = (layer: number): KeyAction => ({ Single: { LayerOn: layer } }) as KeyAction;
@@ -59,6 +61,39 @@ describe("Guard is the io's judge unless a caller passes another", () => {
       const ways = waysToLayer1(state().want.layers);
       expect(await io.writeKeys(cutWaysToLayer1(state().want.layers, bundle.caps.num_cols))).toMatchObject({ ok: false, guarded: true });
       expect(waysToLayer1(state().want.layers)).toEqual(ways);
+    });
+  });
+
+  // A move judged slot by slot put an unreachable layer where a reachable one
+  // was, and Guard said the move cut a layer off: here the top layer is turned
+  // on from everywhere by a fork, the default layer is the second, and the
+  // layers below it are reached from none of them.
+  it.each(BOARDS)("on %s, never refuses moving a layer to another slot", async (_, board) => {
+    await withTestWorkbench(board, { mode: "draft" }, async ({ io, state }) => {
+      const used = layerMetadataOf(state())!.filter((slot) => slot.occupied).length;
+      const top = used - 1;
+      const fork = { ...state().want.forks[0], trigger: plainKey("Dot"), negative_output: plainKey("Dot"), positive_output: layerOn(top) } as Fork;
+      expect(await io.setSlot("forks", 0, fork)).toMatchObject({ ok: true });
+      io.setDefaultLayer(1);
+      expect(await io.applyBatch()).toEqual({ ok: true });
+      for (let from = 0; from < used; from += 1) {
+        for (let to = 0; to < used; to += 1) {
+          if (from === to) continue;
+          expect(await io.moveLayer(from, to), `layer ${from} to ${to}`).toEqual({ ok: true });
+          expect(await io.travel("undo"), `undoing layer ${from} to ${to}`).toEqual({ ok: true });
+        }
+      }
+    });
+  });
+
+  it("lets a layer move on the simulated Glove80, whose default layer leaves others unreached", async () => {
+    const board = { ...glove80Board, compiledScenes: [], conditionalScenes: [] };
+    await withTestWorkbench(board, { mode: "draft" }, async ({ io, state }) => {
+      expect(state().want.defaultLayer).toBe(1);
+      const fork = { ...state().want.forks[0], positive_output: layerOn(3) } as Fork;
+      expect(await io.setSlot("forks", 0, fork)).toMatchObject({ ok: true });
+      expect(await io.moveLayer(3, 1)).toEqual({ ok: true });
+      expect(await io.travel("undo")).toEqual({ ok: true });
     });
   });
 

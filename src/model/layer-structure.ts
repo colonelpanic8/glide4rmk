@@ -2,7 +2,7 @@
 // holds: which were deleted or added, which moved to another slot, and which
 // was only renamed. Review & send shows a layer delete or move as one change
 // with this (workbench/draft/changes.ts), since every key of a layer that
-// moves changes with it. Pure.
+// moves changes with it; Guard follows a layer to its new slot with it. Pure.
 
 /** A layer slot as the keyboard stores it. */
 export interface LayerSlot {
@@ -52,4 +52,35 @@ export function layerStructure(before: readonly LayerSlot[], after: readonly Lay
   // Only renames: no layer moves, so no key changes with them.
   if (deleted.length === 0 && added.length === 0 && moved === 0) return null;
   return { deleted, added, moved, renamed, slots: changed };
+}
+
+/** Each layer of `before` to its slot in `after`, matched by name (names are
+ *  unique within a layout); a layer renamed in place keeps its slot. A layer
+ *  that is gone has no entry. Where a name is used twice, the first unmatched
+ *  slot with it is taken. */
+export function layerSlotMapping(before: readonly LayerSlot[], after: readonly LayerSlot[]): Map<number, number> {
+  const forward = new Map<number, number>();
+  const taken = new Set<number>();
+  const named = (slots: readonly LayerSlot[]) => new Set(slots.filter((slot) => slot.occupied).map((slot) => slot.name));
+  const beforeNames = named(before);
+  const afterNames = named(after);
+  after.forEach((slot, to) => {
+    if (!slot.occupied) return;
+    const from = before.findIndex((other, index) => other.occupied && other.name === slot.name && !taken.has(index));
+    if (from >= 0) {
+      forward.set(from, to);
+      taken.add(from);
+    }
+  });
+  // Renamed in place: the old name is gone and the new one is new, in the same slot.
+  const filled = new Set(forward.values());
+  after.forEach((slot, at) => {
+    const was = before[at];
+    if (!slot.occupied || !was?.occupied || taken.has(at) || filled.has(at)) return;
+    if (!afterNames.has(was.name) && !beforeNames.has(slot.name)) {
+      forward.set(at, at);
+      taken.add(at);
+    }
+  });
+  return forward;
 }

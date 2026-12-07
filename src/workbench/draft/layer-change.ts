@@ -10,7 +10,7 @@
 import type { WorkbenchState } from "../../model/workbench-state";
 import type { AutoMouseLayerConfig, BehaviorOptions, ComboDefinition, EncoderAction, Fork, KeyAction, Morse, PointingConfig } from "../../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeLightingRule } from "../../session/types";
-import { layerStructure, type LayerSlot, type LayerStructure } from "../../model/layer-structure";
+import { layerSlotMapping, layerStructure, type LayerStructure } from "../../model/layer-structure";
 import { sameValue } from "../../model/deep-equal";
 import {
   mapLayer,
@@ -30,46 +30,18 @@ import type { SyncItem } from "../../sync";
 
 export interface LayerChange {
   structure: LayerStructure;
-  /** The keyboard's slot of each layer to its slot in what you want; a deleted layer has none. */
+  /** The keyboard's slot of each layer to its slot in what you want, matched by name
+   *  (`layerSlotMapping`); a deleted layer has none. */
   forward: LayerMapping;
   /** The other way; an added layer has none. */
   back: LayerMapping;
-}
-
-/** Each layer of what you want, matched to the keyboard's by name (names are
- *  unique within a layout); a layer renamed in place keeps its slot. Where a
- *  name is used twice, the first unmatched slot with it is taken. */
-function slotsOf(base: readonly LayerSlot[], want: readonly LayerSlot[]): Map<number, number> {
-  const forward = new Map<number, number>();
-  const taken = new Set<number>();
-  const named = (slots: readonly LayerSlot[]) => new Set(slots.filter((slot) => slot.occupied).map((slot) => slot.name));
-  const baseNames = named(base);
-  const wantNames = named(want);
-  want.forEach((slot, to) => {
-    if (!slot.occupied) return;
-    const from = base.findIndex((other, index) => other.occupied && other.name === slot.name && !taken.has(index));
-    if (from >= 0) {
-      forward.set(from, to);
-      taken.add(from);
-    }
-  });
-  // Renamed in place: the keyboard's name is gone and the new one is new, in the same slot.
-  want.forEach((slot, at) => {
-    const was = base[at];
-    if (!slot.occupied || !was?.occupied || taken.has(at) || [...forward.values()].includes(at)) return;
-    if (!wantNames.has(was.name) && !baseNames.has(slot.name)) {
-      forward.set(at, at);
-      taken.add(at);
-    }
-  });
-  return forward;
 }
 
 /** The layer change between what the keyboard holds and what you want, or null when the layers are the same (or only renamed). */
 export function layerChangeOf(state: Pick<WorkbenchState, "base" | "want">): LayerChange | null {
   const structure = layerStructure(state.base.metadata, state.want.metadata);
   if (!structure) return null;
-  const forward = slotsOf(state.base.metadata, state.want.metadata);
+  const forward = layerSlotMapping(state.base.metadata, state.want.metadata);
   const back = new Map([...forward].map(([from, to]) => [to, from]));
   return { structure, forward, back };
 }

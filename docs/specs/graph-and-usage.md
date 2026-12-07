@@ -10,7 +10,7 @@ Who refers to what, worked out in one place, so the usage report, Guard, layer r
 - **One answer for how a behavior is used** (`slotUses`). A use is a key on any layer, an encoder either way, a combo's action, a tap pattern's taps and holds, a fork's outputs, a macro's steps and a tap-hold's profile, each through the tap patterns and macros between. Not a use: a combo's or a fork's trigger, the default profile, a profile's hold-trigger keys. A fork applies everywhere and is always used.
 - **What turns a layer on** (`activators`, `reachableLayers`): a key, an encoder, a combo's or a fork's output, a tap pattern's or a macro's steps through them. A combo's or a fork's trigger turns no layer on (ADR 0061): it is what you press, not what is sent. It still refers to what it names, so a trigger naming a missing layer or slot is a broken reference (Guard stops it, the report warns).
 - **The usage report** (`src/workbench/usage.ts`, `analyzeUsage`) reads the graph: where every layer and slot is referenced, which are unused, which layers cannot be reached from the default layer. The Behavior Library's count and its verdict ("3×", "not used", "used only by unused ones") come from it, so they cannot disagree.
-- **Guard reads it** (`src/domain/guard.ts`): only what a change itself breaks is reported.
+- **Guard reads it** (`src/domain/guard.ts`): only what a change itself breaks is reported, layer by layer: a layer that moved is judged in its new slot (ADR 0011).
 
 ## Files
 

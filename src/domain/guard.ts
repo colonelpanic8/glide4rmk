@@ -8,6 +8,7 @@ import { buildGraph } from "./graph";
 import type { Graph } from "./graph";
 import { activators, attributedEdges, dangling, reachableLayers } from "./queries";
 import type { Attributed } from "./queries";
+import { layerSlotMapping, type LayerSlot } from "../model/layer-structure";
 import { layerRef, refKey } from "./refs";
 import type { Ref, RefKind } from "./refs";
 import { keyActionIsBound } from "./sources";
@@ -31,6 +32,9 @@ export interface GuardFinding {
 export interface GuardInput {
   source: GraphSource;
   defaultLayer: number;
+  /** The layer slots, used or not, with their names: a change that moves layers
+   *  is judged layer by layer, not slot by slot. Absent: no layer moves. */
+  metadata?: readonly LayerSlot[];
 }
 
 interface Facts {
@@ -38,6 +42,23 @@ interface Facts {
   graph: Graph;
   attributed: Attributed[];
   reachable: Set<number>;
+  metadata?: readonly LayerSlot[];
+}
+
+/** Where each layer of `before` sits in `after`: matched by name when both
+ *  sides name their layers, else each stays in its slot. A layer that is gone
+ *  has no slot. */
+function slotsAfter(before: Facts, after: Facts): (layer: number) => number | undefined {
+  if (!before.metadata?.length || !after.metadata?.length) return (layer) => layer;
+  const mapping = layerSlotMapping(before.metadata, after.metadata);
+  return (layer) => (before.metadata![layer]?.occupied ? mapping.get(layer) : layer);
+}
+
+/** A place of `before` as `after` names it: a key or an encoder moves with its layer. */
+function placeAfter(place: Ref, slot: (layer: number) => number | undefined): string {
+  if (place.kind !== "cell" && place.kind !== "encoder") return refKey(place);
+  const layer = slot(place.layer);
+  return layer === undefined ? `gone:${refKey(place)}` : refKey({ ...place, layer });
 }
 
 interface GuardRule {
@@ -78,30 +99,35 @@ export const GUARD_RULES: Record<GuardRuleId, GuardRule> = {
       );
     },
   },
-  // A layer with keys on it that the keyboard could reach and now cannot.
+  // A layer with keys on it that the keyboard could reach and now cannot. A
+  // layer is followed to its slot after the change, so a move cuts nothing off.
   "unreachable-layer": {
     tier: "ask",
     find(before, after) {
       const ways = (facts: Facts, layer: number): Ref[] =>
         (activators(facts.attributed).get(layer) ?? []).map((entry) => entry.owner);
+      const slot = slotsAfter(before, after);
       // A layer reached only through another one that is cut off is cut off
       // too; its own ways are still there, so it lists no places.
       return [...before.reachable]
-        .filter((layer) => !after.reachable.has(layer) && after.source.layers[layer]?.some(keyActionIsBound))
-        .sort((a, b) => a - b)
-        .map((layer) => {
-          const left = new Set(ways(after, layer).map(refKey));
-          const places = ways(before, layer).filter((place) => !left.has(refKey(place)));
-          return { subject: layerRef(layer), places: [...new Map(places.map((p) => [refKey(p), p])).values()] };
+        .flatMap((layer) => {
+          const now = slot(layer);
+          return now !== undefined && !after.reachable.has(now) && after.source.layers[now]?.some(keyActionIsBound) ? [[layer, now]] : [];
+        })
+        .sort(([, a], [, b]) => a - b)
+        .map(([layer, now]) => {
+          const left = new Set(ways(after, now).map(refKey));
+          const places = ways(before, layer).filter((place) => !left.has(placeAfter(place, slot)));
+          return { subject: layerRef(now), places: [...new Map(places.map((p) => [refKey(p), p])).values()] };
         });
     },
   },
 };
 
-function factsOf({ source, defaultLayer }: GuardInput): Facts {
+function factsOf({ source, defaultLayer, metadata }: GuardInput): Facts {
   const graph = buildGraph(source);
   const attributed = attributedEdges(graph);
-  return { source, graph, attributed, reachable: reachableLayers(attributed, defaultLayer) };
+  return { source, graph, attributed, reachable: reachableLayers(attributed, defaultLayer), metadata };
 }
 
 /** What a change breaks that was not broken before, stops first. */
