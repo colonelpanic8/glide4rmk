@@ -1,4 +1,5 @@
-import { withTestWorkbench } from "../test/harness";
+import { withTestWorkbench, type TestBoard } from "../test/harness";
+import { plain36Board } from "../session/mock/plain36";
 import { describe, expect, it, vi } from "vitest";
 import { storedSegmentsOf } from "../session/mock/board";
 import { glove80Board } from "../session/mock/glove80";
@@ -138,6 +139,38 @@ describe("undo while a layer operation runs", () => {
       answer();
       expect(await running).toMatchObject({ ok: true });
       expect(state().want.layers[0][0]).toEqual(A);
+    });
+  });
+});
+
+describe("a keyboard without a pointing device", () => {
+  const BOARDS: Array<[string, TestBoard]> = [
+    ["the plain 36", plain36Board],
+    ["a Glove80 without lighting or pointing", { fixture: "plain", board: { lighting: false, pointing: false } }],
+  ];
+
+  it.each(BOARDS)("moves its layers on %s, in Draft and in Live", async (_, board) => {
+    for (const mode of ["draft", "live"] as const) {
+      await withTestWorkbench(board, { mode }, async ({ io, state }) => {
+        const names = () => layerMetadataOf(state())!.filter((slot) => slot.occupied).map((slot) => slot.name);
+        const [base, second, third] = names();
+        expect(await io.moveLayer(2, 1)).toEqual({ ok: true });
+        expect(names().slice(0, 3)).toEqual([base, third, second]);
+        // A delete is judged on what refers to the layer, not refused for want of pointing.
+        const deleted = await io.deleteLayer(1);
+        if (!deleted.ok) expect(deleted.message).not.toMatch(/pointing/);
+      });
+    }
+  });
+
+  it("still refuses on a keyboard with one whose configuration was not read", async () => {
+    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, dispatch, capabilities }) => {
+      expect(capabilities.has("pointing")).toBe(true);
+      dispatch({ type: "commit", image: { ...state().want, pointing: null } });
+      expect(await io.moveLayer(2, 1)).toEqual({
+        ok: false,
+        message: "pointing configuration could not be read, so layer references cannot be rewritten safely",
+      });
     });
   });
 });

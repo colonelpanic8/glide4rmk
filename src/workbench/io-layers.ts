@@ -29,7 +29,9 @@ function unsafeToRewrite(state: WorkbenchState, features: IoFeatures): string | 
   if (state.want.behaviorOptions === null) {
     return "behavior options could not be read, so layer references cannot be rewritten safely";
   }
-  if (!features.pointingSupported) {
+  // A keyboard without a pointing device has no overrides naming a layer; one
+  // with it must have its configuration, or an override would keep the old slot.
+  if (features.pointingSupported && state.want.pointing === null) {
     return "pointing configuration could not be read, so layer references cannot be rewritten safely";
   }
   if (state.lightingState !== null && !features.lightingOutputSupported) {
