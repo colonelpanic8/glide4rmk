@@ -17,8 +17,10 @@ const withLayerLength = (length: number) =>
 const shaped = (rows: unknown, cols: unknown) =>
   FILE_BOARDS.find((profile) => profile.matrix.rows === rows && profile.matrix.cols === cols)?.id as MoErgoBoard | undefined;
 
-/** The boards a new layout can be made for, in the registry's order. */
-export const NEW_LAYOUT_BOARDS: ReadonlyArray<{ id: MoErgoBoard; name: string }> = FILE_BOARDS.map((profile) => ({
+/** The boards a new layout can be made for (those with a new-layout file), in the registry's order. */
+export const NEW_LAYOUT_BOARDS: ReadonlyArray<{ id: MoErgoBoard; name: string }> = FILE_BOARDS.filter(
+  (profile) => profile.documents?.newLayout !== undefined,
+).map((profile) => ({
   id: profile.id as MoErgoBoard,
   name: profile.name,
 }));

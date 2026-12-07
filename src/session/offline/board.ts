@@ -1,9 +1,11 @@
 // The offline board: a layout file (or a new one) opened without a keyboard,
 // as the board it is for. Each MoErgo board has a template, the simulated
 // firmware it is shaped like; the file's keys, behaviors and lights are laid
-// over it (ADR 0034).
+// over it (ADR 0034). With no file it is the board's new layout, the file on
+// its profile (ADR 0067).
 
-import type { ExtensionCatalog, RuntimeSnapshot } from "../../config/document";
+import { parseDocument, type ExtensionCatalog, type RuntimeSnapshot } from "../../config/document";
+import { profileById } from "../../model/boards/profiles";
 import type { MoErgoBoard } from "../../model/boards/transfer";
 import type { LightingTopology, RynkSession } from "../types";
 import { memorySession, type BoardSpec } from "../mock/board";
@@ -11,8 +13,6 @@ import { glove80Board } from "../mock/glove80";
 import { ruleFromWire } from "../lighting-rules";
 import { go60Template } from "./go60";
 import { startingProfiles } from "../mock/ble";
-
-const NEW_CONFIG_LAYERS = 6;
 
 interface OfflineTemplate {
   name: string;
@@ -24,10 +24,16 @@ const TEMPLATES: Record<MoErgoBoard, OfflineTemplate> = {
   go60: { name: "Go60", spec: go60Template },
 };
 
-function defaultLayers(template: BoardSpec): RuntimeSnapshot["layers"] {
-  const base = structuredClone(template.defaultLayers[0]);
-  const transparent = structuredClone(template.defaultLayers[1]);
-  return [base, ...Array.from({ length: NEW_CONFIG_LAYERS - 1 }, () => structuredClone(transparent))];
+/** The file a new layout on `board` is: its profile's (ADR 0067). */
+export function newLayoutText(board: MoErgoBoard): string {
+  const text = profileById(board)?.documents?.newLayout;
+  if (text === undefined) throw new Error(`no new layout for ${TEMPLATES[board].name}`);
+  return text;
+}
+
+/** A new layout on `board`, parsed as Open parses its file. The config wasm must be initialised. */
+function newLayout(board: MoErgoBoard): RuntimeSnapshot {
+  return parseDocument(newLayoutText(board), offlineCatalog(board), offlineTopology(board)).snapshot;
 }
 
 /** Catalog compiled into a board's offline template, used to parse names before a session exists. */
@@ -60,10 +66,11 @@ export interface OfflineBoardOptions {
   lighting?: boolean;
 }
 
-/** Build a board's editing surface from a parsed configuration snapshot. */
+/** Build a board's editing surface from a parsed configuration snapshot, or
+ *  from the board's new layout when there is none. */
 export function offlineBoard(
   board: MoErgoBoard,
-  snapshot?: RuntimeSnapshot,
+  snapshot: RuntimeSnapshot = newLayout(board),
   options: OfflineBoardOptions = {},
 ): BoardSpec {
   const spec = surface(TEMPLATES[board], snapshot);
@@ -83,15 +90,15 @@ export function openOfflineBoard(
 
 const layerMask = (layers: number[]): number => layers.reduce((mask, layer) => mask + 2 ** layer, 0);
 
-function surface({ name, spec: template }: OfflineTemplate, snapshot?: RuntimeSnapshot): BoardSpec {
+function surface({ name, spec: template }: OfflineTemplate, snapshot: RuntimeSnapshot): BoardSpec {
   const { num_rows: rows, num_cols: cols } = template.capabilities;
-  const size = snapshot?.layers[0]?.length;
+  const size = snapshot.layers[0]?.length;
   if (size !== undefined && size !== rows * cols) {
     throw new Error(`this layout has ${size} keys a layer; a ${name} has ${rows * cols}`);
   }
-  const layers = structuredClone(snapshot?.layers ?? defaultLayers(template));
-  const behaviors = snapshot?.behaviors;
-  const lighting = snapshot?.lighting;
+  const layers = structuredClone(snapshot.layers);
+  const behaviors = snapshot.behaviors;
+  const lighting = snapshot.lighting;
   const wakeLayers = lighting ? layerMask(lighting.wake_layers) : template.lightingControls?.wake_layers ?? 0;
   const extensionEffects = structuredClone(template.extensionEffects!);
   // A layout file keeps no effect program, so a file's board runs none.
@@ -124,18 +131,18 @@ function surface({ name, spec: template }: OfflineTemplate, snapshot?: RuntimeSn
     },
     defaultLayers: layers,
     // The file's trackpad settings, or the board's stock ones.
-    pointingConfig: structuredClone(snapshot?.pointing ?? template.pointingConfig),
+    pointingConfig: structuredClone(snapshot.pointing ?? template.pointingConfig),
     // A parsed document names its own layers; only a document that says
     // nothing falls back to the board's stock labels.
     layerNames: layers.map(
       (_, layer) =>
-        snapshot?.layer_names?.[layer]?.name ||
+        snapshot.layer_names?.[layer]?.name ||
         template.layerNames?.[layer] ||
         `Layer ${layer}`,
     ),
     defaultEncoders: Array.from({ length: layers.length }, () => []),
-    initialDefaultLayer: snapshot?.default_layer ?? 0,
-    initialActiveLayers: [snapshot?.default_layer ?? 0],
+    initialDefaultLayer: snapshot.default_layer ?? 0,
+    initialActiveLayers: [snapshot.default_layer ?? 0],
     battery: "Unavailable",
     peripheralBattery: "Unavailable",
     brightness: lighting?.brightness ?? 255,

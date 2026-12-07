@@ -1,6 +1,6 @@
 # 0034. A layout file opens on the board it is for
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0067
 
 ## Context
 

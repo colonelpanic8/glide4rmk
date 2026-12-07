@@ -5,13 +5,13 @@
 // caps each LED channel at 40% (102 of 255); that is the firmware's, applied
 // after everything the host sets, so nothing here models it.
 
-import type { DeviceCapabilities, DeviceInfo, Key, KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
-import { GO60_COLS, GO60_KEYS, GO60_LABELS, GO60_ROWS } from "../../model/boards/go60";
+import type { DeviceCapabilities, DeviceInfo, Key } from "../../vendor/rynk-wasm/rynk_wasm";
+import { GO60_COLS, GO60_KEYS, GO60_ROWS } from "../../model/boards/go60";
 import { GO60_GLIDE_CENTERS } from "../../model/boards/go60-geometry";
 import { addPointingDevice } from "../../model/pointing";
 import { profileById } from "../../model/boards/profiles";
 import type { BoardSpec } from "../mock/board";
-import { actionForLegend, glove80Board } from "../mock/glove80";
+import { glove80Board } from "../mock/glove80";
 import { buildTopology, type SimLed } from "../mock/topology";
 
 const LEDS_PER_HALF = 30;
@@ -44,17 +44,6 @@ const simLeds: SimLed[] = GO60_KEYS.map((key): SimLed => {
   };
 }).sort((a, b) => a.id - b.id);
 
-/** The legend's key where it names one; the thumbs and the bottom row start empty. */
-function layers(): KeyAction[][] {
-  const grid = (fill: (label: string, rightHalf: boolean) => KeyAction): KeyAction[] =>
-    Array.from({ length: GO60_ROWS * GO60_COLS }, (_, index) => {
-      const col = index % GO60_COLS;
-      const label = GO60_LABELS[`${Math.floor(index / GO60_COLS)},${col}`];
-      return label === undefined ? "No" : fill(label, col >= 7);
-    });
-  return [grid(actionForLegend), grid(() => "Transparent")];
-}
-
 const capabilities: DeviceCapabilities = {
   ...glove80Board.capabilities,
   num_layers: 2,
@@ -84,7 +73,8 @@ export const go60Template: BoardSpec = {
   capabilities,
   layout: { default_variant: 0, variants: [{ name: "Go60", keys: layoutKeys, encoders: [] }] },
   topology: buildTopology(1, [{ id: PER_KEY_ZONE, name: "per-key" }], simLeds),
-  defaultLayers: layers(),
+  // Its layers come from the file opened, or the Go60's new layout (board.ts).
+  defaultLayers: [],
   layerNames: ["Base", "Keypad", "Symbol Nav", "Magic"],
   pointingConfig: twoTrackpads,
   lightingControls: { output_toggle_user_action: undefined, wake_layers: 1 << MAGIC_LAYER },

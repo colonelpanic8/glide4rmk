@@ -108,19 +108,14 @@ export default function App() {
     setAttempt(null);
   }, []);
 
-  /** A layout file (or a new one) opened on its own board, without a keyboard. */
-  const loadOffline = useCallback(async (file?: File, newBoard?: MoErgoBoard): Promise<ConnectedBundle> => {
-    const { openOfflineDocument } = await import("./session/offline/document");
+  /** A layout file, or a new layout on a board, opened on its own board without a keyboard. */
+  const loadOffline = useCallback(async (source: File | MoErgoBoard): Promise<ConnectedBundle> => {
+    const { openOfflineLayout } = await import("./session/offline/document");
     await initConfigWasm();
-    const sourceText = file ? await file.text() : null;
-    const opened = openOfflineDocument(sourceText, undefined, newBoard);
+    const opened = openOfflineLayout(typeof source === "string" ? source : { name: source.name, text: await source.text() });
     try {
       const loaded = await openBundle(opened.session);
-      loaded.workspace = {
-        name: file?.name ?? `untitled-${opened.board}.toml`,
-        sourceText,
-        format: opened.parsed?.format ?? "toml",
-      };
+      loaded.workspace = opened.workspace;
       return loaded;
     } catch (error) {
       await opened.session.close().catch(() => {});
@@ -129,11 +124,11 @@ export default function App() {
   }, []);
 
   const openOffline = useCallback(
-    async (file?: File, newBoard?: MoErgoBoard) => {
+    async (source: File | MoErgoBoard) => {
       setNotice(null);
       setOfflineBusy(true);
       try {
-        adopt(await loadOffline(file, newBoard), null);
+        adopt(await loadOffline(source), null);
       } catch (error) {
         setNotice(`Could not open configuration: ${errorMessage(error)}`);
       } finally {
@@ -262,7 +257,7 @@ export default function App() {
       offlineBusy={offlineBusy}
       onConnect={connect}
       onOpenFile={(file) => void openOffline(file)}
-      onNewFile={(board) => void openOffline(undefined, board)}
+      onNewFile={(board) => void openOffline(board)}
     />
   );
 }

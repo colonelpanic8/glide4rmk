@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { exportDocument } from "../../config/transfer";
 import { GO60_KEYS } from "../../model/boards/go60";
 import { fixtureText, withTestWorkbench } from "../../test/harness";
-import { offlineCatalog } from "./board";
-import { openOfflineDocument } from "./document";
+import { newLayoutText, offlineCatalog } from "./board";
+import { openOfflineDocument, openOfflineLayout } from "./document";
 
 const GO60_KEY_RULE = `rows = 5
 default_layer = 0
@@ -90,16 +90,20 @@ mode = "cursor"
     }
   });
 
-  it("opens a new file as a Glove80, or as the board asked for", async () => {
-    const { board, parsed } = openOfflineDocument(null);
-    expect(board).toBe("glove80");
-    expect(parsed).toBeNull();
-    const go60 = openOfflineDocument(null, undefined, "go60");
-    expect(go60.board).toBe("go60");
-    const caps = await go60.session.device.capabilities();
-    expect((await go60.session.keymap.readAll())[0].actions).toHaveLength(caps.num_rows * caps.num_cols);
-    const glove = await openOfflineDocument(null).session.device.capabilities();
-    expect(caps.num_rows * caps.num_cols).not.toBe(glove.num_rows * glove.num_cols);
+  it.each(["glove80", "go60"] as const)("opens a new %s layout as its new-layout file, named untitled", async (board) => {
+    const opened = openOfflineLayout(board);
+    expect(opened.board).toBe(board);
+    expect(opened.workspace).toEqual({ name: `untitled-${board}.toml`, sourceText: newLayoutText(board), format: "toml" });
+    expect(opened.parsed.snapshot).toEqual(openOfflineDocument(newLayoutText(board)).parsed.snapshot);
+    const caps = await opened.session.device.capabilities();
+    expect((await opened.session.keymap.readAll())[0].actions).toHaveLength(caps.num_rows * caps.num_cols);
+    await opened.session.close();
+  });
+
+  it("opens a chosen file under its own name", () => {
+    const opened = openOfflineLayout({ name: "mine.toml", text: GO60_KEY_RULE });
+    expect(opened.board).toBe("go60");
+    expect(opened.workspace).toEqual({ name: "mine.toml", sourceText: GO60_KEY_RULE, format: "toml" });
   });
 
   it("opens nothing for a file for another board", () => {

@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { initSync } from "../../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeSnapshot } from "../../config/document";
 import { offlineGlove80Board, openOfflineGlove80 } from "./glove80";
+import { glove80Board } from "../mock/glove80";
 import { ruleFromWire, ruleToWire } from "../lighting-rules";
 import { profileById } from "../../model/boards/profiles";
 
@@ -25,9 +26,10 @@ const snapshotBehaviors = (): NonNullable<RuntimeSnapshot["behaviors"]> => ({
 });
 
 describe("offline Glove80 workspace", () => {
-  it("creates a clean six-layer document rather than the seeded demo", () => {
+  it("opens the Glove80's new layout, not the simulated board's demo, when there is no file", () => {
     const board = offlineGlove80Board();
-    expect(board.defaultLayers).toHaveLength(6);
+    expect(board.layerNames).toEqual(["Base", "Lower", "Magic"]);
+    expect(board.defaultLayers).toHaveLength(3);
     expect(board.seedCombos).toEqual([]);
     expect(board.seedMorse).toEqual([]);
     expect(board.seedForks).toEqual([]);
@@ -153,7 +155,7 @@ describe("offline Glove80 workspace", () => {
 
     // A document that says nothing about names keeps the board's labels.
     expect(offlineGlove80Board({ ...named, layer_names: undefined }).layerNames).toEqual(
-      offlineGlove80Board().layerNames?.slice(0, 2),
+      glove80Board.layerNames?.slice(0, 2),
     );
   });
 
