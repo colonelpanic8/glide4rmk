@@ -99,6 +99,13 @@ describe("set_layer_lights", () => {
     expect(statusLightOf(result.image.runtimeConditionalScenes, 1, 2)).toBeNull();
   });
 
+  it("keeps one light per key, the last given, as the keyboard stores them", () => {
+    const red: LightingEffect = { Solid: { color: { r: 255, g: 0, b: 0 } } };
+    const result = runOperation("set_layer_lights", image(), { layer: 1, cells: [{ led: 1, effect: red }, { led: 2, effect: red }, { led: 1, effect: blue }] }, facts);
+    if (!result.ok) throw new Error(result.message);
+    expect(result.image.scenes).toEqual([{ layer: 1, led_id: 2, effect: red }, { layer: 1, led_id: 1, effect: blue }]);
+  });
+
   it("refuses more lights than the keyboard holds", () => {
     const cells = Array.from({ length: 9 }, (_, led) => ({ led, effect: blue }));
     expect(runOperation("set_layer_lights", image(), { layer: 1, cells }, facts)).toEqual({

@@ -10,7 +10,7 @@ The promises every session keeps are listed once, as checks, in `src/session/con
 - **The keymap has the shape the capabilities give:** every layer, each rows × cols keys, row-major; the default layer is one of them; every layer has metadata; every encoder can be read on every layer.
 - **The tables are sized as said:** combos, morse and forks have exactly the slots the capabilities count.
 - **Bluetooth as counted:** the connection reports exactly the host profiles the capabilities count, then the dongle's if there is one, and the selected one is among them; a keyboard without Bluetooth counts and reports none.
-- **The lighting tables as sized:** the scene table and the rule table each hold no more than the capacity their status reports, and as many as it says; a scene names a layer the keyboard has.
+- **The lighting tables as sized:** the scene table and the rule table each hold no more than the capacity their status reports, and as many as it says; a scene names a layer the keyboard has, and a key has at most one scene cell per layer.
 - **Pointing where it is:** a keyboard with pointing reads a configuration whose counts fit its lists.
 - **The prior-idle time is one setting:** the behavior timing and the behavior options report the same value (a layout file keeps it once; the simulated boards keep it once too, whichever is written).
 - **What is missing says so:** a keyboard without lighting fails its lighting reads as unsupported (`isUnsupportedError`), never with made-up values; so does a keyboard without a scene table, a rule table or pointing, for that surface.
