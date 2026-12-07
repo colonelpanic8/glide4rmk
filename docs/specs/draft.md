@@ -4,7 +4,7 @@ What you want, beside what the keyboard holds; the history; and when a change re
 
 ## What it promises
 
-- **Two pictures.** `state.base` is what the keyboard (or the file) held at the last read, item by item: a full read, a send's read-back, a refresh, a topic, or a Live write's answer. What you want is what the screens show; `wantOf(state)` gives it as one `KeyboardImage`, `withWant(state, image)` sets it (`src/workbench/draft/want.ts`).
+- **Two pictures.** `state.base` is what the keyboard (or the file) held at the last read, item by item: a full read, a send's read-back, a refresh, a topic, or a Live write's answer. `state.want` is what you want, stored as one `KeyboardImage` (ADR 0058); every edit, commit, Undo and read sets it through `withWant(state, image)` (`src/workbench/draft/want.ts`), which keeps it to what the keyboard keeps. The old wanted fields (`layers`, the slot tables, the lighting and pointing drafts …) still follow it, read only, until the screens read `want`.
 - **The draft is the difference,** item by item (`draftOf`); nothing is staged beside it. The chip's count, Review & send's groups and each group's Discard read it (`src/workbench/draft/changes.ts`).
 - **What a draft was based on** is kept only for drafted items the keyboard changed since (`state.basedOn`, `withBase`), for Send's three-way check.
 - **One commit, one Undo step.** `commitImage` (`src/workbench/apply.ts`) records a commit as patches (items before and after) and the layout notes it changed (labels, add-on modules); the history keeps 100 (`src/workbench/draft/history.ts`). Undo commits the inverse through Guard and the mode, like any edit; in Live it puts the keyboard back.
@@ -32,5 +32,5 @@ What you want, beside what the keyboard holds; the history; and when a change re
 
 ## Known limits
 
-- What you want is assembled from about thirty state fields, not stored; a new keyboard item touches `want.ts` both ways (todo 15).
+- The old wanted fields still follow `state.want` and screens still read them; a new keyboard item still touches `want.ts` (todo 15, ADR 0058's next steps).
 - Discarding a layer change leaves the references it rewrote in their own groups (todo 8).

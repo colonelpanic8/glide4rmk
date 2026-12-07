@@ -18,7 +18,7 @@ import { conditionalTablesEqual, stagedBetween } from "../model/lighting/compare
 import { lightingBaseFor, lightingDraftFor } from "./lighting-drafts";
 import { canTravel, draftEditCount, pointingDraftDirty } from "./draft/selectors";
 import { normalizePointingConfig } from "../model/pointing";
-import { draftOf, wantOf } from "./draft/want";
+import { draftOf, keptWant, wantOf } from "./draft/want";
 import { testState, type DeepPartial } from "../test/state";
 import { writePlan } from "../sync";
 import { makeIo } from "./io";
@@ -54,6 +54,25 @@ function baseState(over: DeepPartial<WorkbenchState> = {}): WorkbenchState {
     },
   });
 }
+
+describe("what you want is stored (ADR 0058)", () => {
+  it("an edit sets state.want, and the draft is its difference from the base", () => {
+    const state = baseState({ layers: [["No"], ["No"]] });
+    const next = reducer(state, { type: "keyStage", layer: 1, row: 0, col: 0, action: "Transparent" });
+    expect(next.want.layers[1][0]).toBe("Transparent");
+    expect(next.base.layers[1][0]).toBe("No");
+    expect(wantOf(next)).toBe(next.want);
+    expect(draftOf(next).changes.map(({ item }) => item)).toEqual([{ kind: "key", layer: 1, offset: 0 }]);
+  });
+
+  it("keeps only what the keyboard keeps: no part the base lacks, no names where it keeps none", () => {
+    const base = wantOf(baseState());
+    expect(base.metadata).toEqual([]);
+    const want = { ...base, metadata: [{ occupied: true, name: "Base" }], program: [1, 2] };
+    expect(keptWant(base, want)).toEqual(base);
+    expect(keptWant(base, base)).toBe(base);
+  });
+});
 
 describe("layer lighting drafts", () => {
   const cell = (led: number, r: number) => ({ led_id: led, effect: solid(r), ttl_ms: undefined });

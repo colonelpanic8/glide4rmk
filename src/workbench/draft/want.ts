@@ -4,12 +4,10 @@
 // nothing is staged. `state.basedOn` holds what a drafted item was based on
 // where the keyboard has changed it since.
 //
-// The wanted parts still live in the fields the screens read (`layers`,
-// `encoders`, the slot tables, the layer lighting drafts, the rule draft, the
-// pointing draft, the layer names, macros, settings and lighting controls);
-// `wantOf` reads them as one image and `withWant` writes one back, so every
-// rule here works on images. Parts the draft does not hold yet are the base's.
-// Pure.
+// What you want is stored, `state.want` (ADR 0058). Until the screens read it,
+// the old fields (`layers`, `encoders`, the slot tables, the layer lighting
+// drafts, the rule and pointing drafts, the layer names, macros, settings and
+// lighting controls) follow it, read only: `withWant` sets both. Pure.
 
 import type { WorkbenchState } from "../../model/workbench-state";
 import type { EncoderAction } from "../../model/action-types";
@@ -35,7 +33,7 @@ import { sameValue } from "../../model/deep-equal";
 import { layerSceneCells } from "../lighting-drafts";
 
 /** The image a workbench shows with nothing drafted: its fields as read. */
-export function storedImage(state: Omit<WorkbenchState, "base">): KeyboardImage {
+export function storedImage(state: Omit<WorkbenchState, "base" | "want">): KeyboardImage {
   return {
     ...settingsOf(state),
     layers: state.layers,
@@ -51,7 +49,7 @@ export function storedImage(state: Omit<WorkbenchState, "base">): KeyboardImage 
 
 /** The keyboard-wide parts as the fields show them; an optional part only
  *  where the keyboard has it. */
-function settingsOf(state: Omit<WorkbenchState, "base">) {
+function settingsOf(state: Omit<WorkbenchState, "base" | "want">) {
   const optional: Partial<KeyboardImage> = {};
   if (state.behavior) optional.behavior = state.behavior;
   if (state.morseProfileCapacity > 0) optional.morseProfiles = profileSlots(state.morseProfileCapacity, state.morseProfiles);
@@ -84,8 +82,12 @@ function encoderRows(layers: number, rows: readonly EncoderAction[][], loaded: R
   return out;
 }
 
-/** What you want, as one image. */
-export function wantOf(state: WorkbenchState): KeyboardImage {
+/** What you want, as one image (ADR 0058). */
+export const wantOf = (state: WorkbenchState): KeyboardImage => state.want;
+
+/** The image the old fields show beside `state.base`: how a test that still
+ *  gives those fields gets what it wants. Goes with the fields (ADR 0058). */
+export function imageOfFields(state: Omit<WorkbenchState, "want">): KeyboardImage {
   const { base } = state;
   const scenes = Object.entries(state.layerDrafts).reduce(
     (table, [layer, cells]) => sceneTableWithLayer(table, Number(layer), cells),
@@ -110,8 +112,20 @@ function pick(parts: Partial<KeyboardImage>, base: KeyboardImage): Partial<Keybo
   return Object.fromEntries(Object.entries(parts).filter(([part]) => base[part as keyof KeyboardImage] !== undefined));
 }
 
-/** The workbench showing `want`. */
-export function withWant(state: WorkbenchState, want: KeyboardImage): WorkbenchState {
+/** What you want, kept to what the keyboard keeps: a part `base` lacks is
+ *  absent, and there are no layer names where it keeps none. */
+export function keptWant(base: KeyboardImage, want: KeyboardImage): KeyboardImage {
+  const lacked = (Object.keys(want) as (keyof KeyboardImage)[]).filter((part) => base[part] === undefined && want[part] !== undefined);
+  const names = base.metadata.length === 0 && want.metadata.length > 0;
+  if (lacked.length === 0 && !names) return want;
+  const kept = { ...want };
+  for (const part of lacked) delete kept[part];
+  return names ? { ...kept, metadata: [] } : kept;
+}
+
+/** The workbench showing `wanted`: `state.want`, and the old fields that follow it. */
+export function withWant(state: WorkbenchState, wanted: KeyboardImage): WorkbenchState {
+  const want = keptWant(state.base, wanted);
   const encoders: Record<string, EncoderAction> = {};
   want.encoders.forEach((row, layer) => row.forEach((action, id) => (encoders[`${layer}:${id}`] = action)));
   const lit = new Set(Object.keys(state.layerDrafts).map(Number));
@@ -121,6 +135,7 @@ export function withWant(state: WorkbenchState, want: KeyboardImage): WorkbenchS
   return withSettings(
     {
       ...state,
+      want,
       layers: want.layers,
       encoders,
       combos: want.combos,
@@ -171,7 +186,7 @@ function withSettings(state: WorkbenchState, want: KeyboardImage): WorkbenchStat
  *  follows it. The scene and rule fields the screens read as "on the keyboard"
  *  are the base's. */
 function following(state: WorkbenchState, base: KeyboardImage): WorkbenchState {
-  const want = rebase(state.base, base, wantOf(state));
+  const want = rebase(state.base, base, state.want);
   return withWant(
     { ...state, base, scenes: base.scenes, runtimeConditionalScenes: base.runtimeConditionalScenes, pointingConfig: base.pointing },
     want,
@@ -238,20 +253,14 @@ export interface Draft {
   keys: ReadonlySet<string>;
 }
 
-const WANT_FIELDS = [
-  "base", "layers", "encoders", "combos", "morse", "forks", "layerDrafts", "runtimeConditionalDraft", "pointingDraft",
-  "layerMetadata", "defaultLayer", "macroOps", "behaviorOptions", "autoMouseLayers", "lightingOutputMode", "behavior",
-  "morseProfiles", "morseHoldTriggerPositions", "scenePolicy", "lightingState", "lightingExtension",
-  "lightingExtensionLayers", "extensionParams", "effectProgram",
-] as const;
-let last: { fields: unknown[]; draft: Draft } | null = null;
+let last: { base: KeyboardImage; want: KeyboardImage; draft: Draft } | null = null;
 
 export function draftOf(state: WorkbenchState): Draft {
-  const fields = WANT_FIELDS.map((field) => state[field]);
-  if (last && last.fields.every((value, i) => value === fields[i])) return last.draft;
-  const changes = patchBetween(state.base, wantOf(state));
+  const { base, want } = state;
+  if (last && last.base === base && last.want === want) return last.draft;
+  const changes = patchBetween(base, want);
   const draft = { changes, keys: new Set(changes.map((change) => itemKey(change.item))) };
-  last = { fields, draft };
+  last = { base, want, draft };
   return draft;
 }
 
