@@ -83,6 +83,9 @@ import type {
   TopicEvent,
 } from "../vendor/rynk-wasm/rynk_wasm";
 import type { BootloaderTarget } from "../model/boards/profile";
+import type { OtherHalf } from "../model/device-state";
+
+export type { OtherHalf };
 
 /** What the device screen shows, named here so screens need not import the wire package. */
 export type { BuildInfo, SplitCentralLatencyPolicy, SplitCentralLatencyState };
@@ -165,6 +168,9 @@ export interface KeymapOps {
 export interface LightingOps {
   capabilities(): Promise<LightingCapabilities>;
   state(): Promise<LightingState>;
+  /** Whether the other half shows the lights the keyboard holds; null where
+   *  the keyboard does not say (one piece, or firmware without the status). */
+  otherHalf(): Promise<OtherHalf | null>;
   /** Configured three-state output policy and its live effective state. */
   outputMode(): Promise<LightingOutputModeState>;
   /** Durably replace the ordinary layers that temporarily wake lighting. */

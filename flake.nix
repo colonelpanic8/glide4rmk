@@ -83,10 +83,21 @@
           rustc = rustToolchain;
         };
 
+        # `rmkPatches` are changes to the Rynk client this repository needs
+        # and has not yet landed upstream, applied in order on top of the pin.
+        # Each is a `git format-patch` commit against `rmk`; drop it when the
+        # pin moves past it. Only the browser's client changes: the keyboard's
+        # firmware is not built here.
+        rmkPatches = [
+          # The replication status the firmware already answers, so Send can
+          # say when the right half did not get the lights.
+          ./nix/patches/rmk-rynk-wasm-replica-status.patch
+        ];
         rynk-wasm = rustPlatform.buildRustPackage {
           pname = "rynk-wasm";
           version = "0.0.0-${builtins.substring 0 8 rmkRev}";
           src = rmk;
+          patches = rmkPatches;
           cargoRoot = "rynk";
           buildAndTestSubdir = "rynk";
 
@@ -134,7 +145,7 @@
             # wasm-pack writes the crate's own semver, which never moves on the
             # fork. Record the pin instead: it is the only thing that identifies
             # which protocol encoding this client speaks.
-            echo '{"input":"rmk","rev":"${rmkRev}"}' > "$out/build-rev.json"
+            echo '{"input":"rmk","rev":"${rmkRev}","patches":${builtins.toJSON (map baseNameOf rmkPatches)}}' > "$out/build-rev.json"
             runHook postInstall
           '';
 

@@ -103,6 +103,8 @@ function surface({ name, spec: template }: OfflineTemplate, snapshot?: RuntimeSn
 
   return {
     ...template,
+    // A file has no halves passing lights on.
+    otherHalf: undefined,
     title: `${name} configuration`,
     description: "Local configuration workspace — no keyboard connection.",
     info: {

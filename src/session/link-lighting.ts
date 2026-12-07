@@ -32,6 +32,7 @@ import {
   RULES,
 } from "./lighting-features";
 import { programOps } from "./program-ops";
+import { readOtherHalf } from "./other-half";
 import {
   encodeRuleChunks,
   ruleFromAdvanced,
@@ -71,6 +72,7 @@ export function lightingOps(link: LightingLink, run: <T>(operation: () => Promis
   return {
     capabilities: () => run(() => link.lightingCapabilities()),
     state: () => run(() => client.get_lighting_state()),
+    otherHalf: () => run(() => readOtherHalf(() => client.get_lighting_replica_status())),
     outputMode: () => run(() => readOutputMode(link)),
     setWakeLayers: (layers) => run(() => setLightingWakeLayers(link, layers)),
     topology: () => run(() => readTopology(link)),

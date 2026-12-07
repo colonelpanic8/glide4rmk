@@ -134,6 +134,7 @@ export class MockLighting {
   readonly ops: LightingOps = {
     capabilities: () => latency(() => lightingCapabilities(this)),
     state: () => latency(() => this.lightingState()),
+    otherHalf: () => latency(() => this.spec.otherHalf ?? null),
     outputMode: () =>
       latency(() => {
         if (this.outputModeState === null) {

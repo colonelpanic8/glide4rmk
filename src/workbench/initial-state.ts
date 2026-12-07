@@ -99,6 +99,7 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
       layerStateComplete: bundle.layerStateComplete,
       ledIndicator: bundle.ledIndicator,
       modifierState: bundle.modifierState,
+      otherHalf: null,
     },
   };
 }

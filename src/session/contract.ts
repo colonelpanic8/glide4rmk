@@ -174,6 +174,20 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
     },
   },
   {
+    id: "other-half-said",
+    says: "Asked about its other half's lights, a keyboard answers current, behind or unlinked, or says nothing; one in one piece says nothing, and one without lighting fails the read as unsupported.",
+    async check(session, caps) {
+      const answer = await answers("lighting.otherHalf()", () => session.lighting.otherHalf());
+      if (!answer) {
+        expect(!caps.lighting_enabled, "a keyboard with lighting failed to say anything of its other half");
+        return;
+      }
+      const otherHalf = answer.value;
+      expect(otherHalf === null || ["current", "behind", "unlinked"].includes(otherHalf), `the other half is "${String(otherHalf)}"`);
+      if (!caps.is_split) expect(otherHalf === null, "a keyboard in one piece answered for another half");
+    },
+  },
+  {
     id: "pointing-config",
     says: "A keyboard with pointing reads a configuration whose counts fit its lists; one without says so (unsupported), never a made-up configuration.",
     async check(session) {

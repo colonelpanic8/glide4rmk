@@ -35,7 +35,7 @@ import type {
   SplitCentralLatencyState,
   SplitTransportState,
 } from "../../vendor/rynk-wasm/rynk_wasm";
-import type { LightingTopology, RuntimeLightingRule } from "../types";
+import type { LightingTopology, OtherHalf, RuntimeLightingRule } from "../types";
 
 export interface BoardSpec {
   title: string;
@@ -84,6 +84,8 @@ export interface BoardSpec {
   sceneCapacity?: number;
   /** The different lights (effects) the scene table holds at once; absent: no limit. */
   sceneEffectCapacity?: number;
+  /** A split board's other half, as its replication status reports it; absent: one piece, nothing to report. */
+  otherHalf?: OtherHalf;
   /** Scene cells stored "in flash" when the session opens. */
   seedScenes?: LightingSceneCell[];
   /** Immutable board defaults compiled into the simulated firmware. Omit to

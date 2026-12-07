@@ -56,7 +56,7 @@ import type { KeyboardImage, PatchEntry, SyncItem } from "../sync";
 import type { MarkedKeyGroups } from "./boards/marked-groups";
 import type { History, LayoutNotes } from "./history";
 import type { BusyFlags, WriteProgress } from "./busy-state";
-import type { DeviceReports } from "./device-state";
+import type { DeviceReports, OtherHalf } from "./device-state";
 
 /** The screen on show: one section of one area (src/ui/areas.ts). */
 export type Mode =
@@ -298,6 +298,7 @@ export type WorkbenchAction =
   /** How far Send's writes have got (busy only, never drafted or kept). */
   | { type: "sendProgress"; progress: WriteProgress }
   | { type: "batchApplyDone"; error: string | null }
+  | { type: "otherHalfChecked"; otherHalf: OtherHalf | null }
   | { type: "encoderLoaded"; layer: number; id: number; action: EncoderAction }
   | { type: "layerOperationStart" }
   | { type: "layerOperationDone" }
