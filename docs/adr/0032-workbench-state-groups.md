@@ -16,7 +16,7 @@
 - **Read through a selector, never the path:** core code reads `deviceOf(state)` and `busyOf(state)`, a screen `useDevice()` and `useBusy()` (`ui/state.tsx`); a screen that owns the state or is at its size cap uses the selector. The report types screens need (`BatteryStatus`, `BleStatus`, `PeripheralStatus`) are named in `model/device-state.ts`, like `model/action-types.ts`.
 - **What stays outside:** `defaultLayer` arrives with the layer report but is a keyboard item you can want and send (`wantOf`), so it stays a field. `lightingState` and `lightingOutputMode` are reported and wanted at once (`lightingState`, `wakeLayers` in the image) and stay until `want` is stored (P2's last step).
 - **The connect bundle stays flat:** `ConnectedBundle` is what the connect flow read, not the state; only the state is grouped.
-- **Tests:** a test workbench's `state.device` and `state.busy` overrides merge their fields (`src/test/workbench.tsx`), as `caps` and `model` do, so a test names only the fields it needs.
+- **Tests:** a test workbench's `state.device` and `state.busy` overrides merge their fields (`testState`, `src/test/state.ts`, which every test that needs a state uses), as `caps` and `model` do, so a test names only the fields it needs.
 
 ## Alternatives
 

@@ -4,7 +4,6 @@
 
 import { beforeAll, describe, expect, it } from "vitest";
 import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
-import type { WorkbenchState } from "../model/workbench-state";
 import { flowProgram, readFlowOutput, type Flow } from "../operations/flows";
 import { nodeJq } from "../test/jq";
 import { withTailorKey } from "../test/tailorkey";
@@ -26,7 +25,8 @@ const mods = (...on: string[]) => Object.fromEntries(
 const key = (hid: string): KeyAction => ({ Single: { Key: { Hid: hid } } }) as KeyAction;
 const homeRowMod = (hid: string, mod: string, profile: number): KeyAction => ({ TapHold: [{ Key: { Hid: hid } }, { Modifier: mods(mod) }, profile] }) as KeyAction;
 const autoshift = (hid: string): KeyAction => ({ TapHold: [{ Key: { Hid: hid } }, { KeyWithModifier: [hid, mods("left_shift")] }, 0] }) as KeyAction;
-const row = (state: WorkbenchState, layer: number, r: number) => state.layers[layer].slice(r * 14, r * 14 + 14);
+/** One row of a layer, in a workbench or an image. */
+const row = ({ layers }: { layers: KeyAction[][] }, layer: number, r: number) => layers[layer].slice(r * 14, r * 14 + 14);
 const LETTERS = [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13];
 
 describe("Different typing layout on TailorKey for RMK", () => {
@@ -51,7 +51,7 @@ describe("Different typing layout on TailorKey for RMK", () => {
       expect(LETTERS.map((col) => row(s, 0, 2)[col])).toEqual(["Tab", "Q", "W", "F", "P", "B", "J", "L", "U", "Y", "Semicolon", "Backslash"].map(key));
       expect(LETTERS.map((col) => row(s, 0, 4)[col])).toEqual(["Grave", "Z", "X", "C", "D", "V", "K", "H", "Comma", "Dot", "Slash", "PageUp"].map(key));
       // Thumb keys stay: Lower and Cursor layer-taps, Space with its own profile.
-      for (const r of [0, 1, 2, 3, 4, 5]) for (const col of [6, 7]) expect(row(s, 0, r)[col]).toEqual(row({ layers: before.layers } as WorkbenchState, 0, r)[col]);
+      for (const r of [0, 1, 2, 3, 4, 5]) for (const col of [6, 7]) expect(row(s, 0, r)[col]).toEqual(row(before, 0, r)[col]);
       // Typing: plain letters on the home row; Autoshift: the new key, shifted on hold.
       expect([1, 2, 3, 4, 9, 10, 11, 12].map((col) => row(s, 1, 3)[col])).toEqual(["A", "R", "S", "T", "N", "E", "I", "O"].map(key));
       expect(LETTERS.map((col) => row(s, 2, 2)[col])).toEqual(["Transparent", ...["Q", "W", "F", "P", "B", "J", "L", "U", "Y", "Semicolon"].map(autoshift), autoshift("Backslash")]);

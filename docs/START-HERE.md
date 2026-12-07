@@ -30,7 +30,7 @@ With Nix, `nix develop` then `just` lists everything: `just dev-mocks`, `just ch
 | `src/capabilities/` | What a connected keyboard can do, from its firmware's answers |
 | `src/session/` | The one interface to a keyboard; transports, the simulated boards (`mock/`) and files (`offline/`) behind it |
 | `src/architecture/` | The tests that keep the architecture: layers, probing, dispatching, board facts, wording, file size, the ADR index |
-| `src/test/` | Test harnesses: `harness.ts` (core), `workbench.tsx` (render), `mount.tsx` (click) |
+| `src/test/` | Test harnesses: `state.ts` (a state), `harness.ts` (core), `workbench.tsx` (render), `mount.tsx` (click) |
 | `flows/` | Flows: `.flows` files, one folder per board and `shared/` ([how to write one](../flows/README.md)) |
 | `src-tauri/` | The desktop and Android apps, with native HID and BLE transports |
 | `nix/`, `flake.nix` | How the WASM clients and the site are built; patches to the MoErgo converter |

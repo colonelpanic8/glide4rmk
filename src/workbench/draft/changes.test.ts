@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
-import { testWorkbench } from "../../test/workbench";
+import { testState } from "../../test/state";
 import type { WorkbenchState } from "../../model/workbench-state";
 import { withStatusLight } from "../../model/lighting/status-light";
 import { makeWorkbenchReducer } from "../reducer";
@@ -15,7 +15,7 @@ const nothing = [["No", "No"], ["No", "No"]] as KeyAction[][];
 
 /** A two-layer, two-key board whose keyboard holds nothing; `over` is what you want. */
 function state(over: Partial<WorkbenchState> = {}): WorkbenchState {
-  return testWorkbench({ bundle: { caps: { num_layers: 2, num_cols: 2 } }, state: { layers: nothing, ...over, base: { layers: nothing } } }).state;
+  return testState({ bundle: { caps: { num_layers: 2, num_cols: 2 } }, state: { layers: nothing, ...over, base: { layers: nothing } } });
 }
 const keys = { layers: [[A, B], [A, "No"]] as KeyAction[][] };
 const reduce = makeWorkbenchReducer(2);
@@ -49,14 +49,14 @@ describe("the draft", () => {
   it("shows a deleted layer as one change, with the keys of the layers that moved down, discarded whole", () => {
     const meta = (...names: Array<string | null>) => names.map((name) => ({ occupied: name !== null, name: name ?? "" }));
     const three = [[A, A], [B, B], [A, B]] as KeyAction[][];
-    const deleted = testWorkbench({
+    const deleted = testState({
       bundle: { caps: { num_layers: 3, num_cols: 2 } },
       state: {
         layers: [[A, A], [A, B], ["No", "No"]] as KeyAction[][],
         layerMetadata: meta("Base", "Games", null),
         base: { layers: three, metadata: meta("Base", "Lower", "Games") },
       },
-    }).state;
+    });
     const groups = draftGroups(deleted);
     expect(groups).toHaveLength(1);
     expect(groups[0]).toMatchObject({ area: "layers", structure: { deleted: ["Lower"], moved: 1 }, folded: [{ area: "keys", layer: 1 }, { area: "keys", layer: 2 }] });

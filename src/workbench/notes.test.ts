@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { WorkbenchState } from "../model/workbench-state";
 import { notesChange, notesOf, withNotes } from "./notes";
+import { testState } from "../test/state";
 
 const labels = { macros: {}, morse: { 0: { name: "Shiftdance", description: "" } }, forks: {}, profiles: {} } as unknown as WorkbenchState["labels"];
-const state = { labels, modules: ["lh-cirque"] } as unknown as WorkbenchState;
+const state = testState({ state: { labels, modules: ["lh-cirque"] } });
 
 describe("layout notes", () => {
   it("reads the notes off the state", () => {
-    expect(notesOf(state)).toEqual({ labels, modules: ["lh-cirque"] });
+    expect(notesOf(state)).toEqual({ labels, modules: ["lh-cirque"], keyGroups: {} });
   });
 
   it("sets the notes given and keeps the rest", () => {
