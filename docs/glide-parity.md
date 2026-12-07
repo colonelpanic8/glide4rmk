@@ -27,6 +27,7 @@ What GLIDE4RMK took from GLIDE, feature by feature: GLIDE's files (in `moosylog/
 | `wording` | Two voices, Friendly \| ZMK pill | `dev/core/zmk/terms.js` `dev/ui/hooks.js` | `src/ui/terms.ts` `src/ui/WordingPill.tsx` `src/architecture/wording.ts` | 8ae7bab | #57 |
 | `key-details` | Key details (Show details…) | `dev/ui/keyDetails.jsx` `dev/core/zmk/keyReport.js` | `src/ui/keymap/KeyDetails.tsx` `src/ui/keymap/keyDetailsText.ts` `src/workbench/key-report.ts` `src/workbench/key-report-file.ts` | 49f3102 | #58 |
 | `key-clipboard` | The Magic Clipboard: keys (groups keeping their shape), layers, combos and behaviors, with what they use; groups picked in the lists; the clipboard bar and the paste-target outline | `dev/core/integrity/clipboard.js` `dev/core/integrity/clipboardMulti.js` `dev/core/boards/keyGrid.js` `dev/ui/groupClip.js` `dev/ui/keyMenu.jsx` `dev/ui/layerMenu.jsx` `dev/ui/comboMenu.jsx` `docs/specs/magic-clipboard.md` | `src/model/clip.ts` `src/model/key-grid.ts` `src/operations/clipboard.ts` `src/operations/clip-behaviors.ts` `src/operations/paste-keys.ts` `src/model/clip-groups.ts` `src/operations/clip-layers.ts` `src/operations/paste-layers.ts` `src/operations/paste-combos.ts` `src/operations/clips.ts` `src/ui/keymap/useKeyClipboard.ts` `src/ui/clipboard/` | c92e5a4 | #62, #64, #65 |
+| `crash-screen` | Crash screen: the error to copy, the layout to download | `dev/ui/crashScreen.jsx` | `src/ui/CrashScreen.tsx` `src/ui/crash-kept.ts` `src/workbench/save-file.ts` | 7b34297 | #128 |
 
 ## Not ported yet
 
@@ -34,7 +35,6 @@ What RMK allows for each; the order to build them is `docs/todo.md`, "GLIDE pari
 
 | Feature | GLIDE files | What RMK allows | Todo |
 | --- | --- | --- | --- |
-| Crash screen | `dev/ui/crashScreen.jsx` | All of it: the open image is in the workbench | 23 |
 | "What do you want to do?", how-to videos | `dev/ui/quickTips.js` `dev/ui/tipSearch.js` | All of it: tips are data, Flows are searchable | 24 |
 | Layer, combo and behavior details | `dev/ui/layerMenu.jsx` `dev/ui/comboMenu.jsx` | All of it (GLIDE has details on keys only) | 25 |
 | GLIDE Flows | `dev/flows/shared/` | Most, as operations. Not: what needs a compiled setting (mouse layer scaling), Unicode that needs the host's input method | 26, 27 |

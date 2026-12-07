@@ -6,21 +6,23 @@
 // file's layer count never limits the next file. With a keyboard, its own
 // limits stand (config/transfer.ts, layersThatDoNotFit).
 
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
-import { FORMAT_EXTENSION, FORMAT_LABEL } from "../config/document";
+import { FORMAT_LABEL } from "../config/document";
 import type { ConfigFormat, ExtensionCatalog } from "../config/document";
 import type { ImportedLayout, LayoutImport } from "../config/transfer";
 import { documentAdapterFor } from "../config/adapters";
 import { draftEditCount, pointingDraftDirty } from "../workbench";
+import { renderSave } from "../workbench/save-file";
+import { downloadSaved } from "./save-download";
+import { keptForCrash } from "./crash-kept";
 import { useWorkbench } from "./state";
 import { useTerms } from "./terms";
 import { labelsFromToml } from "../config/behavior-labels";
 import { modulesFromFile } from "../config/add-ons";
 import { keyGroupsFromFile } from "../config/key-groups";
 import { errorReport } from "./TransferReport";
-import { askConfirm, showToast } from "./messages/store";
-import { savedFileWords } from "./guard/words";
+import { askConfirm } from "./messages/store";
 import type { TransferReport } from "./TransferReport";
 import { profileById } from "../model/boards/profiles";
 import type { BoardDocumentTools } from "../model/boards/profiles";
@@ -95,6 +97,8 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
   );
   const [phase, setPhase] = useState<"importing" | "exporting" | "migrating" | null>(null);
   const [report, setReport] = useState<TransferReport | null>(null);
+  // What the crash screen downloads if a later render fails: this layout, as Save would save it.
+  useEffect(() => keptForCrash.set({ bundle, state, source: { name: workspaceName, previous: imported.current } }));
 
   const catalog = async (): Promise<ExtensionCatalog> => {
     const codec = requireDocumentTools();
@@ -212,35 +216,9 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     setPhase("exporting");
     setReport(null);
     try {
-      const { text, check } = requireDocumentTools(format).exportChecked(
-        state,
-        await catalog(),
-        format,
-        imported.current ?? undefined,
-        bundle.incompleteReads ?? [],
-        bundle.topology,
-      );
-      // Guard reads the file back first (ADR 0036): one that would not open is never saved.
-      if (!check.ok) {
-        const words = savedFileWords(check, FORMAT_LABEL[format]);
-        if ("stop" in words) {
-          showToast(words.stop, { guard: true, tone: "danger" });
-          return;
-        }
-        if (!(await askConfirm(words.ask))) return;
-      }
-      const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-      const link = document.createElement("a");
-      link.href = url;
-      const stem =
-        workspaceName
-          .replace(/\.(toml|json)$/i, "")
-          .replace(/[^a-z0-9]+/gi, "-")
-          .replace(/^-|-$/g, "")
-          .toLowerCase() || "keyboard";
-      link.download = `${stem}-glide4rmk.${FORMAT_EXTENSION[format]}`;
-      link.click();
-      URL.revokeObjectURL(url);
+      requireDocumentTools(format);
+      const file = await renderSave(bundle, state, format, { name: workspaceName, previous: imported.current });
+      if (!(await downloadSaved(file, format))) return;
       setReport({
         outcome: "ok",
         headline: `${offline ? "Downloaded" : "Exported"} ${FORMAT_LABEL[format]}`,
