@@ -1,14 +1,14 @@
 // Live-view resolution: index-ordered binding fall-through and scene compositing.
 
 import { describe, expect, it } from "vitest";
-import type { KeyAction } from "../../model/action-types";
-import type { DeviceReports } from "../../model/device-state";
+import type { KeyAction } from "../action-types";
+import type { DeviceReports } from "../device-state";
 import type {
   LightingConditionalSceneCell,
   LightingEffect,
   LightingOutputModeState,
   LightingSceneCell,
-} from "../../model/lighting-types";
+} from "../lighting-types";
 import type { RuntimeLightingRule } from "../../session/types";
 import { compositeScenes, effectiveAction, type RuleTable } from "./compositor";
 

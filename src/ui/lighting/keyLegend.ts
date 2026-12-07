@@ -1,7 +1,7 @@
 import type { KeyView } from "../../model/keyboard";
 import type { KeyAction } from "../../model/action-types";
 import { keyActionGlyph, type TextContext } from "../labels";
-import { effectiveAction } from "../live/compositor";
+import { effectiveAction } from "../../model/lighting/compositor";
 
 /** What a key does where the lighting view looks: on the overlay, what the
  *  active layers resolve to; on one layer, its own binding, or the base

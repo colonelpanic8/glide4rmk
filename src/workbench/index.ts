@@ -43,4 +43,5 @@ export {
 } from "./io";
 export { factsOf, ledNodesOf, passEverything, type Judge } from "./apply";
 export { guardOf, type GuardVoice } from "./guard";
+export { guardKeyWrites, guardSide, plainKeyWriteVoice, withKeys, type KeyWriteVoice } from "./guard-io";
 export { readBleStatus } from "./ble-status";

@@ -41,7 +41,7 @@ What it buys: Undo covers every edit in Draft and Live, and in Live puts the key
 ## How a change flows
 
 1. **Click.** A screen calls `io` from `useWorkbench()` (`ui/state.tsx`). It never calls the session for the layout, and dispatches only its own state (selection, mode, hover).
-2. **Guard.** A key or slot write passes `ui/guard/guardIo.ts`; a commit (operation, import, paste) is judged once, whole, by Guard in `io` itself (`workbench/guard.ts`); the screen's `guardJudge` gives it words and questions. Stop: nothing changes. Ask: only after a yes.
+2. **Guard.** A key or slot write passes Guard in front of the io (`workbench/guard-io.ts`, spoken on the screen by `ui/guard/guardIo.ts`); a commit (operation, import, paste) is judged once, whole, by Guard in `io` itself (`workbench/guard.ts`); the screen's `guardJudge` gives it words and questions. Stop: nothing changes. Ask: only after a yes.
 3. **Commit.** `commitImage` dispatches one `commit`: what you want changes, and the history gains one step of patches (`workbench/draft/history.ts`). The reducer (`workbench/reducer.ts`) is the only place state changes.
 4. **Draft.** In Draft the change waits; the connection chip counts it and Review & send lists it by area and layer (`workbench/draft/changes.ts`). In Live a commit goes at once through Send's path; Paint, rules and pointing go 0.6 s after the last change (`ui/draft/DraftKeeper.tsx`).
 5. **Sync.** Send (`workbench/draft/send.ts`) reads the keyboard (`sync/read.ts`), runs the three-way check (`sync/conflicts.ts`) and asks before overwriting a change made on the keyboard, plans only the difference with keys by whole rows (`sync/plan.ts`), and writes it (`sync/write.ts`).

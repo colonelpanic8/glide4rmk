@@ -3,8 +3,8 @@
 // participating in resolution, so bindings and ActiveStack lighting can use
 // the same complete set as the firmware.
 
-import type { KeyAction } from "../../model/action-types";
-import type { BatteryStatus, DeviceReports } from "../../model/device-state";
+import type { KeyAction } from "../action-types";
+import type { BatteryStatus, DeviceReports } from "../device-state";
 import type {
   LightingConditionalSceneCell,
   LightingEffect,
@@ -12,9 +12,9 @@ import type {
   LightingOverlayCell,
   LightingOutputModeState,
   LightingSceneCell,
-} from "../../model/lighting-types";
+} from "../lighting-types";
 import type { RuntimeLightingRule } from "../../session/types";
-import { conditionalRuleMatches, runtimeConditionalRuleMatches } from "../../model/lighting/firmware-rules";
+import { conditionalRuleMatches, runtimeConditionalRuleMatches } from "./firmware-rules";
 
 export type LitSource =
   | "overlay"

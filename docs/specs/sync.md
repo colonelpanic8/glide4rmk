@@ -70,7 +70,7 @@ The macro region is one stored item, so a region that both shrinks and changes g
 - **Undo and Redo in Live** (`io.travel`): the step is applied to what you want and sent the same way, its items without asking. A failed send is not put back; what did not arrive stays in the draft.
 - **Live's own send** (`ui/draft/DraftKeeper.tsx`): what waits in the draft in Live (Paint strokes, rules, pointing, anything held back) goes 0.6 s after the last change, and at once when the page is hidden. It asks nothing and overwrites nothing the keyboard changed. After a send leaves changes behind it stops until the next edit or an explicit Send (ADR 0022).
 
-- **A single edit in Live** (`commitValues`, `workbench/apply.ts`): one key (`io.setKey`; the key editor, paste, Transparent and Clear), an encoder, a combo, morse or fork slot (`io.setSlot`), behavior timing, the default layer, lights on or off and brightness, layer policy, wake layers, the effect with its overlay slot and parameters. Each is one commit and one Undo step, sent at once as a commit is: fresh read, three-way check, only the difference, read back, all or nothing. Guard in front of the io has judged it (`ui/guard/guardIo.ts`), so the commit does not judge again. In Draft each changes what you want instead. `src/architecture/live-writes.ts` fails on any `session.…set…(` call in `workbench/io-*.ts` but the try-out lights'.
+- **A single edit in Live** (`commitValues`, `workbench/apply.ts`): one key (`io.setKey`; the key editor, paste, Transparent and Clear), an encoder, a combo, morse or fork slot (`io.setSlot`), behavior timing, the default layer, lights on or off and brightness, layer policy, wake layers, the effect with its overlay slot and parameters. Each is one commit and one Undo step, sent at once as a commit is: fresh read, three-way check, only the difference, read back, all or nothing. Guard in front of the io has judged it (`workbench/guard-io.ts`), so the commit does not judge again. In Draft each changes what you want instead. `src/architecture/live-writes.ts` fails on any `session.…set…(` call in `workbench/io-*.ts` but the try-out lights'.
 
 **The condition rules** go through the write path like the scenes: the panel's edits are in the draft (`io.setRules`), sent by Send in Draft and after a pause in Live, and a whole table set at once is the `set_rules` operation. There is no separate Apply. The status setups are operations or Flows too (ADR 0035).
 
@@ -121,7 +121,7 @@ Reads cost no flash, but take time over Bluetooth: every send through the write 
 | `src/workbench/draft/selectors.ts` | `liveSendDue`, `sendWaits` |
 | `src/ui/draft/DraftKeeper.tsx` | The kept draft and Live's own send |
 | `src/ui/draft/link.ts` | Whether the keyboard can be reached |
-| `src/ui/guard/guardIo.ts` | Guard at the io; unchanged keys are not sent |
+| `src/workbench/guard-io.ts` | Guard at the io; unchanged keys are not sent (`src/ui/guard/guardIo.ts` gives it the screen's voice) |
 
 `src/sync/` uses the model and the session interface, never a transport or a screen (`boundaries.ts`: `core-never-imports-ui`, `sync-uses-the-session-interface`).
 
@@ -133,7 +133,7 @@ Reads cost no flash, but take time over Bluetooth: every send through the write 
 - `src/workbench/draft/send.test.ts`: Send stores only the drafted rows, asks before overwriting and keeps the draft on no, keeps the unsent part, keeps what a draft was based on across reads, and Live's own send holds back a clash and waits after a failure.
 - `src/workbench/io-layers.test.ts`: a layer move stores only the rows that change; a failed layer write is put back.
 - `src/workbench/io-import.test.ts`: an import in Draft and Live, one Undo step, judged once.
-- `src/ui/guard/guardIo.test.ts`: an unchanged key is not sent.
+- `src/workbench/guard-io.test.ts`, `src/ui/guard/guardIo.test.ts`: an unchanged key is not sent.
 
 ## Known limits
 

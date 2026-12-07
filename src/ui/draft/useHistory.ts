@@ -77,6 +77,7 @@ export function useHistory(state: WorkbenchState, io: WorkbenchIo, dispatch: (ac
 
   const writing = hasPendingConfigurationWrite(state) || busyOf(state).batchBusy;
   const { past, future } = state.history;
+  const metadata = layerMetadataOf(state);
   return useMemo(
     () => ({
       canUndo: canTravel(state, "undo"),
@@ -90,6 +91,6 @@ export function useHistory(state: WorkbenchState, io: WorkbenchIo, dispatch: (ac
     }),
     // Labels name layers and morse entries as they are now.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [past, future, writing, layerMetadataOf(state), state.want.morse, os, travel, dispatch],
+    [past, future, writing, metadata, state.want.morse, os, travel, dispatch],
   );
 }
