@@ -75,14 +75,17 @@ export function layerShares(budget: SceneBudget, metadata: readonly { name: stri
   return named.length <= 1 ? (named[0] ?? "") : `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`;
 }
 
-/** Why a layout's lights do not fit, which layers hold them and how to free
- *  room: "This layout needs 204 scene cells; the keyboard holds 160, … used by
- *  Base (80), … Clear a layer's lights, or light fewer keys, to free 44." */
-export function overBudgetMessage(budget: SceneBudget, metadata: readonly { name: string }[] | null | undefined): string {
-  const over = overBy(budget);
+/** Why they do not fit, after a consequence ("Nothing was pasted: …"): "the
+ *  layout would need 204 scene cells and the keyboard holds 160, all layers
+ *  together. Used by Base (80), …: clear a layer's lights, or light fewer keys,
+ *  to free 44." The operations' words; screens say it in their voice (terms). */
+export function overBudgetReason(budget: SceneBudget, metadata: readonly { name: string }[] | null | undefined): string {
   return (
-    `This layout needs ${budget.used} scene cells; the keyboard holds ${budget.capacity}, all layers together. ` +
-    `They are used by ${layerShares(budget, metadata)}. ` +
-    `Clear a layer's lights, or light fewer keys, to free ${over}.`
+    `the layout would need ${budget.used} scene cells and the keyboard holds ${budget.capacity}, all layers together. ` +
+    `Used by ${layerShares(budget, metadata)}: clear a layer's lights, or light fewer keys, to free ${overBy(budget)}.`
   );
 }
+
+/** An operation's refusal, the consequence first: "These lights don't fit: the layout would need …". */
+export const overBudgetMessage = (budget: SceneBudget, metadata: readonly { name: string }[] | null | undefined): string =>
+  `These lights don't fit: ${overBudgetReason(budget, metadata)}`;

@@ -12,8 +12,8 @@ import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import type { Studio } from "./useStudio";
 import { extensionOf, layerMetadataOf } from "../../model/wanted";
-import { overBudgetMessage } from "../../model/lighting/scene-budget";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
+import { budgetWords } from "../lighting/budget-words";
 
 const studioField = "rounded-lg border border-line bg-well px-2 py-1 text-body text-ink";
 
@@ -120,7 +120,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
         <Button
           variant="primary"
           disabled={busy || !studio.lights || lit === 0 || tooMany}
-          reason={!studio.lights ? "The effect has not been drawn yet." : lit === 0 ? "The effect lights no key." : studio.budget ? overBudgetMessage(studio.budget, metadata) : ""}
+          reason={!studio.lights ? "The effect has not been drawn yet." : lit === 0 ? "The effect lights no key." : studio.budget ? budgetWords(term, studio.budget, metadata, true) : ""}
           onClick={() => void put()}
         >
           Put on {target}

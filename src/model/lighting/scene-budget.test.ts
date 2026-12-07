@@ -33,8 +33,8 @@ describe("the scene-cell budget", () => {
     expect(layerShares(budget, names)).toBe("Base (80), Lower (80) and Magic (44)");
     expect(layerShares(sceneBudget(cells(2, 5), 160), names)).toBe("Layer 2 (5)");
     expect(overBudgetMessage(budget, names)).toBe(
-      "This layout needs 204 scene cells; the keyboard holds 160, all layers together. " +
-        "They are used by Base (80), Lower (80) and Magic (44). Clear a layer's lights, or light fewer keys, to free 44.",
+      "These lights don't fit: the layout would need 204 scene cells and the keyboard holds 160, all layers together. " +
+        "Used by Base (80), Lower (80) and Magic (44): clear a layer's lights, or light fewer keys, to free 44.",
     );
   });
 

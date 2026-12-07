@@ -1,11 +1,13 @@
 // The scene-cell budget as one line: how many of the keyboard's cells are used,
-// all layers together, and which layers use them; in red, with what to do,
-// when a layout needs more than the keyboard holds. The capacity is the
-// `lighting.scenes` capability's; the counting is model/lighting/scene-budget.
+// all layers together, and which layers use them; in red, consequence first and
+// with what to do, when a layout needs more than the keyboard holds. The
+// capacity is the `lighting.scenes` capability's; the counting is
+// model/lighting/scene-budget, the words ./budget-words.
 
-import { overBudgetMessage, overBy, layerShares, type SceneBudget } from "../../model/lighting/scene-budget";
+import { overBy, type SceneBudget } from "../../model/lighting/scene-budget";
 import { cx } from "../kit";
 import { useTerms } from "../terms";
+import { budgetWords } from "./budget-words";
 
 export function SceneBudgetLine({
   budget,
@@ -20,11 +22,9 @@ export function SceneBudgetLine({
 }) {
   const term = useTerms();
   const over = overBy(budget) > 0;
-  const counts = { used: budget.used, capacity: budget.capacity };
   return (
-    <div className={cx("text-small leading-relaxed", over ? "text-danger" : "text-faint")} data-scene-budget>
-      <span className="tnum">{term(after ? "lighting.budgetWith" : "lighting.budget", counts)}</span>
-      {over ? <span>. {overBudgetMessage(budget, metadata)}</span> : budget.layers.length > 0 && <span>: {layerShares(budget, metadata)}</span>}
+    <div className={cx("text-small leading-relaxed tnum", over ? "text-danger" : "text-faint")} data-scene-budget>
+      {budgetWords(term, budget, metadata, after)}
     </div>
   );
 }

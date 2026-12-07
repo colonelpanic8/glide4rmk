@@ -221,6 +221,15 @@ export const TERMS = {
     technical: "{used} of {capacity} scene cells with this, all layers",
     friendly: "{used} of {capacity} key lights with this, all layers together",
   },
+  // Over the budget, the consequence first. {layers}: "Base (80), Lower (36) and Magic (44)"; {over}: the cells to free.
+  "lighting.budgetOver": {
+    technical: "Too many for the keyboard: {used} of {capacity} scene cells, all layers. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
+    friendly: "Too many for the keyboard: {used} of {capacity} key lights, all layers together. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
+  },
+  "lighting.budgetOverWith": {
+    technical: "This doesn't fit: {used} of {capacity} scene cells with this, all layers. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
+    friendly: "This doesn't fit: {used} of {capacity} key lights with this, all layers together. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
+  },
   // Send under way (the connection chip, Review & send): the layer lights go in chunks, then the keyboard stores them all at once.
   "send.cellsLeft": { technical: "Sending scene cells… {left} of {total} left", friendly: "Sending key lights… {left} of {total} left" },
   "send.storing": {
