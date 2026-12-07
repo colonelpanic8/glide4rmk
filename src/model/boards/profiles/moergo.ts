@@ -47,7 +47,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     userActions: bleUserActions,
     magicLayer: GLOVE80_MAGIC_LAYER,
     // moergo-rmk crates/glove80-rmk/keyboard.toml: ble_profiles_num = 4.
-    build: { bleProfiles: 4 },
+    build: { bleProfiles: 4, sceneCells: 160 },
     keyGroups: GLOVE80_KEY_GROUPS,
     addOns: GLOVE80_ADD_ONS,
     firmware: {
@@ -84,7 +84,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     documents: documentTools("glove80", "Glove80", [60, 62]),
     magicLayer: GO60_MAGIC_LAYER,
     // moergo-rmk crates/go60-rmk/keyboard.toml: ble_profiles_num = 3.
-    build: { bleProfiles: 3 },
+    build: { bleProfiles: 3, sceneCells: 160 },
     userActions: bleUserActions,
     firmware: {
       source: releaseSource,

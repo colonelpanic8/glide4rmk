@@ -230,7 +230,7 @@ describe("lighting scenes", () => {
   it("reports status and the seeded number-row scene on the Glove80", async () => {
     await withSession(glove80Board, async (session) => {
       const status = await session.lighting.scenes.sceneStatus();
-      expect(status.capacity).toBe(256);
+      expect(status.capacity).toBe(160);
       expect(status.policy).toBe("EffectiveOnly");
       expect(status.chunk_capacity).toBeGreaterThan(0);
       const cells = await session.lighting.scenes.readScenes();

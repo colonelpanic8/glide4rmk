@@ -162,7 +162,7 @@ function surface({ name, spec: template }: OfflineTemplate, snapshot?: RuntimeSn
     seedForks: structuredClone(behaviors?.forks ?? []),
     seedMacros: structuredClone(behaviors?.macros ?? []),
     seedScenes: structuredClone(lighting?.scenes ?? []),
-    sceneCapacity: Math.max(256, lighting?.scenes.length ?? 0),
+    sceneCapacity: Math.max(template.sceneCapacity ?? 0, lighting?.scenes.length ?? 0),
     compiledScenes: [],
     compiledScenePolicy: "EffectiveOnly",
     initialLayerPolicy: lighting?.scene_policy ?? "EffectiveOnly",

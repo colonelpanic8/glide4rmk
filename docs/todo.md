@@ -71,6 +71,7 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 47. ~~**Key groups and add-ons for more boards.** Why: Flows know only the boards the registry knows; the Glove80's touchpads are not drawn. Where: `model/boards/`, `ui/canvas/`. Done when: a profile can be marked by the person and kept in the layout; touchpads drawn when fitted. M.~~ #107, #108
 48. **WebMCP behind a flag.** Why: an assistant calls what a click calls. Where: `operations/catalog.ts`, `operations/describe.ts`. Done when: the catalog is offered as WebMCP tools behind a flag. M, after item 3.
 51. ~~**Put on a layer says where the lights went.** Why: after RGB Studio's Put in Draft nothing says to press Send, so the keyboard does not change and it looks broken (RGB scheme report, section 3). Where: `ui/properties/StudioOutput.tsx`, `ui/terms.ts`. Done when: Draft says "added to the draft, press Send" and Live says what was sent; a click test in both modes. S.~~ #120
+52. ~~**The scene-cell budget, shown.** Why: every layer's per-key lights share one table of cells (160 on the Glove80 and Go60), and "needs 204 scene cells; the keyboard holds 160" said neither which layers hold them nor what to do (RGB scheme report, sections 1 and 3). Where: `model/lighting/scene-budget.ts`, `operations/lighting.ts`, RGB Studio, RGB Lighting → Layers. Done when: the limit (from capabilities) and each layer's cells are shown, the refusal names the layers and how to free room, and the offline boards hold what the MoErgo build holds. S.~~ #121
 
 ## Parked
 

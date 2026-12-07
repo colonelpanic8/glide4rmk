@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BoardSpec } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
 import { plain36Board } from "../../session/mock/plain36";
-import { mountWorkbench, type MountOptions } from "../../test/mount";
+import { isDisabled, mountWorkbench, type MountOptions } from "../../test/mount";
 import { termFor } from "../terms";
 import { MessageHost } from "../messages/MessageHost";
 import { StudioSection } from "./StudioSection";
@@ -94,6 +94,20 @@ describe("RGB Studio's Put on a layer", () => {
       expect(stored.filter((cell) => cell.layer === page.state().uiLayer)).toHaveLength(count);
     });
   }
+
+  it("counts the cells all layers would use, and will not put more than the keyboard holds", async () => {
+    const page = await open({ board: { ...withoutPrograms, sceneCapacity: 60 }, mode: "draft" });
+    await page.until(() => page.shows("This layout needs 80 scene cells; the keyboard holds 60"), "the budget drawn");
+    expect(isDisabled(page.button("Put on "))).toBe(true);
+    expect(page.shows("They are used by Lower (80). Clear a layer's lights, or light fewer keys, to free 20.")).toBe(true);
+  });
+
+  it("says how many cells all layers use with the effect, and which", async () => {
+    const page = await open({ board: withoutPrograms, mode: "draft" });
+    await page.until(() => page.shows(termFor("lighting.budgetWith", "technical", { used: 80, capacity: 160 })), "the budget drawn");
+    expect(page.shows(": Lower (80)")).toBe(true);
+    expect(isDisabled(page.button("Put on "))).toBe(false);
+  });
 
   for (const [name, options] of [
     ["the plain 36", { board: plain36Board }],

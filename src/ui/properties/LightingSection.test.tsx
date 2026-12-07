@@ -13,6 +13,9 @@ import { renderInWorkbench } from "../../test/workbench";
 import { openBundle } from "../../workbench/open";
 import { LayerLightingSettings } from "./LayerLightingSettings";
 import { LightingSection } from "./LightingSection";
+import { speak } from "../../test/voices";
+import { termFor } from "../terms";
+import { initialWorkbenchState } from "../../workbench";
 
 async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void): Promise<void> {
   const session = await mockProvider(spec).connect();
@@ -41,7 +44,7 @@ describe("RGB Lighting", () => {
       expect(html).toContain("Brightness");
       expect(html).toContain(`value="${glove80Board.brightness}"`);
       expect(html).toMatch(/aria-expanded="false"[^>]*>.*Advanced/);
-      expect(html).not.toContain("lit keys stored");
+      expect(html).not.toContain("data-scene-budget");
     });
   });
 
@@ -75,10 +78,13 @@ describe("RGB Lighting", () => {
 });
 
 describe("RGB Lighting → Advanced → Layers", () => {
-  it("counts the stored lights and offers how layers light up and which wake the lights", async () => {
+  it("counts the scene cells against the keyboard's, names the layers that use them, and offers how layers light up and which wake the lights", async () => {
     await onBoard(glove80Board, (bundle) => {
+      speak("technical");
       const html = draw(<LayerLightingSettings />, bundle);
-      expect(html).toContain(`${bundle.scenes.length}/${glove80Board.sceneCapacity} lit keys stored`);
+      const used = bundle.scenes.length;
+      expect(html).toContain(termFor("lighting.budget", "technical", { used, capacity: glove80Board.sceneCapacity! }));
+      expect(html).toContain(`: Lower (${used})`);
       expect(html).toContain("Top layer only");
       expect(html).toContain("Every active layer");
       expect(html).toContain("Wake the lights while they are off");
@@ -86,6 +92,17 @@ describe("RGB Lighting → Advanced → Layers", () => {
       expect(html).toMatch(/aria-pressed="true"[^>]*>Magic</);
       expect(html).toMatch(/aria-pressed="false"[^>]*>Base</);
       expect(html).not.toContain("kept in this browser");
+    });
+  });
+
+  it("counts what you want, and says which layers to clear when it needs more than the keyboard holds", async () => {
+    await onBoard({ ...glove80Board, sceneCapacity: 100 }, (bundle) => {
+      const lit = (layer: number, count: number) => Array.from({ length: count }, (_, led) => ({ layer, led_id: led, effect: { Solid: { color: { r: 255, g: 0, b: 0 } } } }));
+      const want = { ...initialWorkbenchState(bundle).want, scenes: [...lit(0, 80), ...lit(2, 30)] };
+      const html = draw(<LayerLightingSettings />, bundle, { want });
+      expect(html).toContain("This layout needs 110 scene cells; the keyboard holds 100, all layers together.");
+      expect(html).toContain("They are used by Base (80) and Magic (30). Clear a layer&#x27;s lights, or light fewer keys, to free 10.");
+      expect(html).toMatch(/class="[^"]*text-danger[^"]*" data-scene-budget/);
     });
   });
 

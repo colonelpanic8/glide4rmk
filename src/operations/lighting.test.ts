@@ -103,7 +103,7 @@ describe("set_layer_lights", () => {
     const cells = Array.from({ length: 9 }, (_, led) => ({ led, effect: blue }));
     expect(runOperation("set_layer_lights", image(), { layer: 1, cells }, facts)).toEqual({
       ok: false,
-      message: "This layout needs 9 scene cells; the keyboard holds 8.",
+      message: "This layout needs 9 scene cells; the keyboard holds 8, all layers together. They are used by Layer 1 (9). Clear a layer's lights, or light fewer keys, to free 1.",
     });
   });
 });

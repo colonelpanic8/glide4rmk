@@ -96,6 +96,7 @@ export const go60Template: BoardSpec = {
   seedForks: [],
   seedHoldTriggerPositions: [],
   seedScenes: [],
+  sceneCapacity: profileById("go60")!.build!.sceneCells,
   compiledScenes: [],
   conditionalScenes: [],
   seedRuntimeConditionalScenes: [],

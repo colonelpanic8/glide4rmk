@@ -193,6 +193,15 @@ export const TERMS = {
     technical: "{board} status setups in Flows",
     friendly: "Status lights for your {board}, in Flows",
   },
+  // The scene-cell budget (RGB Lighting → Layers, RGB Studio): every layer's per-key lights share one table.
+  "lighting.budget": {
+    technical: "{used} of {capacity} scene cells, all layers",
+    friendly: "{used} of {capacity} key lights, all layers together",
+  },
+  "lighting.budgetWith": {
+    technical: "{used} of {capacity} scene cells with this, all layers",
+    friendly: "{used} of {capacity} key lights with this, all layers together",
+  },
   // RGB Studio (Layout properties, ADR 0050): an effect run as the firmware's effect program, or fitted to a layer's key lights.
   "studio.program": { technical: "Effect program", friendly: "Run on keyboard" },
   "studio.moving": { technical: "Breathe cells", friendly: "Moving" },

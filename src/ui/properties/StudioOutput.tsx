@@ -10,6 +10,8 @@ import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import type { Studio } from "./useStudio";
 import { layerMetadataOf } from "../../model/wanted";
+import { overBudgetMessage, overBy } from "../../model/lighting/scene-budget";
+import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
 
 const studioField = "rounded-lg border border-line bg-well px-2 py-1 text-body text-ink";
 
@@ -56,8 +58,10 @@ function PutOnLayer({ studio }: { studio: Studio }) {
   const { state } = useWorkbench();
   const term = useTerms();
   const [busy, setBusy] = useState(false);
-  const target = layerName(layerMetadataOf(state), studio.layer);
+  const metadata = layerMetadataOf(state);
+  const target = layerName(metadata, studio.layer);
   const lit = studio.lights?.cells.length ?? 0;
+  const tooMany = studio.budget !== null && overBy(studio.budget) > 0;
 
   async function put() {
     setBusy(true);
@@ -107,14 +111,14 @@ function PutOnLayer({ studio }: { studio: Studio }) {
         <select value={studio.layer} onChange={(e) => studio.setLayer(Number(e.target.value))} className={studioField} aria-label="Layer">
           {Array.from({ length: studio.layers }, (_, index) => (
             <option key={index} value={index}>
-              {layerName(layerMetadataOf(state), index)}
+              {layerName(metadata, index)}
             </option>
           ))}
         </select>
         <Button
           variant="primary"
-          disabled={busy || !studio.lights || lit === 0}
-          reason={studio.lights ? "The effect lights no key." : "The effect has not been drawn yet."}
+          disabled={busy || !studio.lights || lit === 0 || tooMany}
+          reason={!studio.lights ? "The effect has not been drawn yet." : lit === 0 ? "The effect lights no key." : studio.budget ? overBudgetMessage(studio.budget, metadata) : ""}
           onClick={() => void put()}
         >
           Put on {target}
@@ -125,6 +129,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
           </span>
         )}
       </div>
+      {studio.budget && <SceneBudgetLine budget={studio.budget} metadata={metadata} after />}
       <p className="text-small leading-relaxed text-faint">{term("studio.replaces", { layer: target })}</p>
     </>
   );
