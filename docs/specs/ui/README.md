@@ -7,5 +7,6 @@ One page per screen: what it is for, a rough drawing, its parts, its states, the
 | [keymap.md](keymap.md) | The main screen: the canvas, the key menu, the pill and clipboard bar, the key editor below |
 | [behaviors.md](behaviors.md) | The Behavior Library in the side panel, All your behaviors, and the behavior editor |
 | [review-and-send.md](review-and-send.md) | The connection chip, Draft and Live, Review & send, the kept draft |
+| [rgb-studio.md](rgb-studio.md) | Layout properties' RGB Studio tab: an effect run on the keyboard or put on a layer |
 
-Still to write, most changed first: the side panel's layers and combos (`src/ui/sidepanel/`), Layout properties (`src/ui/properties/`), the top bar (`src/ui/TopBar.tsx`), the Flows window (`src/ui/flows/`), the condition rules panel (`src/ui/lighting/ConditionalRulesPanel.tsx`), the Device screen (`src/ui/device/`), Settings (`src/ui/SettingsPanel.tsx`), the start screen (`src/ui/ConnectScreen.tsx`), the Live view (`src/ui/live/`).
+Still to write, most changed first: the side panel's layers and combos (`src/ui/sidepanel/`), Layout properties (`src/ui/properties/`, apart from RGB Studio), the top bar (`src/ui/TopBar.tsx`), the Flows window (`src/ui/flows/`), the condition rules panel (`src/ui/lighting/ConditionalRulesPanel.tsx`), the Device screen (`src/ui/device/`), Settings (`src/ui/SettingsPanel.tsx`), the start screen (`src/ui/ConnectScreen.tsx`), the Live view (`src/ui/live/`).

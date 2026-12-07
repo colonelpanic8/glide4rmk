@@ -63,7 +63,9 @@ function PutOnLayer({ studio }: { studio: Studio }) {
     setBusy(true);
     const result = await studio.put();
     setBusy(false);
-    if (result.ok) showToast(term("studio.put", { effect: studio.effect?.label ?? "The effect", layer: target, count: lit }), { tone: "ok" });
+    // Draft keeps it until Send; Live has sent it by now (ADR 0055).
+    const said = state.batchMode ? "studio.putDraft" : "studio.put";
+    if (result.ok) showToast(term(said, { effect: studio.effect?.label ?? "The effect", layer: target, count: lit }), { tone: "ok" });
     else if (!result.guarded) showToast(result.message, { tone: "danger" });
   }
 
