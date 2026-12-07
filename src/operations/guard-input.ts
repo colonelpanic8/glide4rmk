@@ -9,6 +9,7 @@ export function guardInputOf(image: KeyboardImage, cols: number): GuardInput {
   const macros = decodeMacros(image.macroOps ?? []);
   return {
     defaultLayer: image.defaultLayer,
+    metadata: image.metadata,
     source: {
       layers: image.layers,
       cols,

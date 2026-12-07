@@ -39,6 +39,7 @@ export function guardSide(state: WorkbenchState, cols: number, layers: KeyAction
   const macroOps = macroOpsOf(state);
   return {
     defaultLayer: state.want.defaultLayer,
+    metadata: state.want.metadata,
     source: {
       layers,
       cols,

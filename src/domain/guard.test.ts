@@ -108,3 +108,21 @@ describe("Guard", () => {
     expect(judgeChange(side([[key("A"), "No"]]), side([[tapHold(40), "No"]]))).toEqual([]);
   });
 });
+
+describe("Guard across a layer move", () => {
+  const named = (...names: string[]) => names.map((name) => ({ occupied: true, name }));
+
+  it("follows each layer to its new slot, so a move cuts nothing off", () => {
+    // Lone has keys but nothing turns it on; Sym is reached from Base. Moving
+    // Lone above Sym puts Sym in slot 1 and Lone in slot 2 (Base's key follows).
+    const before = { ...side([[mo(2), key("A")], [key("L"), "No"], [key("S"), "No"]]), metadata: named("Base", "Lone", "Sym") };
+    const after = { ...side([[mo(1), key("A")], [key("S"), "No"], [key("L"), "No"]]), metadata: named("Base", "Sym", "Lone") };
+    expect(judgeChange(before, after)).toEqual([]);
+  });
+
+  it("still names a layer a change cuts off, in its new slot", () => {
+    const before = { ...side([[mo(2), key("A")], [key("L"), "No"], [key("S"), "No"]]), metadata: named("Base", "Lone", "Sym") };
+    const after = { ...side([[key("B"), key("A")], [key("S"), "No"], [key("L"), "No"]]), metadata: named("Base", "Sym", "Lone") };
+    expect(judgeChange(before, after).map((finding) => [finding.rule, finding.subject])).toEqual([["unreachable-layer", layerRef(1)]]);
+  });
+});
