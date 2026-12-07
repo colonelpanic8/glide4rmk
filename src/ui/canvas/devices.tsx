@@ -96,15 +96,19 @@ export function PointingDeviceShape({
   interactive,
   onActivate,
 }: {
-  device: PointingDeviceView;
+  /** A pointing device the keyboard reports, or an add-on module the layout fits (its place id). */
+  device: Omit<PointingDeviceView, "id"> & { id: number | string };
   decor: PointingDeviceDecor;
   interactive: boolean;
   onActivate?: (device: PointingDeviceView) => void;
 }) {
-  const activate = () => onActivate?.(device);
+  const activate = () => {
+    if (typeof device.id === "number") onActivate?.({ ...device, id: device.id });
+  };
   return (
     <g
-      data-pointing-device-id={device.id}
+      data-pointing-device-id={typeof device.id === "number" ? device.id : undefined}
+      data-add-on={typeof device.id === "string" ? device.id : undefined}
       className={`key-group${interactive ? "" : " key-static"}`}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}

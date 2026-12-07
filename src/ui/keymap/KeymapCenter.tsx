@@ -53,6 +53,7 @@ import { useCapabilities } from "../use-capabilities";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
 import { keysOnLayer, useHoveredBehavior } from "../behaviors/hoveredBehavior";
+import { drawnAddOns } from "../../model/boards/add-ons";
 
 export function KeymapCenter() {
   const keyText = useKeyText();
@@ -98,6 +99,8 @@ export function KeymapCenter() {
   // The layer's staged scene, previewed under the legends so bindings and
   // lighting can be judged together; the Key Lighting tab paints it.
   const light = useLightView();
+  // The touchpad modules this layout fits, where the board's profile places them (ADR 0028).
+  const addOns = useMemo(() => drawnAddOns(bundle.boardProfile?.addOns ?? [], state.modules), [bundle.boardProfile, state.modules]);
   const chosen = useKeySelection(light.selecting ? "many" : null);
   useArrowKeys();
 
@@ -317,6 +320,7 @@ export function KeymapCenter() {
           onPointingDeviceActivate={(device) => {
             dispatch({ type: "select", selection: { type: "pointing", id: device.id } });
           }}
+          addOns={addOns}
           onBackgroundPointerDown={() => {
             moves.cancelKeyboardMove();
             // A Paint drag can start off the keys too: it is still one stroke.
