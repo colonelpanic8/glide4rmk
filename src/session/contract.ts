@@ -149,7 +149,7 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
   },
   {
     id: "lighting-tables-sized",
-    says: "The scene and rule tables hold no more than the capacity they report, and say how many they hold; a keyboard without one fails its reads as unsupported.",
+    says: "The scene and rule tables hold no more than the capacity they report, and say how many they hold; a key has at most one scene cell per layer; a keyboard without one fails its reads as unsupported.",
     async check(session, caps) {
       const scenes = await answers("lighting.scenes.sceneStatus()", () => session.lighting.scenes.sceneStatus());
       if (scenes && scenes.value.capacity > 0) {
@@ -157,6 +157,8 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
         expect(cells.length === scenes.value.scene_len, `${cells.length} scene cells read; the status says ${scenes.value.scene_len}`);
         expect(cells.length <= scenes.value.capacity, `${cells.length} scene cells; the capacity is ${scenes.value.capacity}`);
         expect(cells.every((cell) => cell.layer < caps.num_layers), "a scene cell names a layer the keyboard does not have");
+        const places = new Set(cells.map((cell) => `${cell.layer}:${cell.led_id}`));
+        expect(places.size === cells.length, `${cells.length - places.size} scene cells name a key already lit on their layer`);
       } else if (!scenes) {
         await rejectsUnsupported("lighting.scenes.readScenes()", () => session.lighting.scenes.readScenes());
       }

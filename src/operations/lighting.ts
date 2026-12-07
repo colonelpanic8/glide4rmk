@@ -10,7 +10,7 @@ import { planLight, type KeyLight } from "../model/lighting/key-light";
 import type { Rules } from "../model/lighting/rules";
 import { withoutStatusLights, withStatusLight } from "../model/lighting/status-light";
 import { connectionKeyAction, replaceBatteryBar, type BatteryBarPreset, type ConnectionKeyPreset } from "../model/lighting/status-presets";
-import { needsRoom, overBudgetMessage, sceneBudget } from "../model/lighting/scene-budget";
+import { needsRoom, oneCellPerKey, overBudgetMessage, sceneBudget } from "../model/lighting/scene-budget";
 import { withKeys } from "./keys";
 import { failed, reason, type Operation, type OperationFacts, type OperationResult } from "./types";
 
@@ -63,7 +63,7 @@ export const setKeyLight: Operation<{ layer: number; leds: readonly number[]; li
     }
     const touched = new Set([...plan.erase, ...plan.paint.map((cell) => cell.led_id)]);
     const kept = image.scenes.filter((cell) => cell.layer !== layer || !touched.has(cell.led_id));
-    const painted = plan.paint.map((cell): LightingSceneCell => ({ layer, led_id: cell.led_id, effect: cell.effect }));
+    const painted = oneCellPerKey(plan.paint.map((cell): LightingSceneCell => ({ layer, led_id: cell.led_id, effect: cell.effect })));
     const scenes = kept.length === image.scenes.length && painted.length === 0 ? image.scenes : [...kept, ...painted];
     return withLighting(image, facts, { scenes, rules: plan.rules ?? undefined });
   },
@@ -80,7 +80,7 @@ export const setKeyEffects: Operation<{ layer: number; cells: ReadonlyArray<{ le
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
     const leds = new Set(cells.map((cell) => cell.led));
     const kept = image.scenes.filter((cell) => cell.layer !== layer || !leds.has(cell.led_id));
-    const painted = cells.map((cell): LightingSceneCell => ({ layer, led_id: cell.led, effect: cell.effect }));
+    const painted = oneCellPerKey(cells.map((cell): LightingSceneCell => ({ layer, led_id: cell.led, effect: cell.effect })));
     const rules = [...leds].reduce((table, led) => withStatusLight(table, layer, led, null), image.runtimeConditionalScenes);
     const rulesChanged = rules.length !== image.runtimeConditionalScenes.length;
     return withLighting(image, facts, { scenes: [...kept, ...painted], rules: rulesChanged ? rules : undefined });
@@ -110,7 +110,7 @@ export const setLayerLights: Operation<{ layer: number; cells: ReadonlyArray<{ l
   ],
   run(image, { layer, cells }, facts) {
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
-    const painted = cells.map((cell): LightingSceneCell => ({ layer, led_id: cell.led, effect: cell.effect }));
+    const painted = oneCellPerKey(cells.map((cell): LightingSceneCell => ({ layer, led_id: cell.led, effect: cell.effect })));
     return withLighting(image, facts, {
       scenes: [...image.scenes.filter((cell) => cell.layer !== layer), ...painted],
       rules: withoutStatusLights(image.runtimeConditionalScenes, layer),
