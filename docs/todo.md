@@ -66,7 +66,7 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 44. **Layer reachability in the layer manager.** Why: the per-layer list went with the old Usage screen. Where: `workbench/usage.ts`, `ui/sidepanel/`. Done when: decided, and shown or dropped. S.
 45. **The older combo editor.** Why: Behaviors → Combos is the only place to choose action or position matching and see every combo. Where: `ui/advanced/CombosTab.tsx`, the keymap's combo focus. Done when: what it does moves to the keymap and the tab is gone. M.
 46. **Maintenance mode and the split link, live.** Why: rules on them preview as unknown. Where: `session.device.maintenanceMode()`, `splitTransport()`, `state.device`. Done when: a screen needs them and they are read at connect and refreshed. S.
-47. **Key groups and add-ons for more boards.** Why: Flows know only the boards the registry knows; the Glove80's touchpads are not drawn. Where: `model/boards/`, `ui/canvas/`. Done when: a profile can be marked by the person and kept in the layout; touchpads drawn when fitted. M.
+47. ~~**Key groups and add-ons for more boards.** Why: Flows know only the boards the registry knows; the Glove80's touchpads are not drawn. Where: `model/boards/`, `ui/canvas/`. Done when: a profile can be marked by the person and kept in the layout; touchpads drawn when fitted. M.~~ #107, #108
 48. **WebMCP behind a flag.** Why: an assistant calls what a click calls. Where: `operations/catalog.ts`, `operations/describe.ts`. Done when: the catalog is offered as WebMCP tools behind a flag. M, after item 3.
 
 ## Parked

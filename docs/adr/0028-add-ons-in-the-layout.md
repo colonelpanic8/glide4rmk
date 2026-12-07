@@ -22,7 +22,7 @@ The Glove80 takes a touchpad module on either side; the Go60 has its touchpads b
 
 ## Consequences
 
-- The Glove80's touchpads are not drawn on the canvas yet: GLIDE draws them from a board variant with their positions, which GLIDE4RMK's Glove80 geometry does not have. The pointing inspector still follows the pointing capability.
+- **A fitted module is drawn where its place says** (`at` on the place, `drawnAddOns`): the Glove80's touchpads at GLIDE's positions (its "Glove80 with touchpads" variant, measured from MoErgo's Layout Editor), once the layout fits them, and gone again with Undo. They are drawn, not clickable: which pointing device id the firmware gives each is not known until the keyboard reports it. The pointing inspector still follows the pointing capability; the Go60's built-in pads are its own pointing devices, with their ids.
 - A layout for a board GLIDE4RMK does not know can say nothing about add-ons; its extras come from what its firmware reports.
 
 ## Kept true by

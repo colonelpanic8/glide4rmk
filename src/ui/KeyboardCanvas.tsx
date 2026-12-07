@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import type { Encoder } from "../model/keyboard";
 import type { KeyboardModel, KeyView, PointingDeviceView } from "../model/keyboard";
+import type { DrawnAddOn } from "../model/boards/add-ons";
 
 import type { KeyDecor, EncoderDecor, PointingDeviceDecor } from "./canvas/decor";
 import { boardViewBox } from "./canvas/geometry";
@@ -49,6 +50,10 @@ export interface KeyboardCanvasProps {
   onEncoderPointerDown?: (enc: Encoder) => void;
   onPointingDeviceActivate?: (device: PointingDeviceView) => void;
   onBackgroundPointerDown?: () => void;
+  /** Add-on modules the layout fits, drawn where the board's profile places
+   *  them (the Glove80's touchpads, ADR 0028); not clickable: their firmware
+   *  device ids are not known until the keyboard reports its pointing devices. */
+  addOns?: readonly DrawnAddOn[];
   interactive?: boolean;
   className?: string;
 }
@@ -81,6 +86,7 @@ export function KeyboardCanvas({
   onEncoderPointerDown,
   onPointingDeviceActivate,
   onBackgroundPointerDown,
+  addOns = [],
   interactive = true,
   className,
 }: KeyboardCanvasProps) {
@@ -226,6 +232,10 @@ export function KeyboardCanvas({
           interactive={interactive}
           onPointerDown={onEncoderPointerDown}
         />
+      ))}
+
+      {addOns.map((pad) => (
+        <PointingDeviceShape key={pad.id} device={pad} decor={{}} interactive={false} />
       ))}
 
       {model.pointingDevices.map((device) => (
