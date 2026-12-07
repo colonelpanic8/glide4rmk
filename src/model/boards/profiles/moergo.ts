@@ -46,8 +46,10 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     documents: documentTools("go60", "Go60", [80]),
     userActions: bleUserActions,
     magicLayer: GLOVE80_MAGIC_LAYER,
-    // moergo-rmk crates/glove80-rmk/keyboard.toml: ble_profiles_num = 4.
-    build: { bleProfiles: 4, sceneCells: 160 },
+    // moergo-rmk crates/glove80-rmk/keyboard.toml: ble_profiles_num = 4. Scene cells:
+    // BOARD_SCENE_CAPACITY (crates/glove80-rmk/src/central.rs); the different
+    // lights they share: rmk SCENE_STYLE_CAP (rmk/src/lighting/standard/scenes.rs).
+    build: { bleProfiles: 4, sceneCells: 160, sceneEffects: 64 },
     keyGroups: GLOVE80_KEY_GROUPS,
     addOns: GLOVE80_ADD_ONS,
     firmware: {
@@ -83,8 +85,9 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     // 62: some exports add the trackpads' two slots to each layer.
     documents: documentTools("glove80", "Glove80", [60, 62]),
     magicLayer: GO60_MAGIC_LAYER,
-    // moergo-rmk crates/go60-rmk/keyboard.toml: ble_profiles_num = 3.
-    build: { bleProfiles: 3, sceneCells: 160 },
+    // moergo-rmk crates/go60-rmk/keyboard.toml: ble_profiles_num = 3; scene cells and
+    // lights as the Glove80 (crates/go60-rmk/src/central.rs, rmk SCENE_STYLE_CAP).
+    build: { bleProfiles: 3, sceneCells: 160, sceneEffects: 64 },
     userActions: bleUserActions,
     firmware: {
       source: releaseSource,

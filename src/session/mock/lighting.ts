@@ -43,6 +43,12 @@ import {
 import { latency } from "./latency";
 import type { BoardSpec } from "./spec";
 
+/** One text for one light, whatever order its fields were written in, as the firmware compares them. */
+const sameLight = (effect: unknown): string =>
+  JSON.stringify(effect, (_, value: unknown) =>
+    value && typeof value === "object" && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1))) : value,
+  );
+
 // Conditional cells are much wider on the wire than scene cells, so the
 // firmware pages them far more coarsely (LIGHTING_CONDITIONAL_SCENE_CHUNK_SIZE).
 const CONDITIONAL_CHUNK_CAPACITY = 8;
@@ -234,6 +240,14 @@ export class MockLighting {
             // (rmk lighting/standard/engine.rs, put_scene_chunk).
             if (next.has(sceneKey(cell))) throw new Error(`scene cell for layer ${cell.layer}, LED ${cell.led_id} given twice`);
             next.set(sceneKey(cell), cloneScene(cell));
+          }
+          // The firmware holds each different light once, in a pool of its own
+          // size, and refuses a table that needs more (rmk
+          // lighting/standard/scenes.rs, SceneTable::set, SCENE_STYLE_CAP).
+          const effects = new Set([...next.values()].map((cell) => sameLight(cell.effect))).size;
+          const effectCapacity = this.spec.sceneEffectCapacity;
+          if (effectCapacity !== undefined && effects > effectCapacity) {
+            throw new Error(`scene table full: ${effects} different lights, capacity ${effectCapacity}`);
           }
           this.sceneTable.clear();
           for (const [key, cell] of next) this.sceneTable.set(key, cell);
