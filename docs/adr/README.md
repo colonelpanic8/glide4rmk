@@ -81,4 +81,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0062](0062-a-layer-change-is-discarded-whole.md) | A layer change is discarded whole | Accepted |
 | [0063](0063-scene-cells-over-the-limit.md) | A layout over the scene-cell limit opens, and can only shrink | Accepted |
 | [0064](0064-the-other-half-after-a-send.md) | After lights are sent, the keyboard says whether its other half took them | Accepted |
+| [0065](0065-moergo-json-the-converter-refuses-is-read-first.md) | MoErgo JSON that the converter refuses but means something is read in `config/` first | Accepted |
 <!-- /adr-index -->
