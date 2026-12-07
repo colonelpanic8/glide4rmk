@@ -8,6 +8,7 @@ import type {
   KeyAction,
   LightingConditionalSceneCell,
   LightingSceneCell,
+  MacroOp,
   Morse,
   PointingConfig,
 } from "../vendor/rynk-wasm/rynk_wasm";
@@ -33,6 +34,8 @@ export interface LayerRewriteSnapshot {
   compiledConditionalScenes: LightingConditionalSceneCell[];
   wakeLayers: number;
   pointing: PointingConfig | null;
+  /** The macro region, one entry per macro; absent when it was not read. */
+  macroOps?: MacroOp[][];
 }
 
 export interface LayerRewrite extends LayerRewriteSnapshot {
@@ -167,6 +170,21 @@ export function remapMask(mask: number, mapping: LayerMapping): number {
     if (destination !== undefined) remapped |= 1 << destination;
   }
   return remapped >>> 0;
+}
+
+/** The macros with every layer their steps turn on or off moved: a step taps,
+ *  presses or releases an action, which may be a layer's. */
+export function remapMacros(macros: readonly MacroOp[][], mapping: LayerMapping): MacroOp[][] {
+  return macros.map((ops, index) =>
+    ops.map((op, step) => {
+      const path = `macro ${index} step ${step}`;
+      if (typeof op === "string") return op;
+      if ("Tap" in op) return { Tap: remapAction(op.Tap, mapping, path) };
+      if ("Press" in op) return { Press: remapAction(op.Press, mapping, path) };
+      if ("Release" in op) return { Release: remapAction(op.Release, mapping, path) };
+      return structuredClone(op);
+    }),
+  );
 }
 
 export function remapMorse(morse: Morse, mapping: LayerMapping, index: number): Morse {
@@ -319,6 +337,7 @@ export function planLayerRewrite(
     combos: snapshot.combos.map((combo, index) => remapCombo(combo, mapping, index)),
     morse: snapshot.morse.map((morse, index) => remapMorse(morse, mapping, index)),
     forks: snapshot.forks.map((fork, index) => remapFork(fork, mapping, index)),
+    ...(snapshot.macroOps ? { macroOps: remapMacros(snapshot.macroOps, mapping) } : {}),
     behaviorOptions: remapBehaviorOptions(snapshot.behaviorOptions, mapping),
     autoMouseLayers: remapAutoMouseLayers(snapshot.autoMouseLayers, mapping),
     scenes: remapScenes(snapshot.scenes, mapping, snapshot.metadata),

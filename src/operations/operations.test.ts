@@ -116,6 +116,15 @@ describe("layers", () => {
     expect(result.layerOrder).toEqual([0, 2, 1]);
   });
 
+  it("moves the layer a macro step turns on with it, and will not delete a layer a macro names", () => {
+    const macros = { ...image(), scenes: [], macroOps: [[{ Tap: { LayerOn: 2 } }, { Delay: 10 }, { Release: { Key: { Hid: "A" } } }]] } as KeyboardImage;
+    const moved = run("move_layer", { layer: 2, to: 1 }, macros);
+    if (!moved.ok) throw new Error(moved.message);
+    expect(moved.image.macroOps).toEqual([[{ Tap: { LayerOn: 1 } }, { Delay: 10 }, { Release: { Key: { Hid: "A" } } }]]);
+    const onNav = { ...macros, layers: [row("B A"), ...macros.layers.slice(1)], macroOps: [[{ Press: { LayerOn: 1 } }]] } as KeyboardImage;
+    expect(run("delete_layer", { layer: 1 }, onNav)).toEqual({ ok: false, message: "macro 0 step 0 refers to deleted layer 1" });
+  });
+
   it("will not delete a layer something still lights or names, and will not move an active one", () => {
     expect(run("delete_layer", { layer: 1 })).toMatchObject({ ok: false });
     expect(run("move_layer", { layer: 1, to: 2 }, image(), { ...facts, activeLayers: [1] })).toMatchObject({

@@ -97,7 +97,7 @@ describe("discarding an added or a deleted layer", () => {
     board: null, bleProfiles: 4, cols: 2, sceneCapacity: 8, ruleCapacity: 4, activeLayers: [], compiledScenes: [], compiledRules: [],
     ledNodes: {}, labels: noLabels(), macroSpace: null, holdTriggerCapacity: null,
   } as OperationFacts;
-  /** Two columns, three used layers of four (the free one cleared, as a layer rewrite leaves it); Base and a combo turn on Sym. */
+  /** Two columns, three used layers of four (the free one cleared, as a layer rewrite leaves it); Base, a combo and a macro turn on Sym. */
   const keyboard = (): KeyboardImage => {
     const image = layout()
       .layer("Base", row("MO(2) A"))
@@ -106,7 +106,7 @@ describe("discarding an added or a deleted layer", () => {
       .vacant()
       .combo(combo(layerOn(2)))
       .combo(combo("No" as KeyAction, []))
-      .with({ behaviorOptions: { tri_layer: undefined } as never })
+      .with({ behaviorOptions: { tri_layer: undefined } as never, macroOps: [[{ Tap: { LayerOn: 2 } }]] })
       .build();
     return { ...image, layers: image.layers.map((keys, layer) => (layer === 3 ? row("__ __") : keys)) };
   };
@@ -121,10 +121,11 @@ describe("discarding an added or a deleted layer", () => {
     return makeWorkbenchReducer(2)(state, { type: "wantSet", values: discardValues(state, group) });
   };
 
-  it("brings a deleted layer back, with the key and the combo the delete rewrote", () => {
+  it("brings a deleted layer back, with the key, the combo and the macro the delete rewrote", () => {
     const deleted = stateOf(after("delete_layer", { layer: 1 }));
     expect(deleted.want.layers[0][0]).toEqual(layerOn(1));
     expect(deleted.want.combos[0]).toEqual(combo(layerOn(1)));
+    expect(deleted.want.macroOps).toEqual([[{ Tap: { LayerOn: 1 } }]]);
     expect(draftGroups(deleted).map((g) => g.area)).toEqual(["layers"]);
     expect(draftOf(discarded(deleted)).changes).toEqual([]);
   });

@@ -8,7 +8,7 @@
 // Pure: state in, plain data out.
 
 import type { WorkbenchState } from "../../model/workbench-state";
-import type { AutoMouseLayerConfig, BehaviorOptions, ComboDefinition, EncoderAction, Fork, KeyAction, Morse, PointingConfig } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { AutoMouseLayerConfig, BehaviorOptions, ComboDefinition, EncoderAction, Fork, KeyAction, MacroOp, Morse, PointingConfig } from "../../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeLightingRule } from "../../session/types";
 import { layerSlotMapping, layerStructure, type LayerStructure } from "../../model/layer-structure";
 import { sameValue } from "../../model/deep-equal";
@@ -20,6 +20,7 @@ import {
   remapEncoder,
   remapFork,
   remapKeyAction,
+  remapMacros,
   remapMask,
   remapMorse,
   remapPointing,
@@ -82,6 +83,8 @@ function remapped(item: SyncItem, value: unknown, mapping: LayerMapping): unknow
       return remapMask(value as number, mapping);
     case "rules":
       return remapRuntimeRules(value as RuntimeLightingRule[], mapping);
+    case "macros":
+      return remapMacros(value as MacroOp[][], mapping);
     default:
       return value;
   }
