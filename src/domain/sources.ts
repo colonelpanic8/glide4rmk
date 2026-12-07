@@ -39,7 +39,9 @@ export interface Reference {
   kind: EdgeKind;
   to: Ref;
   /** A combo's or a fork's trigger: matched against what a key does, never
-   *  performed, so it is no use of what it names (it still refers to it). */
+   *  performed, so it is no use of what it names and turns no layer on (it
+   *  still refers to it, so a missing target is still a broken reference;
+   *  ADR 0053, 0061). What turns a layer on is the combo's or fork's output. */
   trigger?: boolean;
 }
 

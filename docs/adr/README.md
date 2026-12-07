@@ -69,7 +69,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0050](0050-rgb-studio-effects-on-the-keyboard.md) | RGB Studio effects on the keyboard | Accepted |
 | [0051](0051-a-profiles-keys-that-make-a-hold.md) | A profile's keys that make a hold | Accepted |
 | [0052](0052-one-profile-editor.md) | One profile editor | Accepted |
-| [0053](0053-one-answer-for-how-a-behavior-is-used.md) | One answer for how a behavior is used | Accepted |
+| [0053](0053-one-answer-for-how-a-behavior-is-used.md) | One answer for how a behavior is used | Accepted; amended by 0061 |
 | [0054](0054-what-a-screen-offers.md) | What a screen offers: capabilities, then `offer()` | Accepted |
 | [0055](0055-live-edits-are-commits.md) | Live's single edits are commits | Accepted |
 | [0056](0056-device-settings-skip-the-draft.md) | Device settings skip the draft | Accepted |
@@ -77,4 +77,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0058](0058-what-you-want-is-stored.md) | What you want is stored: `state.want` is a `KeyboardImage` | Accepted |
 | [0059](0059-tests-on-a-fake-clock.md) | Tests wait on a fake clock where a screen waits; the simulated board answers at once | Accepted |
 | [0060](0060-the-crash-screen.md) | A render error shows the crash screen, and its layout is saved as Save saves it | Accepted |
+| [0061](0061-a-trigger-turns-no-layer-on.md) | A trigger turns no layer on | Accepted |
 <!-- /adr-index -->

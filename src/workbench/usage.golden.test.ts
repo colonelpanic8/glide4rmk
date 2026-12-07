@@ -30,6 +30,13 @@ const golden = JSON.parse(
 // slot left with none gained its "nothing references it" warning; layers,
 // combos, forks and every other warning are as they were.
 //
+// A second (ADR 0061): a trigger turns no layer on. The 36 cases where a
+// trigger named a layer were updated for that alone: the trigger left the
+// layer's activators, the layer's reachability followed, and with it the
+// "unreachable" and "nothing activates it" warnings and a combo's "scoped to
+// unreachable" one. A trigger naming a layer that does not exist is still
+// warned of; every other field is as it was.
+//
 // The cases hold each macro as its decoded steps, in the shape steps had then
 // (a key step as `{ kind, code }`); the decoder is replaced by one that reads
 // them in today's shape. Macro previews are compared as empty.
