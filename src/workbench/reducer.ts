@@ -12,7 +12,7 @@ import { draftEditCount } from "./draft/selectors";
 import { sameValue } from "../model/deep-equal";
 import { applyPatch, itemKey, patchBetween, valueAt, withValues, type SyncItem } from "../sync";
 import { recordStep, travel } from "./draft/history";
-import { atBase, withBase, withBasisInUse, withItemsAtBase, withRead, withStored, withWant } from "./draft/base";
+import { atBase, withBase, withBasisInUse, withRead, withStored, withWant } from "./draft/base";
 import { labelsFor } from "./labels";
 import { notesOf, withNotes } from "./notes";
 import { isLightingAction, reduceLighting } from "./reduce-lighting";
@@ -51,7 +51,7 @@ function withLiveBase(state: WorkbenchState, items: readonly SyncItem[]): Workbe
  *  Reads change it too, by following the keyboard, and are no step. */
 const COMMITS = new Set<WorkbenchAction["type"]>([
   "keyStage", "encoderStage", "slotStage", "wantSet", "commit", "notesSet", "paint", "erase", "draftReset",
-  "conditionalDraft", "conditionalDraftReset", "pointingDraftSet", "pointingDraftReset", "draftRevert", "batchDiscard",
+  "conditionalDraft", "conditionalDraftReset", "pointingDraftSet", "pointingDraftReset", "batchDiscard",
   "lightingStateSet",
 ]);
 
@@ -113,8 +113,6 @@ export function makeWorkbenchReducer(cols: number) {
         return withWant(state, withValues(state.want, [{ item: { kind: "slot", table: act.kind, index: act.index }, value: act.value }]));
       case "batchDiscard":
         return withBusy(atBase(state), { batchError: null });
-      case "draftRevert":
-        return withItemsAtBase(state, act.items);
       case "wantSet":
         return withWant(state, withValues(state.want, act.values));
       case "notesLoaded": {

@@ -30,7 +30,7 @@ export const EDIT_ACTIONS: ReadonlyArray<WorkbenchAction["type"]> = [
   // Lighting and pointing drafts.
   "paint", "erase", "draftReset", "conditionalDraft", "conditionalDraftReset", "pointingDraftSet", "pointingDraftReset",
   // What you want set back, or put back.
-  "draftRevert", "batchDiscard", "draftRestore", "historyTravel",
+  "batchDiscard", "draftRestore", "historyTravel",
   // What the keyboard's lighting holds after a send, as you want it.
   "lightingStateSet",
 ];

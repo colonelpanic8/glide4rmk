@@ -5,7 +5,7 @@
 // keyboard lacks (lighting, rules, pointing) is refused, so a screen on a board
 // without it cannot put one in the draft.
 
-import { keptPatch, layerLightingActions } from "./draft/changes";
+import { discardValues, keptPatch, layerLightingActions } from "./draft/changes";
 import type { IoContext, IoWriteResult, WorkbenchIo } from "./io";
 
 type DraftIo = Pick<
@@ -45,8 +45,8 @@ export function draftIo({ getState, dispatch, cols, features }: IoContext): Draf
     resetPointing() {
       dispatch({ type: "pointingDraftReset" });
     },
-    discard(items) {
-      dispatch(items ? { type: "draftRevert", items: [...items] } : { type: "batchDiscard" });
+    discard(group) {
+      dispatch(group ? { type: "wantSet", values: discardValues(getState(), group) } : { type: "batchDiscard" });
     },
     restoreDraft(kept) {
       dispatch({ type: "draftRestore", patch: keptPatch(kept, getState().base, cols) });

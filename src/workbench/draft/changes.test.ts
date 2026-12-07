@@ -4,7 +4,7 @@ import { testState } from "../../test/state";
 import type { WorkbenchState } from "../../model/workbench-state";
 import { withStatusLight } from "../../model/lighting/status-light";
 import { makeWorkbenchReducer } from "../reducer";
-import { draftGroups, draftSize, draftSnapshot, groupItems, keptPatch, parseStoredDraft } from "./changes";
+import { discardValues, draftGroups, draftSize, draftSnapshot, keptPatch, parseStoredDraft } from "./changes";
 import { draftOf } from "./base";
 import { lightingDraftFor } from "../lighting-drafts";
 import type { KeyboardImage } from "../../sync";
@@ -47,7 +47,7 @@ describe("the draft", () => {
 
   it("lets one group go back to what the keyboard holds", () => {
     const drafted = state({ ...keys, scenes: [scene(1, 4)] });
-    const back = reduce(drafted, { type: "draftRevert", items: groupItems(drafted, { area: "keys", layer: 0, count: 2 }) });
+    const back = reduce(drafted, { type: "wantSet", values: discardValues(drafted, { area: "keys", layer: 0, count: 2 }) });
     expect(back.want.layers).toEqual([["No", "No"], [A, "No"]]);
     expect(draftGroups(back).map((group) => group.area)).toEqual(["keys", "lighting"]);
     expect(draftGroups(reduce(back, { type: "batchDiscard" }))).toEqual([]);
@@ -69,7 +69,7 @@ describe("the draft", () => {
     const groups = draftGroups(deleted);
     expect(groups).toHaveLength(1);
     expect(groups[0]).toMatchObject({ area: "layers", structure: { deleted: ["Lower"], moved: 1 }, folded: [{ area: "keys", layer: 1 }, { area: "keys", layer: 2 }] });
-    const back = reduce(deleted, { type: "draftRevert", items: groupItems(deleted, groups[0]) });
+    const back = reduce(deleted, { type: "wantSet", values: discardValues(deleted, groups[0]) });
     expect(draftGroups(back)).toEqual([]);
   });
 

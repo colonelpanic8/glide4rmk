@@ -22,7 +22,7 @@ import type {
 import type { RuntimeLightingRule, RynkSession, SplitCentralLatencyPolicy } from "../session/types";
 import type { SyncItem } from "../sync";
 import type { BootloaderTarget } from "../model/boards";
-import type { KeptDraft } from "./draft/changes";
+import type { DraftGroup, KeptDraft } from "./draft/changes";
 import { draftIo } from "./io-drafts";
 import type {
   ConnectedBundle,
@@ -130,8 +130,8 @@ export interface WorkbenchIo {
   setPointing(config: PointingConfig): IoWriteResult;
   /** The pointing settings back to what the keyboard holds. */
   resetPointing(): void;
-  /** Drops these items of the draft, or all of it. */
-  discard(items?: readonly SyncItem[]): void;
+  /** Drops one group of Review & send (a layer change whole, with what it rewrote; ADR 0062), or all of the draft. */
+  discard(group?: DraftGroup): void;
   /** Puts a draft kept from an earlier visit back over what the keyboard has now. */
   restoreDraft(kept: KeptDraft): void;
   /** Single edits: one commit each, sent at once in Live (ADR 0055); each

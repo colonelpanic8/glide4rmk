@@ -278,7 +278,6 @@ export type WorkbenchAction =
   /** Everything you want set back to what the keyboard holds. */
   | { type: "batchDiscard" }
   /** These items of what you want set back to what the keyboard holds. */
-  | { type: "draftRevert"; items: SyncItem[] }
   /** Draft edits of any stored item: these items as you want them. */
   | { type: "wantSet"; values: Array<{ item: SyncItem; value: unknown }> }
   /** An operation's result (ADR 0019): what you want, whole, as one step; `join`

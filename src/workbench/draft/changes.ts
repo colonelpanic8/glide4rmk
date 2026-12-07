@@ -10,10 +10,12 @@ import type { LightingOverlayCell } from "../../model/lighting-types";
 import type { WorkbenchAction, WorkbenchState } from "../../model/workbench-state";
 import type { Rules } from "../../model/lighting/rules";
 import { stagedBetween } from "../../model/lighting/compare";
-import { valueAt, type KeyboardImage, type PatchEntry, type SyncItem } from "../../sync";
+import { itemKey, valueAt, type KeyboardImage, type PatchEntry, type SyncItem } from "../../sync";
+import { sameValue } from "../../model/deep-equal";
 import { layerSceneCells, lightingBaseFor } from "../lighting-drafts";
-import { layerStructure, type LayerStructure } from "../../model/layer-structure";
+import type { LayerStructure } from "../../model/layer-structure";
 import { draftOf, draftWithBasis } from "./base";
+import { layerChangeOf, mappedValue, onlyRewritten, type LayerChange } from "./layer-change";
 
 export type DraftArea =
   | "keys"
@@ -37,8 +39,9 @@ export interface DraftGroup {
   /** How many keys (or encoders, slots, LEDs) it changes. */
   count: number;
   /** On the layers group, when layers are deleted, added or moved: what changed. The keys,
-   *  encoders and lights of the layers that changed slot are counted in it, not on their
-   *  own, so the change is discarded whole. */
+   *  encoders and lights of the layers that changed slot, and every other item the change
+   *  only rewrote (a combo, a key on another layer, a setting that names a moved layer), are
+   *  counted in it, not on their own, so the change is discarded whole (ADR 0062). */
   structure?: LayerStructure;
   /** The groups counted in this one. */
   folded?: Array<Omit<DraftGroup, "count" | "folded" | "structure">>;
@@ -107,44 +110,94 @@ const AREA_ORDER: DraftArea[] = [
 ];
 const sameGroup = (a: Omit<DraftGroup, "count">, b: Omit<DraftGroup, "count">) => a.area === b.area && a.layer === b.layer;
 
+/** How much one drafted item counts: LEDs for lights, one for anything else. */
+function countOf(change: PatchEntry): number {
+  if (change.item.kind === "lighting") return changedLeds(change);
+  if (change.item.kind === "rules") return changedRuleLeds(change.after as Rules, change.before as Rules).size;
+  return 1;
+}
+
+/** The drafted items a layer change only rewrote, by `itemKey`: they go with it. */
+function rewrittenBy(state: WorkbenchState, change: LayerChange | null): Set<string> {
+  if (!change) return new Set();
+  return new Set(
+    draftOf(state)
+      .changes.filter(({ item, before, after }) => groupOf(item).area !== "layers" && onlyRewritten(change, item, before, after))
+      .map(({ item }) => itemKey(item)),
+  );
+}
+
 export function draftGroups(state: WorkbenchState): DraftGroup[] {
+  const change = layerChangeOf(state);
+  const rewritten = rewrittenBy(state, change);
   const groups: DraftGroup[] = [];
-  for (const change of draftOf(state).changes) {
-    const group = groupOf(change.item);
-    const count =
-      change.item.kind === "lighting"
-        ? changedLeds(change)
-        : change.item.kind === "rules"
-          ? changedRuleLeds(change.after as Rules, change.before as Rules).size
-          : 1;
+  let rewrittenCount = 0;
+  for (const entry of draftOf(state).changes) {
+    const count = countOf(entry);
     if (count === 0) continue;
+    if (rewritten.has(itemKey(entry.item))) {
+      rewrittenCount += count;
+      continue;
+    }
+    const group = groupOf(entry.item);
     const found = groups.find((other) => sameGroup(other, group));
     if (found) found.count += count;
     else groups.push({ ...group, count });
   }
-  const structure = layerStructure(state.base.metadata, state.want.metadata);
-  const shown = structure ? foldIntoLayers(groups, structure) : groups;
+  const shown = change ? foldIntoLayers(groups, change.structure, rewrittenCount) : groups;
   return shown.sort((a, b) => AREA_ORDER.indexOf(a.area) - AREA_ORDER.indexOf(b.area) || (a.layer ?? 0) - (b.layer ?? 0));
 }
 
 /** A layer delete, add or move as one group: the layers group, with the keys, encoders and
- *  lights of every layer that changed slot counted in it. */
-function foldIntoLayers(groups: DraftGroup[], structure: LayerStructure): DraftGroup[] {
+ *  lights of every layer that changed slot, and what the change only rewrote, counted in it. */
+function foldIntoLayers(groups: DraftGroup[], structure: LayerStructure, rewritten: number): DraftGroup[] {
   const moving = (group: DraftGroup) =>
     group.layer !== undefined && structure.slots.includes(group.layer) && ["keys", "encoders", "lighting"].includes(group.area);
   const folded = groups.filter(moving);
   const rest = groups.filter((group) => !moving(group) && group.area !== "layers");
   const own = groups.find((group) => group.area === "layers");
-  const count = (own?.count ?? 0) + folded.reduce((sum, group) => sum + group.count, 0);
+  const count = (own?.count ?? 0) + rewritten + folded.reduce((sum, group) => sum + group.count, 0);
   return [...rest, { area: "layers", count, structure, folded: folded.map(({ area, layer }) => ({ area, layer })) }];
 }
 
-/** The drafted items one group of the review window holds, with those of the groups counted in it. */
+/** The drafted items one group of the review window holds, with those of the groups counted
+ *  in it; the layers group of a layer change also holds what the change only rewrote. */
 export function groupItems(state: WorkbenchState, group: DraftGroup): SyncItem[] {
   const parts = [group, ...(group.folded ?? [])];
+  const rewritten = rewrittenBy(state, layerChangeOf(state));
+  const isLayerChange = group.area === "layers" && group.structure !== undefined;
   return draftOf(state)
     .changes.map((change) => change.item)
-    .filter((item) => parts.some((part) => sameGroup(groupOf(item), part)));
+    .filter((item) => (rewritten.has(itemKey(item)) ? isLayerChange : parts.some((part) => sameGroup(groupOf(item), part))));
+}
+
+/** What a discard of one group of the review window sets, item by item (ADR 0062).
+ *  - Without a layer change: each of its items goes back to what the keyboard holds.
+ *  - The layer change itself: it goes whole. Its items go back to the keyboard's, and
+ *    every other drafted item is mapped back through it, so an edit you made since keeps
+ *    naming the layer it named; one that names a layer the discard takes away (an added
+ *    one) goes back to the keyboard's too. Nothing names a slot a layer was moved to.
+ *  - Another group while a layer change stays: each item gets the keyboard's value mapped
+ *    through the change, so it names the layer it named on the keyboard where it is now. */
+export function discardValues(state: WorkbenchState, group: DraftGroup): Array<{ item: SyncItem; value: unknown }> {
+  const items = groupItems(state, group);
+  const atBase = (item: SyncItem) => ({ item, value: valueAt(state.base, item) });
+  const change = layerChangeOf(state);
+  if (!change) return items.map(atBase);
+  if (group.area !== "layers" || !group.structure) {
+    return items.map((item) => {
+      const base = valueAt(state.base, item);
+      return { item, value: mappedValue(item, base, change.forward)?.value ?? base };
+    });
+  }
+  const own = new Set(items.map(itemKey));
+  const others = draftOf(state).changes.flatMap(({ item, before, after }) => {
+    if (own.has(itemKey(item))) return [];
+    const back = mappedValue(item, after, change.back);
+    const value = back ? back.value : before;
+    return sameValue(value, after) ? [] : [{ item, value }];
+  });
+  return [...items.map(atBase), ...others];
 }
 
 export const draftSize = (groups: readonly DraftGroup[]) => groups.reduce((sum, group) => sum + group.count, 0);

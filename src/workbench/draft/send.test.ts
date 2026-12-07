@@ -178,14 +178,14 @@ describe("Send", () => {
   });
 
   it("discarding one item the keyboard changed, after a read saw it, lands on what was read", async () => {
-    await inDraft(async ({ session, io, state, dispatch, seen }) => {
+    await inDraft(async ({ session, io, state, seen }) => {
       const held = outputModeOf(state())!.wake_layers;
       const [mine, theirs] = [0b10, 0b100, 0b1000].filter((layers) => layers !== held);
       expect(await io.setWakeLayers(mine)).toEqual({ ok: true });
       await session.lighting.setWakeLayers(theirs); // changed elsewhere meanwhile
       io.refreshLighting();
       await seen("lightingRefresh");
-      dispatch({ type: "draftRevert", items: [{ kind: "wakeLayers" }] });
+      io.discard({ area: "lightingControls", count: 1 });
       expect(outputModeOf(state())?.wake_layers).toBe(theirs);
       expect(draftOf(state()).changes).toEqual([]);
     });
