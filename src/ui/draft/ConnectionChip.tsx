@@ -152,7 +152,7 @@ export function ConnectionChip() {
         </span>
       ) : draft.sending ? (
         <span role="status" className="flex items-center gap-1.5 text-body text-accent">
-          <SpinnerIcon size={13} /> Sending… {draft.size} left
+          <SpinnerIcon size={13} /> {draft.sendingText}
         </span>
       ) : draft.live && !draft.waiting ? null : draft.size === 0 ? (
         <span className="text-body text-mute max-md:hidden">Up to date</span>

@@ -20,7 +20,7 @@ import type {
   LightingState,
   RynkClient,
 } from "../vendor/rynk-wasm/rynk_wasm";
-import type { LightingOps, LightingTopology, RuntimeLightingRule } from "./types";
+import type { CellProgress, LightingOps, LightingTopology, RuntimeLightingRule } from "./types";
 import {
   COMPILED_CONDITIONAL_SCENES,
   COMPILED_LAYER_SCENES,
@@ -122,7 +122,7 @@ export function lightingOps(link: LightingLink, run: <T>(operation: () => Promis
     scenes: {
       sceneStatus: () => run(() => readSceneStatus(link)),
       readScenes: () => run(() => readAllScenes(link)),
-      replaceScenes: (cells) => run(() => replaceSceneCells(link, cells)),
+      replaceScenes: (cells, onProgress) => run(() => replaceSceneCells(link, cells, onProgress)),
       setLayerPolicy: (policy) =>
         run(() =>
           withRevisionRetry(
@@ -458,7 +458,7 @@ export async function replaceRuntimeConditionalCells(link: LightingLink, cells: 
   );
 }
 
-export async function replaceSceneCells(link: LightingLink, cells: LightingSceneCell[]): Promise<LightingState> {
+export async function replaceSceneCells(link: LightingLink, cells: LightingSceneCell[], onProgress?: CellProgress): Promise<LightingState> {
   const status = await readSceneStatus(link);
   return replaceInChunks(
     {
@@ -472,5 +472,6 @@ export async function replaceSceneCells(link: LightingLink, cells: LightingScene
     status.revision,
     cells,
     status.chunk_capacity,
+    onProgress,
   );
 }

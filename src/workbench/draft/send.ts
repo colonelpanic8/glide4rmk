@@ -22,6 +22,7 @@ import {
   type SyncStep,
 } from "../../sync";
 import { errorMessage } from "../../session/errors";
+import { RequestTimeout } from "../../session/link-watchdog";
 import { sameValue } from "../../model/deep-equal";
 import { draftOf, draftWithBasis } from "./base";
 import type { WorkbenchDispatch } from "../io";
@@ -47,8 +48,9 @@ export interface SendDeps {
   features: ImageFeatures;
 }
 
-/** `unread`: the keyboard could not be read after the failure, so what reached it is not known. */
-export type SendResult = { ok: true } | { ok: false; message: string; guarded?: true; unread?: true };
+/** `unread`: the keyboard could not be read after the failure, so what reached it is not known.
+ *  `linkClosed`: it stopped answering and its link was closed; the message says so and what is kept. */
+export type SendResult = { ok: true } | { ok: false; message: string; guarded?: true; unread?: true; linkClosed?: true };
 
 export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Promise<SendResult> {
   const { session, getState, dispatch, features } = deps;
@@ -81,7 +83,7 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
       return { ok: false, message, guarded: true };
     }
     sent = differences(now, sending).map(({ item }) => item);
-    const { readback } = await syncTo(session, now, sending, reading);
+    const { readback } = await syncTo(session, now, sending, reading, (progress) => dispatch({ type: "sendProgress", progress }));
     stored(readback, sent);
     if (patch.some(({ item }) => item.kind === "lighting" || item.kind === "rules")) {
       dispatch({ type: "lightingStateSet", state: await session.lighting.state() });
@@ -89,7 +91,7 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
     dispatch({ type: "batchApplyDone", error: leftBehind() });
     return { ok: true };
   } catch (error) {
-    const message = error instanceof SyncStopped ? `${failedPart(error.step)} did not reach the keyboard: ${error.message}` : errorMessage(error);
+    const message = error instanceof SyncStopped ? stoppedMessage(error) : errorMessage(error);
     // Whatever reached the keyboard leaves the draft; the rest is sent next time.
     let unread = false;
     try {
@@ -99,7 +101,8 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
       unread = true;
     }
     dispatch({ type: "batchApplyDone", error: message });
-    return unread ? { ok: false, message, unread } : { ok: false, message };
+    const closed = error instanceof SyncStopped && error.cause instanceof RequestTimeout ? { linkClosed: true as const } : {};
+    return unread ? { ok: false, message, unread, ...closed } : { ok: false, message, ...closed };
   }
 
   /** Why changes this send held are still in the draft as they were; null when none are. */
@@ -115,6 +118,23 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
     dispatch({ type: "draftStored", image, wrote });
   }
 }
+
+/** Why a write stopped, leading with what it means. A keyboard that does not
+ *  answer has had its link closed (`link-watchdog.ts`): nothing after the
+ *  part it was storing was written, and the draft keeps all that is not
+ *  read back from the keyboard once it is connected again. */
+export function stoppedMessage(error: SyncStopped): string {
+  const part = failedPart(error.step);
+  if (!(error.cause instanceof RequestTimeout)) return `${part} did not reach the keyboard: ${error.message}`;
+  const seconds = Math.round(error.cause.timeoutMs / 1000);
+  const lead = error.done === 0 ? "Nothing was saved" : "Only part of the draft was saved";
+  return (
+    `${lead}: the keyboard did not answer in ${seconds} s while storing ${lowerFirst(part)}, so the link was closed. ` +
+    "Your changes stay in the draft: connect again and Send, which sends only what the keyboard does not have."
+  );
+}
+
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** The part of the draft a failed write was carrying, so the message says where to look. */
 function failedPart(step: SyncStep): string {

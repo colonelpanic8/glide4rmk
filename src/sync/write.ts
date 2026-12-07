@@ -3,7 +3,8 @@
 // how far it got: planning again against a fresh read gives what is left, so
 // a failure, a dropped link or a closed tab all resume the same way.
 
-import type { RynkSession } from "../session/types";
+import type { CellProgress, RynkSession } from "../session/types";
+import type { WriteProgress } from "../model/busy-state";
 import type { KeyboardImage } from "./image";
 import { planSync, storedItems, type SyncStep } from "./plan";
 import { partsOf, readImage, type ImageFeatures, type ReadImage } from "./read";
@@ -23,7 +24,7 @@ export class SyncStopped extends Error {
   }
 }
 
-async function writeStep(session: RynkSession, step: SyncStep): Promise<void> {
+async function writeStep(session: RynkSession, step: SyncStep, onCells: CellProgress): Promise<void> {
   switch (step.kind) {
     case "slot":
       if (step.table === "combos") return session.combos.set(step.index, step.value);
@@ -52,7 +53,7 @@ async function writeStep(session: RynkSession, step: SyncStep): Promise<void> {
       await session.lighting.setWakeLayers(step.value);
       return;
     case "scenes":
-      await session.lighting.scenes.replaceScenes(step.value);
+      await session.lighting.scenes.replaceScenes(step.value, onCells);
       return;
     case "rules":
       await session.lighting.conditionalScenes.replace(step.value);
@@ -84,19 +85,22 @@ async function writeStep(session: RynkSession, step: SyncStep): Promise<void> {
   }
 }
 
-/** Writes the steps in order; throws `SyncStopped` at the first that fails. */
+/** Writes the steps in order, saying how far it has got; throws `SyncStopped` at the first that fails. */
 export async function writePlan(
   session: RynkSession,
   steps: readonly SyncStep[],
-  onProgress?: (done: number, total: number) => void,
+  onProgress?: (progress: WriteProgress) => void,
 ): Promise<void> {
   for (let done = 0; done < steps.length; done += 1) {
+    const step = steps[done];
+    const at = { step: done, steps: steps.length };
+    onProgress?.(at);
+    const total = step.kind === "scenes" ? step.value.length : 0;
     try {
-      await writeStep(session, steps[done]);
+      await writeStep(session, step, (left) => onProgress?.({ ...at, cells: { left, total } }));
     } catch (error) {
-      throw new SyncStopped(done, steps.length, steps[done], error);
+      throw new SyncStopped(done, steps.length, step, error);
     }
-    onProgress?.(done + 1, steps.length);
   }
 }
 
@@ -114,7 +118,7 @@ export async function syncTo(
   now: KeyboardImage,
   want: KeyboardImage,
   features: ImageFeatures,
-  onProgress?: (done: number, total: number) => void,
+  onProgress?: (progress: WriteProgress) => void,
 ): Promise<SyncResult> {
   const { num_cols: cols } = await session.device.capabilities();
   const steps = planSync(now, want, cols);

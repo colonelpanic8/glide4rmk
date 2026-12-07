@@ -236,12 +236,17 @@ export interface LightingRuntimeConditionalOps {
   replace(cells: RuntimeLightingRule[]): Promise<LightingState>;
 }
 
+/** How many cells of a table being replaced have not reached the keyboard yet. */
+export type CellProgress = (left: number) => void;
+
 export interface LightingSceneOps {
   sceneStatus(): Promise<LightingSceneStatus>;
   /** Read the whole stored scene table (paging is the backend's job). */
   readScenes(): Promise<LightingSceneCell[]>;
-  /** Atomically replace the whole scene table (wraps the chunked transaction). */
-  replaceScenes(cells: LightingSceneCell[]): Promise<LightingState>;
+  /** Atomically replace the whole scene table (wraps the chunked transaction).
+   *  `onProgress` hears, after each chunk, how many cells have not reached the
+   *  keyboard yet; 0 once all have and the keyboard is storing them. */
+  replaceScenes(cells: LightingSceneCell[], onProgress?: CellProgress): Promise<LightingState>;
   /** Set the layer-composition policy; revision handshake is the backend's job. */
   setLayerPolicy(policy: LightingLayerPolicy): Promise<LightingState>;
   /** Discover the immutable layer scenes compiled into this firmware build. */

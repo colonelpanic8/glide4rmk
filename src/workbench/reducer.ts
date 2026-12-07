@@ -138,9 +138,11 @@ export function makeWorkbenchReducer(cols: number) {
         return withWant({ ...state, basedOn }, applyPatch(state.want, act.patch, "after"));
       }
       case "batchApplyStart":
-        return withBusy(state, { batchBusy: true, batchError: null });
+        return withBusy(state, { batchBusy: true, batchError: null, sendProgress: null });
+      case "sendProgress":
+        return withBusy(state, { sendProgress: act.progress });
       case "batchApplyDone":
-        return withBusy(state, { batchBusy: false, batchError: act.error });
+        return withBusy(state, { batchBusy: false, batchError: act.error, sendProgress: null });
       case "encoderLoaded":
         return withStored(state, [{ item: { kind: "encoder", layer: act.layer, id: act.id }, value: act.action }]);
       case "layerOperationStart":

@@ -3,6 +3,7 @@ import { busyOf, withBusy, type BusyFlags } from "./busy-state";
 
 const idle: BusyFlags = {
   batchBusy: false,
+  sendProgress: null,
   batchError: null,
   layerBusy: false,
   layerError: null,

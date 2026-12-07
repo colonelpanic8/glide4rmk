@@ -154,18 +154,22 @@ export async function withRevisionRetry<T>(
 
 /** One atomic table replacement, staged in chunk-sized pages under a pinned
  *  revision, with a best-effort abort so a failed stage never leaves a
- *  dangling transaction on the device. */
+ *  dangling transaction on the device. `onProgress` hears the cells not yet
+ *  sent after each chunk; at 0 the commit, which stores them, is under way. */
 export async function replaceInChunks<Cell>(
   transaction: ChunkedReplace<Cell>,
   expectedRevision: number,
   cells: Cell[],
   chunkCapacity: number,
+  onProgress?: (left: number) => void,
 ): Promise<LightingState> {
   const step = Math.max(1, chunkCapacity);
   const { id } = await transaction.begin(expectedRevision, cells.length);
   try {
+    onProgress?.(cells.length);
     for (let offset = 0; offset < cells.length; offset += step) {
       await transaction.put(id, offset, cells.slice(offset, offset + step));
+      onProgress?.(Math.max(0, cells.length - offset - step));
     }
     return await transaction.commit(id);
   } catch (error) {

@@ -3,9 +3,20 @@
 // configuration. Never drafted, never sent, outside the history
 // (docs/adr/0032-workbench-state-groups.md). Pure.
 
+/** How far a write has got: step `step` of `steps` is being written; while
+ *  it is the layer lights, `cells` says how many of them have not reached
+ *  the keyboard yet (`left` 0: they all have, and the keyboard is storing them). */
+export interface WriteProgress {
+  step: number;
+  steps: number;
+  cells?: { left: number; total: number };
+}
+
 export interface BusyFlags {
   /** Send is writing the draft to the keyboard. */
   batchBusy: boolean;
+  /** How far that send has got; null before its writes start and once it is done. */
+  sendProgress: WriteProgress | null;
   /** Why the last send left changes in the draft; null once it left none, and
    *  after the next edit. */
   batchError: string | null;

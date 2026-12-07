@@ -128,7 +128,7 @@ export function ReviewWindow({ onClose }: { onClose: () => void }) {
           >
             {draft.sending ? (
               <>
-                <SpinnerIcon size={13} /> Sending… {draft.size} left
+                <SpinnerIcon size={13} /> {draft.sendingText}
               </>
             ) : (
               `Send ${plural(draft.size, "change")}`
