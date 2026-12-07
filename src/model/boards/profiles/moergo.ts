@@ -4,13 +4,20 @@ import { go60Enrichment } from "../go60";
 import { GLOVE80_KEY_GROUPS, GO60_KEY_GROUPS } from "../key-groups";
 import { GLOVE80_ADD_ONS, GO60_ADD_ONS } from "../add-ons";
 import { GLOVE80_MAGIC_LAYER, GO60_MAGIC_LAYER } from "../magic-layer";
+import { GLOVE80_NEW_LAYOUT, GO60_NEW_LAYOUT } from "../new-layouts";
 
-const documentTools = (id: string, name: string, moergoLayerLengths: readonly number[]): BoardDocumentTools => ({
+const documentTools = (
+  id: string,
+  name: string,
+  moergoLayerLengths: readonly number[],
+  newLayout: string,
+): BoardDocumentTools => ({
   codec: "moergo",
   formats: ["toml", "moergo-json"],
   importHint: "Import a Glove80 or Go60 TOML, or MoErgo JSON; shared physical keys transfer between boards",
   migrationTarget: { id, name },
   moergoLayerLengths,
+  newLayout,
 });
 
 const releaseSource = {
@@ -43,7 +50,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     identity: { vendorId: 0x16c0, productId: 0x27db, productName: "Glove80" },
     matrix: { rows: 6, cols: 14 },
     enrichment: glove80Enrichment,
-    documents: documentTools("go60", "Go60", [80]),
+    documents: documentTools("go60", "Go60", [80], GLOVE80_NEW_LAYOUT),
     userActions: bleUserActions,
     magicLayer: GLOVE80_MAGIC_LAYER,
     // moergo-rmk crates/glove80-rmk/keyboard.toml: ble_profiles_num = 4. Scene cells:
@@ -83,7 +90,7 @@ export const MOERGO_PROFILES: readonly BoardProfile[] = [
     keyGroups: GO60_KEY_GROUPS,
     addOns: GO60_ADD_ONS,
     // 62: some exports add the trackpads' two slots to each layer.
-    documents: documentTools("glove80", "Glove80", [60, 62]),
+    documents: documentTools("glove80", "Glove80", [60, 62], GO60_NEW_LAYOUT),
     magicLayer: GO60_MAGIC_LAYER,
     // moergo-rmk crates/go60-rmk/keyboard.toml: ble_profiles_num = 3; scene cells and
     // lights as the Glove80 (crates/go60-rmk/src/central.rs, rmk SCENE_STYLE_CAP).

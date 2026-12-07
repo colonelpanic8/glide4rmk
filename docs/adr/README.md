@@ -50,7 +50,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0031](0031-operation-names-as-glides.md) | Operation names as GLIDE's; a layer's name is an operation | Accepted |
 | [0032](0032-workbench-state-groups.md) | The workbench state in groups: the keyboard's reports and the busy flags | Accepted; replaced in part by 0058 |
 | [0033](0033-converter-patches-in-the-flake.md) | Changes to the MoErgo converter travel as patches in the flake | Accepted |
-| [0034](0034-a-file-opens-on-its-own-board.md) | A layout file opens on the board it is for | Accepted |
+| [0034](0034-a-file-opens-on-its-own-board.md) | A layout file opens on the board it is for | Accepted; amended by 0067 |
 | [0035](0035-lighting-setups-as-flows.md) | MoErgo lighting setups become Flows; the rest is done on the key | Accepted; amended by 0038 |
 | [0036](0036-guard-reads-saved-files-back.md) | Guard reads every saved file back | Accepted |
 | [0037](0037-board-facts-in-one-place.md) | Board facts in one place | Accepted; amended by 0038 |
@@ -83,4 +83,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0064](0064-the-other-half-after-a-send.md) | After lights are sent, the keyboard says whether its other half took them | Accepted |
 | [0065](0065-moergo-json-the-converter-refuses-is-read-first.md) | MoErgo JSON that the converter refuses but means something is read in `config/` first | Accepted |
 | [0066](0066-zmk-key-names-the-converter-refuses.md) | ZMK's other names for a key are read as a name the converter knows | Accepted |
+| [0067](0067-a-new-layout-is-the-boards-template-file.md) | A new layout is the board's template file | Accepted |
 <!-- /adr-index -->

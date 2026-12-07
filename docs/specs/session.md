@@ -1,6 +1,6 @@
 # The session
 
-The one interface to a keyboard (`src/session/types.ts`, `RynkSession`): the transports (WebHID, Web Bluetooth, Web Serial, the desktop and Android apps), the simulated boards (`src/session/mock/`) and layout files (`src/session/offline/`) all implement it. Decisions: ADR 0002 (capabilities and typed errors), 0012 (the write path above it).
+The one interface to a keyboard (`src/session/types.ts`, `RynkSession`): the transports (WebHID, Web Bluetooth, Web Serial, the desktop and Android apps), the simulated boards (`src/session/mock/`) and layout files (`src/session/offline/`) all implement it. A layout file opens on the board it is for (ADR 0034); a new layout is the board's template file from its profile, opened the same way and named `untitled-<board>.toml` (`openOfflineLayout`, ADR 0067). Decisions: ADR 0002 (capabilities and typed errors), 0012 (the write path above it).
 
 ## What it promises
 

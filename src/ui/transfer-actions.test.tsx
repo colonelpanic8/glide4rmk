@@ -7,6 +7,8 @@ import { initSync } from "../vendor/moergo-config-wasm/moergo_config_wasm";
 import { initSync as initRynkSync } from "../vendor/rynk-wasm/rynk_wasm";
 import { parseDocument, renderDocument, snapshotFromState } from "../config/document";
 import { openOfflineGlove80 } from "../session/offline/glove80";
+import { openOfflineDocument } from "../session/offline/document";
+import { fixtureText } from "../test/harness";
 import { openBundle } from "../workbench/open";
 import { initialWorkbenchState } from "../workbench";
 import { WorkbenchContext } from "./state";
@@ -25,7 +27,8 @@ const catalog = { effects: [], palettes: [], params: [] };
 
 describe("offline exports", () => {
   it("keeps the imported advertising name after exporting through MoErgo JSON", async () => {
-    const session = openOfflineGlove80();
+    // A layout MoErgo JSON can hold: no RMK-only keys.
+    const session = openOfflineDocument(fixtureText("plain")).session;
     try {
       const bundle = await openBundle(session);
       const state = initialWorkbenchState(bundle);

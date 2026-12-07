@@ -10,6 +10,8 @@ export interface BoardDocumentTools {
   migrationTarget?: { id: string; name: string };
   /** How long a layer of this board's MoErgo JSON is: how a file that names no keyboard is told apart. */
   moergoLayerLengths: readonly number[];
+  /** The layout file a new layout for this board is (ADR 0067): opened as Open opens it. */
+  newLayout?: string;
 }
 
 export type BootloaderTarget =

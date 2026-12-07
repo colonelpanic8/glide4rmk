@@ -7,10 +7,13 @@ import { exportChecked } from "../config/transfer";
 import { loadCatalog } from "../config/document";
 import { glove80Board } from "../session/mock/glove80";
 import { FIXTURES, withTestWorkbench, type TestBoard } from "../test/harness";
+import { NEW_LAYOUT_BOARDS } from "../config/document-board";
+import { openOfflineLayout } from "../session/offline/document";
 
 const BOARDS: Array<[string, TestBoard]> = [
   ["the simulated Glove80", glove80Board],
   ...Object.keys(FIXTURES).map((fixture): [string, TestBoard] => [`the ${fixture} fixture`, { fixture: fixture as keyof typeof FIXTURES }]),
+  ...NEW_LAYOUT_BOARDS.map(({ id, name }): [string, TestBoard] => [`a new ${name} layout`, openOfflineLayout(id).session]),
 ];
 
 describe("a saved file opens again as what was saved", () => {

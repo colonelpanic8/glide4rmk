@@ -15,7 +15,7 @@ import { termFor } from "../terms";
 import { MessageHost } from "../messages/MessageHost";
 import { StudioSection } from "./StudioSection";
 import { effectProgramOf, extensionOf } from "../../model/wanted";
-import { go60Template } from "../../session/offline/go60";
+import { offlineBoard } from "../../session/offline/board";
 import { renderStudio } from "../../model/lighting/studio";
 import type { StudioJob } from "../lighting/studio.worker";
 
@@ -131,7 +131,7 @@ describe("RGB Studio on firmware without the Custom effect", () => {
   const pack = glove80Board.extensionEffects!;
   /** The build the RGB scheme report tested: twelve effects, no Custom, no programs. */
   const withoutCustom: BoardSpec = { ...glove80Board, extensionEffects: { ...pack, effects: pack.effects.filter((name) => name !== "Custom"), programs: false } };
-  const go60WithoutCustom: BoardSpec = { ...go60Template, layerNames: go60Template.layerNames?.slice(0, 2), extensionEffects: withoutCustom.extensionEffects };
+  const go60WithoutCustom: BoardSpec = { ...offlineBoard("go60"), extensionEffects: withoutCustom.extensionEffects };
   const said = termFor("studio.noCustom", "technical", { effects: "12 effects" });
 
   for (const [name, board] of [
