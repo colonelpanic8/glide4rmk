@@ -229,6 +229,17 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
     },
   },
   {
+    id: "prior-idle-once",
+    says: "The prior-idle time is one setting: the behavior timing and the behavior options report the same value.",
+    async check(session) {
+      const [timing, options] = await Promise.all([session.behavior.get(), session.behavior.options()]);
+      expect(
+        timing.morse_prior_idle_time_ms === options.morse_prior_idle_ms,
+        `the timing says ${timing.morse_prior_idle_time_ms} ms and the options ${options.morse_prior_idle_ms} ms`,
+      );
+    },
+  },
+  {
     id: "behavior-round-trip",
     says: "The behavior timing written is read back as written.",
     writes: true,

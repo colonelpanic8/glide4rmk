@@ -69,18 +69,22 @@ function buildSlots<T>(count: number, empty: () => T, clone: (value: T) => T, se
   return slots;
 }
 
+/** The options a board starts with. The prior-idle time is one setting the
+ *  keyboard reports twice (in the timing and in the options), so it comes
+ *  from the timing and the two stay equal whichever is written. */
 function behaviorOptionsDefaults(spec: BoardSpec): BehaviorOptions {
-  return structuredClone(
+  const options: BehaviorOptions = structuredClone(
     spec.behaviorOptions ?? {
       tri_layer: undefined,
       combo_prior_idle_ms: undefined,
       oneshot_activate_on_keypress: false,
       oneshot_quick_release: false,
       morse_enable_flow_tap: false,
-      morse_prior_idle_ms: 120,
+      morse_prior_idle_ms: 0,
       morse_default_profile: emptyMorseProfile(),
     },
   );
+  return { ...options, morse_prior_idle_ms: spec.behavior.morse_prior_idle_time_ms };
 }
 
 /** A slot number inside a table, or an error naming it. */
@@ -178,11 +182,13 @@ export class MockTables {
     set: (config) =>
       latency(() => {
         this.behaviorConfig = { ...config };
+        this.behaviorOptions = { ...this.behaviorOptions, morse_prior_idle_ms: config.morse_prior_idle_time_ms };
       }),
     options: () => latency(() => structuredClone(this.behaviorOptions)),
     setOptions: (options) =>
       latency(() => {
         this.behaviorOptions = structuredClone(options);
+        this.behaviorConfig = { ...this.behaviorConfig, morse_prior_idle_time_ms: options.morse_prior_idle_ms };
       }),
     profiles: () =>
       latency(() => ({
