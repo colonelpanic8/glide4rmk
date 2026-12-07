@@ -99,9 +99,10 @@ describe("RGB Studio's Put on a layer", () => {
 
   it("counts the cells all layers would use, and will not put more than the keyboard holds", async () => {
     const page = await open({ board: { ...withoutPrograms, sceneCapacity: 60 }, mode: "draft" });
-    await page.until(() => page.shows("This layout needs 80 scene cells; the keyboard holds 60"), "the budget drawn");
+    const over = termFor("lighting.budgetOverWith", "technical", { used: 80, capacity: 60, layers: "Lower (80)", over: 20 });
+    await page.until(() => page.shows(over), "the budget drawn");
+    expect(over.startsWith("This doesn't fit: 80 of 60 scene cells with this")).toBe(true);
     expect(isDisabled(page.button("Put on "))).toBe(true);
-    expect(page.shows("They are used by Lower (80). Clear a layer's lights, or light fewer keys, to free 20.")).toBe(true);
   });
 
   it("says how many cells all layers use with the effect, and which", async () => {

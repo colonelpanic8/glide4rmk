@@ -13,7 +13,7 @@ import { renderInWorkbench } from "../../test/workbench";
 import { openBundle } from "../../workbench/open";
 import { LayerLightingSettings } from "./LayerLightingSettings";
 import { LightingSection } from "./LightingSection";
-import { speak } from "../../test/voices";
+import { speak, VOICES } from "../../test/voices";
 import { termFor } from "../terms";
 import { initialWorkbenchState } from "../../workbench";
 
@@ -100,8 +100,13 @@ describe("RGB Lighting → Advanced → Layers", () => {
       const lit = (layer: number, count: number) => Array.from({ length: count }, (_, led) => ({ layer, led_id: led, effect: { Solid: { color: { r: 255, g: 0, b: 0 } } } }));
       const want = { ...initialWorkbenchState(bundle).want, scenes: [...lit(0, 80), ...lit(2, 30)] };
       const html = draw(<LayerLightingSettings />, bundle, { want });
-      expect(html).toContain("This layout needs 110 scene cells; the keyboard holds 100, all layers together.");
-      expect(html).toContain("They are used by Base (80) and Magic (30). Clear a layer&#x27;s lights, or light fewer keys, to free 10.");
+      for (const voice of VOICES) {
+        speak(voice);
+        const said = draw(<LayerLightingSettings />, bundle, { want });
+        const words = termFor("lighting.budgetOver", voice, { used: 110, capacity: 100, layers: "Base (80) and Magic (30)", over: 10 });
+        expect(said).toContain(words.replaceAll("'", "&#x27;"));
+      }
+      speak("technical");
       expect(html).toMatch(/class="[^"]*text-danger[^"]*" data-scene-budget/);
     });
   });
