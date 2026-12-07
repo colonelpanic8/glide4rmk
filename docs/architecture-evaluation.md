@@ -16,7 +16,7 @@ What you want is stored: `state.want` is a `KeyboardImage` beside `state.base` (
 
 ### 2. One way to the keyboard (ADR 0012, 0021, 0055, `docs/specs/sync.md`) — kept (#96, #97, #101)
 
-Send, every commit in Live, each single Live edit (a key, an encoder, a slot, behavior timing, the default layer, the lighting controls; #97), the condition-rule table (`set_rules`, #96), Undo and Redo in Live, Live's own send and RGB Apply go through `planSync` and `writePlan` and read back. `src/architecture/live-writes.test.ts` fails on a new `session.…set…(` call in `workbench/io-*.ts`; it excepts only the try-out lights (the overlay, never stored) and `io-device.ts`.
+Send, every commit in Live, each single Live edit (a key, an encoder, a slot, behavior timing, the default layer, the lighting controls; #97), the condition-rule table (`set_rules`, #96), Undo and Redo in Live, Live's own send and RGB Apply go through `planSync` and `writePlan` and read back. The plan's order keeps the keyboard usable if writing stops: a macro region that reworks a macro it keeps goes before the keys that run it (#124). `src/architecture/live-writes.test.ts` fails on a new `session.…set…(` call in `workbench/io-*.ts`; it excepts only the try-out lights (the overlay, never stored) and `io-device.ts`.
 
 The Device screen's Bluetooth, automatic switching and split latency are device settings, not the layout: they skip the draft by decision (ADR 0056, #101) and go through `io` (`workbench/io-device.ts`). What `ui/` still calls on the session is reads only: the matrix poll, the device card's status reads and the topic subscriptions in `ui/Workbench.tsx`.
 
@@ -26,7 +26,7 @@ The Device screen's Bluetooth, automatic switching and split latency are device 
 
 ### 4. A guard that understands the layout (ADR 0011, 0036, 0044) — kept for what it judges
 
-Every key and slot write passes `ui/guard/guardIo.ts`; a commit is judged whole by `guardJudge`, and `makeIo` judges with Guard unless a test asks otherwise (#88); a saved file is read back before it is written (`config/saved-check.ts`). The reference graph (`domain/sources.ts`) has rows for keys, encoders, combos, forks, morse slots and macros. Paint, erase and the rule drafts go through `io` since #93 (`dispatching.baseline.json` is empty). Guard has no lighting rules today. Guard's io wrapper is in `workbench/guard-io.ts` (#117), with a plain voice for a caller with nobody to ask; the screen gives it words and questions.
+Every key and slot write passes `ui/guard/guardIo.ts`; a commit is judged whole by `guardJudge`, and `makeIo` judges with Guard unless a test asks otherwise (#88); a saved file is read back before it is written (`config/saved-check.ts`), and so is the layout the crash screen offers to download (#128, ADR 0060). The reference graph (`domain/sources.ts`) has rows for keys, encoders, combos, forks, morse slots and macros. Paint, erase and the rule drafts go through `io` since #93 (`dispatching.baseline.json` is empty). Guard has no lighting rules today. Guard's io wrapper is in `workbench/guard-io.ts` (#117), with a plain voice for a caller with nobody to ask; the screen gives it words and questions.
 
 ### 5. Layers that cannot lean the wrong way (ADR 0001, 0017) — kept above `sync/`, a set below
 
@@ -42,14 +42,14 @@ Every screen asks the capability set or an `offer()`, never a raw firmware field
 
 1. **State shape.** 28 top-level state fields (48 before ADR 0058) and 49 action kinds (`model/workbench-state.ts`); #100 dropped the optimistic Live write actions and `state.pending`. Groups: `base`, `want`, `device`, `busy` (ADR 0032, 0058). The lighting reports still sit flat beside them, read through `model/wanted.ts`.
 2. **`ui/` is half the code.** 25,300 of 52,300 lines. Most is presentation. The Behavior Library's rows are built in `workbench/` since #95; Guard's io wrapper and the Live view's compositor moved out (#117); other pure helpers still live in `ui/` (todo 50). Risk: logic that WebMCP or a Flow would need is reachable only through React.
-3. **The simulated board is a second firmware.** Settled in part: one contract suite (`session/contract.ts`) runs on every simulated board and, by hand with a flag, on a real keyboard (#98, #103). Still open: nothing runs against hardware in CI, and the browser smoke (`tests/e2e/smoke.spec.ts`) runs on the same simulation (todo 22).
+3. **The simulated board is a second firmware.** Settled in part: one contract suite (`session/contract.ts`) runs on every simulated board and, by hand with a flag, on a real keyboard (#98, #103). It has already caught the simulation differing: it kept the prior-idle time twice, with two values, so a file round-trip changed it (#126; promise `prior-idle-once`). Still open: nothing runs against hardware in CI, and the browser smoke (`tests/e2e/smoke.spec.ts`) runs on the same simulation (todo 22).
 4. **The vendored WASM.** Two clients (`rynk-wasm`, `moergo-config-wasm`) are built by Nix from a flake with local patches (ADR 0033), never committed, and fetched from a CI branch by `scripts/setup-session.sh`. The supply chain is sound (keyed by the flake's hash) but single-sourced: a session or a contributor without that branch or Nix cannot run a test. They are 3.4 MB of the page, with jq another 0.8 MB.
 5. ~~**Live writes that bypass `sync/`.**~~ Settled by #96 and #97 (idea 2).
 6. **Encoders and triggers in the graph.** Encoders are rows now (`domain/sources.ts`). Whether a combo's or a fork's trigger turns a layer on is undecided (ADR 0053 says a trigger is no use of a behavior; the graph still counts it as an activator for layers; todo 7).
 7. **Wording coverage.** The guard (`src/architecture/wording.ts`) stops a word the table holds from being written into a screen, but 9 of 24 screens are only partly in the table (`docs/wording.md`; #102 moved more), so the two voices are uneven (todo 42).
 8. ~~**Three files the size rule exempts.**~~ Settled by #104, #105, #106: the condition rules panel, the protocol core and the simulated board are split by topic. One file stays on the list, `session/mock/glove80.ts` (625, generated-like board data).
 9. **One 1 MB chunk.** The main bundle is 1,059 kB (324 kB gzip); Flows' scripts are split, jq and the screens are not (todo 21).
-10. **Tests are slow to run for one change.** The suite takes two minutes on two cores, and no script runs only the tests a change touches; the 29 click-test files take more than half of the test time (todo 20). One test reached the network: a screen asked GitHub for the latest firmware release while mounted.
+10. ~~**Tests are slow to run for one change.**~~ Settled by #116 (ADR 0059): pauses run on a fake clock, the simulated board answers without timers, `npm run t:related` runs only the tests a change reaches, and no test reaches the network (`src/test/setup.ts`).
 
 ## What is better than a reviewer would expect
 
