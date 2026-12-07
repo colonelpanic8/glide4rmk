@@ -3,7 +3,7 @@
 // want or the history, until "Keep these lights" makes it one change.
 
 import { withTestWorkbench } from "../test/harness";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { glove80Board } from "../session/mock/glove80";
 import type { WorkbenchState } from "../model/workbench-state";
 import type { RynkSession } from "../session/types";
@@ -31,8 +31,13 @@ function tryOn(io: WorkbenchIo, light: KeyLight, leds: number[], lifetimeMs: num
   io.tryOut(plan.cells, plan.erase);
 }
 
+// The pause runs on a fake clock: the simulated board answers on the microtask
+// queue, so moving the clock on is all a send waits for.
+beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
+afterEach(() => vi.useRealTimers());
+
 /** Long enough for the pause and the write after it. */
-const sent = () => new Promise((resolve) => setTimeout(resolve, TRY_OUT_PAUSE_MS + 150));
+const sent = () => vi.advanceTimersByTimeAsync(TRY_OUT_PAUSE_MS + 150);
 
 describe("try-out lights", () => {
   it("reach the keyboard's overlay and change nothing you want, the draft or the history", async () => {
@@ -77,7 +82,7 @@ describe("try-out lights", () => {
       const replace = vi.spyOn(session.lighting, "replaceOverlay");
       for (const led of [1, 2, 3, 4, 5, 6]) {
         tryOn(io, RED, [led]);
-        await new Promise((resolve) => setTimeout(resolve, TRY_OUT_PAUSE_MS / 4));
+        await vi.advanceTimersByTimeAsync(TRY_OUT_PAUSE_MS / 4);
       }
       await sent();
       expect(replace).toHaveBeenCalledTimes(1);

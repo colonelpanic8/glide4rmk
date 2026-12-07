@@ -1,6 +1,6 @@
 # 0030. Screen tests that click: happy-dom, per test file, on the core harness
 
-**Status:** Accepted
+**Status:** Accepted; amended by 0059
 
 **History:** Accepted. Builds on ADR 0029's harness; does part (a) of P3 in `docs/architecture-review.md`.
 

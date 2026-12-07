@@ -8,6 +8,7 @@ GLIDE4RMK edits RMK keyboards (Glove80, Go60, plain RMK boards) in the browser, 
 scripts/setup-session.sh     # the WASM clients CI built, and npm ci when the lock file changed
 npm run dev                  # Vite; VITE_ENABLE_MOCKS=1 adds the simulated boards
 npm run t -- <paths>         # tests: failures and totals only (npx vitest run for all of it)
+npm run t:related -- <files> # only the tests that import the files you changed
 npx tsc -b && npx oxlint     # types and lint, before every push
 npm run e2e                  # the browser smoke test (Playwright, Chromium)
 ```

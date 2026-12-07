@@ -28,7 +28,7 @@ describe("touchpad modules on the keymap", () => {
     await page.run(() => page.bench.io.setModules(["rh-cirque"]));
     await page.run(() => page.bench.io.setModules(["cirque"]));
     expect(pads(page)).toEqual(["left-touchpad", "right-touchpad"]);
-    await page.run(async () => void (await page.bench.io.travel("undo")));
+    await page.run(() => page.bench.io.travel("undo"));
     expect(pads(page)).toEqual(["right-touchpad"]);
   });
 

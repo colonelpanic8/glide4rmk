@@ -2,6 +2,7 @@
 // start of its message, then the totals (after GLIDE's scripts/testQuiet.mjs).
 // A failing test can otherwise print a whole keymap as a diff.
 //   npm run t -- src/sync src/ui/draft/sendStaged.test.ts      (no paths: everything)
+//   npm run t:related -- src/model/key-slots.ts               (the tests that import these files)
 // Unlike `npm test` it does not check the WASM clients first (`npm run wasm`).
 import { spawnSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
@@ -9,7 +10,15 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 const out = path.join(tmpdir(), `rynkbench-vitest-${process.pid}.json`);
-spawnSync("npx", ["vitest", "run", "--reporter=json", `--outputFile=${out}`, ...process.argv.slice(2)], {
+// `--related`: only the tests whose imports reach the files given (`vitest related`).
+const related = process.argv[2] === "--related";
+const paths = process.argv.slice(related ? 3 : 2);
+if (related && paths.length === 0) {
+  console.log("npm run t:related -- <files>: name the files you changed.");
+  process.exit(1);
+}
+const command = related ? ["vitest", "related", "--run"] : ["vitest", "run"];
+spawnSync("npx", [...command, "--reporter=json", `--outputFile=${out}`, ...paths], {
   stdio: ["ignore", "ignore", "ignore"],
 });
 let report;
