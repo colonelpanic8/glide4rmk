@@ -202,7 +202,14 @@ export const TERMS = {
     technical: "Replaces {layer}'s scene cells and status lights. LEDs the effect leaves dark show the effects and layers below.",
     friendly: "Replaces {layer}'s own key lights. Keys the effect leaves dark show the effects and layers below.",
   },
-  "studio.put": { technical: "{effect} is on {layer}: {count} scene cells", friendly: "{effect} is on {layer}: {count} keys lit" },
+  "studio.put": {
+    technical: "Sent to the keyboard: {effect} is on {layer}, {count} scene cells",
+    friendly: "Sent to the keyboard: {effect} is on {layer}, {count} keys lit",
+  },
+  "studio.putDraft": {
+    technical: "Added to the draft, press Send: {effect} goes on {layer}, {count} scene cells",
+    friendly: "Added to the draft, press Send: {effect} goes on {layer}, {count} keys lit",
+  },
   "studio.run": { technical: "Load and run as Custom", friendly: "Run on the keyboard" },
   "studio.runs": {
     technical: "Loads the program in place of the keyboard's and selects the Custom effect, which runs it on every frame. RGB Effects' speed and brightness still apply.",

@@ -70,6 +70,7 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 46. **Maintenance mode and the split link, live.** Why: rules on them preview as unknown. Where: `session.device.maintenanceMode()`, `splitTransport()`, `state.device`. Done when: a screen needs them and they are read at connect and refreshed. S.
 47. ~~**Key groups and add-ons for more boards.** Why: Flows know only the boards the registry knows; the Glove80's touchpads are not drawn. Where: `model/boards/`, `ui/canvas/`. Done when: a profile can be marked by the person and kept in the layout; touchpads drawn when fitted. M.~~ #107, #108
 48. **WebMCP behind a flag.** Why: an assistant calls what a click calls. Where: `operations/catalog.ts`, `operations/describe.ts`. Done when: the catalog is offered as WebMCP tools behind a flag. M, after item 3.
+51. ~~**Put on a layer says where the lights went.** Why: after RGB Studio's Put in Draft nothing says to press Send, so the keyboard does not change and it looks broken (RGB scheme report, section 3). Where: `ui/properties/StudioOutput.tsx`, `ui/terms.ts`. Done when: Draft says "added to the draft, press Send" and Live says what was sent; a click test in both modes. S.~~ #120
 
 ## Parked
 
