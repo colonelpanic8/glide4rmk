@@ -4,7 +4,7 @@ What you want, beside what the keyboard holds; the history; and when a change re
 
 ## What it promises
 
-- **Two pictures.** `state.base` is what the keyboard (or the file) held at the last read, item by item: a full read, a send's read-back, a refresh, a topic, or a Live write's answer. `state.want` is what you want, stored as one `KeyboardImage` (ADR 0058); every edit, commit, Undo and read sets it through `withWant(state, image)` (`src/workbench/draft/want.ts`), which keeps it to what the keyboard keeps. Screens and the core read `state.want`, `state.base`, or a selector in `src/model/wanted.ts` where the image's shape is not the screen's (layer names a keyboard may not keep, the used morse profiles, the lighting reports with the wanted values over them). The old wanted fields still follow `want` until they go (ADR 0058, step 3).
+- **Two pictures.** `state.base` is what the keyboard (or the file) held at the last read, item by item: a full read, a send's read-back, a refresh, a topic, or a Live write's answer. `state.want` is what you want, stored as one `KeyboardImage` (ADR 0058); every edit, commit, Undo and read sets it through `withWant(state, image)` (`src/workbench/draft/base.ts`), which keeps it to what the keyboard keeps. Screens and the core read `state.want`, `state.base`, or a selector in `src/model/wanted.ts` where the image's shape is not the screen's (layer names a keyboard may not keep, the used morse profiles, the lighting reports with the wanted values over them). The lighting reports (`lightingState`, `lightingOutputMode`, the extension, the parameter list) are what the keyboard last said; read the wanted values only through those selectors.
 - **The draft is the difference,** item by item (`draftOf`); nothing is staged beside it. The chip's count, Review & send's groups and each group's Discard read it (`src/workbench/draft/changes.ts`).
 - **What a draft was based on** is kept only for drafted items the keyboard changed since (`state.basedOn`, `withBase`), for Send's three-way check.
 - **One commit, one Undo step.** `commitImage` (`src/workbench/apply.ts`) records a commit as patches (items before and after) and the layout notes it changed (labels, add-on modules); the history keeps 100 (`src/workbench/draft/history.ts`). Undo commits the inverse through Guard and the mode, like any edit; in Live it puts the keyboard back.
@@ -18,7 +18,7 @@ What you want, beside what the keyboard holds; the history; and when a change re
 
 | File | Job |
 |---|---|
-| `src/workbench/draft/want.ts` | `wantOf`, `withWant`, `withBase`, `draftWithBasis` |
+| `src/workbench/draft/base.ts` | `withWant`, `withBase`, `draftOf`, `draftWithBasis` |
 | `src/model/wanted.ts` | What you want as the screens read it, where the image's shape is not theirs |
 | `src/workbench/draft/changes.ts` | The draft as the review lists it, and as kept in the browser |
 | `src/workbench/draft/history.ts` | Commits as patches; Undo and Redo |
@@ -29,9 +29,8 @@ What you want, beside what the keyboard holds; the history; and when a change re
 
 ## Tests
 
-`src/workbench/draft/changes.test.ts`, `history.test.ts`, `send.test.ts`, `settings.test.ts`; `src/workbench/apply.test.ts`; `src/ui/draft/DraftKeeper.click.test.tsx`, `Send.click.test.tsx`, `ConnectionChip.test.tsx`.
+`src/workbench/draft/changes.test.ts`, `want.test.ts`, `history.test.ts`, `send.test.ts`, `settings.test.ts`; `src/workbench/apply.test.ts`; `src/ui/draft/DraftKeeper.click.test.tsx`, `Send.click.test.tsx`, `ConnectionChip.test.tsx`.
 
 ## Known limits
 
-- The old wanted fields still follow `state.want`; a new keyboard item still touches `want.ts` until they go (todo 15, ADR 0058's step 3).
 - Discarding a layer change leaves the references it rewrote in their own groups (todo 8).

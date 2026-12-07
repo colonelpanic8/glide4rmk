@@ -11,7 +11,6 @@ import { ortho60Board } from "../../session/mock/ortho60";
 import { stub48Board } from "../../session/mock/stub48";
 import { renderInWorkbench } from "../../test/workbench";
 import { openBundle } from "../../workbench/open";
-import { initialWorkbenchState } from "../../workbench";
 import { LayerLightingSettings } from "./LayerLightingSettings";
 import { LightingSection } from "./LightingSection";
 
@@ -25,7 +24,7 @@ async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void):
 }
 
 function draw(node: ReactElement, bundle: ConnectedBundle, state: Partial<WorkbenchState> = {}): string {
-  return renderInWorkbench(node, { bundle, state: { ...initialWorkbenchState(bundle), ...state } });
+  return renderInWorkbench(node, { bundle, state });
 }
 
 /** The big switch's name, whether it is on, and its one line. */

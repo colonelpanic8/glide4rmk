@@ -58,7 +58,7 @@ describe.each(VOICES)("in the %s voice", (voice) => {
   it("condition rules being edited say they wait for Send, and how to take them back", async () => {
     speak(voice);
     const page = await mountWorkbench(<ConditionalRulesPanel />, { board: glove80Board, mode: "draft" });
-    const rules = page.state().runtimeConditionalDraft;
+    const rules = page.state().want.runtimeConditionalScenes;
     expect(rules.length).toBeGreaterThan(0);
     await page.run(() => void page.bench.io.setRules(rules.slice(1)));
     speaks(page.page.textContent ?? "", voice, "rules.notSent", "lighting.revert");

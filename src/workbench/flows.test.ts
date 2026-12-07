@@ -7,7 +7,7 @@ import { readFlowFile, type Flow, type JqRunner } from "../operations/flows";
 import { nodeJq } from "../test/jq";
 import { type IoOptions, type WorkbenchIo } from "./io";
 import type { WorkbenchState } from "../model/workbench-state";
-import { draftOf } from "./draft/want";
+import { draftOf } from "./draft/base";
 import type { FlowEnvironment } from "./flows";
 
 const letter = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
@@ -53,7 +53,7 @@ describe("running a Flow (ADR 0025)", () => {
     await withBoard(true, async (session, io, state) => {
       const run = await io.runFlow(setFirstKey, { letter: "X" }, env());
       expect(run).toMatchObject({ ok: true, message: "The first key types X now.", log: { outcome: "done" } });
-      expect(state().layers[0][0]).toEqual(letter("X"));
+      expect(state().want.layers[0][0]).toEqual(letter("X"));
       expect((await session.keymap.readAll())[0].actions[0]).not.toEqual(letter("X"));
       expect(judge).toHaveBeenCalledTimes(1);
       expect(state().history.past).toHaveLength(1);
@@ -71,10 +71,10 @@ describe("running a Flow (ADR 0025)", () => {
 
   it("changes nothing when Guard says no, or the Flow finds nothing to do", async () => {
     await withBoard(true, async (_session, io, state) => {
-      const before = state().layers;
+      const before = state().want.layers;
       const refused = await io.runFlow(setFirstKey, {}, env());
       expect(refused).toMatchObject({ ok: false, message: "kept as it was" });
-      expect(state().layers).toBe(before);
+      expect(state().want.layers).toBe(before);
     }, { judge: async () => ({ ok: false, message: "kept as it was", guarded: true }) });
     await withBoard(true, async (_session, io, state) => {
       await io.runFlow(setFirstKey, {}, env());
@@ -129,7 +129,7 @@ describe("running a Flow (ADR 0025)", () => {
         ok: false,
         message: "Your layout changed while Test flow ran, so nothing was changed. Run it again.",
       });
-      expect(state().layers[0][0]).not.toEqual(letter("Z"));
+      expect(state().want.layers[0][0]).not.toEqual(letter("Z"));
       expect(state().history.past).toHaveLength(1);
     });
   });

@@ -9,7 +9,6 @@ import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench } from "../../test/mount";
 import { batteryBarRules } from "../../model/lighting/status-presets";
 import { statusLightOf } from "../../model/lighting/status-light";
-import { wantOf } from "../../workbench/draft/want";
 import { KeymapCenter } from "./KeymapCenter";
 import { LayerLighting } from "./LayerLighting";
 
@@ -35,7 +34,7 @@ describe("status lights in the RGB Lighting tab", () => {
     await page.click(page.canvasKey(3, 0), { ctrl: true });
     await page.click(page.button(/Status light/));
     await page.click(page.button("Battery bar"));
-    const rules = wantOf(page.state()).runtimeConditionalScenes;
+    const rules = page.state().want.runtimeConditionalScenes;
     expect(rules).toEqual(expect.arrayContaining(batteryBarRules({ layer: 0, node: 0, leds: [37, 36, 35], style: "bands" })));
     expect(page.state().history.past.length).toBeGreaterThan(0);
   });
@@ -49,6 +48,6 @@ describe("status lights in the RGB Lighting tab", () => {
     expect(text).toContain("RGB effects");
     expect(text).toContain("Lighting policy");
     await page.click(page.button("Lighting policy"));
-    expect(statusLightOf(wantOf(page.state()).runtimeConditionalScenes, 0, 35)).toEqual({ kind: "policy" });
+    expect(statusLightOf(page.state().want.runtimeConditionalScenes, 0, 35)).toEqual({ kind: "policy" });
   });
 });

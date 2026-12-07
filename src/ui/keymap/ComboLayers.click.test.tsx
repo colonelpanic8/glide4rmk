@@ -33,18 +33,18 @@ describe("a combo's layers", () => {
   it("leaves one layer out of a combo on every layer, and ticking it again is every layer", async () => {
     const page = await open([on(undefined)], 0);
     await page.click(chip(page, 2));
-    const layers = page.state().combos[0];
+    const layers = page.state().want.combos[0];
     const count = page.bench.bundle.caps.num_layers;
     expect(comboLayers(layers)).toEqual(Array.from({ length: count }, (_, n) => n).filter((n) => n !== 2));
     expect(chip(page, 2).getAttribute("aria-pressed")).toBe("false");
     await page.click(chip(page, 2));
-    expect(comboLayers(page.state().combos[0])).toBeUndefined();
+    expect(comboLayers(page.state().want.combos[0])).toBeUndefined();
   });
 
   it("stores a combo kept once per layer once, on all its layers, at its first change", async () => {
     const page = await open([on(0), on(1), emptyCombo(), on(3)], 1);
     await page.click(chip(page, 1));
-    const [first, own, , last] = page.state().combos;
+    const [first, own, , last] = page.state().want.combos;
     expect(comboLayers(own)).toEqual([0, 3]);
     expect(first).toEqual(emptyCombo());
     expect(last).toEqual(emptyCombo());
@@ -54,8 +54,8 @@ describe("a combo's layers", () => {
     const page = await open([on(undefined)], 0);
     await page.dispatch({ type: "uiLayer", layer: 1 });
     await page.click(page.page.querySelector('[data-testid="combo-layers"] input')!);
-    expect(page.state().combos[0]).toMatchObject({ Positions: { layers: layerMask(1) } });
+    expect(page.state().want.combos[0]).toMatchObject({ Positions: { layers: layerMask(1) } });
     await page.click(page.page.querySelector('[data-testid="combo-layers"] input')!);
-    expect(page.state().combos[0]).toMatchObject({ Positions: { layers: EVERY_LAYER } });
+    expect(page.state().want.combos[0]).toMatchObject({ Positions: { layers: EVERY_LAYER } });
   });
 });

@@ -82,28 +82,28 @@ describe("Mirror halves on the plain Glove80", () => {
 
   it("swaps the base layer as one step, and a second run puts it back", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, flows }) => {
-      const before = state().layers;
+      const before = state().want.layers;
       const run = await io.runFlow(flow, { layer: "0" }, flows);
       expect(run).toMatchObject({ ok: true });
       expect(run.report?.lines[1].text).toBe("Thumb keys changed places too");
-      const after = state().layers;
+      const after = state().want.layers;
       expect(at(after, 3, 1)).toEqual(at(before, 3, 12));
       expect(at(after, 3, 12)).toEqual(at(before, 3, 1));
       expect(after.slice(1)).toEqual(before.slice(1));
       expect(state().history.past).toHaveLength(1);
       expect(await io.runFlow(flow, { layer: "0" }, flows)).toMatchObject({ ok: true });
-      expect(state().layers).toEqual(before);
+      expect(state().want.layers).toEqual(before);
     });
   });
 
   it("names a layer the layout does not have, and changes nothing", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, flows }) => {
-      const before = state().layers;
+      const before = state().want.layers;
       expect(await io.runFlow(flow, { layer: "31" }, flows)).toMatchObject({
         ok: false,
         message: expect.stringMatching(/^Layer 32 is not in this layout, which has \d+ layers\. Pick one of them, so nothing was changed\.$/),
       });
-      expect(state().layers).toBe(before);
+      expect(state().want.layers).toBe(before);
     });
   });
 });

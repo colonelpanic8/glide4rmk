@@ -9,6 +9,7 @@ import { mountWorkbench } from "../../test/mount";
 import { termFor } from "../terms";
 import { MessageHost } from "../messages/MessageHost";
 import { StudioSection } from "./StudioSection";
+import { effectProgramOf } from "../../model/wanted";
 
 const CUSTOM = glove80Board.extensionEffects!.effects.indexOf("Custom");
 
@@ -35,7 +36,7 @@ describe("RGB Studio's Run on the keyboard", () => {
   it("in Draft: waits for Send", async () => {
     const page = await open("draft");
     await page.click(page.button(termFor("studio.run", "technical")));
-    await page.until(() => (page.state().effectProgram?.length ?? 0) > 0, "the program drafted");
+    await page.until(() => (effectProgramOf(page.state())?.length ?? 0) > 0, "the program drafted");
     expect(await page.bench.session.lighting.readProgram()).toEqual([]);
     await page.until(() => page.shows(termFor("studio.ranDraft", "technical", { effect: "Sweep" })), "the note that it waits");
   });

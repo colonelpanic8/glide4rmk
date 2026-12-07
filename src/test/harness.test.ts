@@ -3,6 +3,7 @@ import { glove80Board } from "../session/mock/glove80";
 import { comboIsEmpty } from "../model/combos";
 import { withTestWorkbench } from "./harness";
 import { key, layout, mo, row } from "./image";
+import { layerMetadataOf } from "../model/wanted";
 
 describe("the test workbench", () => {
   it("opens a simulated board in the mode asked, with the real io", async () => {
@@ -16,10 +17,10 @@ describe("the test workbench", () => {
   it("opens the plain Glove80: three layers, no home-row mods, no combos, no tap dances", async () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ state, flows }) => {
       expect(state().batchMode).toBe(true);
-      expect((state().layerMetadata ?? []).filter((layer) => layer.occupied).map((layer) => layer.name)).toEqual(["Base", "Lower", "Upper"]);
-      expect(state().layers.flat().some((action) => typeof action === "object" && action !== null && ("TapHold" in action || "Morse" in action))).toBe(false);
-      expect(state().combos.every(comboIsEmpty)).toBe(true);
-      expect(state().morse.every((morse) => morse.actions.length === 0)).toBe(true);
+      expect((layerMetadataOf(state()) ?? []).filter((layer) => layer.occupied).map((layer) => layer.name)).toEqual(["Base", "Lower", "Upper"]);
+      expect(state().want.layers.flat().some((action) => typeof action === "object" && action !== null && ("TapHold" in action || "Morse" in action))).toBe(false);
+      expect(state().want.combos.every(comboIsEmpty)).toBe(true);
+      expect(state().want.morse.every((morse) => morse.actions.length === 0)).toBe(true);
       expect(flows.board.id).toBe("glove80");
     });
   });

@@ -11,6 +11,7 @@ import { mountWorkbench, type Mounted } from "../../test/mount";
 import { VOICES, speak } from "../../test/voices";
 import { BehaviorEditorHost } from "./editor/BehaviorEditorHost";
 import { KindList } from "./KindList";
+import { holdTriggerPositionsOf } from "../../model/wanted";
 
 const fast: MorseProfileEntry = { index: 1, name: "Fast", profile: { ...emptyMorseProfile(), hold_timeout_ms: 150 } };
 const open = (): Promise<Mounted> =>
@@ -44,7 +45,7 @@ describe("the Profiles section", () => {
     expect(page.page.querySelector('[data-card-id="timing"]')).toBeNull();
     await page.click(page.page.querySelector<HTMLElement>('[role=dialog] [data-key="3,1"]')!);
     await page.click(page.button(/^Apply/));
-    await page.until(() => page.state().morseHoldTriggerPositions.length === 3, "applied");
-    expect(page.state().morseHoldTriggerPositions).toContainEqual({ profile: 255, row: 3, col: 1 });
+    await page.until(() => holdTriggerPositionsOf(page.state()).length === 3, "applied");
+    expect(holdTriggerPositionsOf(page.state())).toContainEqual({ profile: 255, row: 3, col: 1 });
   });
 });

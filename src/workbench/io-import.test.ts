@@ -18,7 +18,8 @@ import { emptyMorse } from "../model/slots";
 import { addPointingDevice, normalizePointingConfig, pointingConfigsEqual } from "../model/pointing";
 import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import { type IoOptions, type WorkbenchIo } from "./io";
-import { draftOf } from "./draft/want";
+import { draftOf } from "./draft/base";
+import { behaviorOf, layerMetadataOf } from "../model/wanted";
 
 beforeAll(() => {
   initSync({ module: readFileSync("src/vendor/moergo-config-wasm/moergo_config_wasm_bg.wasm") });
@@ -137,7 +138,7 @@ describe("importing a layout file", () => {
 
   it("leaves a drafted setting the file does not describe in the draft", async () => {
     await onBoard(await simulated(), true, async ({ session, io, state, file, importText }) => {
-      const timing = { ...state().behavior!, combo_timeout_ms: state().behavior!.combo_timeout_ms + 7 };
+      const timing = { ...behaviorOf(state())!, combo_timeout_ms: behaviorOf(state())!.combo_timeout_ms + 7 };
       expect(await io.setBehavior(timing)).toEqual({ ok: true });
       const macros = encodeMacros([{ steps: [hidStep("tap", "A")] }]);
       const text = file((snapshot) => {
@@ -160,7 +161,7 @@ describe("importing a layout file", () => {
   it("writes the behaviors imported keys use before the keys", async () => {
     await onBoard(await simulated(), false, async ({ session, state, file, importText }) => {
       const slot = 3;
-      expect(state().morse[slot].actions).toEqual([]);
+      expect(state().want.morse[slot].actions).toEqual([]);
       const morse: Morse = {
         ...emptyMorse(),
         profile: { ...emptyMorse().profile, mode: "Normal", hold_timeout_ms: 200 },
@@ -216,14 +217,14 @@ describe("importing a layout file", () => {
     const session = await simulated();
     const config = addPointingDevice(normalizePointingConfig(await session.pointing.get()), 2);
     await onBoard(session, false, async ({ state, file, importText }) => {
-      expect(state().pointingConfig).toBeNull();
+      expect(state().base.pointing).toBeNull();
       const { layout, written } = await importText(file((snapshot) => {
         snapshot.pointing = config;
       }));
       expect(written).toEqual({ ok: true });
       expect(layout.applied).toContain("pointing configuration");
       expect(pointingConfigsEqual(await session.pointing.get(), config)).toBe(true);
-      expect(pointingConfigsEqual(state().pointingConfig, config)).toBe(true);
+      expect(pointingConfigsEqual(state().base.pointing, config)).toBe(true);
     }, { connected: (bundle) => { bundle.pointingConfig = null; } });
   });
 });
@@ -282,12 +283,12 @@ describe("exporting a keyboard with vacant layer slots", () => {
     // Base, Lower and Magic (which wakes the lights) in use; the fourth slot vacant.
     const board = { ...glove80Board, layerNames: ["Base", "Lower", "Magic"] };
     await withTestWorkbench(board, { mode: "draft" }, async ({ bundle, io, state }) => {
-      expect(state().layerMetadata!.map((slot) => slot.occupied)).toEqual([true, true, true, false]);
+      expect(layerMetadataOf(state())!.map((slot) => slot.occupied)).toEqual([true, true, true, false]);
       const text = exportDocument(state(), catalog, "toml");
       expect(parseDocument(text, catalog).snapshot.layers).toHaveLength(3);
       expect((await io.importLayout(readImport({ text, bundle, state: state(), catalog }))).written).toEqual({ ok: true });
       expect(draftOf(state()).changes.map(({ item }) => item.kind)).not.toContain("layerMetadata");
-      expect(state().layerMetadata!.map((slot) => slot.occupied)).toEqual([true, true, true, false]);
+      expect(layerMetadataOf(state())!.map((slot) => slot.occupied)).toEqual([true, true, true, false]);
     });
   });
 });

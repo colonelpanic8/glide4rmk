@@ -9,6 +9,7 @@ import { flowProgram, readFlowOutput, type Flow } from "../operations/flows";
 import { nodeJq } from "../test/jq";
 import { withTailorKey } from "../test/tailorkey";
 import { shippedFlows } from "./flow-catalog";
+import { morseProfilesOf } from "../model/wanted";
 
 const flows: Record<string, Flow> = {};
 beforeAll(async () => {
@@ -18,21 +19,21 @@ beforeAll(async () => {
 });
 
 const HOME = [1, 2, 3, 4, 9, 10, 11, 12];
-const home = (state: WorkbenchState, layer: number) => HOME.map((col) => state.layers[layer][3 * 14 + col]);
+const home = (state: WorkbenchState, layer: number) => HOME.map((col) => state.want.layers[layer][3 * 14 + col]);
 const key = (hid: string): KeyAction => ({ Single: { Key: { Hid: hid } } }) as KeyAction;
-const profile = (state: WorkbenchState, name: string) => state.morseProfiles.find((entry) => entry.name === name);
+const profile = (state: WorkbenchState, name: string) => morseProfilesOf(state).find((entry) => entry.name === name);
 const lines = (run: { report: { lines: { text: string }[] } | null }) => run.report?.lines.map(({ text }) => text);
 
 describe("Home-row mods removal, then Home-row mods", () => {
   it("takes them off every layer's home row, and puts them back exactly as TailorKey has them", async () => {
     await withTailorKey(async (io, state, env) => {
-      const original = state().layers;
+      const original = state().want.layers;
       const removed = await io.runFlow(flows.hrm_remove, {}, env);
       expect(removed).toMatchObject({ ok: true, message: "Home-row mods are gone. Your layers type plain letters again." });
       expect(lines(removed)?.[0]).toBe("Turned 8 home-row mod keys back into plain keys on 1 layer: Base");
       expect(home(state(), 0)).toEqual(["A", "S", "D", "F", "J", "K", "L", "Semicolon"].map(key));
       // The Autoshift layer's keys hold Shift as a key, not a modifier: left alone.
-      expect(state().layers[2]).toEqual(original[2]);
+      expect(state().want.layers[2]).toEqual(original[2]);
 
       const created = await io.runFlow(flows.hrm_create, { mod_preset: "GACS" }, env);
       expect(created).toMatchObject({ ok: true, message: "Home-row mods are ready on your base layer's home row." });
@@ -40,7 +41,7 @@ describe("Home-row mods removal, then Home-row mods", () => {
         "Put home-row mods on all 8 home-row keys of your base layer",
         "Your layout already had the timing profiles they use, so they were kept",
       ]);
-      expect(state().layers).toEqual(original);
+      expect(state().want.layers).toEqual(original);
       expect(state().history.past).toHaveLength(2);
     });
   });

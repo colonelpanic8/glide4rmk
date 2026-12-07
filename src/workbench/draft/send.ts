@@ -23,7 +23,7 @@ import {
 } from "../../sync";
 import { errorMessage } from "../../session/errors";
 import { sameValue } from "../../model/deep-equal";
-import { draftOf, draftWithBasis } from "./want";
+import { draftOf, draftWithBasis } from "./base";
 import type { WorkbenchDispatch } from "../io";
 import { busyOf } from "../../model/busy-state";
 

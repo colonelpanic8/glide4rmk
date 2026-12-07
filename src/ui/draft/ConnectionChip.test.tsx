@@ -7,7 +7,7 @@ import { setLink } from "./link";
 const A = { Single: { Key: { Hid: "A" } } } as unknown as KeyAction;
 const keyboard = { session: { kind: "webhid" as const }, info: { product_name: "Glove80" } };
 /** One key drafted: the keyboard holds nothing there, you want A. */
-const drafted = { layers: [[A]], base: { layers: [["No" as KeyAction]] } };
+const drafted = { want: { layers: [[A]] }, base: { layers: [["No" as KeyAction]] } };
 
 describe("the connection chip", () => {
   it("says a file is a file", () => {

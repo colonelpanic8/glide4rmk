@@ -11,8 +11,10 @@ const tap = (code: string): Morse => ({ ...emptyMorse(), actions: [[2, { Key: { 
 const parts = {
   bundle: { caps: { num_cols: 2, max_morses: 3, max_patterns_per_key: 4 } },
   state: {
-    layers: [[{ Morse: 0 } as KeyAction, "No" as KeyAction]],
-    morse: [tap("A"), tap("B"), emptyMorse()],
+    want: {
+      layers: [[{ Morse: 0 } as KeyAction, "No" as KeyAction]],
+      morse: [tap("A"), tap("B"), emptyMorse()],
+    },
     labels: withLabel(noLabels(), "morse", 1, { name: "Spare", description: "for later" }),
   },
 };
@@ -27,7 +29,7 @@ describe("All your behaviors", () => {
   });
 
   it("says when there are none", () => {
-    const html = renderInWorkbench(<AllBehaviors />, { bundle: parts.bundle, state: { morse: [emptyMorse()] } });
+    const html = renderInWorkbench(<AllBehaviors />, { bundle: parts.bundle, state: { want: { morse: [emptyMorse()] } } });
     expect(html).toContain("You haven&#x27;t created any behaviors yet.");
   });
 });

@@ -9,7 +9,7 @@ import { flowNotFor } from "../operations/flows";
 import { withTestWorkbench } from "../test/harness";
 import type { WorkbenchState } from "../model/workbench-state";
 import { maskHasLayer } from "../model/lighting/wake-layers";
-import { draftOf, wantOf } from "./draft/want";
+import { draftOf } from "./draft/base";
 import { shippedFlows } from "./flow-catalog";
 import { profileById } from "../model/boards/profiles";
 
@@ -22,7 +22,7 @@ beforeAll(async () => {
 
 /** A layer as a layout file keeps it: its keys, its scene, the rules watching it, whether it wakes the lights. */
 function magicOf(state: WorkbenchState, layer: number) {
-  const want = wantOf(state);
+  const want = state.want;
   return {
     keys: want.layers[layer],
     scene: want.scenes.filter((cell) => cell.layer === layer).sort((a, b) => a.led_id - b.led_id),
@@ -33,7 +33,7 @@ function magicOf(state: WorkbenchState, layer: number) {
 
 /** What `led` shows under each kind of condition, read from the rules. */
 const conditionsOn = (state: WorkbenchState, layer: number, led: number) =>
-  wantOf(state).runtimeConditionalScenes
+  state.want.runtimeConditionalScenes
     .filter((rule) => rule.cell.conditions.layer?.layer === layer && rule.cell.led_id === led)
     .map((rule) =>
       rule.indicators ? "lock" : rule.cell.conditions.battery ? `battery ${rule.cell.conditions.battery.node}` : rule.connection ? "connection" : rule.maintenance ? "maintenance" : rule.layers ? "layer" : "this layer",
@@ -48,7 +48,7 @@ describe("MoErgo Magic layer on the Glove80", () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, state, flows }) => {
       // A layout's own layer named Magic: its keys MoErgo's table leaves alone stay.
       expect(await io.apply("rename_layer", { layer: 2, name: "Magic" })).toEqual({ ok: true });
-      const own = state().layers[2];
+      const own = state().want.layers[2];
       const run = await io.runFlow(flow, {}, flows);
       expect(run).toMatchObject({ ok: true, message: expect.stringContaining("Magic is the Glove80's Magic layer") });
       const { keys, ...lights } = magicOf(state(), 2);
@@ -68,8 +68,8 @@ describe("MoErgo Magic layer on the Glove80", () => {
   it("puts the maintenance lock on Z, so the left battery's 80% segment on R shows the battery", async () => {
     await withTestWorkbench({ fixture: "tailorkey" }, { mode: "draft" }, async ({ io, state, flows }) => {
       await io.runFlow(flow, {}, flows);
-      expect(state().layers[8][4 * 14 + 1]).toEqual({ Single: { KeyboardControl: "MaintenanceModeToggle" } });
-      expect(state().layers[8][2 * 14 + 4]).toEqual({ Single: { Light: "BacklightUp" } });
+      expect(state().want.layers[8][4 * 14 + 1]).toEqual({ Single: { KeyboardControl: "MaintenanceModeToggle" } });
+      expect(state().want.layers[8][2 * 14 + 4]).toEqual({ Single: { Light: "BacklightUp" } });
       expect(conditionsOn(state(), 8, 32)).toEqual(["maintenance", "maintenance"]);
       expect(new Set(conditionsOn(state(), 8, 12))).toEqual(new Set(["battery 0"]));
     });
@@ -90,11 +90,11 @@ describe("MoErgo Magic layer on the Go60", () => {
 
   it("lights MoErgo's Go60 indicator layout on its Magic layer, layer 4", async () => {
     await withTestWorkbench({ fixture: "go60" }, { mode: "draft" }, async ({ io, state, flows }) => {
-      const before = state().layers[3];
+      const before = state().want.layers[3];
       const run = await io.runFlow(flow, {}, flows);
       expect(run).toMatchObject({ ok: true, message: expect.stringContaining("Go60's Magic layer") });
       const at = (row: number, col: number) => row * 14 + col;
-      const after = state().layers[3];
+      const after = state().want.layers[3];
       // The factory keys stay; R and its neighbours become Backlight's, Z the maintenance lock,
       // and B, MoErgo's fourth profile, is unbound: the Go60's RMK firmware has three.
       const changed = after.flatMap((action, offset) => (JSON.stringify(action) === JSON.stringify(before[offset]) ? [] : [offset]));
@@ -129,10 +129,10 @@ describe("MoErgo Magic layer, status lights only", () => {
       expect(await io.apply("rename_layer", { layer: 2, name: "Magic" })).toEqual({ ok: true });
       // A light of your own on the layer, on a key the Magic layer does not light (LED 38: the left outer column, row 5).
       expect(await io.apply("set_key_light", { layer: 2, leds: [38], light: { kind: "lock", lock: "caps_lock", on: { r: 0, g: 0, b: 255 }, off: null } })).toEqual({ ok: true });
-      const before = wantOf(state());
+      const before = state().want;
       const run = await io.runFlow(flow, { what: "lights" }, flows);
       expect(run).toMatchObject({ ok: true, message: expect.stringContaining("its keys are as they were") });
-      const after = wantOf(state());
+      const after = state().want;
       expect(after.layers[2]).toEqual(before.layers[2]);
       expect(after.scenes).toEqual(before.scenes);
       expect(conditionsOn(state(), 2, 38)).toEqual(["lock", "lock"]);
@@ -167,15 +167,15 @@ describe("MoErgo Magic layer elsewhere", () => {
 describe("MoErgo Magic layer found by its name", () => {
   it("goes on the layer named Magic wherever the layout keeps it, TailorKey's ninth, and leaves the third alone", async () => {
     await withTestWorkbench({ fixture: "tailorkey" }, { mode: "live" }, async ({ io, state, flows, session }) => {
-      const magic = wantOf(state()).metadata.findIndex((slot) => slot.occupied && slot.name === "Magic");
+      const magic = state().want.metadata.findIndex((slot) => slot.occupied && slot.name === "Magic");
       expect(magic).toBe(8);
-      const third = wantOf(state()).layers[2];
-      const own = wantOf(state()).layers[8];
+      const third = state().want.layers[2];
+      const own = state().want.layers[8];
       const run = await io.runFlow(flow, {}, flows);
       expect(run).toMatchObject({ ok: true, message: expect.stringContaining("Magic is the Glove80's Magic layer") });
-      expect(wantOf(state()).layers[2]).toEqual(third);
+      expect(state().want.layers[2]).toEqual(third);
       // Your keys that switch to Typing and Autoshift stay, so no layer is cut off.
-      for (const offset of [14, 16, 19]) expect(wantOf(state()).layers[8][offset]).toEqual(own[offset]);
+      for (const offset of [14, 16, 19]) expect(state().want.layers[8][offset]).toEqual(own[offset]);
       expect(own[16]).toEqual({ Single: { LayerToggleOnly: 1 } });
       expect(magicOf(state(), 8).wakes).toBe(true);
       expect(magicOf(state(), 8).scene).toHaveLength(40);

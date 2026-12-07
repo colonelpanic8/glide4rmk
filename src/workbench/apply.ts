@@ -9,7 +9,6 @@ import { deviceOf } from "../model/device-state";
 import { runOperation, type InputOf, type OperationFacts, type OperationName } from "../operations";
 import { applyPatch, patchBetween, withValues, type KeyboardImage, type SyncItem } from "../sync";
 import { sendStaged } from "./draft/send";
-import { wantOf } from "./draft/want";
 import type { IoContext, IoWriteResult } from "./io";
 import type { LayoutNotes } from "../model/history";
 import { notesChange, notesOf } from "./notes";
@@ -61,7 +60,7 @@ export async function commitImage(context: IoContext, after: KeyboardImage, opti
   const { getState, dispatch } = context;
   const sending: IoWriteResult = { ok: false, message: "the draft is being sent" };
   if (busyOf(getState()).batchBusy) return sending;
-  const before = wantOf(getState());
+  const before = getState().want;
   const notesBefore = notesOf(getState());
   const change = patchBetween(before, after);
   if (change.length === 0) {
@@ -83,7 +82,7 @@ export async function commitImage(context: IoContext, after: KeyboardImage, opti
   if (sent.unread) return { ok: false, message: `${sent.message}; the change is kept in the draft` };
   // Live is all or nothing: what the change set goes back, joined to the same
   // step, and the keyboard with it.
-  dispatch({ type: "commit", image: applyPatch(wantOf(getState()), change, "before"), join: true, notes: notesBefore });
+  dispatch({ type: "commit", image: applyPatch(getState().want, change, "before"), join: true, notes: notesBefore });
   const back = await send();
   return {
     ok: false,
@@ -94,7 +93,7 @@ export async function commitImage(context: IoContext, after: KeyboardImage, opti
 /** Runs an operation on what you want and commits its result. */
 export function applyOperation<Name extends OperationName>(context: IoContext, name: Name, input: InputOf<Name>): Promise<IoWriteResult> {
   const state = context.getState();
-  const result = runOperation(name, wantOf(state), input, factsOf(state, context));
+  const result = runOperation(name, state.want, input, factsOf(state, context));
   if (!result.ok) return Promise.resolve({ ok: false, message: result.message });
   return commitImage(context, result.image, { layerOrder: result.layerOrder, notes: result.labels && { labels: result.labels } }).then((done) =>
     done.ok && result.notes ? { ...done, notes: result.notes } : done,
@@ -109,5 +108,5 @@ export function commitValues(
   values: ReadonlyArray<{ item: SyncItem; value: unknown }>,
   options: Pick<CommitOptions, "judged"> = {},
 ): Promise<IoWriteResult> {
-  return commitImage(context, withValues(wantOf(context.getState()), values), options);
+  return commitImage(context, withValues(context.getState().want, values), options);
 }

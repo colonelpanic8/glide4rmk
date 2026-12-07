@@ -10,12 +10,11 @@ import { selectedKeys } from "../../model/key-selection";
 import { getMessages } from "../messages/store";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
-import { wantOf } from "../../workbench/draft/want";
 import { termFor } from "../terms";
 import { KeymapCenter } from "./KeymapCenter";
 
 const COLS = 14;
-const at = (page: Mounted, layer: number, row: number, col: number) => wantOf(page.state()).layers[layer][row * COLS + col];
+const at = (page: Mounted, layer: number, row: number, col: number) => page.state().want.layers[layer][row * COLS + col];
 
 let clipboard = "";
 beforeEach(() => {
@@ -50,7 +49,7 @@ describe("copying and pasting several keys", () => {
     await page.until(() => clipboard.includes("rynkbench/keys"), "the copy");
     expect(JSON.parse(clipboard).keys).toHaveLength(3);
 
-    const before = wantOf(page.state()).layers;
+    const before = page.state().want.layers;
     await page.dispatch({ type: "uiLayer", layer: 3 });
     await page.click(page.canvasKey(1, 1));
     await page.key("v", { ctrl: true });
@@ -61,7 +60,7 @@ describe("copying and pasting several keys", () => {
     expect(getMessages().toasts.map((toast) => toast.text)).toContain(termFor("clip.pasted", "technical", { count: 3, layer: "Gaming" }));
 
     expect(await page.bench.io.travel("undo")).toEqual({ ok: true });
-    expect(wantOf(page.state()).layers).toEqual(before);
+    expect(page.state().want.layers).toEqual(before);
   });
 
   it("says when keys would land off the keyboard, and pastes nothing", async () => {
@@ -70,11 +69,11 @@ describe("copying and pasting several keys", () => {
     await page.click(page.canvasKey(3, 2), { ctrl: true });
     await page.key("c", { ctrl: true });
     await page.until(() => clipboard.includes("rynkbench/keys"), "the copy");
-    const before = wantOf(page.state()).layers;
+    const before = page.state().want.layers;
     await page.click(page.canvasKey(3, 13));
     await page.key("v", { ctrl: true });
     await page.until(() => page.shows("would land off the keyboard"), "the refusal");
-    expect(wantOf(page.state()).layers).toEqual(before);
+    expect(page.state().want.layers).toEqual(before);
   });
 
   for (const voice of VOICES) {

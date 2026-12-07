@@ -186,21 +186,19 @@ export interface WorkbenchState {
   /** What the keyboard (or the file) held at the last read, read-back or save. */
   base: KeyboardImage;
   /** What you want; the draft is its difference from `base` (ADR 0018, 0058).
-   *  Every edit, commit, Undo and read sets it (workbench/draft/want.ts); the
-   *  wanted fields below follow it, read only, until the screens read it. */
+   *  Every edit, commit, Undo and read sets it (`withWant`, workbench/draft/base.ts).
+   *  The screens read it, or a selector in model/wanted.ts. */
   want: KeyboardImage;
   /** For each drafted item the keyboard changed after you did: the value your
    *  change was based on, which Send's three-way check starts from (ADR 0012). */
   basedOn: readonly { item: SyncItem; value: unknown }[];
   mode: Mode;
   uiLayer: number;
-  defaultLayer: number;
-  layers: KeyAction[][];
-  layerMetadata: LayerMetadata[] | null;
-  pointingConfig: PointingConfig | null;
-  pointingDraft: PointingConfig | null;
-  /** `${layer}:${encoderId}` → loaded encoder action. */
-  encoders: Record<string, EncoderAction>;
+  /** The lighting reports, as the keyboard last gave them (ADR 0058): its
+   *  counters, names and ranges. What you want of them (on, brightness,
+   *  background, wake layers, the effect, its parameters) is in `want`; read
+   *  both through `lightingStateOf`, `outputModeOf`, `lightingControlsOf`,
+   *  `extensionOf`, `extensionLayersOf` and `extensionParamsOf` (model/wanted.ts). */
   lightingState: LightingState | null;
   lightingOutputMode: LightingOutputModeState | null;
   /** The overlay as last known on the keyboard, keyed by LED id. */
@@ -209,24 +207,12 @@ export interface WorkbenchState {
    *  outside the draft and the history; `io` sends them after a short pause.
    *  Follows `applied` while nothing waits to be sent. */
   tryOut: Record<number, LightingOverlayCell>;
-  /** Per-layer staged scene edits: layer → (led id → cell). A layer's full
-   *  desired table, seeded from `scenes` on first edit; staged = its diff. */
-  layerDrafts: Record<number, Record<number, LightingOverlayCell>>;
-  /** On-device scene table as last known (empty without firmware support). */
-  scenes: LightingSceneCell[];
   /** Immutable firmware defaults, kept separate from editable runtime cells. */
   compiledScenes: LightingSceneCell[];
   /** Conditional firmware rules compiled from keyboard.toml. */
   conditionalScenes: LightingConditionalSceneCell[];
   lightingControls: LightingControls;
-  /** The mutable ordered conditional table as last known on-device. Always
-   *  empty when the firmware has no such table. */
-  runtimeConditionalScenes: RuntimeLightingRule[];
-  /** The same table as the user wants it (staged). Order carries meaning, so
-   *  this is a list, and a reorder is a real, applicable difference. Follows
-   *  device pushes while it matches `runtimeConditionalScenes`. */
-  runtimeConditionalDraft: RuntimeLightingRule[];
-  /** Extension-effects discovery + live selection; null when unsupported. */
+  /** Extension-effects discovery and the effect the keyboard runs; null when unsupported. */
   lightingExtension: LightingExtension | null;
   lightingExtensionLayers: LightingExtensionLayers | null;
   /** Generic parameter lists by effect index. An effect is absent until its
@@ -235,10 +221,7 @@ export interface WorkbenchState {
    *  read simply failed). Several effects are held at once because the pack can
    *  render a base and an overlay effect, each with its own parameters. */
   extensionParams: ExtensionParamSet;
-  /** The effect program as you want it; null when the firmware runs none. */
-  effectProgram: number[] | null;
-  /** Layer-composition policy; null when scenes are unsupported. */
-  scenePolicy: LightingLayerPolicy | null;
+  /** How the firmware's compiled scenes combine; null without layer scenes. */
   compiledScenePolicy: LightingLayerPolicy | null;
   selection: Selection | null;
   /** Every commit, for Undo and Redo, in Draft, Live and a file alike (ADR 0018). */
@@ -257,19 +240,11 @@ export interface WorkbenchState {
   busy: BusyFlags;
   /** LED ids to highlight (zone hover). */
   hoverLeds: number[] | null;
-  /** Advanced tables, kept full-length (empty slots included). */
-  combos: ComboDefinition[];
-  morse: Morse[];
-  forks: Fork[];
-  macroOps: MacroOp[][];
-  behavior: BehaviorConfig | null;
-  behaviorOptions: BehaviorOptions | null;
+  /** How many morse profiles, hold-trigger positions (null: none kept) and
+   *  auto-mouse layers the keyboard keeps. */
   morseProfileCapacity: number;
-  morseProfiles: MorseProfileEntry[];
   morseHoldTriggerPositionCapacity: number | null;
-  morseHoldTriggerPositions: MorseHoldTriggerPosition[];
   autoMouseLayerCapacity: number;
-  autoMouseLayers: AutoMouseLayerConfig[];
   /** What the keyboard reports about itself while open (model/device-state.ts):
    *  read through `deviceOf`, never drafted or sent. */
   device: DeviceReports;

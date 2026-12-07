@@ -55,11 +55,12 @@ function editor(binding: KeyAction | null, { morse = [] as Morse[], forks = [] a
     state: {
       selection: binding ? { type: "key", row: 0, col: 0 } : null,
       uiLayer: 0,
-      layers: [[binding ?? "No", "No"]],
-        layerMetadata: [{ occupied: true, name: "Base" }, { occupied: true, name: "Lower" }],
-      morseProfiles: [],
-      morse,
-      forks,
+      want: {
+        layers: [[binding ?? "No", "No"]],
+        metadata: [{ occupied: true, name: "Base" }, { occupied: true, name: "Lower" }],
+        morse,
+        forks,
+      },
       labels: LABELS,
     },
     dispatch: () => {},

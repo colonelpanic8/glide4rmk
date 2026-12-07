@@ -5,7 +5,8 @@ import { glove80Board } from "../session/mock/glove80";
 import type { RynkSession } from "../session/types";
 import { type WorkbenchIo } from "./io";
 import type { WorkbenchState } from "../model/workbench-state";
-import { draftOf, wantOf } from "./draft/want";
+import { draftOf } from "./draft/base";
+import { layerMetadataOf } from "../model/wanted";
 
 /** A simulated Glove80 in Live (or in Draft) with the io the workbench uses. */
 async function withLayers(
@@ -65,15 +66,15 @@ describe("a layer operation in Draft", () => {
     await withLayers(async (session, io, state) => {
       const letter = { Single: { Key: { Hid: "A" } } } as const;
       for (const col of [0, 1, 2]) await io.setKey(1, 0, col, letter as never);
-      const names = state().layerMetadata!.map((slot) => slot.name);
+      const names = layerMetadataOf(state())!.map((slot) => slot.name);
       const before = storedSegmentsOf(session);
       const rename = vi.spyOn(session.keymap, "setLayerMetadata");
       // The drafted keys move with their layer.
       expect(await io.moveLayer(1, 2)).toEqual({ ok: true });
       expect(storedSegmentsOf(session)).toBe(before);
       expect(rename).not.toHaveBeenCalled();
-      expect(state().layerMetadata!.slice(1, 3).map((slot) => slot.name)).toEqual([names[2], names[1]]);
-      expect(state().layers[2].slice(0, 3)).toEqual([letter, letter, letter]);
+      expect(layerMetadataOf(state())!.slice(1, 3).map((slot) => slot.name)).toEqual([names[2], names[1]]);
+      expect(state().want.layers[2].slice(0, 3)).toEqual([letter, letter, letter]);
       expect(await io.applyBatch()).toEqual({ ok: true });
       expect(storedSegmentsOf(session) - before).toBe(1); // one row of layer 2: layer 1 never held them on the keyboard
       expect((await session.keymap.getLayerMetadata(2)).name).toBe(names[1]);
@@ -101,7 +102,7 @@ describe("renaming a layer in Live", () => {
       const before = (await session.keymap.getLayerMetadata(1)).name;
       expect(await io.renameLayer(1, "Nav")).toEqual({ ok: true });
       expect((await session.keymap.getLayerMetadata(1)).name).toBe("Nav");
-      expect(state().layerMetadata![1].name).toBe("Nav");
+      expect(layerMetadataOf(state())![1].name).toBe("Nav");
       expect(draftOf(state()).changes).toEqual([]);
       expect(state().history.past.at(-1)?.changes.map(({ item }) => item.kind)).toEqual(["layerMetadata"]);
       expect(await io.travel("undo")).toEqual({ ok: true });
@@ -111,7 +112,7 @@ describe("renaming a layer in Live", () => {
 
   it("refuses a taken name and writes nothing", async () => {
     await withLayers(async (session, io, state) => {
-      const taken = state().layerMetadata![2].name;
+      const taken = layerMetadataOf(state())![2].name;
       const write = vi.spyOn(session.keymap, "setLayerMetadata");
       expect(await io.renameLayer(1, taken)).toEqual({ ok: false, message: `there is a layer called ${taken} already` });
       expect(write).not.toHaveBeenCalled();
@@ -136,7 +137,7 @@ describe("undo while a layer operation runs", () => {
       expect(await io.travel("undo")).toEqual({ ok: false, message: "Nothing to undo now" });
       answer();
       expect(await running).toMatchObject({ ok: true });
-      expect(wantOf(state()).layers[0][0]).toEqual(A);
+      expect(state().want.layers[0][0]).toEqual(A);
     });
   });
 });

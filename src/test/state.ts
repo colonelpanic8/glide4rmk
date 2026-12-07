@@ -7,8 +7,8 @@
 
 import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import type { KeyboardImage } from "../sync";
-import { initialWorkbenchState } from "../workbench/initial-state";
-import { imageOfFields, storedImage } from "../workbench/draft/want";
+import { initialWorkbenchState, reportedParts } from "../workbench/initial-state";
+import { keptWant } from "../workbench/draft/base";
 
 /** Every field optional, all the way down; field names and types still checked. */
 export type DeepPartial<T> = T extends (...args: never[]) => unknown
@@ -114,19 +114,24 @@ export function testBundle(given: DeepPartial<ConnectedBundle> = {}): ConnectedB
 
 /** The workbench state for a test: the bundle opened, with `state` on top. The
  *  device reports and the busy flags merge their fields, so a test names only
- *  the ones it needs. What the keyboard holds is the test's state, with the
- *  parts of `base` it gives on top: a test drafts a change by giving the base
- *  the old value. */
+ *  the ones it needs. What you want is the opened image with the parts the
+ *  lighting reports given hold, and the test's `want` on top. What the keyboard
+ *  holds is what you want, with the parts of `base` the test gives on top: a
+ *  test drafts a change by giving the base the old value. */
 export function testState(parts: TestStateParts = {}): WorkbenchState {
   const initial = initialWorkbenchState(testBundle(parts.bundle));
   const overrides = parts.state as Partial<WorkbenchState> | undefined;
+  // A field the state does not have is a mistake TypeScript misses when the
+  // overrides are built apart from the call: say so instead of ignoring it.
+  const unknown = Object.keys(overrides ?? {}).filter((field) => !(field in initial));
+  if (unknown.length > 0) throw new Error(`testState: no state field ${unknown.join(", ")}; what you want goes in \`want\``);
   const opened = {
     ...initial,
     ...overrides,
     device: { ...initial.device, ...overrides?.device },
     busy: { ...initial.busy, ...overrides?.busy },
   };
-  const base = { ...storedImage(opened), ...(parts.state?.base as Partial<KeyboardImage>) };
-  // What you want is what the fields given show (ADR 0058's first step).
-  return { ...opened, base, want: imageOfFields({ ...opened, base }) };
+  const want: KeyboardImage = { ...initial.want, ...reportedParts(opened), ...overrides?.want };
+  const base: KeyboardImage = { ...want, ...overrides?.base };
+  return { ...opened, base, want: keptWant(base, want) };
 }

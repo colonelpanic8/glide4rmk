@@ -10,7 +10,7 @@ import { runOperation, type OperationFacts, type OperationResult } from "../oper
 import { errorMessage } from "../session/errors";
 import { applyOperation, commitValues, commitImage, factsOf } from "./apply";
 import { draftEditCount, pointingDraftDirty } from "./draft/selectors";
-import { draftOf, wantOf } from "./draft/want";
+import { draftOf } from "./draft/base";
 import type { IoContext, IoFeatures, IoWriteResult, WorkbenchIo } from "./io";
 import { busyOf } from "../model/busy-state";
 import { layerMetadataOf } from "../model/wanted";
@@ -64,7 +64,7 @@ export function layerIo(context: IoContext): LayerIo {
     if (!layerStateComplete) throw new Error("complete active-layer state is required before editing layer structure");
     // The keyboard holds the read: what you want follows it where you had not changed it.
     dispatch({ type: "draftStored", image: read });
-    return { image: wantOf(getState()), activeLayers };
+    return { image: getState().want, activeLayers };
   };
 
   const runLayerStructure = async (operation: LayerOperation): Promise<IoWriteResult> => {

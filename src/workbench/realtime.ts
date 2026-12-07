@@ -13,7 +13,6 @@
 
 import { differences, planSync, readSettings, valueAt, withValues, writePlan, type ItemKind, type KeyboardImage, type SyncItem } from "../sync";
 import { errorMessage } from "../session/errors";
-import { wantOf } from "./draft/want";
 import type { IoContext } from "./io";
 import { busyOf } from "../model/busy-state";
 
@@ -53,13 +52,13 @@ export function realtimeWriter(
 
   async function writeOnce(): Promise<boolean> {
     const state = getState();
-    const values = realtimeChanges(state.base, wantOf(state));
+    const values = realtimeChanges(state.base, state.want);
     if (values.length === 0) return false;
     const gap = last + REALTIME_GAP_MS - Date.now();
     if (gap > 0) await wait(gap);
     // The latest value: what you want may have moved on while waiting.
     const now = getState();
-    const latest = realtimeChanges(now.base, wantOf(now));
+    const latest = realtimeChanges(now.base, now.want);
     if (latest.length === 0) return false;
     last = Date.now();
     try {
@@ -87,7 +86,7 @@ export function realtimeWriter(
       const after = getState();
       if (!after.batchMode) {
         const back = latest.map(({ item }) => ({ item, value: valueAt(after.base, item) }));
-        dispatch({ type: "commit", image: withValues(wantOf(after), back), join: true });
+        dispatch({ type: "commit", image: withValues(after.want, back), join: true });
       }
       return false;
     }

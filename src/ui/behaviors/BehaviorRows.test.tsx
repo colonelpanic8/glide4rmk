@@ -12,9 +12,11 @@ describe("the Behavior Library's rows", () => {
     const html = renderInWorkbench(<BehaviorLibrary kinds={["macros", "morse"]} />, {
       bundle: { caps: { num_cols: 2, max_morses: 2, max_patterns_per_key: 4, max_macros: 2, macro_space_size: 64, macros_writable: true } },
       state: {
-        layers: [[{ Morse: 1 } as KeyAction, "No" as KeyAction]],
-        morse: [runs(0), runs(1)],
-        macroOps: [[{ Delay: 5 }], [{ Delay: 5 }]] as MacroOp[][],
+        want: {
+          layers: [[{ Morse: 1 } as KeyAction, "No" as KeyAction]],
+          morse: [runs(0), runs(1)],
+          macroOps: [[{ Delay: 5 }], [{ Delay: 5 }]] as MacroOp[][],
+        },
         labels: withLabel(noLabels(), "macros", 0, { name: "Greeting", description: "says hi" }),
       },
     });

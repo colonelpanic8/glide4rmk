@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { withTestWorkbench, type TestBoard } from "../test/harness";
 import { plain36Board } from "../session/mock/plain36";
 import { BEHAVIOR_ORDER, allBehaviorRows, behaviorRowsInputOf, unusedBehaviorRows } from "./behavior-rows";
+import { macroOpsOf } from "../model/wanted";
 
 const BOARDS: Array<[string, TestBoard]> = [
   ["TailorKey on a Glove80", { fixture: "tailorkey" }],
@@ -21,7 +22,7 @@ describe("the Behavior Library's rows, without a screen", () => {
         else expect(one.uses).toBe(one.places.length);
       }
       expect(rows.filter((one) => one.kind === "macros").map((one) => one.index)).toEqual(
-        state().macroOps.flatMap((ops, index) => (ops.length > 0 ? [index] : [])),
+        macroOpsOf(state()).flatMap((ops, index) => (ops.length > 0 ? [index] : [])),
       );
       expect(unusedBehaviorRows(input).every((one) => one.use !== "used")).toBe(true);
     });

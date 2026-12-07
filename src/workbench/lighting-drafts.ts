@@ -5,7 +5,7 @@
 import type { LightingOverlayCell, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
 import type { WorkbenchState } from "../model/workbench-state";
 import { sceneTableWithLayer } from "../model/lighting/preview";
-import { withWant } from "./draft/want";
+import { withWant } from "./draft/base";
 
 /** The effects whose parameters are in play, base first and deduplicated —
  *  both slots may point at the same effect, which has one parameter set. */

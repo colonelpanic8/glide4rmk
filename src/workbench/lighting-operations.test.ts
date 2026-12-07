@@ -11,7 +11,7 @@ import { statusLightOf } from "../model/lighting/status-light";
 import { DEFAULT_TIMING } from "../model/lighting/effect";
 import type { KeyLight } from "../model/lighting/key-light";
 import { ledNodesOf } from "./apply";
-import { draftOf } from "./draft/want";
+import { draftOf } from "./draft/base";
 import { type WorkbenchIo } from "./io";
 import { lightingDraftFor } from "./lighting-drafts";
 
@@ -44,8 +44,8 @@ describe("a light for several keys", () => {
       const battery: KeyLight = { kind: "battery", level: 40, below: RED, above: { r: 0, g: 255, b: 0 } };
       // LED 3 is on the left half, LED 43 on the right.
       expect(await io.apply("set_key_light", { layer: 1, leds: [3, 43], light: battery })).toEqual({ ok: true });
-      const before = new Set(state().runtimeConditionalScenes);
-      const nodes = state().runtimeConditionalDraft.filter((rule) => !before.has(rule)).map((rule) => [rule.cell.led_id, rule.cell.conditions.battery?.node]);
+      const before = new Set(state().base.runtimeConditionalScenes);
+      const nodes = state().want.runtimeConditionalScenes.filter((rule) => !before.has(rule)).map((rule) => [rule.cell.led_id, rule.cell.conditions.battery?.node]);
       expect(nodes).toEqual([[3, 0], [3, 0], [43, 1], [43, 1]]);
       expect(state().history.past).toHaveLength(1);
     });
@@ -60,17 +60,17 @@ describe("clearing a layer's lights", () => {
       await io.apply("set_key_light", { layer: 1, leds: [3, 4], light: red });
       await io.apply("set_key_light", { layer: 1, leds: [5], light: lock });
       await io.apply("set_key_light", { layer: 3, leds: [3], light: red });
-      const rules = state().runtimeConditionalDraft;
+      const rules = state().want.runtimeConditionalScenes;
 
       expect(await io.apply("clear_layer_lights", { layer: 1 })).toEqual({ ok: true });
       expect(lightingDraftFor(state(), 1)).toEqual({});
-      expect(statusLightOf(state().runtimeConditionalDraft, 1, 5)).toBeNull();
+      expect(statusLightOf(state().want.runtimeConditionalScenes, 1, 5)).toBeNull();
       expect(Object.keys(lightingDraftFor(state(), 3))).toEqual(["3"]);
       expect(state().history.past).toHaveLength(4);
 
       expect(await io.travel("undo")).toEqual({ ok: true });
       expect(Object.keys(lightingDraftFor(state(), 1))).toEqual(["3", "4"]);
-      expect(state().runtimeConditionalDraft).toEqual(rules);
+      expect(state().want.runtimeConditionalScenes).toEqual(rules);
     });
   });
 
@@ -92,17 +92,17 @@ describe("clearing a layer's lights", () => {
 describe("a status setup on keys picked on the board", () => {
   it("binds the connection key and lights it as one step, which Undo takes back whole", async () => {
     await inDraft(async (io, state) => {
-      const rules = state().runtimeConditionalDraft;
-      const bound = state().layers[1][0];
+      const rules = state().want.runtimeConditionalScenes;
+      const bound = state().want.layers[1][0];
       expect(await io.apply("set_connection_key", { layer: 1, row: 0, col: 0, led: 3, kind: { type: "usb" } })).toEqual({ ok: true });
-      expect(state().layers[1][0]).toEqual({ Single: { KeyboardControl: "OutputUsb" } });
-      expect(statusLightOf(state().runtimeConditionalDraft, 1, 3)).toEqual({ kind: "usb" });
+      expect(state().want.layers[1][0]).toEqual({ Single: { KeyboardControl: "OutputUsb" } });
+      expect(statusLightOf(state().want.runtimeConditionalScenes, 1, 3)).toEqual({ kind: "usb" });
       expect(draftOf(state()).changes.map((change) => change.item.kind).sort()).toEqual(["key", "rules"]);
       expect(state().history.past).toHaveLength(1);
 
       expect(await io.travel("undo")).toEqual({ ok: true });
-      expect(state().layers[1][0]).toEqual(bound);
-      expect(state().runtimeConditionalDraft).toEqual(rules);
+      expect(state().want.layers[1][0]).toEqual(bound);
+      expect(state().want.runtimeConditionalScenes).toEqual(rules);
     });
   });
 
@@ -119,7 +119,7 @@ describe("a status setup on keys picked on the board", () => {
       expect(keys.mock.invocationCallOrder[0]).toBeLessThan(replace.mock.invocationCallOrder[0]);
       expect((await session.keymap.readAll())[1].actions[0]).toEqual(bound);
       expect(await session.lighting.conditionalScenes.read()).toEqual(rules);
-      expect(state().layers[1][0]).toEqual(bound);
+      expect(state().want.layers[1][0]).toEqual(bound);
       expect(draftOf(state()).changes).toEqual([]);
     });
   });

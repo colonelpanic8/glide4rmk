@@ -9,7 +9,6 @@
 
 import { comboIsEmpty, comboShape } from "../../model/combos";
 import { clipCount, copyCombos, copyLayers, readClip, serializeOf, type AnyClip, type ClipKind, type CopiedBehavior } from "../../operations";
-import { wantOf } from "../../workbench/draft/want";
 import type { IoWriteResult } from "../../workbench/io";
 import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
@@ -48,12 +47,12 @@ export function useMagicClipboard() {
     putOnClipboard(text);
   };
   const copyLayerSlots = (slots: readonly number[]) => {
-    const clip = copyLayers(wantOf(state), facts(), [...slots].sort((a, b) => a - b));
+    const clip = copyLayers(state.want, facts(), [...slots].sort((a, b) => a - b));
     hold({ kind: "layers", clip }, serializeOf({ kind: "layers", clip }));
   };
   /** Each group is one combo stored once per layer. */
   const copyComboGroups = (groups: readonly (readonly number[])[]) => {
-    const clip = copyCombos(wantOf(state), facts(), groups);
+    const clip = copyCombos(state.want, facts(), groups);
     hold({ kind: "combos", clip }, serializeOf({ kind: "combos", clip }));
   };
   const copyBehaviors = (items: CopiedBehavior[]) => {
@@ -69,7 +68,7 @@ export function useMagicClipboard() {
       showToast(typeof clip === "string" ? clip : (pasteBlocked(elsewhere, kind, term) ?? term("clip.empty")), { tone: "danger" });
       return false;
     }
-    const image = wantOf(state);
+    const image = state.want;
     let opens: number | null = null;
     let done: IoWriteResult;
     if (clip.kind === "layers") done = await io.pasteLayers(text as string);

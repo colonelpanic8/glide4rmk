@@ -4,7 +4,6 @@ import { behaviorsAsText, valueOf, type CopiedBehavior } from "../operations";
 import type { BehaviorKind } from "../model/behavior-labels";
 import type { KeyboardImage } from "../sync/image";
 import { withTailorKey } from "../test/tailorkey";
-import { wantOf } from "./draft/want";
 
 /** What Copy writes for these slots of the image. */
 function copyOf(image: KeyboardImage, places: readonly { kind: BehaviorKind; slot: number }[]): string {
@@ -15,10 +14,10 @@ function copyOf(image: KeyboardImage, places: readonly { kind: BehaviorKind; slo
 describe("paste keeps the references between pasted behaviors, on TailorKey", () => {
   it("points a pasted tap pattern at the macro pasted with it", async () => {
     await withTailorKey(async (io, state) => {
-      const before = wantOf(state());
+      const before = state().want;
       const runsMacro: Morse = { ...before.morse[0], actions: [[2, { TriggerMacro: 5 } as Action]] };
       expect((await io.apply("update_behavior", { kind: "morse", slot: 0, value: runsMacro })).ok).toBe(true);
-      const text = copyOf(wantOf(state()), [
+      const text = copyOf(state().want, [
         { kind: "morse", slot: 0 },
         { kind: "macros", slot: 5 },
       ]);
@@ -26,7 +25,7 @@ describe("paste keeps the references between pasted behaviors, on TailorKey", ()
 
       expect((await io.apply("paste_behaviors", { text })).ok).toBe(true);
 
-      const after = wantOf(state());
+      const after = state().want;
       const newMacro = after.macroOps!.length - 1;
       const newMorse = after.morse.findIndex((morse, slot) => slot !== 0 && morse.actions.some(([, action]) => typeof action === "object" && "TriggerMacro" in action));
       expect(newMacro).toBeGreaterThan(5);
@@ -39,7 +38,7 @@ describe("paste keeps the references between pasted behaviors, on TailorKey", ()
 
   it("points a pasted fork at the tap pattern pasted with it", async () => {
     await withTailorKey(async (io, state) => {
-      const before = wantOf(state());
+      const before = state().want;
       expect(before.forks[0].trigger).toEqual({ Morse: 2 });
       const text = copyOf(before, [
         { kind: "forks", slot: 0 },
@@ -48,7 +47,7 @@ describe("paste keeps the references between pasted behaviors, on TailorKey", ()
 
       expect((await io.apply("paste_behaviors", { text })).ok).toBe(true);
 
-      const after = wantOf(state());
+      const after = state().want;
       const newFork = after.forks.findIndex((fork, slot) => slot !== 0 && fork.trigger !== "No");
       const newMorse = (after.forks[newFork].trigger as { Morse: number }).Morse;
       expect(newMorse).not.toBe(2);
@@ -61,9 +60,9 @@ describe("paste keeps the references between pasted behaviors, on TailorKey", ()
 
   it("leaves a reference to a behavior that was not copied where it was", async () => {
     await withTailorKey(async (io, state) => {
-      const before = wantOf(state());
+      const before = state().want;
       expect((await io.apply("paste_behaviors", { text: copyOf(before, [{ kind: "forks", slot: 0 }]) })).ok).toBe(true);
-      const after = wantOf(state());
+      const after = state().want;
       const newFork = after.forks.findIndex((fork, slot) => slot !== 0 && fork.trigger !== "No");
       expect(after.forks[newFork].trigger).toEqual({ Morse: 2 });
     });

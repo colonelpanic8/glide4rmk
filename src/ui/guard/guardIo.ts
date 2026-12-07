@@ -16,7 +16,7 @@ import { layerName } from "../layer-names";
 import { askConfirm, showToast } from "../messages/store";
 import { guardOf, type GuardVoice, type IoWriteResult, type Judge, type KeyWrite, type WorkbenchIo, type WorkbenchState } from "../../workbench";
 import { askRequest, overwriteRequest, stopText, type GuardNames } from "./words";
-import { atBase, travelled } from "../../workbench/draft/want";
+import { atBase, travelled } from "../../workbench/draft/base";
 import { layerMetadataOf, macroOpsOf, morseProfilesOf } from "../../model/wanted";
 
 function sideOf(state: WorkbenchState, cols: number, layers: KeyAction[][]): GuardInput {

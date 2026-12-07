@@ -11,7 +11,7 @@ import { initialWorkbenchState } from "./initial-state";
 import { ioFeaturesFor, keepingCurrent, makeIo, type IoOptions, type WorkbenchIo } from "./io";
 import { makeWorkbenchReducer } from "./reducer";
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
-import { draftOf } from "./draft/want";
+import { draftOf } from "./draft/base";
 
 const letter = (code: string) => ({ Single: { Key: { Hid: code } } }) as KeyAction;
 
@@ -38,7 +38,7 @@ describe("applying an operation (ADR 0019)", () => {
     await withBoard(true, async (session, io, state) => {
       const before = await firstTwo(session);
       expect(await io.apply("swap_keys", swap)).toEqual({ ok: true });
-      expect(state().layers[0].slice(0, 2)).toEqual([before[1], before[0]]);
+      expect(state().want.layers[0].slice(0, 2)).toEqual([before[1], before[0]]);
       expect(await firstTwo(session)).toEqual(before);
       expect(state().history.past).toHaveLength(1);
       expect(draftOf(state()).changes).toHaveLength(2);
@@ -99,7 +99,7 @@ describe("applying an operation (ADR 0019)", () => {
       ];
       const result = await io.apply("set_keys", { keys });
       expect(result).toEqual({ ok: false, message: "Session is closed; the change is kept in the draft" });
-      expect(state().layers[0][0]).toEqual(letter("X"));
+      expect(state().want.layers[0][0]).toEqual(letter("X"));
       expect(draftOf(state()).changes.map(({ item, after }) => [item, after])).toEqual([
         [{ kind: "key", layer: 0, offset: 0 }, letter("X")],
         [{ kind: "key", layer: 1, offset: 0 }, letter("Y")],
@@ -137,14 +137,14 @@ describe("behavior operations (ADR 0020)", () => {
 
   it("in Draft: a new tap pattern and its name are one step; Undo takes both back", async () => {
     await withBoard(true, async (_session, io, state) => {
-      const slot = state().morse.findIndex((morse) => morse.actions.length === 0);
+      const slot = state().want.morse.findIndex((morse) => morse.actions.length === 0);
       expect(await io.apply("create_behavior", { kind: "morse", value: tapA, name: "Home" })).toEqual({ ok: true });
-      expect(state().morse[slot]).toEqual(tapA);
+      expect(state().want.morse[slot]).toEqual(tapA);
       expect(state().labels.morse[slot]?.name).toBe("Home");
       expect(state().history.past).toHaveLength(1);
       expect(await io.travel("undo")).toEqual({ ok: true });
       expect(state().labels.morse).toEqual({});
-      expect(state().morse[slot]).toEqual(emptyMorse());
+      expect(state().want.morse[slot]).toEqual(emptyMorse());
       expect(await io.travel("redo")).toEqual({ ok: true });
       expect(state().labels.morse[slot]?.name).toBe("Home");
     });
@@ -152,7 +152,7 @@ describe("behavior operations (ADR 0020)", () => {
 
   it("in Live: a rename writes nothing and is still a step", async () => {
     await withBoard(false, async (session, io, state) => {
-      const slot = state().morse.findIndex((morse) => morse.actions.length === 0);
+      const slot = state().want.morse.findIndex((morse) => morse.actions.length === 0);
       expect(await io.apply("create_behavior", { kind: "morse", value: tapA })).toEqual({ ok: true });
       const write = vi.spyOn(session.morse, "set");
       expect(await io.apply("rename_behavior", { kind: "morse", slot, name: "Home" })).toEqual({ ok: true });
@@ -165,7 +165,7 @@ describe("behavior operations (ADR 0020)", () => {
 
   it("takes kept or filed labels without those on slots that hold nothing", async () => {
     await withBoard(true, async (_session, io, state) => {
-      const free = state().morse.findIndex((morse) => morse.actions.length === 0);
+      const free = state().want.morse.findIndex((morse) => morse.actions.length === 0);
       expect(await io.apply("create_behavior", { kind: "morse", value: tapA })).toEqual({ ok: true });
       const labels = withLabel(withLabel(noLabels(), "morse", free, { name: "Kept", description: "" }), "morse", free + 1, { name: "Gone", description: "" });
       const reducer = makeWorkbenchReducer(2);
@@ -175,11 +175,11 @@ describe("behavior operations (ADR 0020)", () => {
 
   it("in Live: Undo takes a new tap pattern off the keyboard again", async () => {
     await withBoard(false, async (session, io, state) => {
-      const slot = state().morse.findIndex((morse) => morse.actions.length === 0);
+      const slot = state().want.morse.findIndex((morse) => morse.actions.length === 0);
       expect(await io.apply("create_behavior", { kind: "morse", value: tapA, name: "Home" })).toEqual({ ok: true });
       expect((await session.morse.readAll())[slot].actions).toEqual(tapA.actions);
       expect(await io.travel("undo")).toEqual({ ok: true });
-      expect(state().morse[slot]).toEqual(emptyMorse());
+      expect(state().want.morse[slot]).toEqual(emptyMorse());
       expect((await session.morse.readAll())[slot].actions).toEqual([]);
     });
   });
@@ -199,12 +199,12 @@ describe("behavior operations (ADR 0020)", () => {
         onDisconnect: () => {},
         features: ioFeaturesFor(bundle),
       });
-      const slot = kept.current.morse.findIndex((morse) => morse.actions.length === 0);
+      const slot = kept.current.want.morse.findIndex((morse) => morse.actions.length === 0);
       expect(await io.apply("create_behavior", { kind: "morse", value: tapA })).toEqual({ ok: true });
       expect((await session.morse.readAll())[slot].actions).toEqual(tapA.actions);
       expect(await io.travel("undo")).toEqual({ ok: true });
       expect((await session.morse.readAll())[slot].actions).toEqual([]);
-      expect(render().morse[slot]).toEqual(emptyMorse());
+      expect(render().want.morse[slot]).toEqual(emptyMorse());
     } finally {
       await session.close();
     }

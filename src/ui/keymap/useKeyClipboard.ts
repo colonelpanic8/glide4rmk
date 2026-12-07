@@ -14,7 +14,6 @@ import type { MutableRefObject } from "react";
 
 import { useWorkbench } from "../state";
 import type { WorkbenchState } from "../../workbench";
-import { wantOf } from "../../workbench/draft/want";
 import {
   boardGrid,
   clipFits,
@@ -72,7 +71,7 @@ export function useKeyClipboard(
     const { layer, row, col } = target;
 
     if (plan.kind === "copy") {
-      const clip = copyKeys(wantOf(snapshot), { board, cols, labels: snapshot.labels }, layer, plan.keys);
+      const clip = copyKeys(snapshot.want, { board, cols, labels: snapshot.labels }, layer, plan.keys);
       const text = serializeKeyClip(clip);
       magicClipboard.copied(heldKeys(clip, text, plan.keys.map(({ row, col }) => ({ row, col }))));
       putOnClipboard(text);
@@ -136,7 +135,7 @@ export function useKeyClipboard(
   const selectionCopied =
     held?.kind === "keys" &&
     selection !== null &&
-    sameClip(copyKeys(wantOf(state), { board, cols, labels: state.labels }, state.uiLayer, selectedKeys(selection)), held.clip);
+    sameClip(copyKeys(state.want, { board, cols, labels: state.labels }, state.uiLayer, selectedKeys(selection)), held.clip);
   const pasteTargets = (): MatrixPlace[] => {
     if (held?.kind !== "keys" || !selection || !clipFits(held.clip, board)) return [];
     const landed = clipLanding(held.clip, boardGrid(board, state.want, cols), selection);

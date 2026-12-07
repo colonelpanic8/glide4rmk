@@ -39,7 +39,7 @@ describe("key groups the person marks", () => {
 
       const run = await io.runFlow(create, { mod_preset: "GACS" }, bench.flows);
       expect(run).toMatchObject({ ok: true });
-      const base = state().layers[0];
+      const base = state().want.layers[0];
       expect(home.every(({ row, col }) => { const action = base[row * bundle.caps.num_cols + col]; return typeof action === "object" && "TapHold" in action; })).toBe(true);
 
       await io.travel("undo");

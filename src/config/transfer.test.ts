@@ -8,7 +8,6 @@ import { renderDocument, snapshotFromState } from "./document";
 import { offlineGlove80Catalog, openOfflineGlove80 } from "../session/offline/glove80";
 import { openBundle } from "../workbench/open";
 import { initialWorkbenchState } from "../workbench/initial-state";
-import { wantOf } from "../workbench/draft/want";
 import type { LayerMetadata } from "../session/types";
 import type { ConnectedBundle } from "../model/workbench-state";
 import { testState } from "../test/state";
@@ -100,23 +99,21 @@ function harness(rows: number, product: string, layerMetadata: LayerMetadata[] |
   } as unknown as ConnectedBundle;
   const layers = Array.from({ length: CAPACITY }, () => Array.from({ length: rows * 14 }, () => "Transparent" as const));
   const state = testState({ state: {
-    defaultLayer: 0,
-    layers,
-    layerMetadata,
-    pointingConfig: pointing,
-    pointingDraft: pointing,
-    behavior: null,
-    behaviorOptions: null,
+    want: {
+      defaultLayer: 0,
+      layers,
+      metadata: layerMetadata ?? [],
+      pointing: pointing,
+      behaviorOptions: null,
+      autoMouseLayers: [],
+      macroOps: [],
+      morse: [],
+      combos: [],
+      forks: [],
+    },
     morseProfileCapacity: 0,
-    morseProfiles: [],
     morseHoldTriggerPositionCapacity: null,
-    morseHoldTriggerPositions: [],
     autoMouseLayerCapacity: 0,
-    autoMouseLayers: [],
-    macroOps: [],
-    morse: [],
-    combos: [],
-    forks: [],
     lightingState: null,
     lightingOutputMode: null,
     lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
@@ -273,7 +270,7 @@ it("round-trips layer conditions through the browser configuration codec", async
     invalid.lighting!.conditional_scenes![0] = ruleToWire(invalidRule);
     expect(() => renderDocument(invalid, catalog, "toml")).toThrow(/InvalidRequest/);
     const state = initialWorkbenchState(bundle);
-    const { image } = readImport({ text, bundle, state, catalog }).onto(state, wantOf(state));
+    const { image } = readImport({ text, bundle, state, catalog }).onto(state, state.want);
     expect(image.runtimeConditionalScenes).toEqual(snapshot.lighting!.conditional_scenes.map(ruleFromWire));
   } finally {
     await session.close();

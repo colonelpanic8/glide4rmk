@@ -3,7 +3,7 @@
 
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { sameOverlayLights } from "../model/lighting/compare";
-import { withLightingRead, withRead, withWant } from "./draft/want";
+import { withLightingRead, withRead, withWant } from "./draft/base";
 import type { KeyboardImage } from "../sync";
 import { cellsToRecord, layerSceneCells, lightingDraftFor, withLayerDraft } from "./lighting-drafts";
 import { busyOf, withBusy } from "../model/busy-state";
@@ -42,13 +42,13 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
     case "lightingRefresh": {
       const applied = cellsToRecord(act.overlay);
       const nothingWaits = sameOverlayLights(state.tryOut, state.applied);
-      // The counters and names are the keyboard's; what it stores is read, and
-      // drafts you had not changed follow it, changed ones stay (ADR 0018).
+      // The reports are the keyboard's; what it stores is read, and what you
+      // want follows it where you had not changed it (ADR 0018, 0058).
       const counted = {
         ...state,
-        lightingOutputMode: act.outputMode ? { ...act.outputMode, wake_layers: state.lightingOutputMode?.wake_layers ?? state.base.wakeLayers } : state.lightingOutputMode,
-        lightingExtension: act.extension ? { ...act.extension, state: state.lightingExtension?.state ?? act.extension.state } : state.lightingExtension,
-        lightingExtensionLayers: act.extensionLayers ? { ...act.extensionLayers, overlay: state.lightingExtensionLayers?.overlay } : state.lightingExtensionLayers,
+        lightingOutputMode: act.outputMode ?? state.lightingOutputMode,
+        lightingExtension: act.extension ?? state.lightingExtension,
+        lightingExtensionLayers: act.extensionLayers ?? state.lightingExtensionLayers,
       };
       const stored = withRead(counted, {
         ...(act.scenes ? { scenes: act.scenes } : {}),
@@ -103,11 +103,7 @@ export function reduceLighting(state: WorkbenchState, act: LightingAction): Work
         return { ...state, base: effectParams(state.base), want: effectParams(state.want), extensionParams: { ...state.extensionParams, [act.effect]: act.items } };
       }
       const next = withRead(state, { effectParams: { ...state.base.effectParams, [act.effect]: values } });
-      const wanted = next.extensionParams[act.effect];
-      return {
-        ...next,
-        extensionParams: { ...next.extensionParams, [act.effect]: act.items.map((item, index) => ({ ...item, value: wanted[index].value })) },
-      };
+      return { ...next, extensionParams: { ...next.extensionParams, [act.effect]: act.items } };
     }
     case "hoverLeds":
       return { ...state, hoverLeds: act.leds };

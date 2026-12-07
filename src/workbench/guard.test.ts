@@ -23,18 +23,18 @@ describe("Guard is the io's judge unless a caller passes another", () => {
       const missing = layerOn(bundle.caps.num_layers + 3);
       const result = await io.writeKeys([{ layer: 0, row: 0, col: 0, action: missing }]);
       expect(result).toMatchObject({ ok: false, guarded: true });
-      expect(state().layers[0][0]).not.toEqual(missing);
+      expect(state().want.layers[0][0]).not.toEqual(missing);
     });
   });
 
   it.each(BOARDS)("on %s, refuses what it would ask about, as nobody is there to answer", async (_, board) => {
     await withTestWorkbench(board, { mode: "draft" }, async ({ io, state, bundle }) => {
       const cols = bundle.caps.num_cols;
-      const ways = waysToLayer1(state().layers);
+      const ways = waysToLayer1(state().want.layers);
       expect(ways.length).toBeGreaterThan(0);
       const cut = ways.map((index) => ({ layer: 0, row: Math.floor(index / cols), col: index % cols, action: "No" as KeyAction }));
       expect(await io.writeKeys(cut)).toMatchObject({ ok: false, guarded: true });
-      expect(waysToLayer1(state().layers)).toEqual(ways);
+      expect(waysToLayer1(state().want.layers)).toEqual(ways);
     });
   });
 
@@ -42,7 +42,7 @@ describe("Guard is the io's judge unless a caller passes another", () => {
     await withTestWorkbench({ fixture: "plain" }, { mode: "draft", io: { judge: passEverything } }, async ({ io, state, bundle }) => {
       const missing = layerOn(bundle.caps.num_layers + 3);
       expect(await io.writeKeys([{ layer: 0, row: 0, col: 0, action: missing }])).toMatchObject({ ok: true });
-      expect(state().layers[0][0]).toEqual(missing);
+      expect(state().want.layers[0][0]).toEqual(missing);
     });
   });
 });

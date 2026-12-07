@@ -8,7 +8,6 @@ import { modulesFromFile } from "../config/add-ons";
 import { offlineGlove80Catalog } from "../session/offline/glove80";
 import { withTestWorkbench, type TestWorkbench } from "../test/harness";
 import { describe as describeImage } from "../operations/describe";
-import { wantOf } from "./draft/want";
 import { flowBoard } from "./flows";
 
 /** A plain Glove80 layout in Draft: add-ons need the board, not a rich layout. */
@@ -17,11 +16,11 @@ const onGlove80 = (check: (bench: TestWorkbench) => Promise<void>) => withTestWo
 describe("the Glove80's touchpad modules", () => {
   it("are one Undo step each, and change no key", async () => {
     await onGlove80(async ({ io, state }) => {
-      const keys = state().layers;
+      const keys = state().want.layers;
       io.setModules(["lh-cirque", "rh-cirque"]);
       expect(state().modules).toEqual(["lh-cirque", "rh-cirque"]);
       expect(state().history.past).toHaveLength(1);
-      expect(state().layers).toBe(keys);
+      expect(state().want.layers).toBe(keys);
       await io.travel("undo");
       expect(state().modules).toEqual([]);
       await io.travel("redo");
@@ -40,7 +39,7 @@ describe("the Glove80's touchpad modules", () => {
 
   it("make the board's extras what a Flow reads: pointing only when a touchpad is fitted", async () => {
     await onGlove80(async ({ state, bundle }) => {
-      const extras = (modules: string[]) => describeImage(wantOf(state()), flowBoard(bundle, ["pointing"], modules)).board.extras;
+      const extras = (modules: string[]) => describeImage(state().want, flowBoard(bundle, ["pointing"], modules)).board.extras;
       expect(extras([])).toEqual([]);
       expect(extras(["lh-cirque"])).toEqual(["pointing"]);
     });

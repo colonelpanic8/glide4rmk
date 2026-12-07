@@ -13,7 +13,7 @@ const key = { row: 0, col: 1, address: "LH-C5R1" } as unknown as KeyView;
 function card(binding: KeyAction, combos: Array<{ Positions: { positions: Array<{ row: number; col: number }>; output: "No" } }> = []) {
   const workbench = testWorkbench({
     bundle: { caps: { num_cols: 2 } },
-    state: { uiLayer: 0, layers: [["No", binding]], combos },
+    state: { uiLayer: 0, want: { layers: [["No", binding]], combos } },
   });
   return renderToStaticMarkup(
     <WorkbenchContext value={workbench}>

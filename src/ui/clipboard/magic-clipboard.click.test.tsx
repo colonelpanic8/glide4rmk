@@ -15,6 +15,7 @@ import { getMessages, resetMessages } from "../messages/store";
 import { SidePanel } from "../sidepanel/SidePanel";
 import { glove80Board } from "../../session/mock/glove80";
 import { termFor, type Wording } from "../terms";
+import { layerMetadataOf } from "../../model/wanted";
 
 let clipboard = "";
 beforeEach(() => {
@@ -30,8 +31,8 @@ afterEach(() => vi.restoreAllMocks());
 
 const bar = () => document.querySelector("[data-testid=clip-bar]");
 const chip = () => document.querySelector("[data-testid=clip-chip]");
-const names = (page: Mounted) => (page.state().layerMetadata ?? []).filter((slot) => slot.occupied).map((slot) => slot.name);
-const usedCombos = (page: Mounted) => page.state().combos.filter((combo) => !comboIsEmpty(combo)).length;
+const names = (page: Mounted) => (layerMetadataOf(page.state()) ?? []).filter((slot) => slot.occupied).map((slot) => slot.name);
+const usedCombos = (page: Mounted) => page.state().want.combos.filter((combo) => !comboIsEmpty(combo)).length;
 const toasts = () => getMessages().toasts.map((toast) => toast.text);
 const menuItem = (label: string) => [...document.querySelectorAll<HTMLElement>("[role=menu] button, [role=menuitem]")].find((one) => one.textContent?.trim() === label);
 
@@ -69,7 +70,7 @@ describe("copying and pasting layers", () => {
       await page.click(page.button(termFor("clip.pasteLayerOne", voice), 1));
       await page.until(() => names(page).length === before.length + 1, "the pasted layer");
       expect(names(page).at(-1)).toBe(`${first} 2`);
-      expect(page.state().layers[before.length]).toEqual(page.state().layers[0]);
+      expect(page.state().want.layers[before.length]).toEqual(page.state().want.layers[0]);
       expect(chip()).not.toBeNull();
       expect(toasts()[0]).toMatch(new RegExp(`^Pasted 1 layer \\(${first} 2\\)\\.`));
 
@@ -142,8 +143,8 @@ describe("copying and pasting combos", () => {
     const selection = page.state().selection;
     expect(selection?.type).toBe("combo");
     // A copy with the same keys and action, for other keys to be picked in the editor.
-    const pasted = page.state().combos[selection?.type === "combo" ? selection.index : -1];
-    expect(comboShape(pasted)).toBe(comboShape(page.state().combos[Number(label.slice(1))]));
+    const pasted = page.state().want.combos[selection?.type === "combo" ? selection.index : -1];
+    expect(comboShape(pasted)).toBe(comboShape(page.state().want.combos[Number(label.slice(1))]));
     expect(await page.bench.io.travel("undo")).toEqual({ ok: true });
     expect(usedCombos(page)).toBe(before);
   });
@@ -162,7 +163,7 @@ describe("copying and pasting combos", () => {
 });
 
 describe("copying and pasting behaviors", () => {
-  const filled = (page: Mounted) => page.state().morse.filter((one) => one.actions.length > 0).length;
+  const filled = (page: Mounted) => page.state().want.morse.filter((one) => one.actions.length > 0).length;
   const rowNames = () => [...document.querySelectorAll<HTMLElement>("[data-clip-list] button[aria-pressed], [data-clip-list] .group button:first-child")].map((one) => one.textContent ?? "");
 
   async function library() {

@@ -9,7 +9,6 @@ import { glove80Board } from "../../session/mock/glove80";
 import { ortho60Board } from "../../session/mock/ortho60";
 import { renderInWorkbench } from "../../test/workbench";
 import { openBundle } from "../../workbench/open";
-import { initialWorkbenchState } from "../../workbench";
 import { EffectsSection } from "./EffectsSection";
 
 async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void): Promise<void> {
@@ -22,7 +21,7 @@ async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void):
 }
 
 function draw(bundle: ConnectedBundle, state: Partial<WorkbenchState> = {}): string {
-  return renderInWorkbench(<EffectsSection />, { bundle, state: { ...initialWorkbenchState(bundle), ...state } });
+  return renderInWorkbench(<EffectsSection />, { bundle, state });
 }
 
 const pack = glove80Board.extensionEffects!;
