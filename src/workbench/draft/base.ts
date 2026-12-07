@@ -88,11 +88,6 @@ export function withStored(state: WorkbenchState, values: Iterable<{ item: SyncI
   return withBase(state, withValues(state.base, values));
 }
 
-/** Items of what you want set back to the base. */
-export function withItemsAtBase(state: WorkbenchState, items: readonly SyncItem[]): WorkbenchState {
-  return withWant(state, withValues(state.want, items.map((item) => ({ item, value: valueAt(state.base, item) }))));
-}
-
 /** The workbench with nothing drafted: what the keyboard holds. */
 export const atBase = (state: WorkbenchState): WorkbenchState => withWant(state, state.base);
 

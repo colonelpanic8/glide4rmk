@@ -55,7 +55,11 @@ function occupiedPrefix(metadata: LayerMetadata[]): number {
   return occupied;
 }
 
-function mapLayer(layer: number, mapping: Map<number, number>, path: string): number {
+/** Where each layer goes: source slot to destination slot. A layer it lacks is gone. */
+export type LayerMapping = ReadonlyMap<number, number>;
+
+/** The slot a layer goes to; a layer the mapping lacks is refused, naming `path`. */
+export function mapLayer(layer: number, mapping: LayerMapping, path: string): number {
   const mapped = mapping.get(layer);
   if (mapped === undefined) {
     throw new Error(`${path} refers to deleted layer ${layer}`);
@@ -63,14 +67,14 @@ function mapLayer(layer: number, mapping: Map<number, number>, path: string): nu
   return mapped;
 }
 
-function remapAction(action: Action, mapping: Map<number, number>, path: string): Action {
+function remapAction(action: Action, mapping: LayerMapping, path: string): Action {
   // The domain knows which actions carry a layer; this only says what to do with it.
   return structuredClone(mapActionLayers(action, (layer) => mapLayer(layer, mapping, path)));
 }
 
 export function remapKeyAction(
   action: KeyAction,
-  mapping: Map<number, number>,
+  mapping: LayerMapping,
   path: string,
 ): KeyAction {
   return structuredClone(
@@ -80,7 +84,7 @@ export function remapKeyAction(
 
 function assertImmutableLayerRefsStayPut(
   snapshot: LayerRewriteSnapshot,
-  mapping: Map<number, number>,
+  mapping: LayerMapping,
 ): void {
   const named = (layer: number) => layerName(snapshot.metadata, layer);
   for (const cell of snapshot.compiledScenes) {
@@ -103,9 +107,20 @@ function assertImmutableLayerRefsStayPut(
   }
 }
 
-function remapCombo(
+/* ---- each part a layer rewrite changes, one at a time ------------------ */
+// planLayerRewrite applies these to the whole keyboard; the draft applies them
+// to one item to undo or redo a layer change (workbench/draft/layer-change.ts).
+
+export function remapEncoder(encoder: EncoderAction, mapping: LayerMapping, path: string): EncoderAction {
+  return {
+    clockwise: remapKeyAction(encoder.clockwise, mapping, path),
+    counter_clockwise: remapKeyAction(encoder.counter_clockwise, mapping, path),
+  };
+}
+
+export function remapCombo(
   definition: ComboDefinition,
-  mapping: Map<number, number>,
+  mapping: LayerMapping,
   index: number,
 ): ComboDefinition {
   if ("Actions" in definition) {
@@ -133,7 +148,7 @@ function remapCombo(
 }
 
 /** A combo's layer mask after the move; every layer it names must survive. */
-function remapComboLayers(mask: number, mapping: Map<number, number>, index: number): number {
+function remapComboLayers(mask: number, mapping: LayerMapping, index: number): number {
   if (mask >>> 0 === EVERY_LAYER) return EVERY_LAYER;
   let remapped = 0;
   for (let layer = 0; layer < 32; layer += 1) {
@@ -143,7 +158,8 @@ function remapComboLayers(mask: number, mapping: Map<number, number>, index: num
   return remapped >>> 0;
 }
 
-function remapMask(mask: number, mapping: Map<number, number>): number {
+/** A layer mask after the move; a layer the mapping lacks drops out of it. */
+export function remapMask(mask: number, mapping: LayerMapping): number {
   let remapped = 0;
   for (let layer = 0; layer < 32; layer += 1) {
     if ((mask & (1 << layer)) === 0) continue;
@@ -151,6 +167,79 @@ function remapMask(mask: number, mapping: Map<number, number>): number {
     if (destination !== undefined) remapped |= 1 << destination;
   }
   return remapped >>> 0;
+}
+
+export function remapMorse(morse: Morse, mapping: LayerMapping, index: number): Morse {
+  return {
+    ...structuredClone(morse),
+    actions: morse.actions.map(([pattern, action]) => [pattern, remapAction(action, mapping, `morse ${index}`)]),
+  };
+}
+
+export function remapFork(fork: Fork, mapping: LayerMapping, index: number): Fork {
+  return {
+    ...structuredClone(fork),
+    layers: fork.layers === 0xffffffff ? fork.layers : remapMask(fork.layers, mapping),
+    trigger: remapKeyAction(fork.trigger, mapping, `fork ${index} trigger`),
+    negative_output: remapKeyAction(fork.negative_output, mapping, `fork ${index} negative`),
+    positive_output: remapKeyAction(fork.positive_output, mapping, `fork ${index} positive`),
+  };
+}
+
+export function remapBehaviorOptions(options: BehaviorOptions | null, mapping: LayerMapping): BehaviorOptions | null {
+  if (!options) return null;
+  return {
+    ...structuredClone(options),
+    tri_layer: options.tri_layer?.map((layer) => mapLayer(layer, mapping, "tri-layer behavior")) as [number, number, number] | undefined,
+  };
+}
+
+export function remapAutoMouseLayers(configs: readonly AutoMouseLayerConfig[], mapping: LayerMapping): AutoMouseLayerConfig[] {
+  return configs.map((config) => ({
+    ...structuredClone(config),
+    target_layer: mapLayer(config.target_layer, mapping, "auto-mouse layer"),
+  }));
+}
+
+export function remapPointing(pointing: PointingConfig | null, mapping: LayerMapping): PointingConfig | null {
+  if (!pointing) return null;
+  return {
+    ...structuredClone(pointing),
+    overrides: pointing.overrides.map((override) => ({
+      ...structuredClone(override),
+      layer: mapLayer(override.layer, mapping, "pointing override"),
+    })),
+  };
+}
+
+export function remapRuntimeRules(rules: readonly RuntimeLightingRule[], mapping: LayerMapping): RuntimeLightingRule[] {
+  return rules.map((cell, index) => {
+    const condition = cell.cell.conditions.layer;
+    return {
+      ...structuredClone(cell),
+      cell: {
+        ...structuredClone(cell.cell),
+        conditions: {
+          ...structuredClone(cell.cell.conditions),
+          layer:
+            condition === undefined
+              ? undefined
+              : { ...condition, layer: mapLayer(condition.layer, mapping, `runtime lighting condition ${index}`) },
+        },
+      },
+    };
+  });
+}
+
+/** A layer's painted lights after the move; a painted layer that goes is refused. */
+export function remapScenes(scenes: readonly LightingSceneCell[], mapping: LayerMapping, metadata: readonly LayerMetadata[]): LightingSceneCell[] {
+  return scenes.map((cell) => {
+    const layer = mapping.get(cell.layer);
+    // Every other surface refuses rather than dropping; painted cells are no
+    // different, and losing them is not part of deleting a layer.
+    if (layer === undefined) throw new Error(`${layerName([...metadata], cell.layer)} still has painted lighting; clear it first`);
+    return { ...structuredClone(cell), layer };
+  });
 }
 
 /**
@@ -208,14 +297,7 @@ export function planLayerRewrite(
   const encoders = Array.from({ length: capacity }, (_, destination) => {
     const source = order[destination];
     if (source === undefined) return Array.from({ length: encoderCount }, noEncoder);
-    return snapshot.encoders[source].map((encoder, index) => ({
-      clockwise: remapKeyAction(encoder.clockwise, mapping, `layer ${source} encoder ${index}`),
-      counter_clockwise: remapKeyAction(
-        encoder.counter_clockwise,
-        mapping,
-        `layer ${source} encoder ${index}`,
-      ),
-    }));
+    return snapshot.encoders[source].map((encoder, index) => remapEncoder(encoder, mapping, `layer ${source} encoder ${index}`));
   });
   const metadata = Array.from({ length: capacity }, (_, destination) => {
     const source = order[destination];
@@ -223,24 +305,6 @@ export function planLayerRewrite(
       ? { occupied: false, name: "" }
       : structuredClone(snapshot.metadata[source]);
   });
-
-  const behaviorOptions = snapshot.behaviorOptions
-    ? {
-        ...structuredClone(snapshot.behaviorOptions),
-        tri_layer: snapshot.behaviorOptions.tri_layer?.map((layer) =>
-          mapLayer(layer, mapping, "tri-layer behavior"),
-        ) as [number, number, number] | undefined,
-      }
-    : null;
-  const pointing = snapshot.pointing
-    ? {
-        ...structuredClone(snapshot.pointing),
-        overrides: snapshot.pointing.overrides.map((override) => ({
-          ...structuredClone(override),
-          layer: mapLayer(override.layer, mapping, "pointing override"),
-        })),
-      }
-    : null;
 
   return {
     ...snapshot,
@@ -253,58 +317,13 @@ export function planLayerRewrite(
       mapLayer(layer, mapping, "active layer state"),
     ),
     combos: snapshot.combos.map((combo, index) => remapCombo(combo, mapping, index)),
-    morse: snapshot.morse.map((morse, index) => ({
-      ...structuredClone(morse),
-      actions: morse.actions.map(([pattern, action]) => [
-        pattern,
-        remapAction(action, mapping, `morse ${index}`),
-      ]),
-    })),
-    forks: snapshot.forks.map((fork, index) => ({
-      ...structuredClone(fork),
-      layers: fork.layers === 0xffffffff ? fork.layers : remapMask(fork.layers, mapping),
-      trigger: remapKeyAction(fork.trigger, mapping, `fork ${index} trigger`),
-      negative_output: remapKeyAction(fork.negative_output, mapping, `fork ${index} negative`),
-      positive_output: remapKeyAction(fork.positive_output, mapping, `fork ${index} positive`),
-    })),
-    behaviorOptions,
-    autoMouseLayers: snapshot.autoMouseLayers.map((config) => ({
-      ...structuredClone(config),
-      target_layer: mapLayer(config.target_layer, mapping, "auto-mouse layer"),
-    })),
-    scenes: snapshot.scenes.map((cell) => {
-      const layer = mapping.get(cell.layer);
-      // Every other surface refuses rather than dropping; painted cells are no
-      // different, and losing them is not part of deleting a layer.
-      if (layer === undefined) {
-        throw new Error(`${layerName(snapshot.metadata, cell.layer)} still has painted lighting; clear it first`);
-      }
-      return { ...structuredClone(cell), layer };
-    }),
-    runtimeConditionalScenes: snapshot.runtimeConditionalScenes.map((cell, index) => {
-      const condition = cell.cell.conditions.layer;
-      return {
-        ...structuredClone(cell),
-        cell: {
-          ...structuredClone(cell.cell),
-          conditions: {
-            ...structuredClone(cell.cell.conditions),
-            layer:
-              condition === undefined
-                ? undefined
-                : {
-                    ...condition,
-                    layer: mapLayer(
-                      condition.layer,
-                      mapping,
-                      `runtime lighting condition ${index}`,
-                    ),
-                  },
-          },
-        },
-      };
-    }),
+    morse: snapshot.morse.map((morse, index) => remapMorse(morse, mapping, index)),
+    forks: snapshot.forks.map((fork, index) => remapFork(fork, mapping, index)),
+    behaviorOptions: remapBehaviorOptions(snapshot.behaviorOptions, mapping),
+    autoMouseLayers: remapAutoMouseLayers(snapshot.autoMouseLayers, mapping),
+    scenes: remapScenes(snapshot.scenes, mapping, snapshot.metadata),
+    runtimeConditionalScenes: remapRuntimeRules(snapshot.runtimeConditionalScenes, mapping),
     wakeLayers: remapMask(snapshot.wakeLayers, mapping),
-    pointing,
+    pointing: remapPointing(snapshot.pointing, mapping),
   };
 }

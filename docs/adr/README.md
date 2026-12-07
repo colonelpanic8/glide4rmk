@@ -78,4 +78,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0059](0059-tests-on-a-fake-clock.md) | Tests wait on a fake clock where a screen waits; the simulated board answers at once | Accepted |
 | [0060](0060-the-crash-screen.md) | A render error shows the crash screen, and its layout is saved as Save saves it | Accepted |
 | [0061](0061-a-trigger-turns-no-layer-on.md) | A trigger turns no layer on | Accepted |
+| [0062](0062-a-layer-change-is-discarded-whole.md) | A layer change is discarded whole | Accepted |
 <!-- /adr-index -->

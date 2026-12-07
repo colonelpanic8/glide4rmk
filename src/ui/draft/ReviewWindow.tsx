@@ -16,14 +16,15 @@ import { layerMetadataOf } from "../../model/wanted";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const quoted = (names: readonly string[]) => names.map((name) => `“${name}”`).join(", ");
 
-/** A layer delete, add or move as one line: what happened to the layers, then how much it rewrites. */
+/** A layer delete, add or move as one line: what happened to the layers, then how much it rewrites
+ *  (the moved layers' keys and lights, and every reference to them; ADR 0062). */
 function structureText(structure: LayerStructure, count: number): { title: string; count: string } {
   const parts = [
     structure.deleted.length > 0 && `${quoted(structure.deleted)} deleted`,
     structure.added.length > 0 && `${quoted(structure.added)} added`,
     structure.moved > 0 && `${plural(structure.moved, "layer")} moved`,
   ].filter(Boolean);
-  return { title: `Layers: ${parts.join(", ")}`, count: `${plural(count, "change")}, the moved layers' keys and lights with them` };
+  return { title: `Layers: ${parts.join(", ")}`, count: `${plural(count, "change")}, the moved layers' keys and lights and what names them` };
 }
 
 function groupText(group: DraftGroup, name: (layer: number) => string, term: (id: TermId) => string): { title: string; count: string } {

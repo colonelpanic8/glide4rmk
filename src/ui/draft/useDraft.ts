@@ -6,7 +6,7 @@
 import { useMemo, useRef } from "react";
 import { askConfirm, showToast } from "../messages/store";
 import { useBusy, useWorkbench } from "../state";
-import { draftGroups, draftSize, groupItems, type DraftGroup } from "../../workbench/draft/changes";
+import { draftGroups, draftSize, type DraftGroup } from "../../workbench/draft/changes";
 import { liveSendDue, sendWaits } from "../../workbench/draft/selectors";
 import { UNATTENDED } from "../../workbench/draft/send";
 import { useTerms } from "../terms";
@@ -81,7 +81,7 @@ export function useDraft() {
 
     /** Drops one group of the review window. */
     discardGroup(group: DraftGroup) {
-      io.discard(groupItems(latest.current, group));
+      io.discard(group);
     },
 
     async setLive(live: boolean) {
