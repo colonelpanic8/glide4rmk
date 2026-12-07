@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { layerShares, overBudgetMessage, overBy, sceneBudget, withLayerCells } from "./scene-budget";
+
+const cells = (layer: number, count: number) => Array.from({ length: count }, () => ({ layer }));
+const names = [{ name: "Base" }, { name: "Lower" }, { name: "" }, { name: "Magic" }];
+
+describe("the scene-cell budget", () => {
+  const budget = sceneBudget([...cells(3, 44), ...cells(0, 80), ...cells(1, 80)], 160);
+
+  it("counts each layer's cells against the one table", () => {
+    expect(budget).toEqual({
+      capacity: 160,
+      used: 204,
+      layers: [
+        { layer: 0, cells: 80 },
+        { layer: 1, cells: 80 },
+        { layer: 3, cells: 44 },
+      ],
+    });
+    expect(overBy(budget)).toBe(44);
+    expect(overBy(sceneBudget(cells(0, 160), 160))).toBe(0);
+  });
+
+  it("replaces one layer's share, as putting lights on it does", () => {
+    const put = withLayerCells(budget, 1, 36);
+    expect(put.used).toBe(160);
+    expect(put.layers).toContainEqual({ layer: 1, cells: 36 });
+    expect(withLayerCells(budget, 3, 0).layers.map((entry) => entry.layer)).toEqual([0, 1]);
+    expect(withLayerCells(sceneBudget([], 160), 2, 10).layers).toEqual([{ layer: 2, cells: 10 }]);
+  });
+
+  it("names the layers that hold the cells, most first, and how to free them", () => {
+    expect(layerShares(budget, names)).toBe("Base (80), Lower (80) and Magic (44)");
+    expect(layerShares(sceneBudget(cells(2, 5), 160), names)).toBe("Layer 2 (5)");
+    expect(overBudgetMessage(budget, names)).toBe(
+      "This layout needs 204 scene cells; the keyboard holds 160, all layers together. " +
+        "They are used by Base (80), Lower (80) and Magic (44). Clear a layer's lights, or light fewer keys, to free 44.",
+    );
+  });
+});

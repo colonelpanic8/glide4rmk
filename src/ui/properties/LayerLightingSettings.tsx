@@ -1,5 +1,6 @@
 // How layers light up, in Layout properties' RGB Lighting tab under Advanced:
-// how many scene cells the keyboard holds and how many are used, whether only
+// how many scene cells the keyboard holds and how many each layer uses in what
+// you want (the cells Send needs room for), whether only
 // the top layer lights or every active one (top wins), and which layers wake
 // the lights while they are off. Lights a pre-scene GLIDE4RMK kept in this
 // browser can be added to the layout (into the draft).
@@ -14,6 +15,8 @@ import { Button, SectionLabel, Segmented, cx } from "../kit";
 import { maskHasLayer, setLayerInMask } from "../../model/lighting/wake-layers";
 import type { LightingOverlayCell } from "../../model/lighting-types";
 import { layerMetadataOf, lightingControlsOf, outputModeOf, scenePolicyOf } from "../../model/wanted";
+import { sceneBudget } from "../../model/lighting/scene-budget";
+import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
 
 const POLICIES: Array<{ id: LightingLayerPolicy; label: string; hint: string }> = [
   { id: "EffectiveOnly", label: "Top layer only", hint: "Only the topmost active layer lights" },
@@ -54,11 +57,9 @@ export function LayerLightingSettings() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between">
+      <div>
         <SectionLabel>Layers</SectionLabel>
-        <span className="tnum text-small text-faint">
-          {state.base.scenes.length}/{scenes.slots} lit keys stored
-        </span>
+        <SceneBudgetLine budget={sceneBudget(state.want.scenes, scenes.slots)} metadata={layerMetadataOf(state)} />
       </div>
       <div>
         <div className="text-small text-faint">When several layers are on</div>

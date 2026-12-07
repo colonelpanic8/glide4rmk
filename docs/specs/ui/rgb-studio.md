@@ -17,6 +17,7 @@ Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the 
 | [ Effect program | Breathe cells | Solid cells ] |
 | Loop  [3.00] s · found in the effect       |
 | [Lower ▾] [Put on Lower]  80 scene cells · 78% like the effect |
+| 80 of 160 scene cells with this, all layers: Lower (80) |
 | Replaces Lower's scene cells and status lights. ... |
 +--------------------------------------------+
 ```
@@ -28,6 +29,7 @@ Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the 
 | The tab: code, settings, preview | `src/ui/properties/StudioSection.tsx`, `src/ui/lighting/StudioBoard.tsx` |
 | Its working state: drawing, the loop, the lights a layer would get, the program | `src/ui/properties/useStudio.ts`, `src/ui/lighting/studioRunner.ts`, `studio.worker.ts` |
 | Run on the keyboard, Put on a layer | `src/ui/properties/StudioOutput.tsx`; operations `run_effect_program`, `set_layer_lights` |
+| The scene-cell budget line (also in RGB Lighting → Advanced → Layers) | `src/ui/lighting/SceneBudgetLine.tsx`, `src/model/lighting/scene-budget.ts` |
 | Reading, fitting, compiling (pure) | `src/model/lighting/studio.ts`, `program-*.ts` |
 
 ## States
@@ -39,6 +41,7 @@ Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the 
 
 - Run: Live "{effect} runs as the Custom effect"; Draft "{effect} waits in the draft: Send loads it and selects Custom".
 - Put on {layer}: Draft "Added to the draft, press Send: {effect} goes on {layer}, {count} scene cells"; Live "Sent to the keyboard: {effect} is on {layer}, {count} scene cells". Friendly voice: "keys lit" for "scene cells".
+- The budget: "{used} of {capacity} scene cells with this, all layers: Base (80), Lower (36)", the capacity from the `lighting.scenes` capability, counted over what you want with the effect in place of the layer's lights. Over it, the line turns red and Put is greyed out with the same words as the operation's refusal: "This layout needs {N} scene cells; the keyboard holds {capacity}, all layers together. They are used by {layers}. Clear a layer's lights, or light fewer keys, to free {over}."
 - A refused Put or Run shows the operation's reason as a danger toast; Guard speaks for itself.
 
 ## What adapts
@@ -47,4 +50,4 @@ The ways onto the keyboard follow capabilities: `lighting.program` with a Custom
 
 ## Tests
 
-`src/ui/properties/StudioSection.test.tsx` (both voices), `StudioSection.click.test.tsx` (Run and Put in Draft and Live on the simulated Glove80 and the Go60 file; not offered on the plain 36 or a file without lighting); `src/model/lighting/studio.test.ts`.
+`src/ui/properties/StudioSection.test.tsx` (both voices), `StudioSection.click.test.tsx` (Run and Put in Draft and Live on the simulated Glove80 and the Go60 file; the budget, and Put refused over it; not offered on the plain 36 or a file without lighting); `src/model/lighting/studio.test.ts`, `scene-budget.test.ts`; `src/ui/properties/LightingSection.test.tsx` (the budget in RGB Lighting).

@@ -19,6 +19,7 @@ import {
   STARTER_EFFECT,
 } from "../../model/lighting/studio";
 import { compileStudioProgram } from "../../model/lighting/program-compile";
+import { sceneBudget, withLayerCells } from "../../model/lighting/scene-budget";
 import { runStudioProgram } from "../../model/lighting/program-vm";
 import { renderInWorker } from "../lighting/studioRunner";
 import { useCapability } from "../use-capabilities";
@@ -65,7 +66,8 @@ export function useStudio() {
   const programCapability = useCapability("lighting.program");
   const customEffect = bundle.extensionEffectNames.indexOf(PROGRAM_EFFECT);
   const canRun = programCapability !== undefined && customEffect >= 0;
-  const canPut = useCapability("lighting.scenes") !== undefined;
+  const scenes = useCapability("lighting.scenes");
+  const canPut = scenes !== undefined;
   const [mode, setMode] = useState<StudioMode>(canRun ? "program" : "breathe");
   const [layer, setLayer] = useState(state.uiLayer);
   const [stillAtMs, setStillAtMs] = useState(0);
@@ -137,6 +139,12 @@ export function useStudio() {
     return loop ? breathingLights(keys, loop, periodMs) : null;
   }, [mode, sample, loop, keys, stillAtMs, periodMs, programFrames]);
 
+  // The keyboard's cells once these lights replace the layer's: what Put needs room for.
+  const budget = useMemo(
+    () => (scenes && lights && mode !== "program" ? withLayerCells(sceneBudget(state.want.scenes, scenes.slots), layer, lights.cells.length) : null),
+    [scenes, lights, mode, state.want.scenes, layer],
+  );
+
   return {
     source,
     setSource: (text: string) => effectSetting.set(text),
@@ -160,6 +168,8 @@ export function useStudio() {
     periodFound,
     setPeriodMs: setPeriodOverride,
     lights,
+    /** The scene cells all layers would use with these lights on `layer`; null in Run or before they are drawn. */
+    budget,
     put: () => io.apply("set_layer_lights", { layer, cells: lights?.cells ?? [] }),
     /** The keyboard runs effect programs and has the effect that runs them. */
     canRun,

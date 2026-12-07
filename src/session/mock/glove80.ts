@@ -534,7 +534,7 @@ export const glove80Board: BoardSpec = {
     { profile: 255, row: 3, col: 8 },
     { profile: 255, row: 3, col: 9 },
   ],
-  sceneCapacity: 256,
+  sceneCapacity: profileById("glove80")!.build!.sceneCells,
   seedScenes,
   compiledScenes,
   compiledScenePolicy: "EffectiveOnly",

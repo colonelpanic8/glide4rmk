@@ -145,7 +145,7 @@ describe("lighting", () => {
     const below = run("set_key_light", { layer: 1, leds: [0], light: { kind: "below" } });
     expect(below.ok && below.image.scenes).toEqual([]);
     const full = run("set_key_light", { layer: 0, leds: [0, 1], light: { kind: "off" } }, image(), { ...facts, sceneCapacity: 2 });
-    expect(full).toEqual({ ok: false, message: "This layout needs 3 scene cells; the keyboard holds 2." });
+    expect(full).toEqual({ ok: false, message: "This layout needs 3 scene cells; the keyboard holds 2, all layers together. They are used by Base (2) and Nav (1). Clear a layer's lights, or light fewer keys, to free 1." });
   });
 
   it("puts a status light in the rules", () => {
