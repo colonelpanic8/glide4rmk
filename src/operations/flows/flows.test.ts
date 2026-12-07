@@ -100,7 +100,7 @@ describe("a .flows file", () => {
     if (!read.ok) throw new Error(read.message);
     expect(read.flow).toMatchObject({ keyboards: null, needsKeys: ["home_row"], minKeys: 30 });
     expect(flowNotFor(read.flow, board("go60"), () => true)).toBeNull();
-    expect(flowNotFor(read.flow, { id: null, cols: 12, keyCount: 36, groups: null }, () => true)).toBe("Needs a keyboard that GLIDE4RMK knows the home row of.");
+    expect(flowNotFor(read.flow, { id: null, cols: 12, keyCount: 36, groups: null }, () => true)).toBe("Needs the home row marked: Layout properties → Details → Key groups.");
     expect(flowNotFor(read.flow, { ...board("go60"), keyCount: 24 }, () => true)).toBe("Needs a keyboard with at least 30 keys.");
   });
 });

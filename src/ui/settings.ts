@@ -29,6 +29,8 @@ export const SETTING_KEYS = {
   behaviorLabels: (serial: string) => `rynk:behavior-labels:${serial || "unknown"}`,
   /** The add-on modules a connected keyboard's layout turns on (ADR 0028). */
   layoutModules: (serial: string) => `rynk:layout-modules:${serial || "unknown"}`,
+  /** The key groups the person marked on a connected keyboard the registry does not know (ADR 0057). */
+  layoutKeyGroups: (serial: string) => `rynk:layout-key-groups:${serial || "unknown"}`,
   /** Layer lighting presets on boards without scene storage, per device. */
   layerLighting: (serial: string) => `rynkbench:layer-lighting:${serial || "unknown"}`,
   /** The effects' brightness to turn them back on at, per device: off is brightness 0 on the keyboard. */

@@ -23,6 +23,7 @@ import { parseDocument, renderDocument, snapshotFromState } from "./document";
 import type { ConfigFormat, ExtensionCatalog, ImportNote, RuntimeSnapshot } from "./document";
 import { withTomlLabels } from "./behavior-labels";
 import { withModules } from "./add-ons";
+import { withKeyGroups } from "./key-groups";
 import { layoutOnto, type ImportedLayout } from "./import-layout";
 import { decorationNotes } from "./decorations";
 import { checkSaved, type SavedCheck } from "./saved-check";
@@ -203,9 +204,10 @@ function rendered(
   const snapshot = inUse(snapshotFromState(state, bluetoothNameOf(previous, catalog, topology)));
   const text = renderDocument(snapshot, catalog, format, previous);
   // What the keyboard does not store: the behaviors' names and descriptions
-  // (ADR 0020), and the add-on modules the layout turns on (ADR 0028).
+  // (ADR 0020), the add-on modules the layout turns on (ADR 0028) and the key
+  // groups the person marked (ADR 0057).
   const labelled = format === "toml" ? withTomlLabels(text, state.labels) : text;
-  return { text: withModules(labelled, format, state.modules), snapshot };
+  return { text: withKeyGroups(withModules(labelled, format, state.modules), format, state.keyGroups), snapshot };
 }
 
 /** A file lists the layers in use: vacant slots after the last one are left out,

@@ -8,6 +8,7 @@
 // io-settings, io-import, io-try-out, io-drafts, io-device); this file is the
 // contract and puts them together.
 
+import type { MarkedKeyGroups } from "../model/boards/marked-groups";
 import type {
   BehaviorConfig,
   EncoderAction,
@@ -68,8 +69,11 @@ export interface WorkbenchIo {
   /** The add-on modules the layout turns on (ADR 0028): one Undo step; the
    *  keyboard is not written, the layout file keeps them. */
   setModules(modules: readonly string[]): void;
+  /** The key groups the person marks on a board the registry does not know
+   *  (ADR 0057): one Undo step, kept in the layout file, never sent. */
+  setKeyGroups(marks: MarkedKeyGroups): void;
   /** A layout file over what you want, committed as an operation's result is;
-   *  `notes`: what the file keeps beside the keys (behavior labels, add-on modules). */
+   *  `notes`: what the file keeps beside the keys (behavior labels, add-on modules, marked key groups). */
   importLayout(file: LayoutImport, notes?: Partial<LayoutNotes>): Promise<LayoutImported>;
   /** A Flow (ADR 0025): its script on what you want, its operations committed as one. */
   runFlow(flow: Flow, values: Readonly<Record<string, unknown>>, env: FlowEnvironment): Promise<FlowRun>;
@@ -274,6 +278,7 @@ export function makeIo(
   return {
     apply: (name, input) => applyOperation(context, name, input),
     setModules: (modules) => dispatch({ type: "notesSet", notes: { modules } }),
+    setKeyGroups: (keyGroups) => dispatch({ type: "notesSet", notes: { keyGroups } }),
     importLayout: (file, notes) => importLayout(context, file, notes),
     runFlow: (flow, values, env) => runFlow(context, flow, values, env),
     realtimeSettled: () => realtime.settled(),

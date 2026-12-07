@@ -88,6 +88,7 @@ function baseState(over: Partial<WorkbenchState> = {}): WorkbenchState {
     history: emptyHistory(),
     labels: noLabels(),
     modules: [],
+    keyGroups: {},
     batchMode: false,
     busy: IDLE,
     hoverLeds: null,

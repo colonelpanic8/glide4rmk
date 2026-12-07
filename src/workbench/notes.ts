@@ -7,7 +7,7 @@ import type { LayoutNotes } from "../model/history";
 import type { WorkbenchState } from "../model/workbench-state";
 import { sameValue } from "../model/deep-equal";
 
-export const notesOf = (state: WorkbenchState): LayoutNotes => ({ labels: state.labels, modules: state.modules });
+export const notesOf = (state: WorkbenchState): LayoutNotes => ({ labels: state.labels, modules: state.modules, keyGroups: state.keyGroups });
 
 /** The state with the notes given; the rest kept. */
 export function withNotes(state: WorkbenchState, notes: Partial<LayoutNotes>): WorkbenchState {
@@ -15,6 +15,7 @@ export function withNotes(state: WorkbenchState, notes: Partial<LayoutNotes>): W
     ...state,
     labels: notes.labels ?? state.labels,
     modules: notes.modules ? [...notes.modules] : state.modules,
+    keyGroups: notes.keyGroups ?? state.keyGroups,
   };
 }
 

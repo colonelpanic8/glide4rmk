@@ -58,7 +58,7 @@ const COMMITS = new Set<WorkbenchAction["type"]>([
 function withStep(before: WorkbenchState, after: WorkbenchState, join: boolean): WorkbenchState {
   const changes = patchBetween(wantOf(before), wantOf(after));
   const notes =
-    sameValue(before.labels, after.labels) && sameValue(before.modules, after.modules) ? undefined : { before: notesOf(before), after: notesOf(after) };
+    sameValue(notesOf(before), notesOf(after)) ? undefined : { before: notesOf(before), after: notesOf(after) };
   const history = recordStep(after.history, changes, join, notes);
   // An edit: what the last send left behind may be tried again.
   const batchError = changes.length > 0 ? null : busyOf(after).batchError;

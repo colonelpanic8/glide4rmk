@@ -63,7 +63,7 @@ export interface TestWorkbench {
   subscribe: (listener: () => void) => () => void;
   /** What the keyboard can do, as the screens ask it. */
   capabilities: CapabilitySet;
-  /** A Flow environment for this board, asking its real capabilities. */
+  /** A Flow environment for this board, asking its real capabilities, with the layout's notes as they are now. */
   flows: FlowEnvironment;
   close: () => Promise<void>;
 }
@@ -108,8 +108,15 @@ export async function openTestWorkbench(board: TestBoard, options: TestWorkbench
     });
     const capabilities = resolveCapabilities(firmwareFactsOf(bundle));
     const ids = capabilities.list().map(({ id }) => id as string);
-    const flows: FlowEnvironment = { jq: nodeJq, board: flowBoard(bundle, ids), has: (id) => ids.includes(id) };
-    return { session, bundle, io, state: () => state, dispatch, dispatched, subscribe, capabilities, flows, close: () => session.close() };
+    const has = (id: string) => ids.includes(id);
+    return {
+      session, bundle, io, state: () => state, dispatch, dispatched, subscribe, capabilities,
+      // As the Flows window builds it: the board with the layout's modules and marked key groups now.
+      get flows(): FlowEnvironment {
+        return { jq: nodeJq, board: flowBoard(bundle, ids, state.modules, state.keyGroups), has };
+      },
+      close: () => session.close(),
+    };
   } catch (error) {
     await session.close();
     throw error;

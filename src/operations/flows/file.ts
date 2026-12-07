@@ -149,7 +149,8 @@ export function flowIsElsewhere(flow: Flow, keyboard: string | null): boolean {
 export function flowNotFor(flow: Flow, board: Board, has: (capability: string) => boolean): string | null {
   if (flowIsElsewhere(flow, board.id)) return `For the ${flow.keyboards!.join(" and ")} only.`;
   const groups = flow.needsKeys.filter((name) => !board.groups?.[name]?.length);
-  if (groups.length) return `Needs a keyboard that GLIDE4RMK knows the ${groups.map((name) => name.replace("_", " ")).join(" and ")} of.`;
+  // On a board the registry does not know, the person can mark them (ADR 0057).
+  if (groups.length) return `Needs the ${groups.map((name) => name.replace("_", " ")).join(" and ")} marked: Layout properties → Details → Key groups.`;
   if (board.keyCount !== undefined && board.keyCount < flow.minKeys) return `Needs a keyboard with at least ${flow.minKeys} keys.`;
   const missing = flow.requires.filter((capability) => !has(capability));
   return missing.length ? `Needs what this keyboard does not have: ${missing.join(", ")}.` : null;
