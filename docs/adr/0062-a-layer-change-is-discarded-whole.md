@@ -26,7 +26,7 @@ A layer move, delete or add rewrites every reference to a layer whose slot chang
 
 - No discard leaves a reference pointing at a slot a layer was moved to.
 - Where a keyboard holds two layers with the same name, the first unmatched one is taken; a layout GLIDE4RMK made never has two.
-- Macros are not yet rewritten by a layer change, so they are neither folded nor mapped back.
+- Macros were not rewritten by a layer change at first; a macro step that turns a layer on now follows it (`remapMacros`), and is folded and mapped back like the rest.
 
 ## Kept true by
 

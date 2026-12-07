@@ -174,3 +174,27 @@ describe("a keyboard without a pointing device", () => {
     });
   });
 });
+
+describe("a macro that turns a layer on", () => {
+  const BOARDS: Array<[string, TestBoard]> = [
+    ["a Glove80", { fixture: "plain" }],
+    ["a Glove80 without lighting or pointing", { fixture: "plain", board: { lighting: false, pointing: false } }],
+    ["the plain 36", plain36Board],
+  ];
+
+  it.each(BOARDS)("follows the layer when it moves, on %s, to the keyboard", async (_, board) => {
+    await withTestWorkbench(board, { mode: "draft" }, async ({ io, state, dispatch }) => {
+      const top = layerMetadataOf(state())!.filter((slot) => slot.occupied).length - 1;
+      const macro = (layer: number) => [{ Tap: { LayerOn: layer } }, { Tap: { Key: { Hid: "A" } } }];
+      dispatch({ type: "commit", image: { ...state().want, macroOps: [macro(top)] as never } });
+      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(state().base.macroOps?.[0]).toEqual(macro(top));
+
+      expect(await io.moveLayer(top, 1)).toEqual({ ok: true });
+      expect(state().want.macroOps?.[0]).toEqual(macro(1));
+      expect(await io.applyBatch()).toEqual({ ok: true });
+      expect(state().base.macroOps?.[0]).toEqual(macro(1));
+      expect(draftOf(state()).changes).toEqual([]);
+    });
+  });
+});
