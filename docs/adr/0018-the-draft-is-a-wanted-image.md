@@ -1,6 +1,6 @@
 # 0018. The draft is a wanted image beside its base; one history in Draft and Live
 
-**Status:** Accepted; amended by 0022
+**Status:** Accepted; amended by 0022; replaced in part by 0058
 
 **History:** Accepted. Step 3 of the architecture plan (`docs/architecture-review.md`, "The plan, validated"); reaches the end state of ADR 0013 and refines ADR 0010 and ADR 0012. What `base` holds and what a draft was based on amended by 0022.
 
