@@ -165,6 +165,25 @@ export const TERMS = {
   },
   "file.openConfirm": { technical: "Open the file", friendly: "Open the file" },
   "file.couldNotOpen": { technical: "Could not open {name}", friendly: "Could not open {name}" },
+  // The crash screen: an error while drawing the page (ui/CrashScreen.tsx, as GLIDE's).
+  "crash.title": { technical: "Something went wrong", friendly: "Something went wrong" },
+  "crash.kept": {
+    technical: "GLIDE4RMK stopped on an error while rendering the page. Your layout as it was just before is kept: download it, reload the page and open it again.",
+    friendly: "GLIDE4RMK ran into a problem and stopped. Your layout as it was just before is kept: download it, reload the page and open it again.",
+  },
+  "crash.nothingKept": {
+    technical: "GLIDE4RMK stopped on an error while rendering the page. Reload the page to start again.",
+    friendly: "GLIDE4RMK ran into a problem and stopped. Reload the page to start again.",
+  },
+  "crash.send": {
+    technical: "Sending this text (error, stack and component stack) to the GLIDE4RMK maintainer helps fix it.",
+    friendly: "Sending this text to the GLIDE4RMK maintainer helps fix it.",
+  },
+  "crash.copy": { technical: "Copy error", friendly: "Copy error" },
+  "crash.download": { technical: "Download layout ({format})", friendly: "Download layout" },
+  "crash.downloaded": { technical: "Downloaded {name}", friendly: "Downloaded {name}" },
+  "crash.notDownloaded": { technical: "Could not download the layout: {reason}", friendly: "Could not download the layout: {reason}" },
+  "crash.reload": { technical: "Reload", friendly: "Reload" },
   // A fork's parts: RMK's words, and plain ones.
   "fork.trigger": { technical: "Trigger", friendly: "Key" },
   "fork.negative": { technical: "Negative output", friendly: "Normally" },

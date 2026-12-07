@@ -76,4 +76,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0057](0057-key-groups-the-person-marks.md) | Key groups the person marks are kept in the layout | Accepted |
 | [0058](0058-what-you-want-is-stored.md) | What you want is stored: `state.want` is a `KeyboardImage` | Accepted |
 | [0059](0059-tests-on-a-fake-clock.md) | Tests wait on a fake clock where a screen waits; the simulated board answers at once | Accepted |
+| [0060](0060-the-crash-screen.md) | A render error shows the crash screen, and its layout is saved as Save saves it | Accepted |
 <!-- /adr-index -->

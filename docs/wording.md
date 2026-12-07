@@ -28,6 +28,7 @@ Where each screen stands with the two voices of the app's words (`src/ui/terms.t
 | Lighting rules (Advanced) | `ui/lighting/ConditionalRulesPanel.tsx` and its parts in `ui/lighting/rules/`, `FirmwareRulesPanel.tsx`, `StatusSetupsInFlows.tsx` | Partly (cell, Bluetooth profile, setups, "not sent" and Revert while the rules are in the draft) | condition names (Layer condition, Connection) | the rule's predicate as encoded (`ble_state`, `led_id`) — the cell already says LED |
 | Review & send | `ui/draft/ReviewWindow.tsx` | Partly | "Keys on …", "Lock and battery lights", "Keyboard settings" | the planned writes, item by item (`set_keymap` row 3), as `planSync` makes them |
 | Connection chip | `ui/draft/ConnectionChip.tsx` | Uses | the two mode sentences | the transport (`webhid`, `ble`) |
+| Crash screen | `ui/CrashScreen.tsx` | Uses (`crash.*`; "Copied" stays a plain word, as in Diagnostics and Flows; the saved voice, as a crash ends the pill's choice with the workbench) | — | — (the text to copy is already the error's own) |
 | Flows | `ui/flows/` | Plain | — | the operations a Flow returned, by name, before they run |
 | Settings | `ui/SettingsPanel.tsx` | Uses | — | — |
 | Open, Save, connect screen, transfer report | `ui/FileMenus.tsx`, `ConnectScreen.tsx`, `TransferReport.tsx`, `transfer-actions.ts` | Plain (Open's question and its failure, New … layout and the files that open, named from the registry, use terms) | — | the format's own name (MoErgo TOML, Layout Editor JSON) is already shown |
