@@ -55,11 +55,11 @@ Firmware that stores one item per key still works: it gets every cell of a chang
 
 Writing can stop part-way, so the order keeps the keyboard usable at every point:
 
-1. **Create:** combo, morse and fork slots that get a value, tap-hold profiles that get one, a macro region that grows, layer slots that become used (names). Keys may point at these.
+1. **Create:** combo, morse and fork slots that get a value, tap-hold profiles that get one, a macro region that grows or reworks a macro it keeps, layer slots that become used (names). Keys may point at these.
 2. **Change:** key rows, encoders, default layer, behavior options, auto-mouse layers, pointing, wake layers, layer lighting, rules, behavior timing, hold-trigger positions, the layer policy, the lighting controls, the effect program (before the effect that runs it), effect parameters.
-3. **Remove:** slots and profiles that are emptied, a macro region that shrinks, layer slots no longer used. Nothing points at them any more.
+3. **Remove:** slots and profiles that are emptied, a macro region that only drops macros from its end, layer slots no longer used. Nothing points at them any more.
 
-The macro region is one stored item, so a region that both shrinks and changes goes last, after keys that may already run the new macros. Guard judges the end result (ADR 0011). Intermediate states are not judged: a dropped link is handled by resuming, not by making each step safe on its own.
+The macro region is one stored item. A region that both shrinks and reworks a macro it keeps goes first, so no key already rewritten runs a macro that is not there yet; for the moment until its key row is written, an old key may run the reworked macro. Only a region that just drops macros from its end goes last (`src/sync/write.test.ts` shows both orders on the simulated boards). Guard judges the end result (ADR 0011). Intermediate states are not judged: a dropped link is handled by resuming, not by making each step safe on its own.
 
 ## When the writer runs
 
@@ -139,7 +139,7 @@ Reads cost no flash, but take time over Bluetooth: every send through the write 
 ## Known limits
 
 - **A single Live edit reads the whole keyboard** before and after, as every send does (below); over Bluetooth a key takes longer than the old direct write did.
-- **A macro region that shrinks and changes** is written after the keys (see Write order; todo 4).
+- **A macro region that shrinks and reworks a macro** goes before the keys, so for a moment an old key may run the reworked macro (see Write order); writing it in two steps would close that gap at the cost of a second store.
 - **Every send reads the whole keyboard** before and after. Reading only the parts in the plan would be faster over Bluetooth.
 - **No keyboard, no work.** You keep working when the link is lost, but a keyboard used before cannot be opened without connecting it: its last read is not kept.
 - **Live keys go at once,** because RMK applies a key only once it is written; gathering repeated edits of one key would save a little flash.

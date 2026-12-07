@@ -35,6 +35,7 @@ Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the 
 ## States
 
 - **Run on the keyboard** first, where the keyboard has `lighting.program` and an effect named Custom; otherwise **Breathe cells** (each key breathing) or **Solid cells** (one moment).
+- **No Custom effect** (the firmware lists none, or runs no programs): a note where Run would be, "This firmware has {N} effects; Custom needs a build with it. Until then the effect goes on a layer's scene cells, drawn over the running effect.", with **Turn the effect off** while the effect is on ("With the effect off, the stored scene cells show alone."). It sets the effect's value to 0 through `io.setExtensionState`: Draft "Added to the draft, press Send: the effect goes off and the scene cells show alone", Live "The effect is off: the scene cells show alone".
 - **Not offered** on a keyboard without layer lights or programs (the tab is not listed).
 
 ## Actions and messages
@@ -44,10 +45,14 @@ Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the 
 - The budget: "{used} of {capacity} scene cells with this, all layers: Base (80), Lower (36)", the capacity from the `lighting.scenes` capability, counted over what you want with the effect in place of the layer's lights. Over it, the line turns red and Put is greyed out with the same words as the operation's refusal: "This layout needs {N} scene cells; the keyboard holds {capacity}, all layers together. They are used by {layers}. Clear a layer's lights, or light fewer keys, to free {over}."
 - A refused Put or Run shows the operation's reason as a danger toast; Guard speaks for itself.
 
+## Reporting to the firmware team
+
+Device → Session diagnostics → **Lighting report**: one line to paste, "GLIDE4RMK lighting: board Glove80 (glove80); transport webhid; firmware "…"; RMK …; Rynk …; effects 12, Custom no, programs no; scene cells 120 stored of 160, 204 wanted; left half 40 LEDs, 60 stored cells; right half 40 LEDs, 60 stored cells; firmware version from the central half only", with **Copy lighting report**. The halves come from which half the keyboard puts each LED on; the firmware build is only what the central half reports. Built by `src/workbench/lighting-report.ts` (tested in `lighting-report.test.ts`, shown by `src/ui/device/DiagnosticsCard.tsx`).
+
 ## What adapts
 
 The ways onto the keyboard follow capabilities: `lighting.program` with a Custom effect for Run, `lighting.scenes` for Put.
 
 ## Tests
 
-`src/ui/properties/StudioSection.test.tsx` (both voices), `StudioSection.click.test.tsx` (Run and Put in Draft and Live on the simulated Glove80 and the Go60 file; the budget, and Put refused over it; not offered on the plain 36 or a file without lighting); `src/model/lighting/studio.test.ts`, `scene-budget.test.ts`; `src/ui/properties/LightingSection.test.tsx` (the budget in RGB Lighting).
+`src/ui/properties/StudioSection.test.tsx` (both voices), `StudioSection.click.test.tsx` (Run and Put in Draft and Live on the simulated Glove80 and the Go60 file; the budget, and Put refused over it; firmware without Custom said so, and the effect turned off in Draft and Live, on the Glove80 and a simulated Go60; not offered on the plain 36 or a file without lighting); `src/model/lighting/studio.test.ts`, `scene-budget.test.ts`; `src/ui/properties/LightingSection.test.tsx` (the budget in RGB Lighting).

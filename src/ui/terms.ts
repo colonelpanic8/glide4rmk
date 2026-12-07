@@ -225,6 +225,24 @@ export const TERMS = {
     technical: "Added to the draft, press Send: {effect} goes on {layer}, {count} scene cells",
     friendly: "Added to the draft, press Send: {effect} goes on {layer}, {count} keys lit",
   },
+  // RGB Studio on firmware without the Custom effect: said, not a quiet fallback. {effects} is "12 effects" or "no effects".
+  "studio.noCustom": {
+    technical: "This firmware has {effects}; Custom needs a build with it. Until then the effect goes on a layer's scene cells, drawn over the running effect.",
+    friendly: "This keyboard's firmware has {effects}; running an effect as it is needs a build with Custom. Until then it goes on a layer's key lights, over the keyboard's own effect.",
+  },
+  "studio.effectOff": { technical: "Turn the effect off", friendly: "Turn the keyboard's effect off" },
+  "studio.effectOffWhy": {
+    technical: "With the effect off, the stored scene cells show alone.",
+    friendly: "With it off, the key lights show alone.",
+  },
+  "studio.effectOffDraft": {
+    technical: "Added to the draft, press Send: the effect goes off and the scene cells show alone",
+    friendly: "Added to the draft, press Send: the keyboard's effect goes off and the key lights show alone",
+  },
+  "studio.effectOffDone": {
+    technical: "The effect is off: the scene cells show alone",
+    friendly: "The keyboard's effect is off: the key lights show alone",
+  },
   "studio.run": { technical: "Load and run as Custom", friendly: "Run on the keyboard" },
   "studio.runs": {
     technical: "Loads the program in place of the keyboard's and selects the Custom effect, which runs it on every frame. RGB Effects' speed and brightness still apply.",

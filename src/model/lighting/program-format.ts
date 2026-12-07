@@ -2,6 +2,9 @@
 // and bytecode that the firmware runs once per LED per frame. The compiler
 // (program-compile.ts) writes it, the reference VM (program-vm.ts) runs it.
 
+/** The extension effect that runs the loaded program, by the name the firmware lists it under. */
+export const PROGRAM_EFFECT = "Custom";
+
 export const PROGRAM_MAGIC = [0x52, 0x4b, 0x46, 0x58]; // "RKFX"
 export const PROGRAM_VERSION = 1;
 export const PROGRAM_HEADER = 14;

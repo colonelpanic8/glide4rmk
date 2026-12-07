@@ -19,6 +19,7 @@ import {
   STARTER_EFFECT,
 } from "../../model/lighting/studio";
 import { compileStudioProgram } from "../../model/lighting/program-compile";
+import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import { sceneBudget, withLayerCells } from "../../model/lighting/scene-budget";
 import { runStudioProgram } from "../../model/lighting/program-vm";
 import { renderInWorker } from "../lighting/studioRunner";
@@ -36,8 +37,6 @@ const SAMPLE_TIMES = Array.from({ length: 240 }, (_, i) => (i * SAMPLE_MS) / 100
 const LOOP_FRAMES = 60;
 /** The loop used when the effect has none of its own. */
 const FALLBACK_PERIOD_MS = 3000;
-/** The extension effect that runs the loaded program. */
-const PROGRAM_EFFECT = "Custom";
 
 export type StudioMode = "breathe" | "still" | "program";
 
@@ -173,6 +172,8 @@ export function useStudio() {
     put: () => io.apply("set_layer_lights", { layer, cells: lights?.cells ?? [] }),
     /** The keyboard runs effect programs and has the effect that runs them. */
     canRun,
+    /** How many effects the firmware has, where none of them runs programs: Studio says so rather than quietly putting the effect on a layer. */
+    effectsWithoutCustom: canRun ? null : bundle.extensionEffectNames.filter((name) => name !== PROGRAM_EFFECT).length,
     /** The keyboard stores lights per key on a layer. */
     canPut,
     program,

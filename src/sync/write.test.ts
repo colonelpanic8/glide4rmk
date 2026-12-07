@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { mockProvider, storedSegmentsOf } from "../session/mock/board";
 import { glove80Board } from "../session/mock/glove80";
+import { plain36Board } from "../session/mock/plain36";
+import { openOfflineDocument } from "../session/offline/document";
+import { fixtureText } from "../test/harness";
 import type { RynkSession } from "../session/types";
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
+import type { KeyAction, MacroOp } from "../vendor/rynk-wasm/rynk_wasm";
 import { planSync, readImage, SyncStopped, syncTo, type KeyboardImage } from "./index";
 import { compileStudioProgram } from "../model/lighting/program-compile";
 import { defaultParams, parseStudioEffect, STARTER_EFFECT } from "../model/lighting/studio";
@@ -37,6 +40,66 @@ function recording(session: RynkSession, fails: (layer: number, row: number) => 
   };
   return { recorded, rows };
 }
+
+/** A macro that types one character. */
+const types = (char: string): MacroOp[] => [{ Char: char.charCodeAt(0) }];
+const runs = (macro: number): KeyAction => ({ Single: { TriggerMacro: macro } }) as KeyAction;
+
+/** The session with its macro and row writes listed in the order they reach the board. */
+function ordered(session: RynkSession) {
+  const writes: string[] = [];
+  const recorded: RynkSession = {
+    ...session,
+    macros: { ...session.macros, write: (ops) => (writes.push("macros"), session.macros.write(ops)) },
+    keymap: { ...session.keymap, setRows: (layer, row, actions) => (writes.push(`keys ${layer}:${row}`), session.keymap.setRows(layer, row, actions)) },
+  };
+  return { recorded, writes };
+}
+
+/** The boards the macro order is checked on: the plain 36, the plain fixture without lighting or pointing, the Glove80. */
+const BOARDS: [name: string, open: () => Promise<RynkSession>][] = [
+  ["the plain 36", () => mockProvider(plain36Board).connect()],
+  ["the plain fixture", async () => openOfflineDocument(fixtureText("plain"), { lighting: false, pointing: false }).session],
+  ["the Glove80", open],
+];
+
+describe.each(BOARDS)("the macro region on %s", (_name, connect) => {
+  // Keys and macros only: the plain boards have no lighting.
+  const features = { ...FEATURES, scenesSupported: false, conditionalScenesSupported: false, macros: true };
+  /** `image` with these cells set, by [row, col] on layer 0. */
+  async function setKeys(session: RynkSession, image: KeyboardImage, cells: [row: number, col: number, action: KeyAction][]) {
+    const { num_cols: cols } = await session.device.capabilities();
+    const base = [...image.layers[0]];
+    for (const [row, col, action] of cells) base[row * cols + col] = action;
+    return { ...image, layers: [base, ...image.layers.slice(1)] };
+  }
+
+  it("goes before the keys when it shrinks and reworks a macro it keeps", async () => {
+    const session = await connect();
+    const start = await readImage(session, features);
+    await syncTo(session, start, await setKeys(session, { ...start, macroOps: [types("a"), types("b")] }, [[0, 0, runs(0)], [1, 0, runs(1)]]), features);
+    const now = await readImage(session, features);
+    // Macro 0 goes and macro 1 takes its place: the key that ran macro 1 now runs macro 0.
+    const want = await setKeys(session, { ...now, macroOps: [types("b")] }, [[0, 0, key("F13")], [1, 0, runs(0)]]);
+    const { recorded, writes } = ordered(session);
+    const { readback } = await syncTo(recorded, now, want, features);
+    expect(writes).toEqual(["macros", "keys 0:0", "keys 0:1"]);
+    expect(readback.macroOps).toEqual(want.macroOps);
+    await session.close();
+  });
+
+  it("goes after the keys when it only drops macros from its end", async () => {
+    const session = await connect();
+    const start = await readImage(session, features);
+    await syncTo(session, start, { ...start, macroOps: [types("a"), types("b")] }, features);
+    const now = await readImage(session, features);
+    const want = await setKeys(session, { ...now, macroOps: [types("a")] }, [[0, 0, key("F13")]]);
+    const { recorded, writes } = ordered(session);
+    await syncTo(recorded, now, want, features);
+    expect(writes).toEqual(["keys 0:0", "macros"]);
+    await session.close();
+  });
+});
 
 describe("syncTo", () => {
   it("loads an effect program and reads it back", async () => {
