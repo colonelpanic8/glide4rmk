@@ -1,6 +1,6 @@
 # 0032. The workbench state in groups: the keyboard's reports and the busy flags
 
-**Status:** Accepted
+**Status:** Accepted; replaced in part by 0058
 
 **History:** Accepted. Does the first two steps of P2 in `docs/architecture-review.md` (`device`, then `busy`); the later steps amend this record.
 
