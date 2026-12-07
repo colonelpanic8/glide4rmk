@@ -712,6 +712,20 @@ describe("snapshotFromState", () => {
     expect(again.snapshot.lighting?.scenes).toEqual([blink(7, 100), blink(8, 30)]);
   });
 
+  it("saves the lights and rules you want, as it saves the keys you want, not the ones the keyboard holds", () => {
+    const parsed = parseDocument(MINIMAL, CATALOG);
+    const lighting = parsed.snapshot.lighting!;
+    const red = (led_id: number) => ({ layer: 0, led_id, effect: { Solid: { color: { r: 255, g: 0, b: 0 } } } });
+    const state = testState({ state: {
+      want: { defaultLayer: 0, layers: parsed.snapshot.layers, layerPolicy: lighting.scene_policy, scenes: [red(7)], runtimeConditionalScenes: [] },
+      base: { scenes: [], runtimeConditionalScenes: [] },
+      lightingState: { revision: 1, output_enabled: true, output_brightness: lighting.brightness, background: lighting.background, overlay_len: 0 },
+      lightingOutputMode: { mode: lighting.output_mode, powered: true, wake_active: false, effective_enabled: true },
+      morseHoldTriggerPositionCapacity: null,
+    } });
+    expect(snapshotFromState(state).lighting?.scenes).toEqual([red(7)]);
+  });
+
   it("refuses to export fallback values from a partial device read", () => {
     expect(() =>
       exportDocument(

@@ -81,8 +81,9 @@ export async function loadCatalog(
   return { effects: effectNames, palettes: paletteNames, params };
 }
 
-/** Live state as a snapshot, which is what an export renders and what an
- *  imported document is compared against.
+/** What you want as a snapshot, which is what an export renders and what an
+ *  imported document is compared against: the keys, tables, lights, rules and
+ *  pointing alike (a drafted change is saved; the keyboard's copy is not).
  *
  *  Lighting is present only when the device has the durable surfaces a file
  *  describes. A device without them still exports a keymap, which is the whole
@@ -118,10 +119,10 @@ export function snapshotFromState(
           // values are already whatever the device holds, and the renderer
           // reads them back out of the catalog.
           effect_params: [],
-          scenes: state.base.scenes,
+          scenes: state.want.scenes,
           // Distinguish "no such table in this firmware" from an empty one; a
           // file naming rules conflicts with the former and not the latter.
-          conditional_scenes: state.base.runtimeConditionalScenes.map(ruleToWire),
+          conditional_scenes: state.want.runtimeConditionalScenes.map(ruleToWire),
         });
   return {
     // The device reports no BLE advertising name and the renderer does not fall
@@ -136,7 +137,7 @@ export function snapshotFromState(
     // leaves an export taking its layer labels from the file being replaced.
     layer_names: layerMetadataOf(state) ?? undefined,
     lighting,
-    pointing: state.base.pointing ? normalizePointingConfig(state.base.pointing) : undefined,
+    pointing: state.want.pointing ? normalizePointingConfig(state.want.pointing) : undefined,
     // Live state always describes all three, so an export never renders a file
     // that would read as "leave them alone" when it meant to record them.
     behaviors: {
