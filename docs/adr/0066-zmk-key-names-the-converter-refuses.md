@@ -25,4 +25,4 @@ ZMK's `keys.h` gives many keys several names: `PERIOD` is `DOT`, `NUM_1` is `N1`
 
 ## Kept true by
 
-`src/config/zmk-key-aliases.test.ts` (each name opens exactly as its target through the converter)
+`src/config/zmk-key-aliases.test.ts` (each name opens exactly as its target through the converter), `src/workbench/saved-files.test.ts` (the `go60-ignition` fixture)

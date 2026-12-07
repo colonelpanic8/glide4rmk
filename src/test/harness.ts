@@ -30,6 +30,10 @@ export const FIXTURES = {
   "go60-magic": "src/test/fixtures/go60-default-rgb.toml",
   /** MoErgo's Go60 factory layout, as MoErgo JSON: four layers. */
   go60: "src/test/fixtures/go60-factory-default.json",
+  /** "Ignition Glove80 Windows", a MoErgo Layout Editor file: its layer-tap `&ltb` has quick tap -1 (ZMK's "off"). */
+  "glove80-ignition": "src/test/fixtures/glove80-ignition-windows.json",
+  /** "Ignition Go60 Windows", the same on the Go60, with its trackpads: quick tap -1, and Win+. written `LG(PERIOD)`. */
+  "go60-ignition": "src/test/fixtures/go60-ignition-windows.json",
 } as const;
 
 export type FixtureName = keyof typeof FIXTURES;

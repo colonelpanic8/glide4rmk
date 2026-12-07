@@ -27,6 +27,7 @@ import { ruleToWire } from "../session/lighting-rules";
 import { normalizePointingConfig } from "../model/pointing";
 import { withBlinkDuties } from "../model/lighting/effect";
 import { withFileBlinkDuties } from "./blink-duty";
+import { withOffTimings } from "./off-timings";
 import { withKnownKeyNames } from "./zmk-key-aliases";
 import type { WorkbenchState } from "../model/workbench-state";
 import { initWasm as initRynkWasm } from "../session/wasm";
@@ -184,6 +185,13 @@ export function topologyInput(topology: LightingTopology): KeyTopologyInput | un
   };
 }
 
+/** MoErgo JSON that means something the converter refuses as written, in the
+ *  form it reads with the same meaning: a hold-tap's quick tap or prior idle
+ *  off with -1 (ADR 0065), a key named by one of ZMK's other names (ADR 0066). */
+function asTheConverterReads(text: string): string {
+  return withKnownKeyNames(withOffTimings(text));
+}
+
 /** Parse and fully validate a document before anything is written. A document
  *  that cannot be represented fails here, naming the exact layer and key, so a
  *  bad file never leaves the keyboard half-written. */
@@ -192,9 +200,8 @@ export function parseDocument(
   catalog: ExtensionCatalog,
   topology?: LightingTopology,
 ): ParsedConfig {
-  // A file saved before exports clamped may hold a blink's duty above 100; a
-  // MoErgo file may name a key by one of ZMK's other names for it.
-  const duties = withFileBlinkDuties(withKnownKeyNames(text));
+  // A file saved before exports clamped may hold a blink's duty above 100.
+  const duties = withFileBlinkDuties(asTheConverterReads(text));
   const parsed = parse_config_document(duties.text, catalog, topology && topologyInput(topology));
   return duties.notes.length === 0 ? parsed : { ...parsed, notes: [...parsed.notes, ...duties.notes] };
 }
@@ -210,8 +217,8 @@ export function renderDocument(
   format: ConfigFormat,
   previous?: string,
 ): string {
-  // The template is read with the same names, so its behaviors are found again, not replaced.
-  return render_config_as(snapshot, catalog, format, previous === undefined ? undefined : withKnownKeyNames(previous));
+  // The template is read the same way, so its behaviors are found again, not replaced.
+  return render_config_as(snapshot, catalog, format, previous === undefined ? undefined : asTheConverterReads(previous));
 }
 
 export const FORMAT_LABEL: Record<ConfigFormat, string> = {
