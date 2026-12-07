@@ -1,6 +1,8 @@
 // How an RGB Studio effect reaches the keyboard (ADR 0050): run as it is, as
 // the firmware's effect program, where the keyboard runs one; or fitted to a
 // layer's key lights, moving (each key breathing) or as one still frame.
+// Where the firmware has no Custom effect it says so, and offers to turn the
+// running effect off so the stored lights show alone.
 
 import { useState } from "react";
 import { layerName } from "../layer-names";
@@ -9,7 +11,7 @@ import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import type { Studio } from "./useStudio";
-import { layerMetadataOf } from "../../model/wanted";
+import { extensionOf, layerMetadataOf } from "../../model/wanted";
 import { overBudgetMessage, overBy } from "../../model/lighting/scene-budget";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
 
@@ -135,10 +137,44 @@ function PutOnLayer({ studio }: { studio: Studio }) {
   );
 }
 
+/** "12 effects", "1 effect", "no effects". */
+const effectCount = (count: number) => (count === 0 ? "no effects" : `${count} effect${count === 1 ? "" : "s"}`);
+
+/** Where the firmware has no Custom effect: says so where Run would be, and
+ *  offers to turn the running effect off, since stored lights are drawn over it. */
+function NoCustomEffect({ effects }: { effects: number }) {
+  const { state, io } = useWorkbench();
+  const term = useTerms();
+  const extension = extensionOf(state);
+  const effectOn = extension !== null && extension.state.value > 0;
+
+  function turnOff() {
+    if (!extension) return;
+    // Off is a value of 0, as RGB Effects' switch writes it; Draft keeps it for Send (ADR 0019).
+    io.setExtensionState({ ...extension.state, value: 0 });
+    showToast(term(state.batchMode ? "studio.effectOffDraft" : "studio.effectOffDone"), { tone: "ok" });
+  }
+
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-line-soft bg-well p-2.5" data-no-custom-effect>
+      <p className="text-small leading-relaxed text-mute">{term("studio.noCustom", { effects: effectCount(effects) })}</p>
+      {effectOn && (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button variant="outline" className="py-1" onClick={turnOff}>
+            {term("studio.effectOff")}
+          </Button>
+          <span className="text-small text-faint">{term("studio.effectOffWhy")}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function StudioOutput({ studio }: { studio: Studio }) {
   const term = useTerms();
   return (
     <div className="flex flex-col gap-3 border-t border-line-soft pt-3">
+      {studio.effectsWithoutCustom !== null && <NoCustomEffect effects={studio.effectsWithoutCustom} />}
       <Segmented
         items={[
           ...(studio.canRun ? [{ value: "program" as const, label: term("studio.program") }] : []),

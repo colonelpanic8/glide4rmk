@@ -173,6 +173,8 @@ export function useStudio() {
     put: () => io.apply("set_layer_lights", { layer, cells: lights?.cells ?? [] }),
     /** The keyboard runs effect programs and has the effect that runs them. */
     canRun,
+    /** How many effects the firmware has, where none of them runs programs: Studio says so rather than quietly putting the effect on a layer. */
+    effectsWithoutCustom: canRun ? null : bundle.extensionEffectNames.filter((name) => name !== PROGRAM_EFFECT).length,
     /** The keyboard stores lights per key on a layer. */
     canPut,
     program,

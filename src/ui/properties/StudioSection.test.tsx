@@ -1,6 +1,7 @@
 // Layout properties' RGB Studio tab (ADR 0050), in both voices: the pasted
 // effect's own settings, then the effect run on the keyboard as a program
-// where the firmware runs them, else fitted to a layer's key lights.
+// where the firmware runs them, else fitted to a layer's key lights, with the
+// missing Custom effect said plainly.
 
 import { describe, expect, it } from "vitest";
 import type { ConnectedBundle } from "../../model/workbench-state";
@@ -35,6 +36,14 @@ describe("RGB Studio", () => {
       expect(html).toContain(`>${termFor("studio.program", voice)}<`);
       expect(html).toMatch(new RegExp(`<button type="button"[^>]*>${termFor("studio.run", voice)}</button>`));
       expect(html).not.toContain('aria-disabled="true"');
+    });
+
+    it(`says plainly when the firmware has no Custom effect, and offers to turn the effect off (${voice})`, async () => {
+      speak(voice);
+      const pack = glove80Board.extensionEffects!;
+      const html = await draw({ ...glove80Board, extensionEffects: { ...pack, effects: pack.effects.filter((name) => name !== "Custom"), programs: false } });
+      expect(html).toContain(termFor("studio.noCustom", voice, { effects: "12 effects" }).replaceAll("'", "&#x27;"));
+      expect(html).toContain(`>${termFor("studio.effectOff", voice).replaceAll("'", "&#x27;")}</button>`);
     });
 
     it(`puts it on a layer where the keyboard runs no programs (${voice})`, async () => {

@@ -3,7 +3,8 @@
 // is compiled, loaded and selected as the Custom effect at once; in Draft it
 // waits for Send. Put on a layer: in Draft it says the lights are in the draft
 // and Send stores them; in Live it says what was sent. A board without layer
-// lights offers neither.
+// lights offers neither. Firmware without the Custom effect is said to lack it,
+// with a way to turn the running effect off.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BoardSpec } from "../../session/mock/board";
@@ -13,7 +14,8 @@ import { isDisabled, mountWorkbench, type MountOptions } from "../../test/mount"
 import { termFor } from "../terms";
 import { MessageHost } from "../messages/MessageHost";
 import { StudioSection } from "./StudioSection";
-import { effectProgramOf } from "../../model/wanted";
+import { effectProgramOf, extensionOf } from "../../model/wanted";
+import { go60Template } from "../../session/offline/go60";
 import { renderStudio } from "../../model/lighting/studio";
 import type { StudioJob } from "../lighting/studio.worker";
 
@@ -119,4 +121,44 @@ describe("RGB Studio's Put on a layer", () => {
       expect(page.shows(termFor("studio.run", "technical"))).toBe(false);
     });
   }
+});
+
+describe("RGB Studio on firmware without the Custom effect", () => {
+  beforeEach(() => void vi.stubGlobal("requestAnimationFrame", () => 0));
+  afterEach(() => void vi.unstubAllGlobals());
+
+  const pack = glove80Board.extensionEffects!;
+  /** The build the RGB scheme report tested: twelve effects, no Custom, no programs. */
+  const withoutCustom: BoardSpec = { ...glove80Board, extensionEffects: { ...pack, effects: pack.effects.filter((name) => name !== "Custom"), programs: false } };
+  const go60WithoutCustom: BoardSpec = { ...go60Template, layerNames: go60Template.layerNames?.slice(0, 2), extensionEffects: withoutCustom.extensionEffects };
+  const said = termFor("studio.noCustom", "technical", { effects: "12 effects" });
+
+  for (const [name, board] of [
+    ["the Glove80", withoutCustom],
+    ["the Go60", go60WithoutCustom],
+  ] as const) {
+    it(`says so where Run would be, and turns the effect off in the draft, on ${name}`, async () => {
+      const page = await open({ board, mode: "draft" });
+      expect(page.shows(said)).toBe(true);
+      expect(page.shows(termFor("studio.run", "technical"))).toBe(false);
+      await page.click(page.button(termFor("studio.effectOff", "technical")));
+      await page.until(() => extensionOf(page.state())?.state.value === 0, "the effect off in what you want");
+      expect((await page.bench.session.lighting.extension()).state.value).toBeGreaterThan(0);
+      expect(page.shows(termFor("studio.effectOffDraft", "technical"))).toBe(true);
+      expect(() => page.button(termFor("studio.effectOff", "technical"))).toThrow();
+    });
+  }
+
+  it("in Live: turns the keyboard's effect off", async () => {
+    const page = await open({ board: withoutCustom, mode: "live" });
+    await page.click(page.button(termFor("studio.effectOff", "technical")));
+    await page.until(() => page.state().base.extension?.value === 0, "the effect off on the keyboard");
+    expect((await page.bench.session.lighting.extension()).state.value).toBe(0);
+    expect(page.shows(termFor("studio.effectOffDone", "technical"))).toBe(true);
+  });
+
+  it("says nothing of it where the keyboard has Custom", async () => {
+    const page = await open({ board: glove80Board, mode: "draft" });
+    expect(page.page.querySelector("[data-no-custom-effect]")).toBeNull();
+  });
 });
