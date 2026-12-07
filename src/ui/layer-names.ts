@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { LayerMetadata } from "../session/types";
 import type { LayerNames } from "./labels";
 import { useWorkbench } from "./state";
+import { layerMetadataOf } from "../model/wanted";
 
 export { layerName } from "../model/layer-names";
 
@@ -13,5 +14,6 @@ export function layerNamesOf(metadata: readonly LayerMetadata[] | null | undefin
 /** The open layout's layer names: every key and line names layers by them, as GLIDE does. */
 export function useLayerNames(): LayerNames {
   const { state } = useWorkbench();
-  return useMemo(() => layerNamesOf(state.layerMetadata), [state.layerMetadata]);
+  const metadata = layerMetadataOf(state);
+  return useMemo(() => layerNamesOf(metadata), [metadata]);
 }

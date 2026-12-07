@@ -37,7 +37,7 @@ import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
 
 function clipboardBoard(state: WorkbenchState, cols: number): ClipboardBoard {
-  return { layers: state.layers, cols };
+  return { layers: state.want.layers, cols };
 }
 
 export interface KeyClipboard {
@@ -96,7 +96,7 @@ export function useKeyClipboard(
       }
       // Reading the clipboard is asynchronous, so the keys may have moved on.
       const latest = latestStateRef.current;
-      const landed = clipFits(clip, board) ? clipLanding(clip, boardGrid(board, latest, cols), target) : null;
+      const landed = clipFits(clip, board) ? clipLanding(clip, boardGrid(board, latest.want, cols), target) : null;
       if (!pasteStillTargets(target, clipboardBoard(latest, cols))) {
         report("Paste cancelled because the selected key changed.");
         return;
@@ -139,7 +139,7 @@ export function useKeyClipboard(
     sameClip(copyKeys(wantOf(state), { board, cols, labels: state.labels }, state.uiLayer, selectedKeys(selection)), held.clip);
   const pasteTargets = (): MatrixPlace[] => {
     if (held?.kind !== "keys" || !selection || !clipFits(held.clip, board)) return [];
-    const landed = clipLanding(held.clip, boardGrid(board, state, cols), selection);
+    const landed = clipLanding(held.clip, boardGrid(board, state.want, cols), selection);
     return landed.ok ? landed.keys : [];
   };
 

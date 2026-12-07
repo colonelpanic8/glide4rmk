@@ -17,13 +17,14 @@ import { useBehaviorKinds } from "./useBehaviorKinds";
 import { useBehaviorActions } from "./useBehaviorActions";
 import { BehaviorRows } from "./BehaviorRows";
 import { LIBRARY_KINDS, libraryRows, type LibraryKind } from "./library";
+import { holdTriggerPositionsOf } from "../../model/wanted";
 
 /** The board default's row: what its keys that make a hold are, opening its editor. */
 function BoardDefaultRow({ onOpen }: { onOpen: () => void }) {
   const { state } = useWorkbench();
   const term = useTerms();
   const summary = useHoldKeysSummary();
-  const keys = holdTriggersOf(state.morseHoldTriggerPositions, DEFAULT_TAP_HOLD_PROFILE);
+  const keys = holdTriggersOf(holdTriggerPositionsOf(state), DEFAULT_TAP_HOLD_PROFILE);
   return (
     <button
       type="button"

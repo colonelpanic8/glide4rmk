@@ -73,7 +73,7 @@ export function KeyDetails({ keyView, layer, onClose }: { keyView: KeyView; laye
   }, [report, term, wording, keyText, bundle.model.keys]);
 
   const text =
-    view === "friendly" ? sectionsMarkdown(sections) : view === "json" ? keyReportJson(report) : file ? keyFromFile(report, file, state) : keyAsRynk(report);
+    view === "friendly" ? sectionsMarkdown(sections) : view === "json" ? keyReportJson(report) : file ? keyFromFile(report, file, state.want) : keyAsRynk(report);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

@@ -17,19 +17,20 @@ import { askConfirm, showToast } from "../messages/store";
 import { guardOf, type GuardVoice, type IoWriteResult, type Judge, type KeyWrite, type WorkbenchIo, type WorkbenchState } from "../../workbench";
 import { askRequest, overwriteRequest, stopText, type GuardNames } from "./words";
 import { atBase, travelled } from "../../workbench/draft/want";
+import { layerMetadataOf, macroOpsOf, morseProfilesOf } from "../../model/wanted";
 
 function sideOf(state: WorkbenchState, cols: number, layers: KeyAction[][]): GuardInput {
   return {
-    defaultLayer: state.defaultLayer,
+    defaultLayer: state.want.defaultLayer,
     source: {
       layers,
       cols,
-      combos: state.combos,
-      morse: state.morse,
-      forks: state.forks,
-      macroCount: state.macroOps.length,
-      macroActions: decodeMacros(state.macroOps).map(macroActions),
-      profileSlots: state.morseProfiles.map((entry) => entry.index),
+      combos: state.want.combos,
+      morse: state.want.morse,
+      forks: state.want.forks,
+      macroCount: macroOpsOf(state).length,
+      macroActions: decodeMacros(macroOpsOf(state)).map(macroActions),
+      profileSlots: morseProfilesOf(state).map((entry) => entry.index),
       profileCount: state.morseProfileCapacity,
     },
   };
@@ -44,7 +45,7 @@ function withKeys(layers: KeyAction[][], cols: number, edits: readonly KeyWrite[
 /** How Guard names layers and keys on this board. */
 function namesFor(bundle: ConnectedBundle) {
   const cols = bundle.caps.num_cols;
-  return (metadata: WorkbenchState["layerMetadata"], layers: KeyAction[][]): GuardNames => ({
+  return (metadata: ReturnType<typeof layerMetadataOf>, layers: KeyAction[][]): GuardNames => ({
     cols,
     layerName: (layer) => layerName(metadata, layer),
     keyName: (row, col) => keyPlaceName(keyAtPosition(bundle.model.keys, { row, col })),
@@ -85,22 +86,22 @@ export function guardJudge(bundle: ConnectedBundle): Judge {
 export function guardIo(io: WorkbenchIo, bundle: ConnectedBundle, getState: () => WorkbenchState): WorkbenchIo {
   const cols = bundle.caps.num_cols;
   const named = namesFor(bundle);
-  const names = (state: WorkbenchState, layers: KeyAction[][]) => named(state.layerMetadata, layers);
+  const names = (state: WorkbenchState, layers: KeyAction[][]) => named(layerMetadataOf(state), layers);
 
   /** Judges the state after a change against the state now; asks or stops as the rules say. */
   const judgedState = async (afterState: WorkbenchState, after: KeyAction[][]): Promise<IoWriteResult> => {
     const state = getState();
-    const findings = judgeChange(sideOf(state, cols, state.layers), sideOf(afterState, cols, after));
+    const findings = judgeChange(sideOf(state, cols, state.want.layers), sideOf(afterState, cols, after));
     const refused = await verdict(findings, names(afterState, after), true);
     return refused ? { ok: false, message: refused, guarded: true } : { ok: true };
   };
-  const judged = (edits: readonly KeyWrite[]) => judgedState(getState(), withKeys(getState().layers, cols, edits));
+  const judged = (edits: readonly KeyWrite[]) => judgedState(getState(), withKeys(getState().want.layers, cols, edits));
 
   return {
     ...io,
     async setKey(layer, row, col, action) {
       // RMK stores the row segment of every key it is sent, unchanged or not (ADR 0012, 0021).
-      if (same(getState().layers[layer]?.[row * cols + col], action)) return { ok: true };
+      if (same(getState().want.layers[layer]?.[row * cols + col], action)) return { ok: true };
       const pass = await judged([{ layer, row, col, action }]);
       return pass.ok ? io.setKey(layer, row, col, action) : pass;
     },
@@ -108,15 +109,15 @@ export function guardIo(io: WorkbenchIo, bundle: ConnectedBundle, getState: () =
     async travel(direction) {
       const after = travelled(getState(), direction);
       if (!after) return io.travel(direction);
-      const pass = await judgedState(after, after.layers);
+      const pass = await judgedState(after, after.want.layers);
       return pass.ok ? io.travel(direction) : pass;
     },
     // A morse, combo or fork slot can turn a layer on, so changing one is judged too.
     async setSlot(kind, index, value) {
       const state = getState();
-      const table = [...state[kind]];
+      const table = [...state.want[kind]];
       table[index] = value as never;
-      const pass = await judgedState({ ...state, [kind]: table }, state.layers);
+      const pass = await judgedState({ ...state, want: { ...state.want, [kind]: table } }, state.want.layers);
       return pass.ok ? io.setSlot(kind, index, value) : pass;
     },
     // Each change in the draft was judged when it was made; Send only makes
@@ -125,10 +126,10 @@ export function guardIo(io: WorkbenchIo, bundle: ConnectedBundle, getState: () =
     async applyBatch(options) {
       const state = getState();
       const onKeyboard = atBase(state);
-      const findings = judgeChange(sideOf(onKeyboard, cols, onKeyboard.layers), sideOf(state, cols, state.layers));
-      const refused = await verdict(findings, names(state, state.layers), false);
+      const findings = judgeChange(sideOf(onKeyboard, cols, onKeyboard.want.layers), sideOf(state, cols, state.want.layers));
+      const refused = await verdict(findings, names(state, state.want.layers), false);
       if (refused) return { ok: false, message: refused, guarded: true };
-      const named = names(state, state.layers);
+      const named = names(state, state.want.layers);
       return io.applyBatch({ confirmOverwrite: (items) => askConfirm(overwriteRequest(items, named)), ...options });
     },
   };

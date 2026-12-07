@@ -28,6 +28,19 @@ import { normalizePointingConfig } from "../model/pointing";
 import { withBlinkDuties } from "../model/lighting/effect";
 import type { WorkbenchState } from "../model/workbench-state";
 import { initWasm as initRynkWasm } from "../session/wasm";
+import {
+  behaviorOf,
+  extensionLayersOf,
+  extensionOf,
+  holdTriggerPositionsOf,
+  layerMetadataOf,
+  lightingControlsOf,
+  lightingStateOf,
+  macroOpsOf,
+  morseProfilesOf,
+  outputModeOf,
+  scenePolicyOf,
+} from "../model/wanted";
 
 export type { ConfigFormat, ExtensionCatalog, ImportNote, ParsedConfig, RuntimeSnapshot };
 
@@ -78,35 +91,37 @@ export function snapshotFromState(
   state: WorkbenchState,
   bluetoothName?: string,
 ): RuntimeSnapshot {
-  const layerSize = state.layers[0]?.length;
+  const layerSize = state.want.layers[0]?.length;
   const board = layerSize === undefined ? undefined : boardForMatrixCells(layerSize);
-  if (board === undefined || state.layers.some((layer) => layer.length !== layerSize)) {
+  if (board === undefined || state.want.layers.some((layer) => layer.length !== layerSize)) {
     throw new Error(`Cannot export unsupported or inconsistent matrix size ${layerSize ?? 0}.`);
   }
-  const lightingState = state.lightingState;
-  const wakeMask = state.lightingOutputMode?.wake_layers ?? state.lightingControls.wake_layers;
+  const lightingState = lightingStateOf(state);
+  const outputMode = outputModeOf(state);
+  const wakeMask = outputMode?.wake_layers ?? lightingControlsOf(state).wake_layers;
+  const scenePolicy = scenePolicyOf(state);
   // A file holds each blink at the duty it runs at (a stored 128 is 100).
   const lighting =
-    lightingState === null || state.scenePolicy === null
+    lightingState === null || scenePolicy === null
       ? undefined
       : withBlinkDuties({
           brightness: lightingState.output_brightness,
-          output_mode: state.lightingOutputMode?.mode ?? "AlwaysOn",
-          wake_layers: state.layers.flatMap((_, layer) =>
+          output_mode: outputMode?.mode ?? "AlwaysOn",
+          wake_layers: state.want.layers.flatMap((_, layer) =>
             ((wakeMask >>> layer) & 1) === 1 ? [layer] : [],
           ),
-          scene_policy: state.scenePolicy,
+          scene_policy: scenePolicy,
           background: lightingState.background,
-          effects: state.lightingExtension?.state,
-          overlay: state.lightingExtensionLayers?.overlay,
+          effects: extensionOf(state)?.state,
+          overlay: extensionLayersOf(state)?.overlay,
           // A snapshot taken from the device asserts no parameter writes: the
           // values are already whatever the device holds, and the renderer
           // reads them back out of the catalog.
           effect_params: [],
-          scenes: state.scenes,
+          scenes: state.base.scenes,
           // Distinguish "no such table in this firmware" from an empty one; a
           // file naming rules conflicts with the former and not the latter.
-          conditional_scenes: state.runtimeConditionalScenes.map(ruleToWire),
+          conditional_scenes: state.base.runtimeConditionalScenes.map(ruleToWire),
         });
   return {
     // The device reports no BLE advertising name and the renderer does not fall
@@ -115,28 +130,28 @@ export function snapshotFromState(
     bluetooth_name: bluetoothName,
     rows: board.rows,
     cols: board.cols,
-    default_layer: state.defaultLayer,
-    layers: state.layers,
+    default_layer: state.want.defaultLayer,
+    layers: state.want.layers,
     // Firmware without the metadata endpoints reads as `undefined`, which
     // leaves an export taking its layer labels from the file being replaced.
-    layer_names: state.layerMetadata ?? undefined,
+    layer_names: layerMetadataOf(state) ?? undefined,
     lighting,
-    pointing: state.pointingConfig ? normalizePointingConfig(state.pointingConfig) : undefined,
+    pointing: state.base.pointing ? normalizePointingConfig(state.base.pointing) : undefined,
     // Live state always describes all three, so an export never renders a file
     // that would read as "leave them alone" when it meant to record them.
     behaviors: {
-      config: state.behavior ?? undefined,
-      options: state.behaviorOptions ?? undefined,
-      morse_profiles: structuredClone(state.morseProfiles),
+      config: behaviorOf(state) ?? undefined,
+      options: state.want.behaviorOptions ?? undefined,
+      morse_profiles: structuredClone(morseProfilesOf(state)),
       hold_trigger_positions:
         state.morseHoldTriggerPositionCapacity === null
           ? undefined
-          : state.morseHoldTriggerPositions,
-      auto_mouse_layers: state.autoMouseLayers,
-      morses: state.morse,
-      combos: state.combos,
-      forks: state.forks,
-      macros: [...state.macroOps],
+          : holdTriggerPositionsOf(state),
+      auto_mouse_layers: state.want.autoMouseLayers,
+      morses: state.want.morse,
+      combos: state.want.combos,
+      forks: state.want.forks,
+      macros: [...macroOpsOf(state)],
     },
   };
 }

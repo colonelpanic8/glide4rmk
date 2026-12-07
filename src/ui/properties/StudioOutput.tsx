@@ -9,6 +9,7 @@ import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import type { Studio } from "./useStudio";
+import { layerMetadataOf } from "../../model/wanted";
 
 const studioField = "rounded-lg border border-line bg-well px-2 py-1 text-body text-ink";
 
@@ -55,7 +56,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
   const { state } = useWorkbench();
   const term = useTerms();
   const [busy, setBusy] = useState(false);
-  const target = layerName(state.layerMetadata, studio.layer);
+  const target = layerName(layerMetadataOf(state), studio.layer);
   const lit = studio.lights?.cells.length ?? 0;
 
   async function put() {
@@ -104,7 +105,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
         <select value={studio.layer} onChange={(e) => studio.setLayer(Number(e.target.value))} className={studioField} aria-label="Layer">
           {Array.from({ length: studio.layers }, (_, index) => (
             <option key={index} value={index}>
-              {layerName(state.layerMetadata, index)}
+              {layerName(layerMetadataOf(state), index)}
             </option>
           ))}
         </select>

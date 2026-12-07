@@ -10,6 +10,7 @@ import { useWorkbench } from "../state";
 import { Button, Chip, Panel, SectionLabel } from "../kit";
 import { CenterScroll } from "./bits";
 import { planOsSwap, planKeyCount, planSize, type TransformPlan } from "../../model/transforms";
+import { macroOpsOf } from "../../model/wanted";
 
 type RunState =
   | { phase: "idle" }
@@ -21,22 +22,23 @@ export function TransformsTab({ nav }: { nav: ReactNode }) {
   const { bundle, state, io } = useWorkbench();
   const [run, setRun] = useState<RunState>({ phase: "idle" });
 
+  const macroOps = macroOpsOf(state);
   const input = useMemo(
     () => ({
-      layers: state.layers,
+      layers: state.want.layers,
       cols: bundle.caps.num_cols,
-      combos: state.combos,
-      morse: state.morse,
-      forks: state.forks,
-      macroOps: state.macroOps,
+      combos: state.want.combos,
+      morse: state.want.morse,
+      forks: state.want.forks,
+      macroOps,
     }),
     [
-      state.layers,
+      state.want.layers,
       bundle.caps.num_cols,
-      state.combos,
-      state.morse,
-      state.forks,
-      state.macroOps,
+      state.want.combos,
+      state.want.morse,
+      state.want.forks,
+      macroOps,
     ],
   );
 

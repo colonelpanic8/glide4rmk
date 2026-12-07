@@ -22,6 +22,8 @@ import { HoldTriggerKeys } from "./HoldTriggerKeys";
 import { useHoldKeysSummary } from "./holdKeysSummary";
 import { TimingFields } from "./TimingFields";
 import { useApply } from "./useApply";
+import { morseProfilesOf } from "../../../model/wanted";
+import { holdTriggerPositionsOf } from "../../../model/wanted";
 
 type Card = "timing" | "keys";
 
@@ -32,9 +34,9 @@ export function ProfileEditor({ focus, onClose }: { focus: BehaviorFocus; onClos
   const summary = useHoldKeysSummary();
   const keysTable = useCapability("behaviors.profiles.holdTriggers");
   const slot = focus === "new" ? null : focus;
-  const entry = slot === null ? undefined : state.morseProfiles.find((profile) => profile.index === slot);
+  const entry = slot === null ? undefined : morseProfilesOf(state).find((profile) => profile.index === slot);
   const original: MorseProfile = entry?.profile ?? emptyMorseProfile();
-  const table = state.morseHoldTriggerPositions;
+  const table = holdTriggerPositionsOf(state);
   const [originalKeys] = useState<MatrixPosition[]>(() => (slot === null ? [] : holdTriggersOf(table, slot)));
   const [draft, setDraft] = useState<MorseProfile>(() => structuredClone(original));
   const [keys, setKeys] = useState<MatrixPosition[]>(originalKeys);
@@ -42,7 +44,7 @@ export function ProfileEditor({ focus, onClose }: { focus: BehaviorFocus; onClos
   const [card, setCard] = useState<Card>("timing");
   const apply = useApply("profiles", slot);
   const one = termFor(LIBRARY_KINDS.profiles.one, wording);
-  const others = state.morseProfiles.filter((profile) => profile.index !== slot).map((profile) => profile.name);
+  const others = morseProfilesOf(state).filter((profile) => profile.index !== slot).map((profile) => profile.name);
   const boardDefault = holdTriggersOf(table, DEFAULT_TAP_HOLD_PROFILE).length;
   const othersKeys = slot === null ? table.length : table.filter((position) => position.profile !== slot).length;
   const keysChanged = !sameKeys(keys, originalKeys);

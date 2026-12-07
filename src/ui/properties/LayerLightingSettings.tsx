@@ -13,6 +13,7 @@ import { useCapabilities, useCapability } from "../use-capabilities";
 import { Button, SectionLabel, Segmented, cx } from "../kit";
 import { maskHasLayer, setLayerInMask } from "../../model/lighting/wake-layers";
 import type { LightingOverlayCell } from "../../model/lighting-types";
+import { layerMetadataOf, lightingControlsOf, outputModeOf, scenePolicyOf } from "../../model/wanted";
 
 const POLICIES: Array<{ id: LightingLayerPolicy; label: string; hint: string }> = [
   { id: "EffectiveOnly", label: "Top layer only", hint: "Only the topmost active layer lights" },
@@ -39,7 +40,7 @@ export function LayerLightingSettings() {
   if (!scenes) return null;
 
   const numLayers = bundle.caps.num_layers;
-  const wakeLayers = state.lightingOutputMode?.wake_layers ?? state.lightingControls.wake_layers;
+  const wakeLayers = outputModeOf(state)?.wake_layers ?? lightingControlsOf(state).wake_layers;
   const keptLayers = Object.keys(kept).map(Number).filter((layer) => layer >= 0 && layer < numLayers);
 
   /** Each kept layer's lights replace that layer's, in the draft; the browser keeps its copy. */
@@ -56,7 +57,7 @@ export function LayerLightingSettings() {
       <div className="flex items-baseline justify-between">
         <SectionLabel>Layers</SectionLabel>
         <span className="tnum text-small text-faint">
-          {state.scenes.length}/{scenes.slots} lit keys stored
+          {state.base.scenes.length}/{scenes.slots} lit keys stored
         </span>
       </div>
       <div>
@@ -64,7 +65,7 @@ export function LayerLightingSettings() {
         <Segmented
           className="mt-1"
           items={POLICIES.map((policy) => ({ value: policy.id, label: policy.label, title: policy.hint, disabled: busy.lightingBusy }))}
-          value={state.scenePolicy}
+          value={scenePolicyOf(state)}
           onChange={(policy) => io.setScenePolicy(policy)}
         />
       </div>
@@ -86,7 +87,7 @@ export function LayerLightingSettings() {
                     on ? "border-accent bg-accent-dim text-accent" : "border-line bg-raised text-mute hover:border-line-strong",
                   )}
                 >
-                  {layerName(state.layerMetadata, layer)}
+                  {layerName(layerMetadataOf(state), layer)}
                 </button>
               );
             })}

@@ -11,6 +11,7 @@ import type { DraftGroup } from "../../workbench/draft/changes";
 import type { LayerStructure } from "../../model/layer-structure";
 import { useDraft } from "./useDraft";
 import { useTerms, type TermId } from "../terms";
+import { layerMetadataOf } from "../../model/wanted";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const quoted = (names: readonly string[]) => names.map((name) => `“${name}”`).join(", ");
@@ -63,7 +64,7 @@ export function ReviewWindow({ onClose }: { onClose: () => void }) {
   const { bundle, state } = useWorkbench();
   const draft = useDraft();
   const term = useTerms();
-  const name = (layer: number) => layerName(state.layerMetadata, layer);
+  const name = (layer: number) => layerName(layerMetadataOf(state), layer);
   const keyboard = bundle.info.product_name || "the keyboard";
 
   return createPortal(

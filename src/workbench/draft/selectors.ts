@@ -12,7 +12,7 @@ export function draftEditCount(state: WorkbenchState): number {
 }
 
 export function pointingDraftDirty(state: WorkbenchState): boolean {
-  return !pointingConfigsEqual(state.pointingConfig, state.pointingDraft);
+  return !pointingConfigsEqual(state.base.pointing, state.want.pointing);
 }
 
 export function hasPendingConfigurationWrite(state: WorkbenchState): boolean {

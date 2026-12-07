@@ -37,7 +37,7 @@ export function useKeyLights() {
   const layer = state.uiLayer;
   const layers = Array.from({ length: bundle.caps.num_layers }, (_, index) => index);
   const draft = lightingDraftFor(state, layer);
-  const rules = state.runtimeConditionalDraft;
+  const rules = state.want.runtimeConditionalScenes;
   const coloured = rules.filter(pickedColor);
   const preview = useMemo(() => targetPreviewEffects(layer, draft, state.compiledScenes), [layer, draft, state.compiledScenes]);
   const tryOut = useTryOut();

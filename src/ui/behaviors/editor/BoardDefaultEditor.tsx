@@ -14,13 +14,14 @@ import { useCapability } from "../../use-capabilities";
 import { EditorShell } from "./EditorShell";
 import { HoldTriggerKeys } from "./HoldTriggerKeys";
 import { useHoldKeysSummary } from "./holdKeysSummary";
+import { holdTriggerPositionsOf } from "../../../model/wanted";
 
 export function BoardDefaultEditor({ onClose }: { onClose: () => void }) {
   const { state, io } = useWorkbench();
   const term = useTerms();
   const summary = useHoldKeysSummary();
   const keysTable = useCapability("behaviors.profiles.holdTriggers");
-  const table = state.morseHoldTriggerPositions;
+  const table = holdTriggerPositionsOf(state);
   const [original] = useState<MatrixPosition[]>(() => holdTriggersOf(table, DEFAULT_TAP_HOLD_PROFILE));
   const [keys, setKeys] = useState<MatrixPosition[]>(original);
   const name = term("profile.default");

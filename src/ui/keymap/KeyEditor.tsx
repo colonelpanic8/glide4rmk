@@ -21,6 +21,7 @@ import { isDrafted } from "../../workbench";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { selectedKeys } from "../../model/key-selection";
+import { timingInputOf } from "../../model/wanted";
 
 import { showToast } from "../messages/store";
 import {
@@ -60,8 +61,8 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   const selection = state.selection?.type === "key" ? state.selection : null;
   const selectionId = selection ? `${state.uiLayer}:${selection.row}:${selection.col}` : null;
   const cols = bundle.caps.num_cols;
-  const action: KeyAction | null = selection ? (state.layers[state.uiLayer]?.[selection.row * cols + selection.col] ?? "No") : null;
-  const slots = action === null ? null : slotsOf(action, state.morse);
+  const action: KeyAction | null = selection ? (state.want.layers[state.uiLayer]?.[selection.row * cols + selection.col] ?? "No") : null;
+  const slots = action === null ? null : slotsOf(action, state.want.morse);
   const value = slots === null ? null : slotValue(slots, slot);
   // Another key starts on its tap, with its timing closed.
   useEffect(() => {
@@ -75,7 +76,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
     // Only what is edited moves the tab, never the value changing under a pick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [follow]);
-  const uses = useMemo(() => morseUses(state.layers), [state.layers]);
+  const uses = useMemo(() => morseUses(state.want.layers), [state.want.layers]);
 
   const tabs = useEditorTabs(true);
   if (!selection || action === null || slots === null) return <IdleKeyEditor size={size} tabs={tabs} tab={tab} onTab={setTab} />;
@@ -88,7 +89,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
   const commit = (next: KeyAction) => io.setKey(layer, row, col, next);
   /** Writes the morse entry (when the plan has one) before the key, and stops at the first failure. */
   const apply = async (next: SlotValues | "Transparent") => {
-    const writes = planSlotWrites(action, next, state.morse, uses, state.forks);
+    const writes = planSlotWrites(action, next, state.want.morse, uses, state.want.forks);
     if (!writes) {
       showToast("Not changed: this key needs a tap pattern or fork of its own, and every slot is in use", { tone: "danger" });
       return;
@@ -104,11 +105,11 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
     }
   };
   // A double tap a fork makes is changed in the fork; removing it removes the fork.
-  const viaFork = slots.kind === "slots" ? forkDoubleTap(action, slots.tap, state.forks) : null;
+  const viaFork = slots.kind === "slots" ? forkDoubleTap(action, slots.tap, state.want.forks) : null;
   const forkWrite = async (value: Action | null) => {
     if (!viaFork) return;
     if (value === null) await io.apply("delete_behavior", { kind: "forks", slot: viaFork.fork });
-    else await io.setSlot("forks", viaFork.fork, withForkDoubleTap(state.forks[viaFork.fork], value));
+    else await io.setSlot("forks", viaFork.fork, withForkDoubleTap(state.want.forks[viaFork.fork], value));
   };
   const put = (target: Slot, value: Action | null) =>
     target === "doubleTap" && viaFork && slots.kind === "slots" && slots.doubleTap === null
@@ -126,9 +127,9 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
     }
     void fill({ [kind]: target } as unknown as Action);
   };
-  const glyph = keyFace(action, state.morse, faceContext);
+  const glyph = keyFace(action, state.want.morse, faceContext);
   const shown = slots.kind === "slots" && viaFork && slots.doubleTap === null ? { ...slots, doubleTap: viaFork.action } : slots;
-  const timed = keyTiming(action, state) !== null;
+  const timed = keyTiming(action, timingInputOf(state)) !== null;
   const gearSlot: Slot | null =
     !timed || shown.kind !== "slots" ? null : shown.hold !== null ? "hold" : shown.doubleTap !== null && !viaFork ? "doubleTap" : "tap";
   const others = selectedKeys(selection).length - 1;

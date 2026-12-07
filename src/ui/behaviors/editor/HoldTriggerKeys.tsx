@@ -44,7 +44,7 @@ export function HoldTriggerKeys({
   const cols = bundle.caps.num_cols;
   const groups = bundle.boardProfile?.keyGroups;
   const chosen = useMemo(() => new Set(keys.map(({ row, col }) => `${row}:${col}`)), [keys]);
-  const base = useMemo(() => state.layers[state.defaultLayer] ?? [], [state.layers, state.defaultLayer]);
+  const base = useMemo(() => state.want.layers[state.want.defaultLayer] ?? [], [state.want.layers, state.want.defaultLayer]);
   const full = others + keys.length >= capacity;
 
   const decorFor = useCallback(
@@ -61,7 +61,7 @@ export function HoldTriggerKeys({
     if (!on && full) return;
     onChange(toggledKey(keys, key));
   };
-  const other = groups && profile !== null ? otherHandOf(state.layers, cols, groups, profile) : null;
+  const other = groups && profile !== null ? otherHandOf(state.want.layers, cols, groups, profile) : null;
   const hands: Hand[] = other ? [other] : ["left", "right"];
   const handButton = (hand: Hand) => {
     const wanted = groups ? typingKeys(groups, hand) : [];

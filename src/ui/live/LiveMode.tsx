@@ -22,6 +22,7 @@ import { effectAnim, effectColor } from "../lighting/decor";
 import { useTextContext } from "../useKeyText";
 import { layerRef } from "../labels";
 import { useTerms } from "../terms";
+import { extensionOf, lightingStateOf, outputModeOf, scenePolicyOf } from "../../model/wanted";
 
 /** Wire HSV (0–255 each) → CSS color. */
 function wireHsvCss(hue: number, saturation: number, value: number): string {
@@ -73,9 +74,9 @@ function LayerStack() {
   const litLayers = useMemo(() => {
     const set = new Set<number>();
     for (const cell of state.compiledScenes) set.add(cell.layer);
-    for (const cell of state.scenes) set.add(cell.layer);
+    for (const cell of state.base.scenes) set.add(cell.layer);
     return set;
-  }, [state.compiledScenes, state.scenes]);
+  }, [state.compiledScenes, state.base.scenes]);
 
   const rows = Array.from({ length: numLayers }, (_, i) => numLayers - 1 - i);
 
@@ -85,7 +86,7 @@ function LayerStack() {
       <div className="mt-2.5 flex flex-col gap-1">
         {rows.map((i) => {
           const active = activeLayers.has(i);
-          const isDefault = i === state.defaultLayer;
+          const isDefault = i === state.want.defaultLayer;
           const known = device.layerStateComplete || active || isDefault;
 
           let note: string;
@@ -151,11 +152,11 @@ export function LiveMode() {
   // Only a firmware that cannot report resolved modifiers needs the matrix
   // fallback; on everything else the poll stays off.
   const pressedIndices = useMatrixPoll(device.modifierState === null);
-  const lighting = state.lightingState;
-  const outputOn = state.lightingOutputMode?.effective_enabled ?? lighting?.output_enabled ?? false;
-  const wakeLayers = state.lightingOutputMode
-    ? layersInMask(state.lightingOutputMode.wake_layers, bundle.caps.num_layers)
-    : [];
+  const lighting = lightingStateOf(state);
+  const outputMode = outputModeOf(state);
+  const extension = extensionOf(state);
+  const outputOn = outputMode?.effective_enabled ?? lighting?.output_enabled ?? false;
+  const wakeLayers = outputMode ? layersInMask(outputMode.wake_layers, bundle.caps.num_layers) : [];
   const bg = lighting?.background;
   const bgOn = outputOn && (bg?.enabled ?? false);
   const extensionActive = capabilities.has("lighting.extension");
@@ -169,57 +170,58 @@ export function LiveMode() {
       if (reported !== null) return reported;
       return pressedIndices.some((index) =>
         keyActionHoldsShift(
-          effectiveAction(state.layers, device.activeLayers, state.defaultLayer, index),
+          effectiveAction(state.want.layers, device.activeLayers, state.want.defaultLayer, index),
         ),
       );
     },
-    [pressedIndices, device.activeLayers, state.defaultLayer, state.layers, device.modifierState],
+    [pressedIndices, device.activeLayers, state.want.defaultLayer, state.want.layers, device.modifierState],
   );
 
+  const scenePolicy = scenePolicyOf(state);
   const lit = useMemo(
     () =>
       compositeScenes(
         state.compiledScenes,
-        state.scenes,
+        state.base.scenes,
         state.applied,
         device.activeLayers,
-        state.defaultLayer,
+        state.want.defaultLayer,
         state.compiledScenePolicy,
-        state.scenePolicy,
+        scenePolicy,
         state.conditionalScenes,
         new Map([[0, device.battery], [1, device.peripheralBattery]]),
-        state.lightingOutputMode,
+        outputMode,
         {
-          rules: state.runtimeConditionalScenes,
+          rules: state.base.runtimeConditionalScenes,
           connection: device.connection,
           indicators: device.ledIndicator,
-          effectsEnabled: state.lightingExtension ? state.lightingExtension.state.value !== 0 : null,
+          effectsEnabled: extension ? extension.state.value !== 0 : null,
         },
       ),
     [
       state.compiledScenes,
-      state.scenes,
+      state.base.scenes,
       state.applied,
       device.activeLayers,
-      state.defaultLayer,
+      state.want.defaultLayer,
       state.compiledScenePolicy,
-      state.scenePolicy,
+      scenePolicy,
       state.conditionalScenes,
       device.battery,
       device.peripheralBattery,
-      state.lightingOutputMode,
-      state.runtimeConditionalScenes,
+      outputMode,
+      state.base.runtimeConditionalScenes,
       device.connection,
       device.ledIndicator,
-      state.lightingExtension,
+      extension,
     ],
   );
 
   const bindingGlyph = (key: KeyView): KeyDecor["glyph"] => {
     const action = effectiveAction(
-      state.layers,
+      state.want.layers,
       device.activeLayers,
-      state.defaultLayer,
+      state.want.defaultLayer,
       key.row * cols + key.col,
     );
     const glyph = liveKeyActionGlyph(action, shiftActive, text);
@@ -240,7 +242,7 @@ export function LiveMode() {
     };
   };
 
-  const activeLabel = [...new Set([state.defaultLayer, ...device.activeLayers])]
+  const activeLabel = [...new Set([state.want.defaultLayer, ...device.activeLayers])]
     .sort((a, b) => a - b)
     .join(" | ");
 
@@ -251,7 +253,7 @@ export function LiveMode() {
           <SectionLabel>{term("section.live")}</SectionLabel>
           <span
             className="animate-pop"
-            title={`Active layers: ${activeLabel}. Default layer: ${state.defaultLayer}.`}
+            title={`Active layers: ${activeLabel}. Default layer: ${state.want.defaultLayer}.`}
           >
             <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-deep/60 bg-accent-dim/30 px-2 py-0.5 text-caption font-medium text-accent">
               <span className="size-1.5 rounded-full bg-accent" />
@@ -330,12 +332,12 @@ export function LiveMode() {
                         Firmware: {state.compiledScenePolicy === "ActiveStack" ? "stack" : "effective"}
                       </span>
                     )}
-                    {state.scenePolicy && (
+                    {scenePolicyOf(state) && (
                       <span className="block">
-                        Overrides: {state.scenePolicy === "ActiveStack" ? "stack" : "effective"}
+                        Overrides: {scenePolicyOf(state) === "ActiveStack" ? "stack" : "effective"}
                       </span>
                     )}
-                    {!state.compiledScenePolicy && !state.scenePolicy && "—"}
+                    {!state.compiledScenePolicy && !scenePolicyOf(state) && "—"}
                   </span>
                 </Row>
                 {state.lightingOutputMode && (
@@ -372,18 +374,18 @@ export function LiveMode() {
                     </span>
                   </Row>
                 )}
-                {state.lightingExtension && (
+                {extension && (
                   <>
                     <Row label="Extension effect">
-                      {bundle.extensionEffectNames[state.lightingExtension.state.effect] ??
-                        `#${state.lightingExtension.state.effect}`}
+                      {bundle.extensionEffectNames[extension.state.effect] ??
+                        `#${extension.state.effect}`}
                     </Row>
                     <Row label="Extension palette">
-                      {bundle.extensionPaletteNames[state.lightingExtension.state.palette] ??
-                        `#${state.lightingExtension.state.palette}`}
+                      {bundle.extensionPaletteNames[extension.state.palette] ??
+                        `#${extension.state.palette}`}
                     </Row>
                     <Row label="Extension value / speed">
-                      {state.lightingExtension.state.value} / {state.lightingExtension.state.speed}
+                      {extension.state.value} / {extension.state.speed}
                     </Row>
                   </>
                 )}

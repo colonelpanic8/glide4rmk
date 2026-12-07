@@ -13,6 +13,7 @@ import { labelAt } from "../model/behavior-labels";
 import { layerName } from "../model/layer-names";
 import type { WorkbenchState } from "../model/workbench-state";
 import { lightingDraftFor } from "./lighting-drafts";
+import { layerMetadataOf, macroOpsOf, morseProfilesOf, timingInputOf } from "../model/wanted";
 
 /** Which key: a layer, a matrix cell, and the board's names for it. */
 export interface KeyPlace {
@@ -53,24 +54,23 @@ export interface KeyReport {
   light: LightingOverlayCell | null;
 }
 
-type ReportState = Pick<
-  WorkbenchState,
-  "layers" | "layerMetadata" | "defaultLayer" | "combos" | "morse" | "forks" | "macroOps" | "morseProfiles" | "labels" | "layerDrafts" | "scenes"
->;
+type ReportState = Pick<WorkbenchState, "want" | "labels">;
 
 const name = (label: { name: string } | undefined) => label?.name || null;
 
 export function buildKeyReport(state: ReportState, cols: number, place: KeyPlace): KeyReport {
   const offset = place.row * cols + place.col;
-  const action = state.layers[place.layer]?.[offset] ?? "No";
+  const { layers: keys, combos: comboTable, morse, forks, defaultLayer } = state.want;
+  const morseProfiles = morseProfilesOf(state);
+  const action = keys[place.layer]?.[offset] ?? "No";
   const graph = buildGraph({
-    layers: state.layers,
+    layers: keys,
     cols,
-    combos: state.combos,
-    morse: state.morse,
-    forks: state.forks,
-    macroCount: state.macroOps.length,
-    profileSlots: state.morseProfiles.map((entry) => entry.index),
+    combos: comboTable,
+    morse: morse,
+    forks: forks,
+    macroCount: macroOpsOf(state).length,
+    profileSlots: morseProfiles.map((entry) => entry.index),
   });
   const attributed = attributedEdges(graph);
   const own = cellRef(place.layer, offset);
@@ -88,25 +88,25 @@ export function buildKeyReport(state: ReportState, cols: number, place: KeyPlace
   for (const ref of targets) {
     if (!once(ref) || ref.kind === "cell") continue;
     if (ref.kind === "layer") layers.push(ref.index);
-    else if (ref.kind === "morse" && state.morse[ref.index]) behaviors.push({ kind: "morse", index: ref.index, name: name(labelAt(state.labels, "morse", ref.index)), morse: state.morse[ref.index] });
+    else if (ref.kind === "morse" && morse[ref.index]) behaviors.push({ kind: "morse", index: ref.index, name: name(labelAt(state.labels, "morse", ref.index)), morse: morse[ref.index] });
     else if (ref.kind === "macro") behaviors.push({ kind: "macro", index: ref.index, name: name(labelAt(state.labels, "macros", ref.index)) });
     else if (ref.kind === "profile") {
-      const entry = state.morseProfiles.find((candidate) => candidate.index === ref.index);
+      const entry = morseProfiles.find((candidate) => candidate.index === ref.index);
       behaviors.push({ kind: "profile", index: ref.index, name: entry?.name || null, profile: entry?.profile ?? null });
     }
   }
-  for (const index of keyForks(action, state.forks)) {
-    behaviors.push({ kind: "fork", index, name: name(labelAt(state.labels, "forks", index)), fork: state.forks[index] });
+  for (const index of keyForks(action, forks)) {
+    behaviors.push({ kind: "fork", index, name: name(labelAt(state.labels, "forks", index)), fork: forks[index] });
   }
 
-  const combos = state.combos.flatMap((combo, index) => {
+  const combos = comboTable.flatMap((combo, index) => {
     if (comboIsEmpty(combo) || !comboHasKey(combo, { row: place.row, col: place.col }, action)) return [];
     const on = comboLayers(combo);
     return on === undefined || on.includes(place.layer) ? [{ index, combo }] : [];
   });
 
   const reachedFrom: KeyReport["reachedFrom"] = [];
-  if (place.layer !== state.defaultLayer) {
+  if (place.layer !== defaultLayer) {
     const where = new Set<string>();
     for (const entry of activators(attributed).get(place.layer) ?? []) {
       const owner = entry.owner;
@@ -114,20 +114,20 @@ export function buildKeyReport(state: ReportState, cols: number, place: KeyPlace
       if (where.has(key)) continue;
       where.add(key);
       if (owner.kind === "cell") {
-        reachedFrom.push({ layer: owner.layer, row: Math.floor(owner.offset / cols), col: owner.offset % cols, action: state.layers[owner.layer][owner.offset] });
+        reachedFrom.push({ layer: owner.layer, row: Math.floor(owner.offset / cols), col: owner.offset % cols, action: keys[owner.layer][owner.offset] });
       } else if (owner.kind === "combo") reachedFrom.push({ combo: owner.index });
     }
   }
 
   return {
-    layer: { index: place.layer, name: layerName(state.layerMetadata, place.layer) },
+    layer: { index: place.layer, name: layerName(layerMetadataOf(state), place.layer) },
     row: place.row,
     col: place.col,
     offset,
     address: place.address ?? null,
     action,
-    slots: slotsOf(action, state.morse),
-    timing: keyTiming(action, state),
+    slots: slotsOf(action, morse),
+    timing: keyTiming(action, timingInputOf(state)),
     layers,
     behaviors,
     combos,

@@ -39,6 +39,7 @@ import { ComboLayerPicker } from "../keymap/ComboLayerPicker";
 import { layerName } from "../layer-names";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
+import { behaviorOf, layerMetadataOf } from "../../model/wanted";
 
 function TriggerChip({ action, onRemove }: { action: KeyAction; onRemove: () => void }) {
   const keyText = useKeyText();
@@ -104,12 +105,12 @@ export function CombosTab({
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const { sel, draft, setDraft, saved, editing, dirty, open, close, addNew, entries, hasFree } =
-    useSlotEditor(state.combos, comboIsEmpty, emptyCombo, () => setPickerOpen(false));
+    useSlotEditor(state.want.combos, comboIsEmpty, emptyCombo, () => setPickerOpen(false));
 
   // Trigger capture reads actions from the combo's scoped layer, else the
   // default layer — that is the keymap the chord will be matched against.
-  const captureLayer = draft ? (comboLayer(draft) ?? state.defaultLayer) : state.defaultLayer;
-  const layerActions = state.layers[captureLayer];
+  const captureLayer = draft ? (comboLayer(draft) ?? state.want.defaultLayer) : state.want.defaultLayer;
+  const layerActions = state.want.layers[captureLayer];
 
   const toggleTrigger = (action: KeyAction) => {
     if (!draft || !comboIsActions(draft)) return;
@@ -203,7 +204,7 @@ export function CombosTab({
         <div className="flex items-center justify-between">
           <SectionLabel>{term("section.combos")}</SectionLabel>
           <span className="tnum text-small text-faint">
-            {state.combos.filter((c) => !comboIsEmpty(c)).length} / {combos?.slots ?? 0} slots
+            {state.want.combos.filter((c) => !comboIsEmpty(c)).length} / {combos?.slots ?? 0} slots
           </span>
         </div>
 
@@ -331,13 +332,13 @@ export function CombosTab({
             <ComboLayerPicker
               layers={comboLayers(draft)}
               numLayers={caps.num_layers}
-              nameOf={(layer) => layerName(state.layerMetadata, layer)}
+              nameOf={(layer) => layerName(layerMetadataOf(state), layer)}
               onToggle={(layer) => setDraft(toggleComboLayer(draft, layer, caps.num_layers, state.uiLayer))}
               onEveryLayer={(on) => setDraft(comboWithLayer(draft, on ? undefined : state.uiLayer))}
             />
 
             <div className="text-small text-faint">
-              Chord window: {state.behavior ? `${state.behavior.combo_timeout_ms} ms` : "—"} ·{" "}
+              Chord window: {behaviorOf(state) ? `${behaviorOf(state)?.combo_timeout_ms} ms` : "—"} ·{" "}
               <button
                 type="button"
                 className="cursor-pointer underline underline-offset-2 transition-colors duration-120 hover:text-mute"

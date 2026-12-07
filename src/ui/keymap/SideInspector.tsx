@@ -21,12 +21,13 @@ import { Button, SectionLabel, cx } from "../kit";
 
 import { CloseIcon, SpinnerIcon } from "../icons";
 import { useKeyText } from "../useKeyText";
+import { layerMetadataOf } from "../../model/wanted";
 
 function EncoderInspector({ id }: { id: number }) {
   const keyText = useKeyText();
   const { bundle, state, io } = useWorkbench();
   const layer = state.uiLayer;
-  const encoder = state.encoders[`${layer}:${id}`];
+  const encoder = state.want.encoders[layer]?.[id];
   const staged = isDrafted(state, { kind: "encoder", layer, id });
   const [slot, setSlot] = useState<"cw" | "ccw">("cw");
 
@@ -118,7 +119,7 @@ function PointingInspector({ id }: { id: number }) {
   const label =
     bundle.model.pointingDevices.find((device) => device.id === id)?.label ??
     `Pointing device ${id}`;
-  const name = layerName(state.layerMetadata, state.uiLayer);
+  const name = layerName(layerMetadataOf(state), state.uiLayer);
 
   return (
     <div className="flex flex-col gap-3">
@@ -126,7 +127,7 @@ function PointingInspector({ id }: { id: number }) {
         <SectionLabel>{label}</SectionLabel>
         <span className="text-small text-faint">{name}</span>
       </div>
-      {state.pointingDraft ? (
+      {state.want.pointing ? (
         <LayerPointing selectedDeviceId={id} />
       ) : busy.pointingError ? (
         // The read failed; that is not the same as the firmware saying it has

@@ -31,7 +31,7 @@ describe("the behavior editors", () => {
 
   it("a profile: its name on the keyboard and its timing", () => {
     const profiles = [{ index: 0, name: "Fast", profile: emptyMorseProfile() }, { index: 1, name: "Slow", profile: emptyMorseProfile() }];
-    const html = renderInWorkbench(<ProfileEditor focus={0} onClose={() => {}} />, { state: { morseProfiles: profiles } });
+    const html = renderInWorkbench(<ProfileEditor focus={0} onClose={() => {}} />, { state: { morseProfileCapacity: 4, morseProfiles: profiles } });
     expect(html).toContain('value="Fast"');
     expect(html).toContain("Hold timeout");
     // Without hold-trigger keys on this keyboard, sized to its few fields, not the full window the other editors use.

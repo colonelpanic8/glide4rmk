@@ -21,7 +21,7 @@ export function ActionCap({ action = "No", binding, size = "md" }: { action?: Ac
         (binding ?? action) === "No" && "opacity-40",
       )}
     >
-      <KeyPreview glyph={keyFace(binding ?? { Single: action }, state.morse, face)} />
+      <KeyPreview glyph={keyFace(binding ?? { Single: action }, state.want.morse, face)} />
     </span>
   );
 }

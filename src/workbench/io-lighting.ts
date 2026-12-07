@@ -6,6 +6,7 @@
 import { paramEffects } from "./lighting-drafts";
 import { commitValues } from "./apply";
 import type { IoContext, WorkbenchIo } from "./io";
+import { extensionLayersOf, extensionOf } from "../model/wanted";
 
 type LightingIo = Pick<
   WorkbenchIo,
@@ -37,7 +38,7 @@ export function lightingIo(context: IoContext): LightingIo {
         session.lighting.outputMode().catch(() => getState().lightingOutputMode),
         session.lighting.readOverlay().catch(() => Object.values(getState().applied)),
         features.scenesSupported
-          ? session.lighting.scenes.readScenes().catch(() => getState().scenes)
+          ? session.lighting.scenes.readScenes().catch(() => getState().base.scenes)
           : Promise.resolve(undefined),
         features.extensionSupported
           ? session.lighting.extension().catch(() => getState().lightingExtension)
@@ -48,7 +49,7 @@ export function lightingIo(context: IoContext): LightingIo {
         features.conditionalScenesSupported
           ? session.lighting.conditionalScenes
               .read()
-              .catch(() => getState().runtimeConditionalScenes)
+              .catch(() => getState().base.runtimeConditionalScenes)
           : Promise.resolve(undefined),
       ]).then(
         ([
@@ -99,8 +100,8 @@ export function lightingIo(context: IoContext): LightingIo {
       void commitValues(context, values, { judged: true }).then((done) => {
         if (!done.ok) return;
         const now = getState();
-        const effect = now.lightingExtension?.state.effect;
-        if (effect !== undefined) for (const each of paramEffects(effect, now.lightingExtensionLayers?.overlay)) loadParams(each);
+        const effect = extensionOf(now)?.state.effect;
+        if (effect !== undefined) for (const each of paramEffects(effect, extensionLayersOf(now)?.overlay)) loadParams(each);
       });
     },
     loadExtensionParams: loadParams,

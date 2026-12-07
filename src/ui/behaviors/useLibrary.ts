@@ -3,6 +3,7 @@
 // what you want (ADR 0020, 0053).
 
 import { useWorkbench } from "../state";
+import { macroOpsOf, morseProfilesOf } from "../../model/wanted";
 import { useWording } from "../terms";
 import { useTextContext } from "../useKeyText";
 import { useUsageReport } from "./useUsage";
@@ -13,6 +14,6 @@ export function useLibraryInput(): LibraryInput {
   const usage = useUsageReport();
   const wording = useWording();
   const text = useTextContext();
-  const { morse, forks, macroOps, morseProfiles } = state;
-  return { usage, macroOps, morse, forks, profiles: morseProfiles, labels: state.labels, wording, text };
+  const { morse, forks } = state.want;
+  return { usage, macroOps: macroOpsOf(state), morse, forks, profiles: morseProfilesOf(state), labels: state.labels, wording, text };
 }

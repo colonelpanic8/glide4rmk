@@ -9,12 +9,13 @@ import { useDeviceDraft } from "../device-draft";
 import { ApplyBar } from "../kit";
 import { BigSwitch } from "../properties/BigSwitch";
 import { useTerms } from "../terms";
+import { lightingStateOf, outputModeOf } from "../../model/wanted";
 
 export function LightsSwitch() {
   const { state, io } = useWorkbench();
   const term = useTerms();
   const busy = useBusy();
-  const device = state.lightingState;
+  const device = lightingStateOf(state);
   const stored = useMemo(() => (device === null ? null : { on: device.output_enabled }), [device]);
   const { draft, setDraft, dirty, reset } = useDeviceDraft(stored);
   if (!device || !draft) return null;
@@ -27,7 +28,7 @@ export function LightsSwitch() {
         on={draft.on}
         onChange={(on) => setDraft({ on })}
       />
-      {!draft.on && state.lightingOutputMode?.wake_layers ? (
+      {!draft.on && outputModeOf(state)?.wake_layers ? (
         <p className="text-small leading-relaxed text-warn">A wake layer still turns the lights on while it is active.</p>
       ) : null}
       {dirty && (

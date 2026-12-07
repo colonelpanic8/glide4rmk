@@ -1,6 +1,6 @@
-// The lighting drafts the workbench keeps, one per layer seeded from the
-// stored scene table: which draft a layer edits and what it is staged against.
-// How they follow the keyboard is in draft/want.ts.
+// A layer's lights as you want them (`want.scenes`) and as the keyboard holds
+// them (`base.scenes`), each as an overlay-shaped record, and the edit that
+// sets one layer's (ADR 0058).
 
 import type { LightingOverlayCell, LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
 import type { WorkbenchState } from "../model/workbench-state";
@@ -33,10 +33,9 @@ export function layerSceneCells(
   return out;
 }
 
-/** The draft a layer's lights are edited in, seeded from `scenes` until the
- *  layer is first touched. */
-export function lightingDraftFor(state: Pick<WorkbenchState, "layerDrafts" | "scenes">, layer: number): Record<number, LightingOverlayCell> {
-  return state.layerDrafts[layer] ?? layerSceneCells(state.scenes, layer);
+/** A layer's lights as you want them, as an overlay-shaped draft. */
+export function lightingDraftFor(state: Pick<WorkbenchState, "want">, layer: number): Record<number, LightingOverlayCell> {
+  return layerSceneCells(state.want.scenes, layer);
 }
 
 /** The workbench with a layer's lights as you want them (`want.scenes`). */
@@ -45,11 +44,10 @@ export function withLayerDraft(
   layer: number,
   draft: Record<number, LightingOverlayCell>,
 ): WorkbenchState {
-  const next = withWant(state, { ...state.want, scenes: sceneTableWithLayer(state.want.scenes, layer, draft) });
-  return { ...next, layerDrafts: { ...next.layerDrafts, [layer]: draft } };
+  return withWant(state, { ...state.want, scenes: sceneTableWithLayer(state.want.scenes, layer, draft) });
 }
 
 /** What a layer's draft is staged against: its stored scene cells. */
 export function lightingBaseFor(state: WorkbenchState, layer: number): Record<number, LightingOverlayCell> {
-  return layerSceneCells(state.scenes, layer);
+  return layerSceneCells(state.base.scenes, layer);
 }

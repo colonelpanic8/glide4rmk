@@ -35,6 +35,7 @@ import { layerName } from "../layer-names";
 import { useBusy, useWorkbench } from "../state";
 import { askConfirm } from "../messages/store";
 import { PickKeycode } from "./PickKey";
+import { layerMetadataOf } from "../../model/wanted";
 
 /** Scroll mode's two outputs: pan is made from X motion, the wheel from Y. */
 const SCROLL_AXES = [
@@ -279,8 +280,8 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
   const [newDeviceId, setNewDeviceId] = useState("0");
   const [overrideDeviceId, setOverrideDeviceId] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
-  const draft = state.pointingDraft;
-  const applied = state.pointingConfig;
+  const draft = state.want.pointing;
+  const applied = state.base.pointing;
 
   const devices = useMemo(() => (draft ? activePointingDevices(draft) : []), [draft]);
   const allOverrides = useMemo(() => (draft ? activePointingOverrides(draft) : []), [draft]);
@@ -328,7 +329,7 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
     allOverrides.some((entry) => pointingModeKind(entry.mode) === kind);
   const keypadSupported = modeSupported(POINTING_MODE_KEYPAD, "Keypad");
   const cursorRemapSupported = modeSupported(POINTING_MODE_CURSOR_REMAP, "CursorRemap");
-  const name = layerName(state.layerMetadata, state.uiLayer);
+  const name = layerName(layerMetadataOf(state), state.uiLayer);
   const edit = (change: () => PointingConfig): boolean => {
     try {
       const result = io.setPointing(change());
