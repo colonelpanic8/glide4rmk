@@ -45,6 +45,7 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
     history: emptyHistory(),
     labels: noLabels(),
     modules: [],
+    keyGroups: {},
     batchMode: bundle.session.kind !== "offline", // a keyboard starts in Draft (ADR 0010)
     busy: {
       batchBusy: false,

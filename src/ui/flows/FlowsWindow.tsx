@@ -127,7 +127,10 @@ export function FlowsWindow() {
   const [busy, setBusy] = useState(false);
 
   const capabilityIds = useMemo(() => capabilities.list().map(({ id }) => id as string), [capabilities]);
-  const board = useMemo(() => flowBoard(bundle, capabilityIds, state.modules), [bundle, capabilityIds, state.modules]);
+  const board = useMemo(
+    () => flowBoard(bundle, capabilityIds, state.modules, state.keyGroups),
+    [bundle, capabilityIds, state.modules, state.keyGroups],
+  );
   const has = (capability: string) => capabilityIds.includes(capability);
 
   useEffect(() => {

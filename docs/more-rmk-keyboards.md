@@ -28,7 +28,7 @@ The choices:
 
 ## 3. Per board, once 1 is settled
 
-A profile in `model/boards/profiles/` (name, labels, key groups for the Flows, pointing positions, add-ons, firmware targets), one small PR a board, and a simulated board when it brings new hardware, so the smoke test covers it. A board without a profile still works, without key groups and the Flows that need them.
+A profile in `model/boards/profiles/` (name, labels, key groups for the Flows, pointing positions, add-ons, firmware targets), one small PR a board, and a simulated board when it brings new hardware, so the smoke test covers it. A board without a profile still works; the person can mark its key groups for the Flows that need them, and the layout keeps them (ADR 0057).
 
 Candidates: the RMK ports RMK's README lists (ZSA Moonlander, Planck EZ and Voyager, Urchin, Lunakbd, sessile, dactyl-lynx …). The ZSA boards fit OMA, whose users already have Oryx layouts.
 

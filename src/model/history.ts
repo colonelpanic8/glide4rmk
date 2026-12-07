@@ -3,12 +3,15 @@
 
 import type { PatchEntry } from "../sync";
 import type { BehaviorLabels } from "./behavior-labels";
+import type { MarkedKeyGroups } from "./boards/marked-groups";
 
 /** What a layout keeps that the keyboard does not: its behavior labels
- *  (ADR 0020) and the add-on modules it turns on (ADR 0028). */
+ *  (ADR 0020), the add-on modules it turns on (ADR 0028) and the key groups
+ *  the person marked (ADR 0057). */
 export interface LayoutNotes {
   labels: BehaviorLabels;
   modules: readonly string[];
+  keyGroups: MarkedKeyGroups;
 }
 
 /** The layout notes before and after a commit that changed them. */

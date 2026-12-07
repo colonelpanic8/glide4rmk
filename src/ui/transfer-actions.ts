@@ -17,6 +17,7 @@ import { useWorkbench } from "./state";
 import { useTerms } from "./terms";
 import { labelsFromToml } from "../config/behavior-labels";
 import { modulesFromFile } from "../config/add-ons";
+import { keyGroupsFromFile } from "../config/key-groups";
 import { errorReport } from "./TransferReport";
 import { askConfirm, showToast } from "./messages/store";
 import { savedFileWords } from "./guard/words";
@@ -151,8 +152,10 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
       const labels = !parsed.converted && format === "toml" ? labelsFromToml(text) : undefined;
       // So do its add-on modules (ADR 0028); a file for the other board keeps its own.
       const modules = parsed.converted ? undefined : modulesFromFile(text, format);
+      // And the key groups it marks (ADR 0057), which name this board's keys.
+      const keyGroups = parsed.converted ? undefined : keyGroupsFromFile(text, format);
       const drafting = state.batchMode;
-      const { layout, written } = await io.importLayout(parsed, { labels, modules });
+      const { layout, written } = await io.importLayout(parsed, { labels, modules, keyGroups });
       if (!written.ok) {
         setReport({ outcome: "error", headline: `Could not import ${file.name}`, detail: written.message });
         return;

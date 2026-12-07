@@ -668,6 +668,7 @@ describe("snapshotFromState", () => {
       macroOps: [],
       layerMetadata: null,
       modules: [],
+      keyGroups: {},
     } as unknown as WorkbenchState;
 
     expect(renderDocument(snapshotFromState(state), CATALOG, "toml", named)).not.toContain(
@@ -707,6 +708,7 @@ describe("snapshotFromState", () => {
       macroOps: [],
       layerMetadata: null,
       modules: [],
+      keyGroups: {},
     } as unknown as WorkbenchState;
 
     const again = parseDocument(exportDocument(state, CATALOG, "toml"), CATALOG);

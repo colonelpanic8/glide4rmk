@@ -10,6 +10,7 @@ import { useSharedDocumentTransfer } from "../transfer-actions";
 import { TextInput } from "../kit";
 import { closeProperties } from "./store";
 import { AddOnsSection } from "./AddOnsSection";
+import { KeyGroupsSection } from "./KeyGroupsSection";
 import { useTerms } from "../terms";
 
 const LABEL = "mt-4 mb-1.5 block text-small font-semibold text-mute";
@@ -82,6 +83,7 @@ export function DetailsSection() {
       )}
 
       <AddOnsSection label={LABEL} />
+      <KeyGroupsSection label={LABEL} />
 
       <span className={LABEL}>What this keyboard holds</span>
       <div className="rounded-xl border border-line bg-raised px-3 py-1">

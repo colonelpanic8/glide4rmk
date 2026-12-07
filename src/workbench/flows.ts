@@ -28,18 +28,26 @@ import type { IoContext } from "./io";
 import type { ConnectedBundle } from "../model/workbench-state";
 import { resolveBoardProfile } from "../model/boards/profiles";
 import { addOnKinds } from "../model/boards/add-ons";
+import { groupsFromMarks, type MarkedKeyGroups } from "../model/boards/marked-groups";
 
 /** The board a Flow runs on: what the registry knows of it (its name, key
  *  groups and add-on places), what the keyboard reports (its keys and
- *  capabilities) and what the layout fits (its modules). */
-export function flowBoard(bundle: ConnectedBundle, capabilities: readonly string[], modules: readonly string[] = []): Board {
+ *  capabilities) and what the layout fits (its modules) and marks (its key
+ *  groups, on a board whose profile has none: ADR 0057). */
+export function flowBoard(
+  bundle: ConnectedBundle,
+  capabilities: readonly string[],
+  modules: readonly string[] = [],
+  marks: MarkedKeyGroups = {},
+): Board {
   const profile = resolveBoardProfile(bundle.info, bundle.caps);
+  const keys = bundle.model.keys.map(({ row, col, shape }) => ({ row, col, x: shape.rect.x, y: shape.rect.y }));
   return {
     id: profile?.id ?? null,
     name: profile?.name ?? bundle.info.product_name,
     cols: bundle.caps.num_cols,
     keyCount: bundle.model.keys.length,
-    groups: profile?.keyGroups ?? null,
+    groups: profile?.keyGroups ?? groupsFromMarks(marks, keys),
     capabilities,
     extras: profile?.addOns ? addOnKinds(profile.addOns, modules) : undefined,
     magicLayer: profile?.magicLayer !== undefined,

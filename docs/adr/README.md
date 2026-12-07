@@ -73,4 +73,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0054](0054-what-a-screen-offers.md) | What a screen offers: capabilities, then `offer()` | Accepted |
 | [0055](0055-live-edits-are-commits.md) | Live's single edits are commits | Accepted |
 | [0056](0056-device-settings-skip-the-draft.md) | Device settings skip the draft | Accepted |
+| [0057](0057-key-groups-the-person-marks.md) | Key groups the person marks are kept in the layout | Accepted |
 <!-- /adr-index -->

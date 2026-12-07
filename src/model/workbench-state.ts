@@ -53,6 +53,7 @@ import type {
 import type { BoardProfile } from "./boards";
 import type { KeyboardModel } from "./keyboard";
 import type { KeyboardImage, PatchEntry, SyncItem } from "../sync";
+import type { MarkedKeyGroups } from "./boards/marked-groups";
 import type { History, LayoutNotes } from "./history";
 import type { BusyFlags } from "./busy-state";
 import type { DeviceReports } from "./device-state";
@@ -244,6 +245,8 @@ export interface WorkbenchState {
   labels: BehaviorLabels;
   /** The add-on modules the layout turns on (`lh-cirque`; ADR 0028). */
   modules: readonly string[];
+  /** The key groups the person marked, for a board the registry does not know (ADR 0057). */
+  keyGroups: MarkedKeyGroups;
   /** Draft mode (ADR 0010): edits change what you want, and Send writes the
    *  difference; in Live each edit is written at once. */
   batchMode: boolean;

@@ -91,7 +91,7 @@ describe("Different typing layout on TailorKey for RMK", () => {
       const before = state().layers;
       expect(await io.runFlow(flow, {}, { ...env, board: { id: null, cols: 14, keyCount: 80, groups: null } })).toMatchObject({
         ok: false,
-        message: "Needs a keyboard that GLIDE4RMK knows the letters and home row of.",
+        message: "Needs the letters and home row marked: Layout properties → Details → Key groups.",
       });
       expect(state().layers).toBe(before);
     });
