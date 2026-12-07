@@ -92,6 +92,5 @@ A baseline may only shrink: a fixed entry must be removed from it, and a new vio
 Each is a todo item; the evidence is in [architecture-evaluation.md](architecture-evaluation.md).
 
 - What you want is assembled, not stored (todo 15).
-- The Device screen calls the session itself (todo 12).
 - The simulated board is the only keyboard the tests know (todo 22); a real keyboard is checked against the session contract by hand (`src/session/contract.ts`).
-- Three files are over the size limit (todo 17, 18); the main chunk is over 1 MB (todo 21).
+- One file is over the size limit (`session/mock/glove80.ts`); the main chunk is over 1 MB (todo 21).
