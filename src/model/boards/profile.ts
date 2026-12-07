@@ -69,8 +69,10 @@ export interface BoardProfile {
   magicLayer?: MagicLayerTable;
   /** What GLIDE4RMK's RMK build for this board keeps, for the simulated and
    *  offline boards. A connected keyboard says for itself (capabilities).
-   *  `sceneCells`: the per-key lights it stores, all layers together. */
-  build?: { bleProfiles: number; sceneCells: number };
+   *  `sceneCells`: the per-key lights it stores, all layers together.
+   *  `sceneEffects`: the different lights (colour and effect) those cells may
+   *  use at once, which the firmware does not report. */
+  build?: { bleProfiles: number; sceneCells: number; sceneEffects: number };
   /** Where its letter block, home row, thumbs and number row sit (ADR 0027). */
   keyGroups?: KeyGroups;
   /** The places it has for add-ons, built in or a module a layout turns on (ADR 0028). */

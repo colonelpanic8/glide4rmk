@@ -82,6 +82,8 @@ export interface BoardSpec {
   seedMacros?: MacroOp[][];
   /** Max stored layer-scene cells; 0/absent simulates pre-scene firmware. */
   sceneCapacity?: number;
+  /** The different lights (effects) the scene table holds at once; absent: no limit. */
+  sceneEffectCapacity?: number;
   /** Scene cells stored "in flash" when the session opens. */
   seedScenes?: LightingSceneCell[];
   /** Immutable board defaults compiled into the simulated firmware. Omit to

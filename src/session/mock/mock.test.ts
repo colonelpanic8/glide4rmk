@@ -297,6 +297,10 @@ describe("lighting scenes", () => {
         /unknown LED/,
       );
       await expect(session.lighting.scenes.replaceScenes([sceneCell(0, 0), sceneCell(0, 0)])).rejects.toThrow(/given twice/);
+      // The firmware pools the different lights its cells use (rmk SCENE_STYLE_CAP).
+      const shades = (count: number) => Array.from({ length: count }, (_, led) => ({ layer: led % 2, led_id: led, effect: { Solid: { color: { r: led, g: 0, b: 0 } } } }));
+      const pool = glove80Board.sceneEffectCapacity!;
+      await expect(session.lighting.scenes.replaceScenes(shades(pool + 1))).rejects.toThrow(`${pool + 1} different lights, capacity ${pool}`);
       const status = await session.lighting.scenes.sceneStatus();
       const tooMany = Array.from({ length: status.capacity + 1 }, () => sceneCell(0, 0));
       await expect(session.lighting.scenes.replaceScenes(tooMany)).rejects.toThrow(/capacity/);
