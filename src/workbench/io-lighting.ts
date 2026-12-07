@@ -7,6 +7,7 @@ import { paramEffects } from "./lighting-drafts";
 import { commitValues } from "./apply";
 import type { IoContext, WorkbenchIo } from "./io";
 import { extensionLayersOf, extensionOf } from "../model/wanted";
+import { checkOtherHalf } from "./draft/other-half";
 
 type LightingIo = Pick<
   WorkbenchIo,
@@ -16,6 +17,7 @@ type LightingIo = Pick<
   | "setWakeLayers"
   | "setExtensionState"
   | "loadExtensionParams"
+  | "checkOtherHalf"
 >;
 
 export function lightingIo(context: IoContext): LightingIo {
@@ -32,6 +34,7 @@ export function lightingIo(context: IoContext): LightingIo {
   };
 
   return {
+    checkOtherHalf: () => checkOtherHalf(session, dispatch),
     refreshLighting() {
       Promise.all([
         session.lighting.state(),

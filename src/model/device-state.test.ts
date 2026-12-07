@@ -10,6 +10,7 @@ const reports: DeviceReports = {
   layerStateComplete: true,
   ledIndicator: null,
   modifierState: null,
+  otherHalf: null,
 };
 
 describe("device reports", () => {

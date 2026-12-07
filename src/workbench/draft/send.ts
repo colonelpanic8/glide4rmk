@@ -25,6 +25,7 @@ import { errorMessage } from "../../session/errors";
 import { RequestTimeout } from "../../session/link-watchdog";
 import { sameValue } from "../../model/deep-equal";
 import { draftOf, draftWithBasis } from "./base";
+import { checkOtherHalf } from "./other-half";
 import type { WorkbenchDispatch } from "../io";
 import { busyOf } from "../../model/busy-state";
 
@@ -85,10 +86,11 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
     sent = differences(now, sending).map(({ item }) => item);
     const { readback } = await syncTo(session, now, sending, reading, (progress) => dispatch({ type: "sendProgress", progress }));
     stored(readback, sent);
-    if (patch.some(({ item }) => item.kind === "lighting" || item.kind === "rules")) {
-      dispatch({ type: "lightingStateSet", state: await session.lighting.state() });
-    }
+    const lit = patch.some(({ item }) => item.kind === "lighting" || item.kind === "rules");
+    if (lit) dispatch({ type: "lightingStateSet", state: await session.lighting.state() });
     dispatch({ type: "batchApplyDone", error: leftBehind() });
+    // The send is done; whether the other half took the lights is known a moment later.
+    if (lit) void checkOtherHalf(session, dispatch);
     return { ok: true };
   } catch (error) {
     const message = error instanceof SyncStopped ? stoppedMessage(error) : errorMessage(error);

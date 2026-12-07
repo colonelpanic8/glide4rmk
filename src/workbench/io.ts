@@ -19,7 +19,7 @@ import type {
   LightingMutableState,
   PointingConfig,
 } from "../vendor/rynk-wasm/rynk_wasm";
-import type { RuntimeLightingRule, RynkSession, SplitCentralLatencyPolicy } from "../session/types";
+import type { OtherHalf, RuntimeLightingRule, RynkSession, SplitCentralLatencyPolicy } from "../session/types";
 import type { SyncItem } from "../sync";
 import type { BootloaderTarget } from "../model/boards";
 import type { DraftGroup, KeptDraft } from "./draft/changes";
@@ -87,6 +87,9 @@ export interface WorkbenchIo {
   travel(direction: "undo" | "redo"): Promise<IoWriteResult>;
   /** Send the draft: only what differs from a fresh read, checked for changes made
    *  on the keyboard since (ADR 0012). What fails stays in the draft. */
+  /** Ask the keyboard whether its other half shows the lights it holds, and keep
+   *  the answer in `state.device.otherHalf`; a send that changed lights asks by itself. */
+  checkOtherHalf(): Promise<OtherHalf | null>;
   applyBatch(options?: SendOptions): Promise<SendOutcome>;
   loadEncoder(layer: number, id: number): void;
   setEncoder(layer: number, id: number, action: EncoderAction): void;

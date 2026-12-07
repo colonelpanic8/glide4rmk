@@ -1,0 +1,65 @@
+From 817f53144b56f8c9ae10b9c5b1616e13062d453a Mon Sep 17 00:00:00 2001
+From: moosylog <moosylog@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 18:22:44 +0100
+Subject: [PATCH] rynk-wasm: expose get_lighting_replica_status
+
+The command and the Rust client method exist (GetLightingReplicaStatus,
+rynk/src/api.rs); the wasm wrapper did not list it, so a browser host could
+not tell whether the peripheral holds the central's lighting.
+---
+ rynk/rynk-wasm/src/client.rs | 32 +++++++++++++++++---------------
+ 1 file changed, 17 insertions(+), 15 deletions(-)
+
+diff --git a/rynk/rynk-wasm/src/client.rs b/rynk/rynk-wasm/src/client.rs
+index fbc6a4b..8e90509 100644
+--- a/rynk/rynk-wasm/src/client.rs
++++ b/rynk/rynk-wasm/src/client.rs
+@@ -37,21 +37,22 @@ use rynk::rmk_types::protocol::rynk::{
+     LightingExtensionParamsRequest, LightingKeysPage, LightingLedsPage, LightingOutputModeState, LightingOutputsPage,
+     LightingOverlayPage, LightingOverlayPageRequest, LightingOverlayTransaction, LightingPageRequest,
+     LightingPhysicalKeysPage, LightingPredicate, LightingProgramChunk, LightingProgramChunkRequest,
+-    LightingProgramStatus, LightingRoutesPage, LightingRule, LightingRulePredicate, LightingRuleStatus,
+-    LightingRulesPage, LightingRuntimeConditionalScenePageRequest, LightingRuntimeConditionalSceneStatus,
+-    LightingRuntimeConditionalSceneTransaction, LightingRuntimeConditionalScenesPage, LightingScenePageRequest,
+-    LightingSceneStatus, LightingSceneTransaction, LightingScenesPage, LightingState, LightingZoneMembershipsPage,
+-    LightingZonesPage, LockStatus, MaintenanceMode, MatrixState, MorseHoldTriggerPositionState, MorseProfileState,
+-    PeripheralStatus, PointingCapabilities, PointingConfig, ProtocolVersion,
+-    PutLightingAdvancedRuntimeConditionalSceneChunkRequest, PutLightingExtendedRuntimeConditionalSceneChunkRequest,
+-    PutLightingOverlayChunkRequest, PutLightingProgramChunkRequest, PutLightingRuleChunkRequest,
+-    PutLightingRuntimeConditionalSceneChunkRequest, PutLightingSceneChunkRequest, SetAutoMouseLayerConfigsRequest,
+-    SetComboBulkRequest, SetComboDefinitionBulkRequest, SetKeymapBulkRequest, SetLightingExtensionLayersRequest,
+-    SetLightingExtensionParamRequest, SetLightingExtensionStateRequest, SetLightingLayerPolicyRequest,
+-    SetLightingOutputModeRequest, SetLightingOverlayRequest, SetLightingSceneCellRequest, SetLightingStateRequest,
+-    SetLightingWakeLayersRequest, SetMorseBulkRequest, SetMorseHoldTriggerPositionsRequest, SetMorseProfileBulkRequest,
+-    SetMorseProfileEntryRequest, SplitCentralLatencyPolicy, SplitCentralLatencyState, SplitTransportState,
+-    StorageResetMode, UnsetLightingOverlayRequest, UnsetLightingSceneCellRequest,
++    LightingProgramStatus, LightingReplicaStatus, LightingRoutesPage, LightingRule, LightingRulePredicate,
++    LightingRuleStatus, LightingRulesPage, LightingRuntimeConditionalScenePageRequest,
++    LightingRuntimeConditionalSceneStatus, LightingRuntimeConditionalSceneTransaction,
++    LightingRuntimeConditionalScenesPage, LightingScenePageRequest, LightingSceneStatus, LightingSceneTransaction,
++    LightingScenesPage, LightingState, LightingZoneMembershipsPage, LightingZonesPage, LockStatus, MaintenanceMode,
++    MatrixState, MorseHoldTriggerPositionState, MorseProfileState, PeripheralStatus, PointingCapabilities,
++    PointingConfig, ProtocolVersion, PutLightingAdvancedRuntimeConditionalSceneChunkRequest,
++    PutLightingExtendedRuntimeConditionalSceneChunkRequest, PutLightingOverlayChunkRequest,
++    PutLightingProgramChunkRequest, PutLightingRuleChunkRequest, PutLightingRuntimeConditionalSceneChunkRequest,
++    PutLightingSceneChunkRequest, SetAutoMouseLayerConfigsRequest, SetComboBulkRequest, SetComboDefinitionBulkRequest,
++    SetKeymapBulkRequest, SetLightingExtensionLayersRequest, SetLightingExtensionParamRequest,
++    SetLightingExtensionStateRequest, SetLightingLayerPolicyRequest, SetLightingOutputModeRequest,
++    SetLightingOverlayRequest, SetLightingSceneCellRequest, SetLightingStateRequest, SetLightingWakeLayersRequest,
++    SetMorseBulkRequest, SetMorseHoldTriggerPositionsRequest, SetMorseProfileBulkRequest, SetMorseProfileEntryRequest,
++    SplitCentralLatencyPolicy, SplitCentralLatencyState, SplitTransportState, StorageResetMode,
++    UnsetLightingOverlayRequest, UnsetLightingSceneCellRequest,
+ };
+ use rynk::{Client, Driver, LayoutInfo, RynkDevice, RynkHostError, TopicEvent};
+ use wasm_bindgen::prelude::*;
+@@ -326,6 +327,7 @@ endpoints! {
+     // lighting
+     get_lighting_capabilities() -> LightingCapabilities,
+     get_lighting_state() -> LightingState,
++    get_lighting_replica_status() -> LightingReplicaStatus,
+     get_lighting_output_mode() -> LightingOutputModeState,
+     set_lighting_output_mode(request: SetLightingOutputModeRequest) -> LightingOutputModeState,
+     set_lighting_wake_layers(request: SetLightingWakeLayersRequest) -> LightingOutputModeState,
+-- 
+2.43.0
+

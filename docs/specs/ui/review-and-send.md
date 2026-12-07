@@ -28,6 +28,7 @@ Review & send window
 | Connection chip: keyboard and transport, Draft or Live, the count, Discard, Review & send | `src/ui/draft/ConnectionChip.tsx` |
 | Review window: groups by area and layer, each with Discard | `src/ui/draft/ReviewWindow.tsx`, `src/workbench/draft/changes.ts`, `layer-change.ts` |
 | Send, Discard, turning Live on | `src/ui/draft/useDraft.ts`, `src/workbench/draft/send.ts` |
+| The other half after a send that changed lights (ADR 0064) | `src/ui/draft/OtherHalfPill.tsx`, `src/workbench/draft/other-half.ts` |
 | The kept draft, Live's own send, the question before closing the page | `src/ui/draft/DraftKeeper.tsx` |
 | The question before overwriting a change made on the keyboard | `src/ui/guard/words.ts` (`overwriteRequest`) |
 
@@ -35,6 +36,7 @@ Review & send window
 
 - **Up to date**, **N changes** (Discard, Review & send), **sending** ("Sending N changes…"; while the layer lights go, "Sending scene cells… N of M left", then "The keyboard is storing M scene cells…" until it answers), **link lost** (the changes are kept for when it is back), **a file** (changes are kept when you save it).
 - **Live:** no count; waiting lights and rules go after a pause.
+- **The other half:** after a send that changed lights, on a split keyboard that says, the chip shows "Other half: old lights" (Friendly: "Other half has old lights") while the keyboard reports its other half has not taken them, or "Other half not linked" (Friendly: "Other half not connected"), its title saying why, with **Check again**. Nothing while it is current.
 
 ## Actions and messages
 

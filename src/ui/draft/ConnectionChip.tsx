@@ -13,6 +13,7 @@ import { KIND_LABEL } from "../session-labels";
 import { cx } from "../kit";
 import { ChevronDownIcon, SpinnerIcon, UndoIcon } from "../icons";
 import { useEarlierDraft, useRestoreEarlier } from "./earlier";
+import { OtherHalfPill } from "./OtherHalfPill";
 import { ReviewWindow } from "./ReviewWindow";
 import { useDraft } from "./useDraft";
 import { useLink } from "./link";
@@ -180,6 +181,7 @@ export function ConnectionChip() {
         </>
       )}
 
+      {!link.lost && !draft.sending && <OtherHalfPill />}
       {menu && <ModeMenu at={menu} onClose={() => setMenu(null)} />}
       {review && <ReviewWindow onClose={() => setReview(false)} />}
     </div>

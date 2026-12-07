@@ -232,6 +232,20 @@ export const TERMS = {
   },
   // Send under way (the connection chip, Review & send): the layer lights go in chunks, then the keyboard stores them all at once.
   "send.cellsLeft": { technical: "Sending scene cells… {left} of {total} left", friendly: "Sending key lights… {left} of {total} left" },
+  // The connection chip, after lights were sent to a split keyboard: what its other half shows (state.device.otherHalf).
+  "send.otherHalfBehind": { technical: "Other half: old lights", friendly: "Other half has old lights" },
+  "send.otherHalfBehindWhy": {
+    technical:
+      "The other half shows the lights it had: the keyboard stored the new ones, but its replication did not pass them on. The half you are connected to shows them.",
+    friendly:
+      "The other half still shows its old lights: the keyboard saved the new ones, but did not pass them on to it. The half you are connected to shows them.",
+  },
+  "send.otherHalfUnlinked": { technical: "Other half not linked", friendly: "Other half not connected" },
+  "send.otherHalfUnlinkedWhy": {
+    technical: "The other half is not linked to this one, so it shows the lights it had. It gets the new ones when it links again.",
+    friendly: "The other half is not connected to this one, so it still shows its old lights. It gets the new ones when it connects again.",
+  },
+  "send.otherHalfCheck": { technical: "Check again", friendly: "Check again" },
   "send.storing": {
     technical: "The keyboard is storing {total} scene cells…",
     friendly: "The keyboard is saving {total} key lights…",

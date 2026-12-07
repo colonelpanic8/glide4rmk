@@ -23,6 +23,10 @@ export type {
   PeripheralStatus,
 } from "../vendor/rynk-wasm/rynk_wasm";
 
+/** A split keyboard's other half: showing the lights the keyboard holds
+ *  (`current`), still on older ones (`behind`), or not linked to it. */
+export type OtherHalf = "current" | "behind" | "unlinked";
+
 export interface DeviceReports {
   battery: BatteryStatus;
   /** The first split half's battery as read at connect. The firmware has no
@@ -37,6 +41,9 @@ export interface DeviceReports {
   ledIndicator: LedIndicator | null;
   /** Authoritative resolved HID modifiers; null enables the legacy matrix fallback. */
   modifierState: ModifierCombination | null;
+  /** The other half as last checked, after a send that changed lights or on
+   *  asking; null before that, or where the keyboard does not say. */
+  otherHalf: OtherHalf | null;
 }
 
 /** The selected BLE profile: its slot, its state and whether it is bonded. */

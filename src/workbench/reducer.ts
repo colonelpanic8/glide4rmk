@@ -163,6 +163,8 @@ export function makeWorkbenchReducer(cols: number) {
         return withDevice(state, { ledIndicator: act.indicator });
       case "topicModifier":
         return withDevice(state, { modifierState: act.modifiers });
+      case "otherHalfChecked":
+        return withDevice(state, { otherHalf: act.otherHalf });
       default:
         return state;
     }
