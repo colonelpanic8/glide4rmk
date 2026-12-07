@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**History:** Accepted. Amends ADR 0016, whose last stage removed these tools with the Lighting screen.
+**History:** Accepted. Amends ADR 0016, whose last stage removed these tools with the Lighting screen. Amended: an old file's blink duty above 100 is read as 100 with a note, no longer refused.
 
 ## Context
 
@@ -25,7 +25,7 @@ ADR 0016 moved each key's light to the key editor's RGB Lighting tab and removed
 ## Consequences
 
 - Drag-select relies on `pointerenter` while a button is held. A touch pointer stays captured by the key it started on, so touch has no drag-select; touch can still select with Select on, one tap per key. Not tried on a device.
-- An older GLIDE4RMK stored a new blink at duty 128 (of 255). The firmware plays 100 or more as always on, and the layout-file reader in its config crate (`rmk-config`) refuses a duty above 100. Exports now clamp it; a file saved with 128 before that is refused by that reader.
+- An older GLIDE4RMK stored a new blink at duty 128 (of 255). The firmware plays 100 or more as always on, and the layout-file reader in its config crate (`rmk-config`) refuses a duty above 100. Exports now clamp it. A file saved with 128 before that opens with each such duty read as 100, the duty it already ran at, and a note naming the blink (`config/blink-duty.ts`, before the reader); one whose duty is not written as a plain `duty = …` number is refused, naming the blink and saying to set it to 100.
 - The overlay is held in the keyboard's memory, not flash (as the io's comment states; not measured here), so trying out costs no wear.
 - The pick, the lit view and trying out live in module stores that end with the workbench. Each such store is made with `createWorkbenchStore(initial)` (`ui/workbench-store.ts`), which registers it; `endWorkbench()`, run when the workbench unmounts, puts every registered store back to its initial value, and the test setup runs it after each test. Stores that outlive the workbench (settings, messages, the link, the behaviors clipboard) are not made with it.
 - None of this has been tried in a browser or on a keyboard; the screen tests render static markup only.

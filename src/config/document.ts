@@ -26,6 +26,7 @@ import type { LightingTopology, RynkSession } from "../session/types";
 import { ruleToWire } from "../session/lighting-rules";
 import { normalizePointingConfig } from "../model/pointing";
 import { withBlinkDuties } from "../model/lighting/effect";
+import { withFileBlinkDuties } from "./blink-duty";
 import type { WorkbenchState } from "../model/workbench-state";
 import { initWasm as initRynkWasm } from "../session/wasm";
 import {
@@ -190,7 +191,10 @@ export function parseDocument(
   catalog: ExtensionCatalog,
   topology?: LightingTopology,
 ): ParsedConfig {
-  return parse_config_document(text, catalog, topology && topologyInput(topology));
+  // A file saved before exports clamped may hold a blink's duty above 100.
+  const duties = withFileBlinkDuties(text);
+  const parsed = parse_config_document(duties.text, catalog, topology && topologyInput(topology));
+  return duties.notes.length === 0 ? parsed : { ...parsed, notes: [...parsed.notes, ...duties.notes] };
 }
 
 /** Render live state as a document. `previous` is the file being replaced: it
