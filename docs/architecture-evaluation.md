@@ -26,7 +26,7 @@ The Device screen's Bluetooth, automatic switching and split latency are device 
 
 ### 4. A guard that understands the layout (ADR 0011, 0036, 0044) — kept for what it judges
 
-Every key and slot write passes `ui/guard/guardIo.ts`; a commit is judged whole by `guardJudge`, and `makeIo` judges with Guard unless a test asks otherwise (#88); a saved file is read back before it is written (`config/saved-check.ts`). The reference graph (`domain/sources.ts`) has rows for keys, encoders, combos, forks, morse slots and macros. Paint, erase and the rule drafts go through `io` since #93 (`dispatching.baseline.json` is empty). Guard has no lighting rules today. Guard's io wrapper still lives in `ui/guard/`, though nothing in it needs React (reviewer point 2).
+Every key and slot write passes `ui/guard/guardIo.ts`; a commit is judged whole by `guardJudge`, and `makeIo` judges with Guard unless a test asks otherwise (#88); a saved file is read back before it is written (`config/saved-check.ts`). The reference graph (`domain/sources.ts`) has rows for keys, encoders, combos, forks, morse slots and macros. Paint, erase and the rule drafts go through `io` since #93 (`dispatching.baseline.json` is empty). Guard has no lighting rules today. Guard's io wrapper is in `workbench/guard-io.ts` (#117), with a plain voice for a caller with nobody to ask; the screen gives it words and questions.
 
 ### 5. Layers that cannot lean the wrong way (ADR 0001, 0017) — kept above `sync/`, a set below
 
@@ -41,7 +41,7 @@ Every screen asks the capability set or an `offer()`, never a raw firmware field
 ## What a critical reviewer would raise
 
 1. **State shape.** 28 top-level state fields (48 before ADR 0058) and 49 action kinds (`model/workbench-state.ts`); #100 dropped the optimistic Live write actions and `state.pending`. Groups: `base`, `want`, `device`, `busy` (ADR 0032, 0058). The lighting reports still sit flat beside them, read through `model/wanted.ts`.
-2. **`ui/` is half the code.** 25,300 of 52,300 lines. Most is presentation. The Behavior Library's rows are built in `workbench/` since #95; Guard's io wrapper (`ui/guard/guardIo.ts`) and other pure helpers still live in `ui/`. Risk: logic that WebMCP or a Flow would need is reachable only through React.
+2. **`ui/` is half the code.** 25,300 of 52,300 lines. Most is presentation. The Behavior Library's rows are built in `workbench/` since #95; Guard's io wrapper and the Live view's compositor moved out (#117); other pure helpers still live in `ui/` (todo 50). Risk: logic that WebMCP or a Flow would need is reachable only through React.
 3. **The simulated board is a second firmware.** Settled in part: one contract suite (`session/contract.ts`) runs on every simulated board and, by hand with a flag, on a real keyboard (#98, #103). Still open: nothing runs against hardware in CI, and the browser smoke (`tests/e2e/smoke.spec.ts`) runs on the same simulation (todo 22).
 4. **The vendored WASM.** Two clients (`rynk-wasm`, `moergo-config-wasm`) are built by Nix from a flake with local patches (ADR 0033), never committed, and fetched from a CI branch by `scripts/setup-session.sh`. The supply chain is sound (keyed by the flake's hash) but single-sourced: a session or a contributor without that branch or Nix cannot run a test. They are 3.4 MB of the page, with jq another 0.8 MB.
 5. ~~**Live writes that bypass `sync/`.**~~ Settled by #96 and #97 (idea 2).

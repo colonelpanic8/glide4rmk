@@ -13,7 +13,7 @@ import { useCapabilities } from "../use-capabilities";
 import { cssEmissiveRgb, hsvToRgb } from "../../model/lighting/color";
 import { InspectorShell, Panel, Row, SectionLabel, cx } from "../kit";
 import { KIND_LABEL } from "../session-labels";
-import { compositeScenes, effectiveAction } from "./compositor";
+import { compositeScenes, effectiveAction } from "../../model/lighting/compositor";
 import { keyActionHoldsShift, liveKeyActionGlyph, reportedShiftState } from "./characters";
 import { LockIndicators } from "./LockIndicators";
 import { useMatrixPoll } from "../matrix-poll";
