@@ -3,6 +3,8 @@ import type { KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
 import { renderInWorkbench } from "../../test/workbench";
 import { ConnectionChip } from "./ConnectionChip";
 import { setLink } from "./link";
+import { speak } from "../../test/voices";
+import { termFor } from "../terms";
 
 const A = { Single: { Key: { Hid: "A" } } } as unknown as KeyAction;
 const keyboard = { session: { kind: "webhid" as const }, info: { product_name: "Glove80" } };
@@ -52,5 +54,13 @@ describe("the connection chip", () => {
       setLink({ lost: false });
     }
   });
-});
 
+  it("while sending, counts the layer lights down, then says the keyboard is storing them", () => {
+    speak("technical");
+    const sending = (cells?: { left: number; total: number }) =>
+      renderInWorkbench(<ConnectionChip />, { bundle: keyboard, state: { batchMode: true, ...drafted, busy: { batchBusy: true, sendProgress: { step: 0, steps: 1, cells } } } });
+    expect(sending()).toContain("Sending 1 change…");
+    expect(sending({ left: 120, total: 160 })).toContain(termFor("send.cellsLeft", "technical", { left: 120, total: 160 }));
+    expect(sending({ left: 0, total: 160 })).toContain(termFor("send.storing", "technical", { total: 160 }));
+  });
+});

@@ -202,6 +202,12 @@ export const TERMS = {
     technical: "{used} of {capacity} scene cells with this, all layers",
     friendly: "{used} of {capacity} key lights with this, all layers together",
   },
+  // Send under way (the connection chip, Review & send): the layer lights go in chunks, then the keyboard stores them all at once.
+  "send.cellsLeft": { technical: "Sending scene cells… {left} of {total} left", friendly: "Sending key lights… {left} of {total} left" },
+  "send.storing": {
+    technical: "The keyboard is storing {total} scene cells…",
+    friendly: "The keyboard is saving {total} key lights…",
+  },
   // RGB Studio (Layout properties, ADR 0050): an effect run as the firmware's effect program, or fitted to a layer's key lights.
   "studio.program": { technical: "Effect program", friendly: "Run on keyboard" },
   "studio.moving": { technical: "Breathe cells", friendly: "Moving" },

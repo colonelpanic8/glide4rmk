@@ -9,6 +9,7 @@ import { useBusy, useWorkbench } from "../state";
 import { draftGroups, draftSize, groupItems, type DraftGroup } from "../../workbench/draft/changes";
 import { liveSendDue, sendWaits } from "../../workbench/draft/selectors";
 import { UNATTENDED } from "../../workbench/draft/send";
+import { useTerms } from "../terms";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -20,6 +21,8 @@ export function useDraft() {
   const groups = useMemo(() => draftGroups(state), [state]);
   const size = draftSize(groups);
   const sending = busy.batchBusy || busy.lightingBusy;
+  const term = useTerms();
+  const cells = busy.sendProgress?.cells;
 
   return {
     /** A file has no keyboard to send to: everything is the file's. */
@@ -28,6 +31,12 @@ export function useDraft() {
     groups,
     size,
     sending,
+    /** What a send under way is doing, for its spinner: the layer lights cell by cell, then while the keyboard stores them. */
+    sendingText: !cells
+      ? `Sending ${plural(size, "change")}…`
+      : cells.left > 0
+        ? term("send.cellsLeft", cells)
+        : term("send.storing", cells),
 
     /** Sends everything; true when the keyboard has it all. */
     async send(): Promise<boolean> {
@@ -40,6 +49,11 @@ export function useDraft() {
       if (sent.ok && left === 0) {
         showToast(`${plural(total, "change")} sent: the keyboard has them all`, { tone: "ok" });
         return true;
+      }
+      // The keyboard stopped answering: its message says what happened and what is kept.
+      if (!sent.ok && sent.linkClosed) {
+        showToast(sent.message, { tone: "danger" });
+        return false;
       }
       const why = sent.ok ? "" : ` (${sent.message})`;
       showToast(`${plural(left, "change")} could not be sent and stay in the draft${why}: try Send again`, { tone: "danger" });

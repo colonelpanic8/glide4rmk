@@ -79,7 +79,7 @@ export async function commitImage(context: IoContext, after: KeyboardImage, opti
   if (sent.ok) return sent;
   // What reached the keyboard is not known, so nothing can be put back: the
   // change stays in the draft, and Send writes what is left of it.
-  if (sent.unread) return { ok: false, message: `${sent.message}; the change is kept in the draft` };
+  if (sent.unread) return { ok: false, message: sent.linkClosed ? sent.message : `${sent.message}; the change is kept in the draft` };
   // Live is all or nothing: what the change set goes back, joined to the same
   // step, and the keyboard with it.
   dispatch({ type: "commit", image: applyPatch(getState().want, change, "before"), join: true, notes: notesBefore });

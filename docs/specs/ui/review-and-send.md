@@ -33,7 +33,7 @@ Review & send window
 
 ## States
 
-- **Up to date**, **N changes** (Discard, Review & send), **sending** ("Sending… N left"), **link lost** (the changes are kept for when it is back), **a file** (changes are kept when you save it).
+- **Up to date**, **N changes** (Discard, Review & send), **sending** ("Sending N changes…"; while the layer lights go, "Sending scene cells… N of M left", then "The keyboard is storing M scene cells…" until it answers), **link lost** (the changes are kept for when it is back), **a file** (changes are kept when you save it).
 - **Live:** no count; waiting lights and rules go after a pause.
 
 ## Actions and messages
@@ -41,7 +41,7 @@ Review & send window
 - Draft: "Changes stay here until you send them. Best for several changes at once." Live: "Each change goes to the keyboard as you make it."
 - Window: "Send to {keyboard}", "{N} changes not on the keyboard yet." or "Nothing to send: the keyboard has every change."; buttons "Keep editing", "Send {N} changes" (disabled: "Nothing to send", "Sending").
 - Group titles: "Keys on {layer}", "Encoders on {layer}", the kinds' terms, "Lighting on {layer}", "Lock and battery lights", "Layer names and order", "Tap-hold profiles", "Pointing", "Keyboard settings", "RGB Lighting settings".
-- After Send: "{N} changes sent: the keyboard has them all", or "{N} changes could not be sent and stay in the draft…: try Send again".
+- After Send: "{N} changes sent: the keyboard has them all", or "{N} changes could not be sent and stay in the draft…: try Send again". When the keyboard stopped answering, its own message alone: "Nothing was saved: the keyboard did not answer in 120 s while storing …, so the link was closed. Your changes stay in the draft: connect again and Send, which sends only what the keyboard does not have."
 - Discard all: "Discard {N} changes?" / "They are not on the keyboard, and they will be gone. The keyboard keeps what it has."
 - Turning Live on: "Send each change to the keyboard at once?", confirmed with "Turn on Live".
 - Overwrite (Guard): "Send overwrites {N} changes made on the keyboard", "Send anyway" / "Don't send".
@@ -52,4 +52,4 @@ Groups appear only for what the keyboard has (encoders, lighting, pointing); a f
 
 ## Tests
 
-`src/ui/draft/ConnectionChip.test.tsx`, `Send.click.test.tsx`, `DraftKeeper.click.test.tsx`, `later.test.ts`; `src/workbench/draft/send.test.ts`, `changes.test.ts`.
+`src/ui/draft/ConnectionChip.test.tsx` (the sending words), `Send.click.test.tsx` (and the message when the keyboard stops answering), `DraftKeeper.click.test.tsx`, `later.test.ts`; `src/workbench/draft/send.test.ts`, `changes.test.ts`.

@@ -58,8 +58,9 @@ export type WorkbenchDispatch = (action: WorkbenchAction) => void;
 // guarded: Guard said no (ADR 0011). notes: what an operation says the person should look at (renamed, skipped …).
 export type IoWriteResult = { ok: true; notes?: string[] } | { ok: false; message: string; guarded?: true };
 /** A send's result; `waiting`, when changes still wait in the draft after it: how
- *  many, read from the state as it is then (a screen's own copy may not have caught up). */
-export type SendOutcome = IoWriteResult & { waiting?: number };
+ *  many, read from the state as it is then (a screen's own copy may not have caught up);
+ *  `linkClosed`, when the keyboard stopped answering: the message says what is kept. */
+export type SendOutcome = IoWriteResult & { waiting?: number; linkClosed?: true };
 export type KeyWrite = { layer: number; row: number; col: number; action: KeyAction };
 
 export interface WorkbenchIo {

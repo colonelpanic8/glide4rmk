@@ -10,4 +10,5 @@ export { conflicts } from "./conflicts";
 export type { ImageFeatures, ReadImage } from "./read";
 export { mutableLighting, partsOf, profileSlots, readImage, readSettings } from "./read";
 export type { SyncResult } from "./write";
+export type { WriteProgress } from "../model/busy-state";
 export { SyncStopped, syncTo, writePlan } from "./write";

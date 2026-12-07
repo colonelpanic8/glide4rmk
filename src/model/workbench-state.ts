@@ -55,7 +55,7 @@ import type { KeyboardModel } from "./keyboard";
 import type { KeyboardImage, PatchEntry, SyncItem } from "../sync";
 import type { MarkedKeyGroups } from "./boards/marked-groups";
 import type { History, LayoutNotes } from "./history";
-import type { BusyFlags } from "./busy-state";
+import type { BusyFlags, WriteProgress } from "./busy-state";
 import type { DeviceReports } from "./device-state";
 
 /** The screen on show: one section of one area (src/ui/areas.ts). */
@@ -296,6 +296,8 @@ export type WorkbenchAction =
   /** A kept draft put back: each item based on `before`, wanted as `after`. */
   | { type: "draftRestore"; patch: PatchEntry[] }
   | { type: "batchApplyStart" }
+  /** How far Send's writes have got (busy only, never drafted or kept). */
+  | { type: "sendProgress"; progress: WriteProgress }
   | { type: "batchApplyDone"; error: string | null }
   | { type: "encoderLoaded"; layer: number; id: number; action: EncoderAction }
   | { type: "layerOperationStart" }

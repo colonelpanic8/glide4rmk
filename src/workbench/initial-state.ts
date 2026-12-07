@@ -77,6 +77,7 @@ export function initialWorkbenchState(bundle: ConnectedBundle): WorkbenchState {
     batchMode: bundle.session.kind !== "offline", // a keyboard starts in Draft (ADR 0010)
     busy: {
       batchBusy: false,
+      sendProgress: null,
       batchError: null,
       layerBusy: false,
       layerError: null,

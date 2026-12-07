@@ -215,13 +215,16 @@ export class MockLighting {
           requireScenes(this.spec);
           return [...this.sceneTable.values()].map(cloneScene);
         }),
-      replaceScenes: (cells) =>
+      replaceScenes: (cells, onProgress) =>
         latency(() => {
           requireScenes(this.spec);
           const capacity = this.spec.sceneCapacity!;
           if (cells.length > capacity) {
             throw new Error(`scene table full: ${cells.length} cells, capacity ${capacity}`);
           }
+          // The chunks the real transaction would send, all at once here.
+          for (let left = cells.length; left > 0; left = Math.max(0, left - SCENE_CHUNK_CAPACITY)) onProgress?.(left);
+          onProgress?.(0);
           // Validate the whole batch before mutating, like the transactional
           // commit on real firmware: a bad cell leaves the table untouched.
           const next = new Map<string, LightingSceneCell>();
