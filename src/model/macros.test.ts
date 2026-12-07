@@ -22,5 +22,6 @@ describe("typed macro editing", () => {
     expect(macroPreview({ steps: [hidStep("tap", "Home")] })).toBe("tap Home…");
     expect(macroPreview({ steps: [{ kind: "press", action: { LayerOn: 2 } }] })).toBe("press LayerOn…");
     expect(macroPreview({ steps: [{ kind: "letGo" }] })).toBe("wait for release");
+    expect(macroPreview({ steps: [{ kind: "tap", action: { TriggerMacro: 3 } }] })).toBe("runs Macro 3…");
   });
 });

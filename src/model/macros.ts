@@ -111,6 +111,8 @@ export function macroPreview(macro: DecodedMacro): string {
   if (first.kind === "letGo") return "wait for release";
   if (first.kind === "delay") return `delay ${first.ms}ms…`;
   const action = first.action;
+  // A macro that runs another names it by its slot, as its keys do.
+  if (typeof action === "object" && "TriggerMacro" in action) return `runs Macro ${action.TriggerMacro}…`;
   const what = plainHid(action) ?? (typeof action === "string" ? action : Object.keys(action)[0]);
   return `${first.kind} ${what}…`;
 }
