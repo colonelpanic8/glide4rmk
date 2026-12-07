@@ -99,6 +99,14 @@ describe("set_layer_lights", () => {
     expect(statusLightOf(result.image.runtimeConditionalScenes, 1, 2)).toBeNull();
   });
 
+  it("lets a layout over the limit shed cells, a layer at a time, and refuses adding to it", () => {
+    const over = image({ scenes: [cell(0, 0), cell(0, 1), cell(0, 2), cell(0, 3), cell(0, 4), cell(1, 0), cell(1, 1), cell(1, 2), cell(1, 3), cell(1, 4)] });
+    const fewer = runOperation("set_layer_lights", over, { layer: 1, cells: [{ led: 0, effect: blue }, { led: 1, effect: blue }, { led: 2, effect: blue }, { led: 3, effect: blue }] }, facts);
+    expect(fewer.ok).toBe(true);
+    expect(runOperation("clear_layer_lights", over, { layer: 0 }, facts).ok).toBe(true);
+    expect(runOperation("set_layer_lights", over, { layer: 2, cells: [{ led: 0, effect: blue }] }, facts).ok).toBe(false);
+  });
+
   it("keeps one light per key, the last given, as the keyboard stores them", () => {
     const red: LightingEffect = { Solid: { color: { r: 255, g: 0, b: 0 } } };
     const result = runOperation("set_layer_lights", image(), { layer: 1, cells: [{ led: 1, effect: red }, { led: 2, effect: red }, { led: 1, effect: blue }] }, facts);

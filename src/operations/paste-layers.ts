@@ -19,7 +19,7 @@ import { carried } from "./clip-behaviors";
 import { clipComboName, layerMover, pastedAction, pastedCombo } from "./clip-layers";
 import { boardMismatch, plural } from "./clip-words";
 import { failed, type Operation, type OperationFacts, type OperationResult } from "./types";
-import { overBudgetMessage, overBy, sceneBudget } from "../model/lighting/scene-budget";
+import { needsRoom, overBudgetMessage, sceneBudget } from "../model/lighting/scene-budget";
 
 const NAME_BYTES = 32;
 const bytes = (text: string) => new TextEncoder().encode(text).length;
@@ -112,7 +112,7 @@ function placed(start: KeyboardImage, facts: OperationFacts, clip: LayerClip, us
     emptied += done.emptied;
   }
   const budget = facts.sceneCapacity === null ? null : sceneBudget(image.scenes, facts.sceneCapacity);
-  if (budget && overBy(budget) > 0) return failed(`Nothing was pasted: ${overBudgetMessage(budget, image.metadata)}`);
+  if (budget && needsRoom(sceneBudget(start.scenes, budget.capacity), budget)) return failed(`Nothing was pasted: ${overBudgetMessage(budget, image.metadata)}`);
   if (emptied > 0) notes.push(`${plural(emptied, "key")} named a layer this keyboard does not have, so ${emptied === 1 ? "it was" : "they were"} emptied.`);
 
   const combos = [...image.combos];

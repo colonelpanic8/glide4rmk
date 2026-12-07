@@ -12,7 +12,7 @@ import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import type { Studio } from "./useStudio";
 import { extensionOf, layerMetadataOf } from "../../model/wanted";
-import { overBudgetMessage, overBy } from "../../model/lighting/scene-budget";
+import { overBudgetMessage } from "../../model/lighting/scene-budget";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
 
 const studioField = "rounded-lg border border-line bg-well px-2 py-1 text-body text-ink";
@@ -63,7 +63,7 @@ function PutOnLayer({ studio }: { studio: Studio }) {
   const metadata = layerMetadataOf(state);
   const target = layerName(metadata, studio.layer);
   const lit = studio.lights?.cells.length ?? 0;
-  const tooMany = studio.budget !== null && overBy(studio.budget) > 0;
+  const tooMany = studio.noRoom;
 
   async function put() {
     setBusy(true);

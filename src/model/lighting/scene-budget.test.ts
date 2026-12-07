@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layerShares, oneCellPerKey, overBudgetMessage, overBy, sceneBudget, withLayerCells } from "./scene-budget";
+import { layerShares, needsRoom, oneCellPerKey, overBudgetMessage, overBy, sceneBudget, withLayerCells } from "./scene-budget";
 
 const cells = (layer: number, count: number) => Array.from({ length: count }, (_, led_id) => ({ layer, led_id }));
 const names = [{ name: "Base" }, { name: "Lower" }, { name: "" }, { name: "Magic" }];
@@ -36,6 +36,16 @@ describe("the scene-cell budget", () => {
       "This layout needs 204 scene cells; the keyboard holds 160, all layers together. " +
         "They are used by Base (80), Lower (80) and Magic (44). Clear a layer's lights, or light fewer keys, to free 44.",
     );
+  });
+
+  it("asks for room only for a change that adds cells beyond the capacity", () => {
+    const over = sceneBudget([...cells(0, 80), ...cells(1, 80), ...cells(3, 44)], 160);
+    expect(needsRoom(over, withLayerCells(over, 3, 0))).toBe(false);
+    expect(needsRoom(over, withLayerCells(over, 3, 10))).toBe(false);
+    expect(needsRoom(over, withLayerCells(over, 3, 45))).toBe(true);
+    const full = sceneBudget([...cells(0, 80), ...cells(1, 80)], 160);
+    expect(needsRoom(full, withLayerCells(full, 2, 1))).toBe(true);
+    expect(needsRoom(full, withLayerCells(full, 1, 80))).toBe(false);
   });
 
   // The firmware's rule (rmk lighting/standard/scenes.rs, SceneTable): "Cells

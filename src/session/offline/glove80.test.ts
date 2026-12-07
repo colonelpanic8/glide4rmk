@@ -4,6 +4,7 @@ import { initSync } from "../../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeSnapshot } from "../../config/document";
 import { offlineGlove80Board, openOfflineGlove80 } from "./glove80";
 import { ruleFromWire, ruleToWire } from "../lighting-rules";
+import { profileById } from "../../model/boards/profiles";
 
 const layer = () => Array.from({ length: 6 * 14 }, () => "No" as const);
 
@@ -154,5 +155,34 @@ describe("offline Glove80 workspace", () => {
     expect(offlineGlove80Board({ ...named, layer_names: undefined }).layerNames).toEqual(
       offlineGlove80Board().layerNames?.slice(0, 2),
     );
+  });
+
+  it("holds the scene cells its build holds, and opens a file with more over the limit", async () => {
+    const red = { Solid: { color: { r: 255, g: 0, b: 0 } } };
+    const lit = (on: number, count: number) => Array.from({ length: count }, (_, led_id) => ({ layer: on, led_id, effect: red }));
+    const snapshot: RuntimeSnapshot = {
+      rows: 6,
+      cols: 14,
+      default_layer: 0,
+      layers: [layer(), layer(), layer()],
+      lighting: {
+        brightness: 177,
+        output_mode: "AlwaysOn",
+        wake_layers: [],
+        scene_policy: "ActiveStack",
+        background: { enabled: false, hue: 0, saturation: 0, value: 0, speed: 128, mode: "Solid" },
+        effects: undefined,
+        overlay: undefined,
+        effect_params: [],
+        scenes: [...lit(0, 80), ...lit(1, 80), ...lit(2, 44)],
+        conditional_scenes: [],
+      },
+      behaviors: snapshotBehaviors(),
+    };
+    const holds = profileById("glove80")!.build!.sceneCells;
+    expect(offlineGlove80Board(snapshot).sceneCapacity).toBe(holds);
+    const session = openOfflineGlove80(snapshot);
+    expect(await session.lighting.scenes.sceneStatus()).toMatchObject({ capacity: holds, scene_len: 204 });
+    await session.close();
   });
 });

@@ -162,7 +162,9 @@ function surface({ name, spec: template }: OfflineTemplate, snapshot?: RuntimeSn
     seedForks: structuredClone(behaviors?.forks ?? []),
     seedMacros: structuredClone(behaviors?.macros ?? []),
     seedScenes: structuredClone(lighting?.scenes ?? []),
-    sceneCapacity: Math.max(template.sceneCapacity ?? 0, lighting?.scenes.length ?? 0),
+    // What the board's build holds (its profile), never grown to fit the file:
+    // a file with more cells opens over the limit and says so.
+    sceneCapacity: template.sceneCapacity,
     compiledScenes: [],
     compiledScenePolicy: "EffectiveOnly",
     initialLayerPolicy: lighting?.scene_policy ?? "EffectiveOnly",

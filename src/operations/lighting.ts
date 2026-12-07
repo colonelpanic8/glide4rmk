@@ -10,7 +10,7 @@ import { planLight, type KeyLight } from "../model/lighting/key-light";
 import type { Rules } from "../model/lighting/rules";
 import { withoutStatusLights, withStatusLight } from "../model/lighting/status-light";
 import { connectionKeyAction, replaceBatteryBar, type BatteryBarPreset, type ConnectionKeyPreset } from "../model/lighting/status-presets";
-import { oneCellPerKey, overBudgetMessage, overBy, sceneBudget } from "../model/lighting/scene-budget";
+import { needsRoom, oneCellPerKey, overBudgetMessage, sceneBudget } from "../model/lighting/scene-budget";
 import { withKeys } from "./keys";
 import { failed, reason, type Operation, type OperationFacts, type OperationResult } from "./types";
 
@@ -30,7 +30,7 @@ export function withLighting(
   if (scenes && scenes !== image.scenes) {
     if (facts.sceneCapacity === null) return failed("This keyboard cannot store lighting scenes.");
     const budget = sceneBudget(scenes, facts.sceneCapacity);
-    if (overBy(budget) > 0) return failed(overBudgetMessage(budget, image.metadata));
+    if (needsRoom(sceneBudget(image.scenes, facts.sceneCapacity), budget)) return failed(overBudgetMessage(budget, image.metadata));
   }
   if (rules && rules !== image.runtimeConditionalScenes) {
     if (facts.ruleCapacity === null) return failed("This keyboard has no rule table.");
