@@ -27,6 +27,7 @@ import { ruleToWire } from "../session/lighting-rules";
 import { normalizePointingConfig } from "../model/pointing";
 import { withBlinkDuties } from "../model/lighting/effect";
 import { withFileBlinkDuties } from "./blink-duty";
+import { withOffTimings } from "./off-timings";
 import type { WorkbenchState } from "../model/workbench-state";
 import { initWasm as initRynkWasm } from "../session/wasm";
 import {
@@ -191,8 +192,9 @@ export function parseDocument(
   catalog: ExtensionCatalog,
   topology?: LightingTopology,
 ): ParsedConfig {
-  // A file saved before exports clamped may hold a blink's duty above 100.
-  const duties = withFileBlinkDuties(text);
+  // A file saved before exports clamped may hold a blink's duty above 100; a
+  // MoErgo file may turn a hold-tap's quick tap or prior idle off with -1.
+  const duties = withFileBlinkDuties(withOffTimings(text));
   const parsed = parse_config_document(duties.text, catalog, topology && topologyInput(topology));
   return duties.notes.length === 0 ? parsed : { ...parsed, notes: [...parsed.notes, ...duties.notes] };
 }
@@ -208,7 +210,8 @@ export function renderDocument(
   format: ConfigFormat,
   previous?: string,
 ): string {
-  return render_config_as(snapshot, catalog, format, previous);
+  // The template is read as its hold-taps mean, so one the layout still uses is found again, not replaced.
+  return render_config_as(snapshot, catalog, format, previous === undefined ? undefined : withOffTimings(previous));
 }
 
 export const FORMAT_LABEL: Record<ConfigFormat, string> = {
