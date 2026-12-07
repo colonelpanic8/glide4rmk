@@ -35,6 +35,7 @@ Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the 
 ## States
 
 - **Run on the keyboard** first, where the keyboard has `lighting.program` and an effect named Custom; otherwise **Breathe cells** (each key breathing) or **Solid cells** (one moment).
+- **No Custom effect** (the firmware lists none, or runs no programs): a note where Run would be, "This firmware has {N} effects; Custom needs a build with it. Until then the effect goes on a layer's scene cells, drawn over the running effect.", with **Turn the effect off** while the effect is on ("With the effect off, the stored scene cells show alone."). It sets the effect's value to 0 through `io.setExtensionState`: Draft "Added to the draft, press Send: the effect goes off and the scene cells show alone", Live "The effect is off: the scene cells show alone".
 - **Not offered** on a keyboard without layer lights or programs (the tab is not listed).
 
 ## Actions and messages
@@ -50,4 +51,4 @@ The ways onto the keyboard follow capabilities: `lighting.program` with a Custom
 
 ## Tests
 
-`src/ui/properties/StudioSection.test.tsx` (both voices), `StudioSection.click.test.tsx` (Run and Put in Draft and Live on the simulated Glove80 and the Go60 file; the budget, and Put refused over it; not offered on the plain 36 or a file without lighting); `src/model/lighting/studio.test.ts`, `scene-budget.test.ts`; `src/ui/properties/LightingSection.test.tsx` (the budget in RGB Lighting).
+`src/ui/properties/StudioSection.test.tsx` (both voices), `StudioSection.click.test.tsx` (Run and Put in Draft and Live on the simulated Glove80 and the Go60 file; the budget, and Put refused over it; firmware without Custom said so, and the effect turned off in Draft and Live, on the Glove80 and a simulated Go60; not offered on the plain 36 or a file without lighting); `src/model/lighting/studio.test.ts`, `scene-budget.test.ts`; `src/ui/properties/LightingSection.test.tsx` (the budget in RGB Lighting).
