@@ -17,15 +17,14 @@ import type { RynkSession } from "../session/types";
 import { conditionalTablesEqual, stagedBetween } from "../model/lighting/compare";
 import { lightingBaseFor, lightingDraftFor } from "./lighting-drafts";
 import { canTravel, draftEditCount, pointingDraftDirty } from "./draft/selectors";
-import { emptyHistory } from "./draft/history";
-import { noLabels } from "../model/behavior-labels";
 import { normalizePointingConfig } from "../model/pointing";
-import { draftOf, storedImage, wantOf } from "./draft/want";
+import { draftOf, wantOf } from "./draft/want";
+import { testState, type DeepPartial } from "../test/state";
 import { writePlan } from "../sync";
 import { makeIo } from "./io";
 import { makeWorkbenchReducer } from "./reducer";
 import { type WorkbenchAction, type WorkbenchState } from "../model/workbench-state";
-import { busyOf, type BusyFlags } from "../model/busy-state";
+import { busyOf } from "../model/busy-state";
 import { deviceOf } from "../model/device-state";
 
 const reducer = makeWorkbenchReducer(2);
@@ -42,81 +41,18 @@ const LIGHTING: LightingState = {
   overlay_len: 0,
 };
 
-/** Nothing being written, nothing failed. */
-const IDLE: BusyFlags = {
-  batchBusy: false,
-  batchError: null,
-  layerBusy: false,
-  layerError: null,
-  lightingBusy: false,
-  lightingError: null,
-  pointingBusy: false,
-  pointingError: null,
-};
-
 /** A workbench whose keyboard holds what it shows, unless `over.base` says otherwise. */
-function baseState(over: Partial<WorkbenchState> = {}): WorkbenchState {
-  const { base, ...fields } = over;
-  const opened: Omit<WorkbenchState, "base"> = {
-    basedOn: [],
-    mode: "keymap",
-    uiLayer: 0,
-    defaultLayer: 0,
-    layers: [[], []],
-    layerMetadata: null,
-    pointingConfig: null,
-    pointingDraft: null,
-    encoders: {},
-    lightingState: LIGHTING,
-    lightingOutputMode: null,
-    applied: {},
-    tryOut: {},
-    layerDrafts: {},
-    scenes: [],
-    compiledScenes: [],
-    conditionalScenes: [],
-    lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
-    runtimeConditionalScenes: [],
-    runtimeConditionalDraft: [],
-    lightingExtension: null,
-    lightingExtensionLayers: null,
-    extensionParams: {},
-    effectProgram: null,
-    scenePolicy: "EffectiveOnly",
-    compiledScenePolicy: "EffectiveOnly",
-    selection: null,
-    history: emptyHistory(),
-    labels: noLabels(),
-    modules: [],
-    keyGroups: {},
-    batchMode: false,
-    busy: IDLE,
-    hoverLeds: null,
-    combos: [],
-    morse: [],
-    forks: [],
-    macroOps: [],
-    behavior: null,
-    behaviorOptions: null,
-    morseProfileCapacity: 0,
-    morseProfiles: [],
-    morseHoldTriggerPositionCapacity: null,
-    morseHoldTriggerPositions: [],
-    autoMouseLayerCapacity: 0,
-    autoMouseLayers: [],
-    device: {
-      battery: "Unavailable",
-      peripheralBattery: "Unavailable",
-      connection: null,
-      currentLayer: 0,
-      activeLayers: [0],
-      layerStateComplete: true,
-      ledIndicator: null,
-      modifierState: null,
+function baseState(over: DeepPartial<WorkbenchState> = {}): WorkbenchState {
+  return testState({
+    state: {
+      layers: [[], []],
+      lightingState: LIGHTING,
+      scenePolicy: "EffectiveOnly",
+      compiledScenePolicy: "EffectiveOnly",
+      morseHoldTriggerPositionCapacity: null,
+      ...over,
     },
-    ...fields,
-  };
-  return { ...opened, base: base ?? storedImage(opened) };
+  });
 }
 
 describe("layer lighting drafts", () => {
@@ -394,7 +330,7 @@ describe("pointing configuration state", () => {
     let state = baseState({
       pointingConfig: null,
       pointingDraft: null,
-      busy: { ...IDLE, pointingError: "io error: Other" },
+      busy: { pointingError: "io error: Other" },
     });
     const session = {
       pointing: { get: vi.fn(async () => pointing(4)) },

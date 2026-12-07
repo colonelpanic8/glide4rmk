@@ -4,7 +4,8 @@ import { initSync } from "../vendor/moergo-config-wasm/moergo_config_wasm";
 import type { ExtensionCatalog } from "./document";
 import { detectFormat, parseDocument, renderDocument, snapshotFromState } from "./document";
 import { exportDocument } from "./transfer";
-import type { WorkbenchState } from "../model/workbench-state";
+import { testState } from "../test/state";
+import { ruleFromWire } from "../session/lighting-rules";
 import type { Morse } from "../vendor/rynk-wasm/rynk_wasm";
 import { GO60_KEYS } from "../model/boards/go60";
 import type { LightingTopology } from "../session/types";
@@ -531,7 +532,7 @@ describe("snapshotFromState", () => {
     );
     forkDocument.layers[0][0] = { value: "&parang_left" };
     const liveForks = parseDocument(JSON.stringify(forkDocument), CATALOG).snapshot.behaviors!.forks!;
-    const state = {
+    const state = testState({ state: {
       defaultLayer: parsed.snapshot.default_layer,
       layers: parsed.snapshot.layers,
       lightingState: {
@@ -545,7 +546,7 @@ describe("snapshotFromState", () => {
       lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
       scenePolicy: lighting.scene_policy,
       scenes: lighting.scenes,
-      runtimeConditionalScenes: lighting.conditional_scenes ?? [],
+      runtimeConditionalScenes: (lighting.conditional_scenes ?? []).map(ruleFromWire),
       lightingExtension: { revision: 1, effect_count: 2, palette_count: 2, state: lighting.effects! },
       lightingExtensionLayers: { overlay: lighting.overlay },
       // The behavior tables a `TD(n)` cell resolves through. A document
@@ -612,7 +613,7 @@ describe("snapshotFromState", () => {
         override_count: 0,
         overrides: [],
       },
-    } as unknown as WorkbenchState;
+    } });
 
     const snapshot = snapshotFromState(state);
     expect(snapshot.behaviors?.morses).toEqual(state.morse);
@@ -652,7 +653,7 @@ describe("snapshotFromState", () => {
     const named = `bluetooth_name = "Glove80 {slot}"\n${MINIMAL}`;
     const parsed = parseDocument(named, CATALOG);
     expect(parsed.snapshot.bluetooth_name).toBe("Glove80 {slot}");
-    const state = {
+    const state = testState({ state: {
       defaultLayer: 0,
       layers: parsed.snapshot.layers,
       lightingState: null,
@@ -667,9 +668,7 @@ describe("snapshotFromState", () => {
       forks: [],
       macroOps: [],
       layerMetadata: null,
-      modules: [],
-      keyGroups: {},
-    } as unknown as WorkbenchState;
+    } });
 
     expect(renderDocument(snapshotFromState(state), CATALOG, "toml", named)).not.toContain(
       "bluetooth_name",
@@ -687,7 +686,7 @@ describe("snapshotFromState", () => {
       led_id,
       effect: { Blink: { color: { r: 255, g: 0, b: 0 }, period_ms: 600, phase_ms: 0, duty } },
     });
-    const state = {
+    const state = testState({ state: {
       defaultLayer: 0,
       layers: parsed.snapshot.layers,
       lightingState: { revision: 1, output_enabled: true, output_brightness: lighting.brightness, background: lighting.background, overlay_len: 0 },
@@ -707,9 +706,7 @@ describe("snapshotFromState", () => {
       forks: [],
       macroOps: [],
       layerMetadata: null,
-      modules: [],
-      keyGroups: {},
-    } as unknown as WorkbenchState;
+    } });
 
     const again = parseDocument(exportDocument(state, CATALOG, "toml"), CATALOG);
     expect(again.snapshot.lighting?.scenes).toEqual([blink(7, 100), blink(8, 30)]);
@@ -718,7 +715,7 @@ describe("snapshotFromState", () => {
   it("refuses to export fallback values from a partial device read", () => {
     expect(() =>
       exportDocument(
-        {} as WorkbenchState,
+        testState(),
         CATALOG,
         "toml",
         undefined,

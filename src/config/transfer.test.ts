@@ -10,7 +10,8 @@ import { openBundle } from "../workbench/open";
 import { initialWorkbenchState } from "../workbench/initial-state";
 import { wantOf } from "../workbench/draft/want";
 import type { LayerMetadata } from "../session/types";
-import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
+import type { ConnectedBundle } from "../model/workbench-state";
+import { testState } from "../test/state";
 import type { KeyboardImage } from "../sync/image";
 import type { PointingConfig } from "../vendor/rynk-wasm/rynk_wasm";
 import { initSync as initRynkSync } from "../vendor/rynk-wasm/rynk_wasm";
@@ -97,8 +98,8 @@ function harness(rows: number, product: string, layerMetadata: LayerMetadata[] |
       max_forks: 32,
     },
   } as unknown as ConnectedBundle;
-  const layers = Array.from({ length: CAPACITY }, () => Array.from({ length: rows * 14 }, () => "Transparent"));
-  const state = {
+  const layers = Array.from({ length: CAPACITY }, () => Array.from({ length: rows * 14 }, () => "Transparent" as const));
+  const state = testState({ state: {
     defaultLayer: 0,
     layers,
     layerMetadata,
@@ -119,7 +120,7 @@ function harness(rows: number, product: string, layerMetadata: LayerMetadata[] |
     lightingState: null,
     lightingOutputMode: null,
     lightingControls: { output_toggle_user_action: undefined, wake_layers: 0 },
-  } as unknown as WorkbenchState;
+  } });
   return { bundle, state, want: wanted(layers, layerMetadata, pointing) };
 }
 
