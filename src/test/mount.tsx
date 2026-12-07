@@ -9,7 +9,8 @@
 
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach } from "vitest";
+import { setImmediate } from "node:timers";
+import { afterEach, vi } from "vitest";
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import type { BoardSpec } from "../session/mock/board";
 import type { RynkSession } from "../session/types";
@@ -57,11 +58,14 @@ export interface Mounted {
   drag: (from: Element, to: Element, options?: Held & { crossing?: Element[] }) => Promise<void>;
   /** A screen-state action, as a screen would dispatch it (the layer shown, a selection). */
   dispatch: (action: WorkbenchAction) => Promise<void>;
-  /** Runs `step` as the page would (opening a window from its store, say), then lets it settle. */
-  run: (step: () => void) => Promise<void>;
-  /** Waits until `check` holds (the board answers asynchronously), up to `ms` of real time. */
+  /** Runs `step` as the page would (opening a window from its store, say), waits
+   *  for it when it returns a promise, then lets it settle. */
+  run: (step: () => unknown) => Promise<void>;
+  /** Waits until `check` holds (the board answers asynchronously), up to `ms`
+   *  of real time; under a fake clock the clock moves on while it waits. */
   until: (check: () => boolean, what?: string, ms?: number) => Promise<void>;
-  /** Lets `ms` of real time pass, with React's updates and the board's answers. */
+  /** Lets `ms` pass, with React's updates and the board's answers: real time,
+   *  or at once under a fake clock (`vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })`). */
   wait: (ms: number) => Promise<void>;
   /** Unmounts the screen (its effects' cleanup runs) and closes the board. */
   unmount: () => Promise<void>;
@@ -88,10 +92,11 @@ function pointer(type: string, init: PointerEventInit): PointerEvent {
   return new PointerEvent(type, { bubbles: type !== "pointerenter" && type !== "pointerleave", cancelable: true, composed: true, pointerId: 1, pointerType: "mouse", isPrimary: true, ...init });
 }
 
-/** Lets pending promises (the board's answers) and React's updates run. */
+/** Lets pending promises (the board's answers) and React's updates run. A
+ *  turn of the event loop each, not a timer: it works under a fake clock too. */
 async function settle(): Promise<void> {
   await act(async () => {
-    for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+    for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
   });
 }
 
@@ -197,7 +202,9 @@ export async function mountWorkbench(node: ReactNode, options: MountOptions): Pr
       await mountedOne.run(() => bench.dispatch(action));
     },
     async run(step) {
-      act(step);
+      await act(async () => {
+        await step();
+      });
       await settle();
     },
     async until(check, what = "the condition", ms = 3000) {
@@ -208,7 +215,9 @@ export async function mountWorkbench(node: ReactNode, options: MountOptions): Pr
       }
     },
     async wait(ms) {
-      await act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+      // Under a fake clock (vi.useFakeTimers) the time passes at once.
+      if (vi.isFakeTimers()) await act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+      else await act(() => new Promise((resolve) => setTimeout(resolve, ms)));
       await settle();
     },
     async unmount() {

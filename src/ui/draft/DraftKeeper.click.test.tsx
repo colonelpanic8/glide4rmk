@@ -4,7 +4,7 @@
 // after a change, at once when the workbench goes away, offered back on the
 // next visit). Its gate alone (liveSendDue) is tested in workbench/draft.
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LightingEffect } from "../../model/lighting-types";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
@@ -23,7 +23,12 @@ async function litOnBoard(page: Mounted): Promise<boolean> {
   return scenes.some((cell) => cell.layer === 0 && cell.led_id === LED);
 }
 
-afterEach(() => localStorage.clear());
+// The pauses run on a fake clock: `wait` and `until` move it on (test/mount.tsx).
+beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
+afterEach(() => {
+  vi.useRealTimers();
+  localStorage.clear();
+});
 
 describe("Live's own send", () => {
   it("writes what waits in the draft once edits pause, through Send's path", async () => {
