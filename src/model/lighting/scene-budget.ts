@@ -2,6 +2,13 @@
 // one table of cells (its size is the `lighting.scenes` capability), so a
 // layer's lights fit only beside the others'. How many each layer uses, and
 // what to say when a layout needs more than the table holds. Pure.
+//
+// A cell is one key's light on one layer. The firmware keys its table by
+// (layer, LED): "Cells are unique per `(layer, slot)`" (rmk
+// `lighting/standard/scenes.rs`, `SceneTable`), so setting a key's light again
+// replaces its cell, and a replace that names one key twice on a layer is
+// refused (`engine.rs`, `put_scene_chunk`). A key unlit on a layer has no cell;
+// a key lit black has one; the same light on several layers is a cell on each.
 
 import type { LightingSceneCell } from "../../vendor/rynk-wasm/rynk_wasm";
 import { layerName } from "../layer-names";
@@ -21,12 +28,29 @@ export interface SceneBudget {
   layers: LayerCells[];
 }
 
-/** How many cells each layer uses of a table of `capacity`. */
-export function sceneBudget(scenes: readonly Pick<LightingSceneCell, "layer">[], capacity: number): SceneBudget {
+type CellPlace = Pick<LightingSceneCell, "layer" | "led_id">;
+
+const placeOf = ({ layer, led_id }: CellPlace) => `${layer}:${led_id}`;
+
+/** The cells with one per key and layer, as the keyboard keeps them: of several for one key on a layer, the last given stays. */
+export function oneCellPerKey<Cell extends CellPlace>(cells: readonly Cell[]): Cell[] {
+  const last = new Map<string, Cell>();
+  for (const cell of cells) last.set(placeOf(cell), cell);
+  return last.size === cells.length ? [...cells] : cells.filter((cell) => last.get(placeOf(cell)) === cell);
+}
+
+/** How many cells each layer uses of a table of `capacity`: one per key and layer. */
+export function sceneBudget(scenes: readonly CellPlace[], capacity: number): SceneBudget {
+  const places = new Set<string>();
   const counts = new Map<number, number>();
-  for (const { layer } of scenes) counts.set(layer, (counts.get(layer) ?? 0) + 1);
+  for (const cell of scenes) {
+    const place = placeOf(cell);
+    if (places.has(place)) continue;
+    places.add(place);
+    counts.set(cell.layer, (counts.get(cell.layer) ?? 0) + 1);
+  }
   const layers = [...counts].sort(([a], [b]) => a - b).map(([layer, cells]) => ({ layer, cells }));
-  return { capacity, used: scenes.length, layers };
+  return { capacity, used: places.size, layers };
 }
 
 /** The budget with `layer`'s cells replaced by `cells` of its own: what putting lights on it leaves. */

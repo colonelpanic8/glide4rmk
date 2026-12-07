@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { layerShares, overBudgetMessage, overBy, sceneBudget, withLayerCells } from "./scene-budget";
+import { layerShares, oneCellPerKey, overBudgetMessage, overBy, sceneBudget, withLayerCells } from "./scene-budget";
 
-const cells = (layer: number, count: number) => Array.from({ length: count }, () => ({ layer }));
+const cells = (layer: number, count: number) => Array.from({ length: count }, (_, led_id) => ({ layer, led_id }));
 const names = [{ name: "Base" }, { name: "Lower" }, { name: "" }, { name: "Magic" }];
 
 describe("the scene-cell budget", () => {
@@ -36,5 +36,28 @@ describe("the scene-cell budget", () => {
       "This layout needs 204 scene cells; the keyboard holds 160, all layers together. " +
         "They are used by Base (80), Lower (80) and Magic (44). Clear a layer's lights, or light fewer keys, to free 44.",
     );
+  });
+
+  // The firmware's rule (rmk lighting/standard/scenes.rs, SceneTable): "Cells
+  // are unique per `(layer, slot)`": one key's light on one layer is one cell.
+  it("counts one cell per key and layer, as the keyboard stores them", () => {
+    const twice = [{ layer: 0, led_id: 7 }, { layer: 0, led_id: 7 }, { layer: 1, led_id: 7 }];
+    expect(sceneBudget(twice, 160)).toEqual({
+      capacity: 160,
+      used: 2,
+      layers: [
+        { layer: 0, cells: 1 },
+        { layer: 1, cells: 1 },
+      ],
+    });
+  });
+
+  it("keeps the last light given for a key on a layer", () => {
+    const red = { layer: 0, led_id: 7, effect: "red" };
+    const blue = { layer: 0, led_id: 7, effect: "blue" };
+    const other = { layer: 1, led_id: 7, effect: "red" };
+    expect(oneCellPerKey([red, other, blue])).toEqual([other, blue]);
+    const unique = [red, other];
+    expect(oneCellPerKey(unique)).toEqual(unique);
   });
 });

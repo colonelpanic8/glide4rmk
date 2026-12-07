@@ -230,6 +230,9 @@ export class MockLighting {
           const next = new Map<string, LightingSceneCell>();
           for (const cell of cells) {
             checkSceneCell(this, cell);
+            // The firmware refuses a replace that names a key twice on a layer
+            // (rmk lighting/standard/engine.rs, put_scene_chunk).
+            if (next.has(sceneKey(cell))) throw new Error(`scene cell for layer ${cell.layer}, LED ${cell.led_id} given twice`);
             next.set(sceneKey(cell), cloneScene(cell));
           }
           this.sceneTable.clear();

@@ -287,7 +287,7 @@ describe("lighting scenes", () => {
     });
   });
 
-  it("rejects unknown layers, unknown LEDs, and over-capacity tables untouched", async () => {
+  it("rejects unknown layers, unknown LEDs, a key given twice, and over-capacity tables untouched", async () => {
     await withSession(glove80Board, async (session) => {
       const caps = await session.device.capabilities();
       await expect(
@@ -296,6 +296,7 @@ describe("lighting scenes", () => {
       await expect(session.lighting.scenes.replaceScenes([sceneCell(0, 999)])).rejects.toThrow(
         /unknown LED/,
       );
+      await expect(session.lighting.scenes.replaceScenes([sceneCell(0, 0), sceneCell(0, 0)])).rejects.toThrow(/given twice/);
       const status = await session.lighting.scenes.sceneStatus();
       const tooMany = Array.from({ length: status.capacity + 1 }, () => sceneCell(0, 0));
       await expect(session.lighting.scenes.replaceScenes(tooMany)).rejects.toThrow(/capacity/);
