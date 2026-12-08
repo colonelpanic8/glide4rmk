@@ -1,5 +1,5 @@
 // The pill at the top of the keymap canvas, as in GLIDE: what is happening
-// (a move under way, what a move or paste did) or, until dismissed, how to use
+// (a move under way, a paste refused) or, until dismissed, how to use
 // the canvas, in words for a mouse or a finger. Dismissing the hint is remembered in this browser.
 // With something on the clipboard the bar takes the hint's place, as in GLIDE; messages still show.
 

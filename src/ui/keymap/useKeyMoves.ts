@@ -1,7 +1,9 @@
 // Moving keys on the keymap canvas, as in GLIDE: drag a key onto another and
 // the two swap; hold Ctrl, ⌘ or Alt while dropping and it is copied instead.
 // From the keyboard: Space picks a key up, Space on another drops it there.
-// A message names both keys. The writes are model/key-moves' plan.
+// A toast names both keys, or says that nothing moved; while a key is picked
+// up the canvas pill says what Space and Escape do. The writes are
+// model/key-moves' plan.
 
 import { useEffect, useRef, useState } from "react";
 import type { KeyView } from "../../model/keyboard";
@@ -35,12 +37,18 @@ export function useKeyMoves() {
   const [drag, setDrag] = useState<DragState | null>(null);
   const [carry, setCarry] = useState<Carry | null>(null);
   const [keyboardMove, setKeyboardMove] = useState<(DragState & { layer: number }) | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
   const dragLayer = useRef<number | null>(null);
 
+  const cancelled = (why: string) => showToast(`Nothing moved: ${why}`);
+
   // A move belongs to the layer it started on.
+  const keyboardLayer = useRef<number | null>(null);
   useEffect(() => {
-    if (dragLayer.current !== null && dragLayer.current !== layer) setMessage("Move cancelled: the layer changed");
+    keyboardLayer.current = keyboardMove?.layer ?? null;
+  });
+  useEffect(() => {
+    const moving = dragLayer.current ?? keyboardLayer.current;
+    if (moving !== null && moving !== layer) cancelled("the layer changed");
     dragLayer.current = null;
     setDrag(null);
     setKeyboardMove(null);
@@ -69,7 +77,7 @@ export function useKeyMoves() {
   const legend = (place: KeyPlace) => keyText.glyph(actionAt(place)).text || "an empty key";
 
   const drop = async (source: KeyView, destination: KeyView, fromLayer: number, copy: boolean) => {
-    if (fromLayer !== layer) return setMessage("Move cancelled: the layer changed");
+    if (fromLayer !== layer) return void cancelled("the layer changed");
     const writes = planKeyDrop(actionAt, source, destination, copy);
     if (writes.length === 0) return;
     const text = copy
@@ -85,8 +93,6 @@ export function useKeyMoves() {
     drag,
     carry,
     keyboardMove,
-    message,
-    setMessage,
 
     /** For the canvas: a drag started, moved over another key, or ended. */
     dragChange(source: KeyView | null, destination: KeyView | null) {
@@ -102,19 +108,17 @@ export function useKeyMoves() {
     /** Space picks a key up, Space on another drops it there (a swap); Escape cancels. */
     keyboardStep(key: KeyView, event: { key: string }) {
       if (event.key === "Escape") {
-        if (keyboardMove) setMessage("Move cancelled");
+        if (keyboardMove) cancelled("the move was cancelled");
         setKeyboardMove(null);
         return;
       }
       if (!keyboardMove) {
         setKeyboardMove({ layer, source: key, destination: null });
-        setMessage(`Picked up ${legend(key)}: go to another key and press Space to swap, or Escape to cancel`);
         return;
       }
       setKeyboardMove(null);
       const { source, layer: fromLayer } = keyboardMove;
-      if (source.row === key.row && source.col === key.col) return setMessage("Move cancelled");
-      setMessage(null);
+      if (source.row === key.row && source.col === key.col) return void cancelled("the key was dropped where it was");
       void drop(source, key, fromLayer, false);
     },
     cancelKeyboardMove: () => setKeyboardMove(null),
@@ -129,6 +133,7 @@ export function useKeyMoves() {
     status(): string | null {
       const target = drag?.destination ?? keyboardMove?.destination;
       const source = drag?.source ?? keyboardMove?.source;
+      if (keyboardMove && !target) return `Picked up ${legend(keyboardMove.source)}: go to another key and press Space to swap, or Escape to cancel`;
       if (!source || !target) return null;
       if (carry?.copy) return `Release to copy ${legend(source)} onto ${legend(target)}`;
       return `${drag ? "Release" : "Press Space"} to swap ${legend(source)} and ${legend(target)}`;

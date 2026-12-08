@@ -86,7 +86,9 @@ export function KeymapCenter() {
       (entry) => entry.layer === state.uiLayer && entry.device_id === deviceId,
     )?.mode ?? pointingDevices.find((entry) => entry.device_id === deviceId)?.mode;
 
-  const clipboard = useKeyClipboard(latestStateRef, moves.setMessage);
+  // A copy or paste refused, in the pill until the next copy or paste.
+  const [clipMessage, setClipMessage] = useState<string | null>(null);
+  const clipboard = useKeyClipboard(latestStateRef, setClipMessage);
   const magic = useMagicClipboard();
   const term = useTerms();
   const [pastePreview, setPastePreview] = useState(false);
@@ -256,7 +258,7 @@ export function KeymapCenter() {
                 onPreview={setPastePreview}
               />
             )}
-            <CanvasPill message={moves.status() ?? moves.message} hint={!clipboard.held} />
+            <CanvasPill message={moves.status() ?? clipMessage} hint={!clipboard.held} />
           </div>
         }
         tools={
