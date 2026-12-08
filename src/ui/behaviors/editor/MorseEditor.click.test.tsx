@@ -66,7 +66,7 @@ describe("the tap pattern editor's picker", () => {
     expect(page.shows("Click a modifier to add or remove it on the current key.")).toBe(true);
     await page.click(chip(page, "Ctrl")!);
     await page.click(chip(page, "Alt")!);
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => JSON.stringify(action(page, 3)) === JSON.stringify({ KeyWithModifier: ["F4", { ...noModifiers(), left_ctrl: true }] }), "Ctrl+F4 applied");
   });
 });
@@ -79,7 +79,7 @@ describe("your behaviors in the tap pattern picker", () => {
     expect(page.page.querySelector('[data-tile^="morse:"]')).toBeNull();
     await page.click(page.page.querySelector<HTMLElement>('[data-tile="macro:1"]')!);
     expect(page.page.querySelector('[data-tile="macro:1"]')?.getAttribute("aria-pressed")).toBe("true");
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => JSON.stringify(page.state().want.morse[0].actions[0][1]) === JSON.stringify({ TriggerMacro: 1 }), "the macro applied");
   });
 });
@@ -91,7 +91,7 @@ describe("swapping two patterns' actions", () => {
     const page = await open();
     expect(page.shows("Drag a card onto another to swap")).toBe(true);
     await page.drag(grip(page, "p0"), page.page.querySelector('[data-card-id="p1"]')!);
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => JSON.stringify(action(page, 0)) === JSON.stringify({ LayerOn: 2 }), "the swap applied");
     expect(action(page, 1)).toEqual(key("F4"));
   });
@@ -99,7 +99,7 @@ describe("swapping two patterns' actions", () => {
   it("by Alt + ↓ on a grip", async () => {
     const page = await open();
     await page.key("ArrowDown", { alt: true }, grip(page, "p2"));
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => JSON.stringify(action(page, 3)) === JSON.stringify({ Modifier: { ...noModifiers(), left_ctrl: true } }), "the swap applied");
   });
 });

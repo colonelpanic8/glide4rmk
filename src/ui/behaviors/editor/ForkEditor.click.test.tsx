@@ -49,7 +49,7 @@ describe("the fork editor", () => {
     const page = await open();
     await page.click(chip(page, "Ctrl"));
     expect(chip(page, "Ctrl").getAttribute("aria-pressed")).toBe("true");
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => page.state().want.forks[0].match_any.modifiers.left_ctrl === true, "the fork applied");
     expect(page.state().want.forks[0].match_any.modifiers.right_ctrl).toBe(true);
   });
@@ -69,7 +69,7 @@ describe("a fork's key or output that is a whole key", () => {
     const page = await openWith({ ...fork, trigger: { Morse: 0 } });
     expect(page.page.querySelector('[data-tile="morse:0"]')?.getAttribute("aria-pressed")).toBe("true");
     await page.click(page.page.querySelector<HTMLElement>('[data-tile="morse:1"]')!);
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => JSON.stringify(page.state().want.forks[0].trigger) === JSON.stringify({ Morse: 1 }), "the fork applied");
   });
 
@@ -94,7 +94,7 @@ describe("your behaviors in the fork picker", () => {
     expect(page.page.querySelector('[data-tile^="morse:"]')).not.toBeNull();
     await page.click(page.page.querySelector<HTMLElement>('[data-tile="macro:1"]')!);
     expect(page.page.querySelector('[data-tile="macro:1"]')?.getAttribute("aria-pressed")).toBe("true");
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => JSON.stringify(page.state().want.forks[0].positive_output) === JSON.stringify({ Single: { TriggerMacro: 1 } }), "the fork applied");
   });
 });
@@ -104,7 +104,7 @@ describe("swapping a fork's outputs", () => {
     const page = await open();
     expect(page.page.querySelector('[data-grip="trigger"]')).toBeNull();
     await page.drag(page.page.querySelector('[data-grip="negative_output"]')!, page.page.querySelector('[data-card-id="positive_output"]')!);
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => JSON.stringify(page.state().want.forks[0].positive_output) === JSON.stringify(fork.negative_output), "the swap applied");
     expect(page.state().want.forks[0].negative_output).toEqual(fork.positive_output);
   });

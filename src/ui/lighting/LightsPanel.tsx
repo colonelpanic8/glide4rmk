@@ -3,6 +3,7 @@
 // only these changed, to the keyboard or the draft as Settings' "RGB Apply"
 // says (ADR 0019); nothing is written while you drag.
 
+import { useApplyLabel } from "../draft/useApplyLabel";
 import { useMemo } from "react";
 import { useBusy, useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
@@ -15,6 +16,7 @@ import { lightingStateOf, outputModeOf } from "../../model/wanted";
 export function LightsPanel() {
   const { state, io } = useWorkbench();
   const term = useTerms();
+  const applyLabel = useApplyLabel("controls");
   const busy = useBusy();
   const device = lightingStateOf(state);
   const stored = useMemo(
@@ -40,7 +42,7 @@ export function LightsPanel() {
         <ApplyBar
           compact
           apply={{
-            label: "Apply",
+            label: applyLabel,
             disabled: busy.lightingBusy,
             onClick: () =>
               io.setLightingState({ output_enabled: draft.on, output_brightness: draft.brightness, background: { ...device.background } }),

@@ -10,6 +10,7 @@
 // (`onSwap`), as in GLIDE. The host
 // (BehaviorEditorHost) draws it on the page's body.
 
+import { useApplyLabel } from "../../draft/useApplyLabel";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Button, TextInput, cx } from "../../kit";
@@ -109,6 +110,7 @@ export function EditorShell(props: EditorShellProps) {
   const { subtitle, name, onName, namePlaceholder, cards, selected, onSelect, add, list, dirty, problem, onApply, onClose, fit = false, onSwap, children } = props;
   const term = useTerms();
   const swappable = cards.filter((card) => card.swap).map((card) => card.id);
+  const applyLabel = useApplyLabel("stored");
   const swap = useCardSwap(swappable, (from, to) => onSwap?.(from, to));
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -185,7 +187,7 @@ export function EditorShell(props: EditorShellProps) {
             Cancel
           </Button>
           <Button variant="primary" disabled={!dirty || problem !== null || busy} reason={problem ?? "Nothing changed"} onClick={() => void apply()}>
-            Apply
+            {applyLabel}
           </Button>
         </div>
       </div>

@@ -7,6 +7,7 @@
 // RGB Studio's Run loaded, a line says so. Below, the background, applied on
 // its own (BackgroundPanel).
 
+import { useApplyLabel } from "../draft/useApplyLabel";
 import { ApplyBar, Button, ErrorBanner, cx } from "../kit";
 import { BackgroundPanel, Slider } from "../lighting/BackgroundPanel";
 import { useCapabilities } from "../use-capabilities";
@@ -80,6 +81,7 @@ function StudioLine({ effect }: { effect: number }) {
 function EffectsPanel() {
   const fx = useEffectsDraft();
   const term = useTerms();
+  const applyLabel = useApplyLabel("controls");
   const { draft, setDraft } = fx;
   if (!draft) return null;
 
@@ -139,7 +141,7 @@ function EffectsPanel() {
         <ApplyBar
           compact
           busy={fx.busy}
-          apply={{ label: "Apply", disabled: fx.busy, onClick: () => void fx.apply() }}
+          apply={{ label: applyLabel, disabled: fx.busy, onClick: () => void fx.apply() }}
           discard={{ label: term("lighting.revert"), onClick: fx.revert }}
         />
       )}

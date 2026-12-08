@@ -224,6 +224,10 @@ export const TERMS = {
     technical: "The other half is not linked to this one, so it shows the lights it had. It gets the new ones when it links again.",
     friendly: "The other half is not connected to this one, so it still shows its old lights. It gets the new ones when it connects again.",
   },
+  // An Apply button says where it writes (todo 66): the keyboard at once, the draft until Send, or the layout file.
+  "apply.keyboard": { technical: "Apply to the keyboard", friendly: "Apply to the keyboard" },
+  "apply.draft": { technical: "Add to the draft", friendly: "Add to the draft" },
+  "apply.layout": { technical: "Apply to the layout", friendly: "Apply to the layout" },
   "send.otherHalfCheck": { technical: "Check again", friendly: "Check again" },
   // A key's slots (key editor, hover card, Key details) and the parts of its report (ADR 0041).
   "slot.tap": { technical: "Tap action", friendly: "When tapped" },

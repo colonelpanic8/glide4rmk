@@ -44,7 +44,7 @@ describe("the Profiles section", () => {
     expect(page.page.querySelector('[role=dialog] input[aria-label="Name"]')).toBeNull();
     expect(page.page.querySelector('[data-card-id="timing"]')).toBeNull();
     await page.click(page.page.querySelector<HTMLElement>('[role=dialog] [data-key="3,1"]')!);
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => holdTriggerPositionsOf(page.state()).length === 3, "applied");
     expect(holdTriggerPositionsOf(page.state())).toContainEqual({ profile: 255, row: 3, col: 1 });
   });
