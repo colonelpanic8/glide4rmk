@@ -75,7 +75,7 @@ describe("Home-row mods on a layout without their profiles", () => {
       const run = await io.runFlow(flows.hrm_create, { mod_preset: "GACS" }, env);
       expect(lines(run)?.[1]).toBe("Added 4 timing profiles, one for each finger, that make the bilateral behavior work");
       const pinky = profile(state(), "HRM_pinky_v1_TK")!;
-      expect(pinky.profile).toMatchObject({ hold_timeout_ms: 270, quick_tap_timeout_ms: 300, prior_idle_time_ms: 80, unilateral_tap: true, mode: "PermissiveHold" });
+      expect(pinky.profile).toMatchObject({ hold_timeout_ms: 150, quick_tap_timeout_ms: 160, prior_idle_time_ms: 120, unilateral_tap: false, opposite_hand_hold: true, mode: "PermissiveHold" });
       expect((home(state(), 0)[0] as { TapHold: unknown[] }).TapHold[2]).toBe(pinky.index);
     });
   });
