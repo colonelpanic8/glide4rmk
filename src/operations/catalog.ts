@@ -3,7 +3,7 @@
 // `io.apply`; nothing is registered, and nothing outside the app reaches it.
 
 import { setKeys, swapKeys } from "./keys";
-import { pasteKeys } from "./paste-keys";
+import { pasteKeys, pasteKeyStyle } from "./paste-keys";
 import { setKeyTiming } from "./key-timing";
 import { addLayer, deleteLayer, moveLayer, renameLayer } from "./layers";
 import { pasteLayers } from "./paste-layers";
@@ -61,6 +61,7 @@ const NAMED = {
   delete_unused_behaviors: deleteUnusedBehaviors,
   paste_behaviors: pasteBehaviors,
   paste_keys: pasteKeys,
+  paste_key_style: pasteKeyStyle,
   paste_layers: pasteLayers,
   paste_combos: pasteCombos,
 } as const;

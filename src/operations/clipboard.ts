@@ -9,7 +9,7 @@ import type { Selection } from "../model/workbench-state";
 import { same } from "../model/deep-equal";
 import { selectedKeys } from "../model/key-selection";
 import { keyGrid, landing, relativePlaces, type KeyGrid, type Landing, type MatrixPlace } from "../model/key-grid";
-import type { KeyClip } from "../model/clip";
+import type { ClipKey, KeyClip } from "../model/clip";
 import { profileById } from "../model/boards/profiles";
 import type { KeyboardImage } from "../sync/image";
 import { usedBehaviors } from "./clip-behaviors";
@@ -17,6 +17,13 @@ import type { KeyPlace, KeySet } from "./keys";
 import type { OperationFacts } from "./types";
 
 /** The layout a copy or paste keystroke is judged against. */
+/** A key of the board and its LED, for copying and pasting lights. */
+export interface KeyLed {
+  row: number;
+  col: number;
+  led: number;
+}
+
 export interface ClipboardBoard {
   layers: KeyAction[][];
   cols: number;
@@ -78,13 +85,19 @@ export function copyKeys(
   facts: Pick<OperationFacts, "board" | "cols" | "labels">,
   layer: number,
   keys: readonly MatrixPlace[],
+  /** The board's keys with their LEDs: each copied key that has one carries its light. */
+  leds: readonly KeyLed[] = [],
 ): KeyClip {
   const grid = boardGrid(facts.board, image, facts.cols);
   const places = relativePlaces(grid, keys);
-  const copied = keys.flatMap((key, i) => {
+  const copied = keys.flatMap((key, i): ClipKey[] => {
     const place = places[i];
     const action = image.layers[layer]?.[key.row * facts.cols + key.col];
-    return place && action !== undefined ? [{ place, action }] : [];
+    if (!place || action === undefined) return [];
+    const led = leds.find((each) => each.row === key.row && each.col === key.col)?.led;
+    if (led === undefined) return [{ place, action }];
+    const light = image.scenes.find((cell) => cell.layer === layer && cell.led_id === led)?.effect ?? null;
+    return [{ place, action, light }];
   });
   return { board: facts.board, keys: copied, behaviors: usedBehaviors(image, facts.labels, copied.map((key) => key.action)) };
 }

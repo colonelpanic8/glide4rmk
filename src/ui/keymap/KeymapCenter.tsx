@@ -225,6 +225,7 @@ export function KeymapCenter() {
             label: (held?.count ?? 0) > 1 ? term("clip.pasteMany", { count: held?.count ?? 0 }) : term("clip.pasteOne"),
             hint: appShortcut("V", detectOs()),
           },
+      ...(clipboard.styleEntry ? [clipboard.styleEntry] : []),
       { id: "details", label: "Show details…" },
       "-",
       {
@@ -350,7 +351,7 @@ export function KeymapCenter() {
             const target = keyMenu.key;
             const selection = { type: "key" as const, row: target.row, col: target.col };
             if (id === "copy") clipboard.run(id, copiedWith(target).length > 1 ? selectionShowing(state.selection, target) : selection);
-            else if (id === "paste") clipboard.run(id, selection);
+            else if (id === "paste" || id === "pasteStyle") clipboard.run(id, selection);
             else if (id === "details") setDetails({ key: target, layer: state.uiLayer });
             else if (id === "transparent") void io.setKey(state.uiLayer, target.row, target.col, "Transparent");
             else if (id === "clear") void io.setKey(state.uiLayer, target.row, target.col, "No");

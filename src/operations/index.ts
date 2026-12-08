@@ -6,7 +6,7 @@ export { checkInput } from "./inputs";
 export { guardInputOf } from "./guard-input";
 export type { KeyPlace, KeySet } from "./keys";
 export type { ClipboardBoard, ClipboardPlan, ClipboardTarget } from "./clipboard";
-export { boardGrid, clipFits, clipLanding, copyKeys, landingMessage, pasteStillTargets, planClipboardAction } from "./clipboard";
+export { boardGrid, clipFits, clipLanding, copyKeys, landingMessage, type KeyLed, pasteStillTargets, planClipboardAction } from "./clipboard";
 export type { CopyFacts } from "./clip-layers";
 export { copyCombos, copyLayers } from "./clip-layers";
 export { freeLayerName } from "./paste-layers";

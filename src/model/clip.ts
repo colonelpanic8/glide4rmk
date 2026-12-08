@@ -1,13 +1,14 @@
 // The key clipboard's text, written on Copy and read on Paste. Version 2 holds
 // a group of keys, each placed relative to the top-left copied key, with the
 // behaviors they use (tap patterns, macros, profiles and what those use in
-// turn). Version 1 held one key's action; it is still read, as one key. Read
+// turn), and on a board that stores lights each key's light on the copied
+// layer, for Paste style. Version 1 held one key's action; it is still read, as one key. Read
 // back only when every action is one the keyboard can store (`isKeyAction`)
 // and every behavior has its kind's shape, so nothing malformed reaches the
 // layout. Pure.
 
-import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
-import { isFork, isKeyAction, isMacroOps, isMorse, isMorseProfile } from "./key-action-shape";
+import type { KeyAction, LightingEffect } from "../vendor/rynk-wasm/rynk_wasm";
+import { isFork, isKeyAction, isLightingEffect, isMacroOps, isMorse, isMorseProfile } from "./key-action-shape";
 import { BEHAVIOR_KINDS, type BehaviorKind } from "./behavior-labels";
 import type { RelativePlace } from "./key-grid";
 
@@ -30,6 +31,9 @@ export interface ClipBehavior {
 export interface ClipKey {
   place: RelativePlace;
   action: KeyAction;
+  /** Its light (scene cell) on the copied layer, null for none; absent when
+   *  the key has no LED or was copied without lights. */
+  light?: LightingEffect | null;
 }
 
 /** What the key clipboard holds. */
@@ -129,7 +133,9 @@ export function keyClipOf(parsed: Record<string, unknown>): KeyClip | null {
   for (const raw of parsed.keys) {
     const place = isObject(raw) ? placeOf(raw.place) : null;
     if (!place || !isKeyAction(raw.action)) return null;
-    keys.push({ place, action: raw.action as KeyAction });
+    if (raw.light !== undefined && raw.light !== null && !isLightingEffect(raw.light)) return null;
+    const light = raw.light === undefined ? {} : { light: raw.light as LightingEffect | null };
+    keys.push({ place, action: raw.action as KeyAction, ...light });
   }
   const behaviors = parseClipBehaviors(parsed.behaviors);
   if (!behaviors || keys.length === 0) return null;
