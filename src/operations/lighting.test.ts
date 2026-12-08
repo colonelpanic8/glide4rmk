@@ -118,6 +118,31 @@ describe("clear_scene_cells", () => {
   });
 });
 
+describe("copy_layer_lights", () => {
+  const rules = withStatusLight([], 1, 2, { kind: "usb" });
+  const before = image({ scenes: [cell(0, 0), cell(0, 4), cell(1, 1), cell(2, 5)], runtimeConditionalScenes: rules });
+
+  it("gives a layer another's colours in place of its own, and keeps its status lights", () => {
+    const result = runOperation("copy_layer_lights", before, { from: 0, to: 1 }, facts);
+    if (!result.ok) throw new Error(result.message);
+    expect(result.image.scenes).toEqual([cell(0, 0), cell(0, 4), cell(2, 5), cell(1, 0), cell(1, 4)]);
+    expect(result.image.runtimeConditionalScenes).toBe(rules);
+  });
+
+  it("copies nothing onto itself", () => {
+    expect(runOperation("copy_layer_lights", before, { from: 2, to: 2 }, facts)).toEqual({ ok: true, image: before });
+  });
+
+  it("refuses a copy the keyboard has no room for", () => {
+    const result = runOperation("copy_layer_lights", before, { from: 0, to: 2 }, { ...facts, sceneCapacity: 4 });
+    expect(result.ok).toBe(false);
+  });
+
+  it("refuses a layer that does not exist", () => {
+    expect(runOperation("copy_layer_lights", before, { from: 0, to: 7 }, facts)).toEqual({ ok: false, message: "Layer 7 does not exist" });
+  });
+});
+
 describe("set_layer_lights", () => {
   const blue: LightingEffect = { Breathe: { color: { r: 0, g: 0, b: 255 }, period_ms: 2000, phase_ms: 500, step_ms: 16 } };
 

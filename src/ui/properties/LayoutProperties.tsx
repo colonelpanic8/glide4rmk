@@ -1,8 +1,9 @@
 // Layout properties, as GLIDE's (ui/layoutProperties.jsx there): one large
 // window with its parts as tabs on the left. GLIDE4RMK's parts: Details (name,
 // keyboard, what it holds), Firmware options (keyboard-wide timings), RGB
-// Overview (the Lights switch, what is lit and how to remove it, ADR 0068), RGB
-// Lighting (the background; Advanced: status setups and rules), RGB
+// Overview (the Lights switch, what is lit and how to remove it, ADR 0068),
+// Layer lights (each layer's own, ADR 0068), RGB Lighting (the background;
+// Advanced: status setups and rules), RGB
 // Effects (ADR 0016), RGB Studio (ADR 0050) and, with a keyboard attached,
 // Insights (what it does now). Each part saves the way it does elsewhere (the
 // draft, or the keyboard); opened from the sliders by the name.
@@ -16,6 +17,7 @@ import { useCapabilities } from "../use-capabilities";
 import { useSharedDocumentTransfer } from "../transfer-actions";
 import { DetailsSection } from "./DetailsSection";
 import { OverviewSection } from "./OverviewSection";
+import { LayerLightsSection } from "./LayerLightsSection";
 import { TERMS, useTerms, type TermId } from "../terms";
 import { EffectsSection } from "./EffectsSection";
 import { StudioSection } from "./StudioSection";
@@ -32,10 +34,11 @@ const TABS: { id: PropertiesTab; name: string | TermId; help: string | TermId }[
     help: "Keyboard-wide timings. The defaults suit most people; morse entries can override tap timings per key.",
   },
   { id: "overview", name: "rgb.overview", help: "rgb.overviewHelp" },
+  { id: "layers", name: "rgb.layers", help: "rgb.layersHelp" },
   {
     id: "lighting",
     name: "RGB Lighting",
-    help: "The background under every key's light, and how layers and rules light keys.",
+    help: "The background under every key's light, and the rules that light keys.",
   },
   { id: "effects", name: "RGB Effects", help: "The firmware's effects across the whole keyboard." },
   {
@@ -55,6 +58,7 @@ export function LayoutProperties() {
     details: true,
     options: true,
     overview: capabilities.has("lighting.state"),
+    layers: capabilities.has("lighting.scenes"),
     lighting: capabilities.has("lighting.state"),
     effects: capabilities.has("lighting.extension"),
     studio: capabilities.has("lighting.scenes") || capabilities.has("lighting.program"),
@@ -147,6 +151,11 @@ export function LayoutProperties() {
             {current.id === "overview" && (
               <div className="max-w-xl">
                 <OverviewSection />
+              </div>
+            )}
+            {current.id === "layers" && (
+              <div className="max-w-xl">
+                <LayerLightsSection />
               </div>
             )}
             {current.id === "lighting" && (

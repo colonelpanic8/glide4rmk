@@ -15,6 +15,7 @@ import { getMessages } from "../messages/store";
 import { extensionOf, lightingStateOf } from "../../model/wanted";
 import { termFor } from "../terms";
 import { OverviewSection } from "./OverviewSection";
+import { usePropertiesTab } from "./store";
 
 const red: LightingEffect = { Solid: { color: { r: 200, g: 0, b: 0 } } };
 const go60 = offlineBoard("go60");
@@ -24,7 +25,7 @@ const BOARDS: Array<[string, BoardSpec, number]> = [
 ];
 
 const row = (page: Mounted, id: string) => page.page.querySelector(`[data-source="${id}"]`);
-const rowButton = (page: Mounted, id: string) => row(page, id)?.querySelector("button") ?? null;
+const rowButton = (page: Mounted, id: string) => row(page, id)?.querySelector("button[data-remove]") ?? null;
 const lastToast = () => getMessages().toasts.at(-1)?.text;
 
 async function open(board: BoardSpec, mode: "live" | "draft", overlay?: number) {
@@ -101,5 +102,24 @@ describe.each(BOARDS)("the RGB Overview on the %s", (_, board, led) => {
     await remove(page, "layers", "Clear lights");
     await page.until(() => page.state().want.scenes.length === 0, "the cells gone from what you want");
     expect(lastToast()).toContain("in the draft: press Send");
+  });
+});
+
+describe("the RGB Overview's rows", () => {
+  it("open the tab that holds their source", async () => {
+    let tab: string | null = null;
+    function TabProbe() {
+      tab = usePropertiesTab();
+      return null;
+    }
+    const page = await mountWorkbench(
+      <>
+        <OverviewSection />
+        <TabProbe />
+      </>,
+      { board: memorySession(glove80Board, "mock"), mode: "draft" },
+    );
+    await page.click(page.page.querySelector('[data-source="layers"] [data-open-tab]')!);
+    expect(tab).toBe("layers");
   });
 });

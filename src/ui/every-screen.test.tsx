@@ -26,7 +26,7 @@ import { FirmwareRulesPanel } from "./lighting/FirmwareRulesPanel";
 import { DetailsSection } from "./properties/DetailsSection";
 import { EffectsSection } from "./properties/EffectsSection";
 import { FirmwareOptions } from "./properties/FirmwareOptions";
-import { LayerLightingSettings } from "./properties/LayerLightingSettings";
+import { LayerLightsSection } from "./properties/LayerLightsSection";
 import { LightingSection } from "./properties/LightingSection";
 import { OverviewSection } from "./properties/OverviewSection";
 import { StudioSection } from "./properties/StudioSection";
@@ -138,8 +138,8 @@ describe.each(BOARDS)("%s", (_board, spec) => {
         if (lit) expect(draw(<LightingSection />)).toContain("Background");
         if (capabilities.has("lighting.extension")) expect(draw(<EffectsSection />)).toContain('role="switch"');
         if (capabilities.has("lighting.scenes") || capabilities.has("lighting.program")) expect(draw(<StudioSection />)).toContain('aria-label="Effect code"');
+        expect(draw(<LayerLightsSection />).includes("data-scene-budget")).toBe(capabilities.has("lighting.scenes"));
         // RGB Lighting's Advanced parts, which open closed.
-        if (capabilities.has("lighting.scenes")) expect(draw(<LayerLightingSettings />)).toContain("data-scene-budget");
         if (capabilities.has("lighting.rules")) draw(<ConditionalRulesPanel />);
         if (capabilities.has("lighting.compiled")) draw(<FirmwareRulesPanel />);
       });

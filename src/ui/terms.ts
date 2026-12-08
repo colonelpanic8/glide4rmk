@@ -14,6 +14,7 @@
 import { useSyncExternalStore } from "react";
 import { SETTING_KEYS, createSetting } from "./settings";
 import { createWorkbenchStore } from "./workbench-store";
+import { LIGHTING_TERMS } from "./terms-lighting";
 
 export type Wording = "technical" | "friendly";
 
@@ -32,6 +33,7 @@ export interface Term {
 
 // Area names sit in the narrow rail, so they stay short in both voices.
 export const TERMS = {
+  ...LIGHTING_TERMS,
   "area.layout": { technical: "Keymap", friendly: "Layout" },
   "area.behaviors": { technical: "Behaviors", friendly: "Behaviors" },
   "area.device": { technical: "Device", friendly: "Keyboard" },
@@ -207,29 +209,6 @@ export const TERMS = {
     technical: "The Device screen's Bluetooth, auto-switch and split latency write at once; the rest waits for Send.",
     friendly: "The Keyboard screen's Bluetooth and split settings save at once; the rest waits for Send.",
   },
-  // RGB Lighting → Advanced, on a board whose status setups are Flows (ADR 0035). {board} is its name.
-  "lighting.setupsInFlows": {
-    technical: "{board} status setups in Flows",
-    friendly: "Status lights for your {board}, in Flows",
-  },
-  // The scene-cell budget (RGB Lighting → Layers, RGB Studio): every layer's per-key lights share one table.
-  "lighting.budget": {
-    technical: "{used} of {capacity} scene cells, all layers",
-    friendly: "{used} of {capacity} key lights, all layers together",
-  },
-  "lighting.budgetWith": {
-    technical: "{used} of {capacity} scene cells with this, all layers",
-    friendly: "{used} of {capacity} key lights with this, all layers together",
-  },
-  // Over the budget, the consequence first. {layers}: "Base (80), Lower (36) and Magic (44)"; {over}: the cells to free.
-  "lighting.budgetOver": {
-    technical: "Too many for the keyboard: {used} of {capacity} scene cells, all layers. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
-    friendly: "Too many for the keyboard: {used} of {capacity} key lights, all layers together. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
-  },
-  "lighting.budgetOverWith": {
-    technical: "This doesn't fit: {used} of {capacity} scene cells with this, all layers. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
-    friendly: "This doesn't fit: {used} of {capacity} key lights with this, all layers together. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
-  },
   // Send under way (the connection chip, Review & send): the layer lights go in chunks, then the keyboard stores them all at once.
   "send.cellsLeft": { technical: "Sending scene cells… {left} of {total} left", friendly: "Sending key lights… {left} of {total} left" },
   // The connection chip, after lights were sent to a split keyboard: what its other half shows (state.device.otherHalf).
@@ -246,96 +225,6 @@ export const TERMS = {
     friendly: "The other half is not connected to this one, so it still shows its old lights. It gets the new ones when it connects again.",
   },
   "send.otherHalfCheck": { technical: "Check again", friendly: "Check again" },
-  // The connection chip, when the keyboard still shows try-out lights (the overlay) while Try out is off.
-  "tryOut.leftover": { technical: "Try-out lights on", friendly: "Tried-out lights still on" },
-  "tryOut.leftoverWhy": {
-    technical: "The keyboard shows try-out lights from earlier, over the stored lights, so clearing a layer does not reach them. They go at a restart, or with Clear.",
-    friendly: "Lights you tried out earlier still show, over your saved lights, so clearing a layer won't remove them. They go when the keyboard restarts, or with Clear.",
-  },
-  "tryOut.clearFailed": {
-    technical: "The try-out lights are still on: the keyboard did not clear the overlay.",
-    friendly: "The tried-out lights are still on: the keyboard didn't clear them.",
-  },
-  "send.storing": {
-    technical: "The keyboard is storing {total} scene cells…",
-    friendly: "The keyboard is saving {total} key lights…",
-  },
-  // The RGB Overview (Layout properties, ADR 0068): what lights the keys, top source first, and what the keyboard holds.
-  "rgb.overview": { technical: "RGB Overview", friendly: "All lights" },
-  "rgb.overviewHelp": { technical: "The light sources, top one covers those below.", friendly: "What lights your keys. The top one covers those below." },
-  "rgb.sources": { technical: "Light sources", friendly: "What's lit" },
-  "rgb.status": { technical: "Lighting rules", friendly: "Status lights" },
-  "rgb.statusLine": { technical: "{rules} rules on {keys} LEDs", friendly: "On {keys} keys" },
-  "rgb.tryOut": { technical: "Overlay", friendly: "Tried-out lights" },
-  "rgb.tryOutLine": { technical: "{keys} LEDs, until a restart", friendly: "On {keys} keys, until the keyboard restarts" },
-  "rgb.layers": { technical: "Layer scenes", friendly: "Layer lights" },
-  "rgb.layersLine": { technical: "{used} scene cells: {layers}", friendly: "On {layers}" },
-  "rgb.withOverlay": { technical: "{effect}, overlay effect {overlay}", friendly: "{effect}, {overlay} on top" },
-  "rgb.compiled": { technical: "{count} compiled, read-only", friendly: "{count} built in, always there" },
-  "rgb.limits": { technical: "Limits", friendly: "What the keyboard holds" },
-  "rgb.pool": { technical: "{used} of {capacity} scene styles", friendly: "{used} of {capacity} different lights" },
-  "rgb.otherHalfCurrent": { technical: "Other half: current", friendly: "Other half has these lights" },
-  "rgb.clearLayersAsk": { technical: "Clear every layer scene?", friendly: "Clear every layer's lights?" },
-  "rgb.clearLayersBody": {
-    technical: "{used} scene cells on {layers} go; rules stay. Undo brings them back.",
-    friendly: "The lights on {layers} go; status lights stay. Undo brings them back.",
-  },
-  "rgb.clearStatusAsk": { technical: "Remove every lighting rule?", friendly: "Remove every status light?" },
-  "rgb.clearStatusBody": {
-    technical: "{rules} rules go; compiled rules stay. Undo brings them back.",
-    friendly: "The status lights on {keys} keys go; built-in ones stay. Undo brings them back.",
-  },
-  // Where a change from the Overview went, after "{what} cleared " or "{what} turned off ".
-  "rgb.cleared": { technical: "{what} cleared {where}", friendly: "{what} cleared {where}" },
-  "rgb.turnedOff": { technical: "{what} turned off {where}", friendly: "{what} turned off {where}" },
-  "rgb.onKeyboard": { technical: "on the keyboard", friendly: "on the keyboard" },
-  "rgb.inDraft": { technical: "in the draft: press Send", friendly: "in the draft: press Send" },
-  "rgb.inFile": { technical: "in the layout", friendly: "in the layout" },
-  // RGB Studio (Layout properties, ADR 0050): an effect run as the firmware's effect program, or fitted to a layer's key lights.
-  "studio.program": { technical: "Effect program", friendly: "Run on keyboard" },
-  "studio.moving": { technical: "Breathe cells", friendly: "Moving" },
-  "studio.still": { technical: "Solid cells", friendly: "Still frame" },
-  "studio.lit": { technical: "{count} scene cells", friendly: "{count} keys lit" },
-  "studio.replaces": {
-    technical: "Replaces {layer}'s scene cells and status lights. LEDs the effect leaves dark show the effects and layers below.",
-    friendly: "Replaces {layer}'s own key lights. Keys the effect leaves dark show the effects and layers below.",
-  },
-  "studio.put": {
-    technical: "Sent to the keyboard: {effect} is on {layer}, {count} scene cells",
-    friendly: "Sent to the keyboard: {effect} is on {layer}, {count} keys lit",
-  },
-  "studio.putDraft": {
-    technical: "Added to the draft, press Send: {effect} goes on {layer}, {count} scene cells",
-    friendly: "Added to the draft, press Send: {effect} goes on {layer}, {count} keys lit",
-  },
-  // RGB Studio on firmware without the Custom effect: said, not a quiet fallback. {effects} is "12 effects" or "no effects".
-  "studio.noCustom": {
-    technical: "This firmware has {effects}; Custom needs a build with it. Until then the effect goes on a layer's scene cells, drawn over the running effect.",
-    friendly: "This keyboard's firmware has {effects}; running an effect as it is needs a build with Custom. Until then it goes on a layer's key lights, over the keyboard's own effect.",
-  },
-  "studio.effectOff": { technical: "Turn the effect off", friendly: "Turn the keyboard's effect off" },
-  "studio.effectOffWhy": {
-    technical: "With the effect off, the stored scene cells show alone.",
-    friendly: "With it off, the key lights show alone.",
-  },
-  "studio.effectOffDraft": {
-    technical: "Added to the draft, press Send: the effect goes off and the scene cells show alone",
-    friendly: "Added to the draft, press Send: the keyboard's effect goes off and the key lights show alone",
-  },
-  "studio.effectOffDone": {
-    technical: "The effect is off: the scene cells show alone",
-    friendly: "The keyboard's effect is off: the key lights show alone",
-  },
-  "studio.run": { technical: "Load and run as Custom", friendly: "Run on the keyboard" },
-  "studio.runs": {
-    technical: "Loads the program in place of the keyboard's and selects the Custom effect, which runs it on every frame. RGB Effects' speed and brightness still apply.",
-    friendly: "Replaces the keyboard's own effect and switches to it. It keeps running with the app closed; speed and brightness in RGB Effects still apply.",
-  },
-  "studio.ran": { technical: "{effect} runs as the Custom effect", friendly: "{effect} runs on the keyboard" },
-  "studio.ranDraft": {
-    technical: "{effect} waits in the draft: Send loads it and selects Custom",
-    friendly: "{effect} waits in the draft: Send puts it on the keyboard",
-  },
   // A key's slots (key editor, hover card, Key details) and the parts of its report (ADR 0041).
   "slot.tap": { technical: "Tap action", friendly: "When tapped" },
   "slot.hold": { technical: "Hold action", friendly: "When held" },

@@ -1,7 +1,8 @@
 // Layout properties' RGB Overview (ADR 0068): the one Lights switch and
 // brightness; what lights the keys, top source first, each with its state in
 // plain words and one action that removes it or turns it off; and what the
-// keyboard holds. Every action goes through io as its own tab writes it.
+// keyboard holds. Every action goes through io as its own tab writes it; a
+// source's name opens the tab that holds it.
 
 import type { ReactNode } from "react";
 import { Button, SectionLabel } from "../kit";
@@ -16,13 +17,16 @@ import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
 import { useWhereItGoes, type LightingChange } from "../lighting/whereItGoes";
 import { useTryOut } from "../keymap/useTryOut";
 import { rememberEffectsOn } from "./useEffectsDraft";
+import { openProperties, type PropertiesTab } from "./store";
 import { layerShares, sceneBudget } from "../../model/lighting/scene-budget";
 import { differentLights, ruleKeys } from "../../model/lighting/sources";
 import { extensionLayersOf, extensionOf, layerMetadataOf, lightingStateOf } from "../../model/wanted";
 
-function Source({ id, name, line, built, swatch, action }: {
+function Source({ id, name, line, built, swatch, action, tab }: {
   id: string;
   name: string;
+  /** The tab that holds this source, opened from its name. */
+  tab?: PropertiesTab;
   /** Its state now, in plain words. */
   line: string;
   /** What the firmware has built in under it, which stays. */
@@ -34,7 +38,13 @@ function Source({ id, name, line, built, swatch, action }: {
     <li className="flex items-center gap-3 px-4 py-2.5" data-source={id}>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-ui font-semibold text-ink">
-          {name}
+          {tab ? (
+            <button type="button" data-open-tab={tab} onClick={() => openProperties(tab)} className="cursor-pointer text-left hover:text-accent hover:underline">
+              {name} ›
+            </button>
+          ) : (
+            name
+          )}
           {swatch && <span className="size-3 shrink-0 rounded-full border border-line" style={{ background: swatch }} />}
         </span>
         <span className="block truncate text-small text-mute">{line}</span>
@@ -47,7 +57,7 @@ function Source({ id, name, line, built, swatch, action }: {
 
 function SourceButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
-    <Button variant="outline" className="shrink-0 px-2.5 py-1 text-small" onClick={onClick}>
+    <Button variant="outline" className="shrink-0 px-2.5 py-1 text-small" data-remove onClick={onClick}>
       {children}
     </Button>
   );
@@ -134,6 +144,7 @@ export function OverviewSection() {
         key="layers"
         id="layers"
         name={what}
+        tab={scenes ? "layers" : undefined}
         line={budget.used > 0 ? term("rgb.layersLine", { used: budget.used, layers }) : "None"}
         built={builtCells > 0 ? term("rgb.compiled", { count: builtCells }) : undefined}
         action={budget.used > 0 && <SourceButton onClick={() => void clear()}>Clear…</SourceButton>}

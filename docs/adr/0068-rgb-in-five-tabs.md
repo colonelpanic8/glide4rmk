@@ -41,7 +41,7 @@ Nothing says which source is showing. "RGB Lighting" names a Layout properties t
 
   Background, Effect and RGB Studio are the same in both. A source's line says its state in plain words ("Base and Magic, 74 keys", "Off"), never a count of cells in Friendly.
 
-- **"I want this light gone"**: the sun button → Overview → the source's row → its one action. Layer lights and status lights: *Clear…*, one commit after `askConfirm` (it says how many and that Undo brings them back): `clear_scene_cells` (new: the colours on every layer, or the layers given; status lights stay) and `set_rules` with none. Try-out lights: *Clear*, at once, outside the draft (as the connection chip's). The effect and the background: *Turn off*, at once, through `io` as their own tabs write them. What is built into the firmware says so and has no action. A toast says what went and where it went (the draft, or the keyboard), consequence first. Item 64 gives the same actions from a selected key.
+- **"I want this light gone"**: the sun button → Overview → the source's row → its one action. Layer lights and status lights: *Clear…*, one commit after `askConfirm` (it says how many and that Undo brings them back): `clear_scene_cells` (new: the colours on every layer, or the layers given; status lights stay) and `set_rules` with none. The Layer lights tab clears one layer the same way, and copies one layer's colours to another with `copy_layer_lights` (new; the target's status lights stay), asking first when the target has lights. A source's name in the Overview opens its tab. Try-out lights: *Clear*, at once, outside the draft (as the connection chip's). The effect and the background: *Turn off*, at once, through `io` as their own tabs write them. What is built into the firmware says so and has no action. A toast says what went and where it went (the draft, or the keyboard), consequence first. Item 64 gives the same actions from a selected key.
 
 - **Nothing new writes**: every action is an existing `io` path or an operation (ADR 0019); Draft keeps what Draft keeps and RGB Apply decides as before.
 
@@ -58,4 +58,4 @@ Nothing says which source is showing. "RGB Lighting" names a Layout properties t
 
 ## Kept true by
 
-`src/ui/properties/OverviewSection.test.tsx`, `src/ui/properties/OverviewSection.click.test.tsx`, `src/operations/lighting.test.ts`
+`src/ui/properties/OverviewSection.test.tsx`, `src/ui/properties/OverviewSection.click.test.tsx`, `src/ui/properties/LayerLightsSection.click.test.tsx`, `src/operations/lighting.test.ts`
