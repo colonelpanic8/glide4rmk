@@ -2,9 +2,10 @@
 // RGB Studio on the simulated boards (ADR 0050). Run on the keyboard: in Live it
 // is compiled, loaded and selected as the Custom effect at once; in Draft it
 // waits for Send. Put on a layer: in Draft it says the lights are in the draft
-// and Send stores them; in Live it says what was sent. A board without layer
-// lights offers neither. Firmware without the Custom effect is said to lack it,
-// with a way to turn the running effect off.
+// and Send stores them; in Live it says what was sent, and under Put what it
+// changed, with the way to Layer lights. A board without layer lights offers
+// neither. Firmware without the Custom effect is said to lack it, with a way to
+// turn the running effect off that keeps the effect on top.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BoardSpec } from "../../session/mock/board";
@@ -14,7 +15,8 @@ import { isDisabled, mountWorkbench, type MountOptions } from "../../test/mount"
 import { termFor } from "../terms";
 import { MessageHost } from "../messages/MessageHost";
 import { StudioSection } from "./StudioSection";
-import { effectProgramOf, extensionOf } from "../../model/wanted";
+import { effectProgramOf, extensionLayersOf, extensionOf } from "../../model/wanted";
+import { usePropertiesTab } from "./store";
 import { offlineBoard } from "../../session/offline/board";
 import { renderStudio } from "../../model/lighting/studio";
 import type { StudioJob } from "../lighting/studio.worker";
@@ -28,11 +30,18 @@ const CUSTOM = glove80Board.extensionEffects!.effects.indexOf("Custom");
 /** A Glove80 whose firmware runs no effect programs: Studio puts effects on a layer. */
 const withoutPrograms: BoardSpec = { ...glove80Board, extensionEffects: { ...glove80Board.extensionEffects!, programs: false } };
 
+let tab: string | null = null;
+function TabProbe() {
+  tab = usePropertiesTab();
+  return null;
+}
+
 const open = (options: MountOptions) =>
   mountWorkbench(
     <>
       <StudioSection />
       <MessageHost />
+      <TabProbe />
     </>,
     options,
   );
@@ -62,9 +71,11 @@ describe("RGB Studio's Put on a layer", () => {
   beforeEach(() => void vi.stubGlobal("requestAnimationFrame", () => 0));
   afterEach(() => void vi.unstubAllGlobals());
 
-  /** Puts the effect on the layer on show once it is drawn: that layer's name and how many cells it lit. */
-  async function put(page: Awaited<ReturnType<typeof open>>): Promise<{ layer: string; count: number }> {
+  /** Puts the effect on the layer on show once it is drawn: that layer's name, how many cells it lit, and what it said of those it replaced. */
+  async function put(page: Awaited<ReturnType<typeof open>>): Promise<{ layer: string; count: number; replaced: string }> {
     const shown = page.state().uiLayer;
+    const had = page.state().want.scenes.filter((cell) => cell.layer === shown).length;
+    const replaced = had > 0 ? termFor("studio.putReplaced", "technical", { count: had }) : "";
     // Where the keyboard runs programs too, Studio starts on Run: pick Breathe cells.
     if (!page.shows("Put on ")) await page.click(page.button(termFor("studio.moving", "technical")));
     const button = () => page.button("Put on ");
@@ -73,7 +84,7 @@ describe("RGB Studio's Put on a layer", () => {
     const before = page.state().want.scenes;
     await page.click(button());
     await page.until(() => page.state().want.scenes !== before, "the lights in what you want");
-    return { layer, count: page.state().want.scenes.filter((cell) => cell.layer === shown).length };
+    return { layer, count: page.state().want.scenes.filter((cell) => cell.layer === shown).length, replaced };
   }
 
   for (const [name, board] of [
@@ -83,15 +94,20 @@ describe("RGB Studio's Put on a layer", () => {
     it(`in Draft on ${name}: says the lights are in the draft and Send stores them`, async () => {
       const page = await open({ ...board, mode: "draft" });
       const before = await page.bench.session.lighting.scenes.readScenes();
-      const { layer, count } = await put(page);
-      await page.until(() => page.shows(termFor("studio.putDraft", "technical", { effect: "Sweep", layer, count })), "the note to press Send");
+      const { layer, count, replaced } = await put(page);
+      await page.until(() => page.shows(termFor("studio.putDraft", "technical", { effect: "Sweep", layer, count, replaced })), "the note to press Send");
       expect(await page.bench.session.lighting.scenes.readScenes()).toEqual(before);
     });
 
     it(`in Live on ${name}: says what was sent`, async () => {
       const page = await open({ ...board, mode: "live" });
-      const { layer, count } = await put(page);
-      await page.until(() => page.shows(termFor("studio.put", "technical", { effect: "Sweep", layer, count })), "the note of what was sent");
+      const { layer, count, replaced } = await put(page);
+      await page.until(() => page.shows(termFor("studio.put", "technical", { effect: "Sweep", layer, count, replaced })), "the note of what was sent");
+      // It stays under Put, with the way to Layer lights.
+      const line = page.page.querySelector("[data-put-done]")!;
+      expect(line.textContent).toContain(termFor("studio.put", "technical", { effect: "Sweep", layer, count, replaced }));
+      await page.click(line.querySelector("button")!);
+      expect(tab).toBe("layers");
       const stored = await page.bench.session.lighting.scenes.readScenes();
       expect(stored.filter((cell) => cell.layer === page.state().uiLayer)).toHaveLength(count);
     });
@@ -149,6 +165,16 @@ describe("RGB Studio on firmware without the Custom effect", () => {
       expect(() => page.button(termFor("studio.effectOff", "technical"))).toThrow();
     });
   }
+
+  it("keeps the effect on top when it turns the effect off", async () => {
+    const page = await open({ board: withoutCustom, mode: "live" });
+    const overlay = extensionLayersOf(page.state())?.overlay;
+    expect(overlay).not.toBeUndefined();
+    await page.click(page.button(termFor("studio.effectOff", "technical")));
+    await page.until(() => page.state().base.extension?.value === 0, "the effect off on the keyboard");
+    expect(extensionLayersOf(page.state())?.overlay).toBe(overlay);
+    expect((await page.bench.session.lighting.extensionLayers()).overlay).toBe(overlay);
+  });
 
   it("in Live: turns the keyboard's effect off", async () => {
     const page = await open({ board: withoutCustom, mode: "live" });

@@ -1,8 +1,9 @@
 // How an RGB Studio effect reaches the keyboard (ADR 0050): run as it is, as
 // the firmware's effect program, where the keyboard runs one; or fitted to a
 // layer's key lights, moving (each key breathing) or as one still frame.
+// After Put it says what changed, with the way to Layer lights (todo 65).
 // Where the firmware has no Custom effect it says so, and offers to turn the
-// running effect off so the stored lights show alone.
+// running effect off so the stored lights show alone; the effect on top stays.
 
 import { useState } from "react";
 import { layerName } from "../layer-names";
@@ -11,7 +12,9 @@ import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
 import type { Studio } from "./useStudio";
-import { extensionOf, layerMetadataOf } from "../../model/wanted";
+import { extensionLayersOf, extensionOf, layerMetadataOf } from "../../model/wanted";
+import { openProperties } from "./store";
+import { rememberEffectsOn } from "./useEffectsDraft";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
 import { budgetWords } from "../lighting/budget-words";
 
@@ -60,19 +63,26 @@ function PutOnLayer({ studio }: { studio: Studio }) {
   const { state } = useWorkbench();
   const term = useTerms();
   const [busy, setBusy] = useState(false);
+  /** What the last Put changed, said under the button until another Put. */
+  const [done, setDone] = useState<string | null>(null);
   const metadata = layerMetadataOf(state);
   const target = layerName(metadata, studio.layer);
   const lit = studio.lights?.cells.length ?? 0;
   const tooMany = studio.noRoom;
 
   async function put() {
+    const had = state.want.scenes.filter((cell) => cell.layer === studio.layer).length;
     setBusy(true);
     const result = await studio.put();
     setBusy(false);
     // Draft keeps it until Send; Live has sent it by now (ADR 0055).
     const said = state.batchMode ? "studio.putDraft" : "studio.put";
-    if (result.ok) showToast(term(said, { effect: studio.effect?.label ?? "The effect", layer: target, count: lit }), { tone: "ok" });
-    else if (!result.guarded) showToast(result.message, { tone: "danger" });
+    const replaced = had > 0 ? term("studio.putReplaced", { count: had }) : "";
+    if (result.ok) {
+      const text = term(said, { effect: studio.effect?.label ?? "The effect", layer: target, count: lit, replaced });
+      setDone(text);
+      showToast(text, { tone: "ok" });
+    } else if (!result.guarded) showToast(result.message, { tone: "danger" });
   }
 
   return (
@@ -131,6 +141,14 @@ function PutOnLayer({ studio }: { studio: Studio }) {
           </span>
         )}
       </div>
+      {done && (
+        <div className="flex flex-wrap items-center gap-x-2 rounded-lg border border-line-soft bg-well px-3 py-2 text-small text-mute" data-put-done>
+          <span className="min-w-0 flex-1">{done}</span>
+          <button type="button" onClick={() => openProperties("layers")} className="cursor-pointer font-semibold text-accent hover:underline">
+            {term("rgb.layers")} →
+          </button>
+        </div>
+      )}
       {studio.budget && <SceneBudgetLine budget={studio.budget} metadata={metadata} after />}
       <p className="text-small leading-relaxed text-faint">{term("studio.replaces", { layer: target })}</p>
     </>
@@ -143,15 +161,17 @@ const effectCount = (count: number) => (count === 0 ? "no effects" : `${count} e
 /** Where the firmware has no Custom effect: says so where Run would be, and
  *  offers to turn the running effect off, since stored lights are drawn over it. */
 function NoCustomEffect({ effects }: { effects: number }) {
-  const { state, io } = useWorkbench();
+  const { bundle, state, io } = useWorkbench();
   const term = useTerms();
   const extension = extensionOf(state);
   const effectOn = extension !== null && extension.state.value > 0;
 
   function turnOff() {
     if (!extension) return;
-    // Off is a value of 0, as RGB Effects' switch writes it; Draft keeps it for Send (ADR 0019).
-    io.setExtensionState({ ...extension.state, value: 0 });
+    // Off is a value of 0, as RGB Effects' switch writes it, and the effect on
+    // top is kept (todo 65); Draft keeps it for Send (ADR 0019).
+    rememberEffectsOn(bundle.info.serial_number, extension.state.value);
+    io.setExtensionState({ ...extension.state, value: 0 }, [], extensionLayersOf(state)?.overlay);
     showToast(term(state.batchMode ? "studio.effectOffDraft" : "studio.effectOffDone"), { tone: "ok" });
   }
 
