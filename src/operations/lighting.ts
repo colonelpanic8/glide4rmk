@@ -101,15 +101,19 @@ export const clearLayerLights: Operation<{ layer: number }> = {
   },
 };
 
-export const clearSceneCells: Operation<{ layers?: readonly number[] }> = {
+export const clearSceneCells: Operation<{ layers?: readonly number[]; leds?: readonly number[] }> = {
   name: "clear_scene_cells",
-  description: "Removes the colours set per key on these layers, every layer when none are given; status lights stay. The firmware's own lights and the effects show again.",
-  inputs: [{ name: "layers", kind: "integer", list: true, min: 0, optional: true, description: "Only these layers; every layer when left out." }],
-  run(image, { layers }, facts) {
+  description: "Removes the colours set per key on these layers, every layer when none are given, and only on these keys when some are; status lights stay. The firmware's own lights and the effects show again.",
+  inputs: [
+    { name: "layers", kind: "integer", list: true, min: 0, optional: true, description: "Only these layers; every layer when left out." },
+    { name: "leds", kind: "integer", list: true, min: 0, optional: true, description: "Only these keys' LEDs; every key when left out." },
+  ],
+  run(image, { layers, leds }, facts) {
     const missing = layers?.find((layer) => !image.layers[layer]);
     if (missing !== undefined) return failed(`Layer ${missing} does not exist`);
-    const cleared = layers === undefined ? () => true : (layer: number) => layers.includes(layer);
-    const scenes = image.scenes.filter((cell) => !cleared(cell.layer));
+    const onLayer = layers === undefined ? () => true : (layer: number) => layers.includes(layer);
+    const onKey = leds === undefined ? () => true : (led: number) => leds.includes(led);
+    const scenes = image.scenes.filter((cell) => !(onLayer(cell.layer) && onKey(cell.led_id)));
     if (scenes.length === image.scenes.length) return { ok: true, image };
     return withLighting(image, facts, { scenes });
   },

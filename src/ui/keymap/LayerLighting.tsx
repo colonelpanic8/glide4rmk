@@ -5,7 +5,8 @@
 // stroke). With several keys selected (Select, or ⌘ on a Mac, Ctrl elsewhere,
 // and Shift with a click) a choice gives them all that light, as one change and one undo step.
 // While the tab is open the canvas shows the board under its lights. At the
-// foot, the whole layer's lights can be cleared, after a question.
+// foot, what lights the key and how to remove each source (WhyLit.tsx), and
+// the whole layer's lights can be cleared, after a question.
 // Changes join the draft (sent with Review & send; in Live, once painting
 // pauses). With "Try out (not saved)" on, the choice, the selection and Paint
 // give try-out lights instead: a colour, or Off for none (TryOut.tsx).
@@ -13,6 +14,7 @@
 
 import { useEffect, useState } from "react";
 import { useTerms } from "../terms";
+import { WhyLit } from "./WhyLit";
 import { openProperties } from "../properties/store";
 import type { LightingEffect } from "../../model/lighting-types";
 import { useBusy, useWorkbench } from "../state";
@@ -264,6 +266,8 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
           </div>
         );
       })}
+
+      {lead !== undefined && <WhyLit led={lead} layer={layer} />}
 
       <div className="flex items-center gap-3">
         <button

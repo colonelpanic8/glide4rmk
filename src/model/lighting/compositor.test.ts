@@ -10,7 +10,7 @@ import type {
   LightingSceneCell,
 } from "../lighting-types";
 import type { RuntimeLightingRule } from "../../session/types";
-import { compositeScenes, effectiveAction, type RuleTable } from "./compositor";
+import { compositeScenes, effectiveAction, keySources, type KeySourceParts, type RuleTable } from "./compositor";
 
 function solid(r: number): LightingEffect {
   return { Solid: { color: { r, g: 0, b: 0 } } };
@@ -247,5 +247,37 @@ describe("compositeScenes: the keyboard's own condition rules", () => {
 
   it("shows only the compiled rules without the table, as before", () => {
     expect([...composite(null)]).toEqual([[1, { effect: solid(10), source: "conditional" }]]);
+  });
+});
+
+describe("keySources: why a key is lit", () => {
+  const none: KeySourceParts = { rules: [], builtInRules: [], overlay: {}, scenes: [], compiledScenes: [], effectOn: false, backgroundOn: false };
+  const cell = (layer: number, led_id: number, r = 9): LightingSceneCell => ({ layer, led_id, effect: solid(r) });
+  const rule = (led_id: number) => ({ cell: { led_id, effect: solid(1), conditions: {} } }) as unknown as RuntimeLightingRule;
+
+  it("lists nothing for a dark key", () => {
+    expect(keySources(4, 0, none)).toEqual([]);
+  });
+
+  it("lists every source on the key, top first, and only the layer shown", () => {
+    const parts: KeySourceParts = {
+      rules: [rule(4), rule(4), rule(5)],
+      builtInRules: [{ led_id: 4 }],
+      overlay: { 4: { effect: solid(2) } },
+      scenes: [cell(1, 4, 3), cell(0, 4, 7)],
+      compiledScenes: [cell(1, 4, 5)],
+      effectOn: true,
+      backgroundOn: true,
+    };
+    expect(keySources(4, 1, parts)).toEqual([
+      { kind: "status", count: 2 },
+      { kind: "builtInStatus", count: 1 },
+      { kind: "tryOut", effect: solid(2) },
+      { kind: "layer", layer: 1, effect: solid(3) },
+      { kind: "builtInLayer", layer: 1, effect: solid(5) },
+      { kind: "effect" },
+      { kind: "background" },
+    ]);
+    expect(keySources(5, 2, parts)).toEqual([{ kind: "status", count: 1 }, { kind: "effect" }, { kind: "background" }]);
   });
 });

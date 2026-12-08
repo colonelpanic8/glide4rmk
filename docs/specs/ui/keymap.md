@@ -31,6 +31,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 | Clipboard bar (what is copied, Copy and Paste, the keys a paste would overwrite outlined) | `src/ui/clipboard/ClipboardBar.tsx`, `clip-bar` |
 | Selecting keys (click, ⌘/Ctrl, Shift, drag), arrow keys | `src/ui/keymap/useKeySelection.ts`, `useArrowKeys.ts`, `src/model/key-selection.ts` |
 | Key editor: the key, its behavior line, slots; tabs Pick Key, Switch Layer, Other Behaviors, Key lighting (Friendly: Key light) | `src/ui/keymap/EditorPanel.tsx`, `KeyEditor.tsx`, `KeyBehavior.tsx`, `editorTabs.ts`, `PickKey.tsx`, `SwitchLayer.tsx`, `OtherBehaviors.tsx`, `LayerLighting.tsx` |
+| Why is this key lit? (the Key lighting tab's foot): the key's sources top first, each removed or turned off from its row | `src/ui/keymap/WhyLit.tsx`, `src/model/lighting/compositor.ts` (`keySources`), `src/ui/lighting/useLightActions.ts` |
 | Key details window (Friendly, RMK, JSON) | `src/ui/keymap/KeyDetails.tsx`, `key-details` |
 | Combo focus (a combo edited on the board) | `src/ui/keymap/ComboFocusCanvas.tsx`, `ComboEditor.tsx`, `combo-focus` |
 
@@ -40,6 +41,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 - **A move under way:** the pill says so; changing the layer cancels it.
 - **Something on the clipboard:** the bar takes the hint's place.
 - **No layer lighting on this keyboard:** no Key lighting tab and no colour in the key menu.
+- **Why is this key lit?** For the key the editor shows, on the layer shown: its status lights (Remove: those rules go), built-in status lights, its try-out light (Clear), its light on the layer (Remove: `clear_scene_cells` on that key; status lights stay), the built-in light, the effect and the background (Turn off: on every key, as the RGB Overview does). Built-in ones have no action. Nothing asks first; the message says "{source} removed from this key {where}". A key nothing lights says so.
 - **What the keyboard lacks, the key picker leaves out:** no Lighting tab and no lighting keys without lighting, no Bluetooth output keys without Bluetooth, no combo toggle without combos, no Macros or Tap patterns tab without them; a lighting key on a board without lighting opens on Keys (`ActionEditor.tabs.test.tsx`).
 
 ## Actions and messages
@@ -54,4 +56,4 @@ Board geometry and labels come from the board's profile (`src/model/boards/`); t
 
 ## Tests
 
-`src/ui/keymap/KeymapCenter.click.test.tsx`, `key-editor-follows.click.test.tsx`, `paste-keys.click.test.tsx`, `clipboard.click.test.tsx`, `KeyDetails.click.test.tsx`, `KeyEditor.test.tsx`, `KeyHoverCard.test.tsx`, `LayerLighting.click.test.tsx`, `ComboLayers.click.test.tsx`, `useKeySelection.test.ts`; `src/ui/clipboard/ClipboardBar.click.test.tsx`; `src/ui/every-screen.test.tsx`.
+`src/ui/keymap/KeymapCenter.click.test.tsx`, `key-editor-follows.click.test.tsx`, `paste-keys.click.test.tsx`, `clipboard.click.test.tsx`, `KeyDetails.click.test.tsx`, `KeyEditor.test.tsx`, `KeyHoverCard.test.tsx`, `LayerLighting.click.test.tsx`, `WhyLit.click.test.tsx`, `ComboLayers.click.test.tsx`, `useKeySelection.test.ts`; `src/ui/clipboard/ClipboardBar.click.test.tsx`; `src/ui/every-screen.test.tsx`.

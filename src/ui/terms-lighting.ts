@@ -128,6 +128,21 @@ export const LIGHTING_TERMS = {
   "rgb.keyLightMore": { technical: "and {count} more for Key lighting", friendly: "and {count} more for Key light" },
   "rgb.controls": { technical: "RGB settings", friendly: "Lights and effects" },
   "rgb.layersOn": { technical: "Layer scenes on {layer}", friendly: "Layer lights on {layer}" },
+  // "Why is this key lit?" in the Key lighting tab (ADR 0068): what lights the selected key, top first.
+  "rgb.why": { technical: "Light sources on this LED", friendly: "Why is this key lit?" },
+  "rgb.whyHelp": {
+    technical: "Top first; each covers those below. Rules light only while their conditions hold.",
+    friendly: "The top one shows and covers those below. Status lights show only while what they show is on.",
+  },
+  "rgb.whyNone": { technical: "No source lights this LED.", friendly: "Nothing lights this key: it stays dark." },
+  "rgb.keyStatusLine": { technical: "{count} rules on this LED", friendly: "Shows the keyboard's state when it applies" },
+  "rgb.builtInStatus": { technical: "Compiled rules", friendly: "Built-in status lights" },
+  "rgb.builtInLayer": { technical: "Compiled scene", friendly: "Built-in light" },
+  "rgb.keyLayerLine": { technical: "On {layer}", friendly: "On {layer}" },
+  "rgb.keyBuiltInLine": { technical: "On {layer}, read-only", friendly: "On {layer}, always there" },
+  "rgb.keyTryOutLine": { technical: "Until a restart", friendly: "Until the keyboard restarts" },
+  "rgb.everyKey": { technical: "Turns it off on every key", friendly: "Turns it off for every key" },
+  "rgb.keyCleared": { technical: "{what} removed from this key {where}", friendly: "{what} removed from this key {where}" },
   // Where a change from the Overview went, after "{what} cleared " or "{what} turned off ".
   "rgb.cleared": { technical: "{what} cleared {where}", friendly: "{what} cleared {where}" },
   "rgb.turnedOff": { technical: "{what} turned off {where}", friendly: "{what} turned off {where}" },
