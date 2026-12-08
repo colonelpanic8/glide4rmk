@@ -87,7 +87,7 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 62. ~~**RGB Effects keeps the effects.** Why: the overlay effect is unnamed and easy to miss. Done when: effect, "Effect on top" with None, palette, speed and background; Studio's "Run on the keyboard" shows its result here. S.~~ #148
 63. ~~**RGB names everywhere, in both voices.** Why: "RGB Lighting" names four different places. Done when: window tabs, the sun menu, the key editor's "Key light" tab, Review and history say the same; ADR, `docs/specs/ui/`, `docs/glide-parity.md` updated. S.~~ #149
 64. ~~**"Why is this key lit?"** Why: a selected key does not say which source lights it. Where: `model/lighting/compositor.ts`. Done when: its sources, each with its remove action. M.~~ #150
-65. **RGB Studio says what Put changed.** Why: after Put nothing says what changed, and turning the effect off clears the overlay effect. Done when: "Put 30 lights on Base" with a link to Layer lights; the overlay effect kept. S.
+65. ~~**RGB Studio says what Put changed.** Why: after Put nothing says what changed, and turning the effect off clears the overlay effect. Done when: "Put 30 lights on Base" with a link to Layer lights; the overlay effect kept. S.~~ #151
 66. **Every Apply bar says where it writes.** Why: some Apply buttons go to the keyboard, some to the draft. Done when: each says "Apply to the keyboard" or "Add to the draft". S.
 67. **Every light can be removed, proven.** Why: the goal of this group. Done when: a click test per source removes it from its screen on the simulated Glove80 and Go60, and `ui/every-screen.test.tsx` still opens every screen. S.
 
