@@ -1,4 +1,4 @@
-// The scene-cell budget in the screen's voice: the line RGB Lighting → Layers
+// The scene-cell budget in the screen's voice: the line Layer lights
 // and RGB Studio show, and, over the limit, what to do (the counting:
 // model/lighting/scene-budget).
 

@@ -4,7 +4,7 @@
 // click extends to that key. A secondary click (Ctrl with a click on a Mac)
 // never selects.
 // From the keyboard the same modifiers work with Enter or Space. While the
-// canvas is choosing keys (the RGB Lighting tab's Select, a pick for a status
+// canvas is choosing keys (the Key lighting tab's Select, a pick for a status
 // setup) a plain press does it. A drag that selects never moves a key, and it
 // ends when the pointer is let go anywhere or the window loses it.
 

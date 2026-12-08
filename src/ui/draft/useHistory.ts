@@ -3,6 +3,7 @@
 // did, with the way back on the toast. A Paint stroke (beginStroke, from
 // pointer down to pointer up) is one step.
 
+import { getWording, termFor } from "../terms";
 import { useCallback, useMemo, useRef } from "react";
 import type { HistoryStep, WorkbenchAction, WorkbenchIo, WorkbenchState } from "../../workbench";
 import { canTravel, hasPendingConfigurationWrite } from "../../workbench";
@@ -31,7 +32,10 @@ export function stepLabel(step: HistoryStep, state: WorkbenchState, os: Os): str
     return `${text || "an empty key"} on ${layerName(layerMetadataOf(state), first.item.layer)}`;
   }
   if (kinds.size === 1 && first.item.kind === "lighting") {
-    return step.changes.length === 1 ? `RGB Lighting on ${layerName(layerMetadataOf(state), first.item.layer)}` : "RGB Lighting";
+    const wording = getWording();
+    return step.changes.length === 1
+      ? termFor("rgb.layersOn", wording, { layer: layerName(layerMetadataOf(state), first.item.layer) })
+      : termFor("rgb.layers", wording);
   }
   return plural(step.changes.length, "change");
 }

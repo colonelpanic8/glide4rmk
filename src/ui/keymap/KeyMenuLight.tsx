@@ -1,6 +1,6 @@
 // The key menu's colours, as in GLIDE's: your colours (lit in the layout, most
 // used first, the presets left out) and the presets, then no colour (Off). A pick gives the key, or
-// every selected key, that light: the RGB Lighting tab's own change, so it is
+// every selected key, that light: the Key lighting tab's own change, so it is
 // one Undo step and reaches the keyboard as every other light change does.
 
 import type { ReactNode } from "react";

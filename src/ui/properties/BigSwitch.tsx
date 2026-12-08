@@ -1,5 +1,5 @@
-// The one big on/off that leads a Layout properties tab (RGB Lighting's
-// lights, RGB Effects' effects): its name, one line on what it is now, and a
+// The one big on/off that leads a Layout properties tab (the RGB
+// Overview's lights, RGB Effects' effects): its name, one line on what it is now, and a
 // switch. Everything below it greys out while it is off.
 
 import { cx } from "../kit";

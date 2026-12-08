@@ -1,4 +1,4 @@
-// The key editor's Key Lighting tab, as GLIDE's (ADR 0016): one
+// The key editor's Key lighting tab (Friendly: Key light), as GLIDE's (ADR 0016, 0068): one
 // choice for the key on the layer shown (Off, Color, Layer below, and with the
 // firmware's rule table Status light), the chosen one's fields under it, and
 // Paint, which makes the choice a brush for the canvas (one undo step per
@@ -9,9 +9,10 @@
 // Changes join the draft (sent with Review & send; in Live, once painting
 // pauses). With "Try out (not saved)" on, the choice, the selection and Paint
 // give try-out lights instead: a colour, or Off for none (TryOut.tsx).
-// The lights as a whole are in Layout properties (RGB settings…).
+// The lights as a whole are in Layout properties, from the RGB Overview.
 
 import { useEffect, useState } from "react";
+import { useTerms } from "../terms";
 import { openProperties } from "../properties/store";
 import type { LightingEffect } from "../../model/lighting-types";
 import { useBusy, useWorkbench } from "../state";
@@ -83,6 +84,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
   const view = useLightView();
   const lights = useKeyLights();
   const tryOut = useTryOut();
+  const term = useTerms();
   const layer = state.uiLayer;
 
   useEffect(() => {
@@ -151,7 +153,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <h3 className="mr-auto text-small font-semibold tracking-widest text-mute uppercase">
-          Key Lighting · {tryOut.on ? "Try out" : name}
+          {term("rgb.keyLight")} · {tryOut.on ? "Try out" : name}
         </h3>
         <button
           type="button"
@@ -206,7 +208,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
             onClick={() => openProperties("overview")}
             className="shrink-0 cursor-pointer rounded-full border border-warn px-3 py-1 text-small font-semibold hover:bg-warn/10"
           >
-            RGB settings…
+            {term("rgb.overview")}…
           </button>
         </div>
       )}
@@ -269,7 +271,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
           className="mr-auto cursor-pointer text-small text-mute underline-offset-2 hover:text-ink hover:underline"
           onClick={() => openProperties("overview")}
         >
-          RGB settings…
+          {term("rgb.overview")}…
         </button>
         {!tryOut.on && (
           <Button

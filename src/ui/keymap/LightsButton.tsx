@@ -1,6 +1,7 @@
 // The Keymap's sun button (ADR 0016): a small menu with Show lights (the
-// layer's lighting on the canvas), RGB settings… (the RGB Overview, ADR 0068)
-// and RGB effects… (Layout properties' tabs). The way from the keys to the keyboard-wide lighting.
+// layer's lighting on the canvas), the RGB Overview and RGB Effects (Layout
+// properties' tabs, named as the window names them, ADR 0068). The way from the
+// keys to the keyboard-wide lighting.
 
 import { useState } from "react";
 import { RowMenu, type MenuEntry } from "../RowMenu";
@@ -8,6 +9,7 @@ import { openProperties } from "../properties/store";
 import { useCapabilities } from "../use-capabilities";
 import { LightingIcon } from "../icons";
 import { cx } from "../kit";
+import { useTerms } from "../terms";
 
 /** A menu row's height, to open the menu above the button. */
 const ROW_HEIGHT = 36;
@@ -18,12 +20,13 @@ export function LightsButton({ shown, onShown }: {
   onShown: (shown: boolean) => void;
 }) {
   const capabilities = useCapabilities();
+  const term = useTerms();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   if (!capabilities.has("lighting.state")) return null;
   const items: MenuEntry[] = [
     ...(shown === undefined ? [] : [{ id: "show", label: shown ? "Hide lights" : "Show lights" }, "-" as const]),
-    { id: "overview", label: "RGB settings…" },
-    ...(capabilities.has("lighting.extension") ? [{ id: "effects", label: "RGB effects…" }] : []),
+    { id: "overview", label: `${term("rgb.overview")}…` },
+    ...(capabilities.has("lighting.extension") ? [{ id: "effects", label: `${term("rgb.effects")}…` }] : []),
   ];
 
   return (

@@ -40,12 +40,12 @@ The top bar has buttons only for the areas that open over the keymap (Device, In
 | --- | --- | --- | --- |
 | Layout | Keymap, layers, encoders | keymap | every board |
 | Behaviors | All your behaviors (ADR 0020), combos, forks, macros, morse, Profiles | `behaviors.*`, combos | boards that have any of them |
-| (Lighting) | no area since ADR 0016: each key's light in the key editor's RGB Lighting tab and Paint; status lights and battery bars on the key too; the lights as a whole, effects and rules in Layout properties (RGB Lighting, RGB Effects); MoErgo's status setups in Flows, "Looks & lighting" (ADR 0035) | `lighting.state` and its surfaces | boards with RGB |
+| (Lighting) | no area since ADR 0016: each key's light in the key editor's Key lighting tab and Paint; status lights and battery bars on the key too; the lights as a whole, layer lights, rules and effects in Layout properties' RGB tabs (ADR 0068); MoErgo's status setups in Flows, "Looks & lighting" (ADR 0035) | `lighting.state` and its surfaces | boards with RGB |
 | Device | Device, connection, firmware update | device, `firmware.update` on desktop | connected boards |
 | Library | Import and export, board transfer, backups | none | always |
 | Insights | Live, health check | `live.*` for Live | Live when connected |
 
-A plain-RMK board shows Layout, Behaviors (without lighting), Device, Library and Insights. An RGB board adds the key editor's RGB Lighting tab and Layout properties' RGB tabs. The area list comes from the capability set, never from a hard-coded list.
+A plain-RMK board shows Layout, Behaviors (without lighting), Device, Library and Insights. An RGB board adds the key editor's Key lighting tab and Layout properties' RGB tabs. The area list comes from the capability set, never from a hard-coded list.
 
 ## 5. Flows to design first
 
@@ -87,7 +87,7 @@ Build on what exists rather than replace it.
 | --- | --- | --- | --- | --- |
 | Layout | yes | yes | yes, touch layout | yes |
 | Behaviors | the surfaces the board has | same | yes | yes |
-| RGB Lighting and RGB Effects (key editor, Layout properties) | hidden | shown | shown | shown |
+| Key lighting and the RGB tabs (key editor, Layout properties) | hidden | shown | shown | shown |
 | Device | connection and info | plus lighting output | Bluetooth only, USB explained | plus firmware update |
 | Library | file import and export | same | same | same |
 | Insights | health check | plus lighting findings | none | plus Live |

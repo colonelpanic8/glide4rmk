@@ -1,4 +1,4 @@
-// Reading and writing keys' lights on the layer shown, for the RGB Lighting
+// Reading and writing keys' lights on the layer shown, for the Key lighting
 // tab and for Paint on the canvas. A light lives in the layer's scene (Off, a
 // colour, Layer below) or in the rule table (a status light); setting one is
 // the set_key_light operation (ADR 0019), one Undo step; clearing the layer of

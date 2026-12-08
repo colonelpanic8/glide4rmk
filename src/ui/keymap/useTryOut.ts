@@ -1,4 +1,4 @@
-// "Try out (not saved)" in the RGB Lighting tab: offered for a connected
+// "Try out (not saved)" in the Key lighting tab: offered for a connected
 // keyboard with an overlay, never for a file. Its switch and lifetime live in
 // the light view; the lights themselves in the workbench (`tryOut`, `applied`),
 // and they reach the keyboard only through `io`. Turning it off takes the

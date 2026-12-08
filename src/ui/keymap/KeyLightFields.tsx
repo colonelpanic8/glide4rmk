@@ -1,4 +1,4 @@
-// The fields under a chosen light in the Key Lighting tab: a colour and its
+// The fields under a chosen light in the Key lighting tab: a colour and its
 // effect, at a named speed or (Custom) with its timing in numbers; for a
 // status light what it shows (a lock, the battery, a battery bar over several
 // keys, a Bluetooth profile, USB, whether RGB effects are on, the lighting

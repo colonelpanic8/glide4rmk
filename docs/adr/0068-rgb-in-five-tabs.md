@@ -22,7 +22,7 @@ Nothing says which source is showing. "RGB Lighting" names a Layout properties t
   | Effects | the effect, the effect on top (with None), palette, speed, the background; Studio's Run shows here | 62 |
   | RGB Studio | as ADR 0050; after Put it says what changed and links to Layer lights | 65 |
 
-  The sun button opens Overview. RGB Lighting's tab shrinks as its parts move, and goes when the background moves (item 62).
+  The sun button opens Overview. RGB Lighting's tab shrinks as its parts move, and goes when the background moves (item 62). The same names are used wherever the lights are named: the sun menu ("RGB Overview…", "RGB Effects…"), the key editor's tab, Review & send's groups, Undo's label and Guard's overwrite question (item 63).
 
 - **The words, in both voices** (`ui/terms.ts`; Friendly short and without firmware terms):
 
@@ -36,6 +36,7 @@ Nothing says which source is showing. "RGB Lighting" names a Layout properties t
   | Try-out source | Overlay | Tried-out lights |
   | Built into the firmware | Compiled | Built in |
   | The key editor's tab | Key lighting | Key light |
+| Review & send, keyboard-wide lighting | RGB settings | Lights and effects |
   | The budget | scene cells | key lights |
   | The pool | scene styles | different lights |
 

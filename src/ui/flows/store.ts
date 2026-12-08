@@ -1,6 +1,6 @@
 // Whether the Flows window is open, and the category it opens at: the top
-// bar's button opens it at its start, a pointer elsewhere (RGB Lighting's
-// Advanced) at one category. Both end with the workbench (ui/workbench-store.ts).
+// bar's button opens it at its start, a pointer elsewhere (the Status
+// lights tab) at one category. Both end with the workbench (ui/workbench-store.ts).
 
 import { createWorkbenchStore, useWorkbenchStore } from "../workbench-store";
 
