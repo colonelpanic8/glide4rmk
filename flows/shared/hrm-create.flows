@@ -36,10 +36,10 @@ script = '''
 
 # The four timing profiles, as the TailorKey layouts define them.
 def profiles: {
-  "HRM_index_v1_TK":  {hold_timeout_ms: 180, quick_tap_timeout_ms: 300, prior_idle_time_ms: 30, unilateral_tap: true, opposite_hand_hold: false, mode: "PermissiveHold"},
-  "HRM_middle_v1_TK": {hold_timeout_ms: 210, quick_tap_timeout_ms: 300, prior_idle_time_ms: 80, unilateral_tap: true, opposite_hand_hold: false, mode: "PermissiveHold"},
-  "HRM_pinky_v1_TK":  {hold_timeout_ms: 270, quick_tap_timeout_ms: 300, prior_idle_time_ms: 80, unilateral_tap: true, opposite_hand_hold: false, mode: "PermissiveHold"},
-  "HRM_ring_v1_TK":   {hold_timeout_ms: 240, quick_tap_timeout_ms: 300, prior_idle_time_ms: 30, unilateral_tap: true, opposite_hand_hold: false, mode: "PermissiveHold"}
+  "HRM_index_v1_TK":  {hold_timeout_ms: 85, quick_tap_timeout_ms: 120, prior_idle_time_ms: 95, unilateral_tap: false, opposite_hand_hold: true, mode: "PermissiveHold"},
+  "HRM_middle_v1_TK": {hold_timeout_ms: 115, quick_tap_timeout_ms: 150, prior_idle_time_ms: 110, unilateral_tap: false, opposite_hand_hold: true, mode: "PermissiveHold"},
+  "HRM_ring_v1_TK":   {hold_timeout_ms: 135, quick_tap_timeout_ms: 160, prior_idle_time_ms: 120, unilateral_tap: false, opposite_hand_hold: true, mode: "PermissiveHold"},
+  "HRM_pinky_v1_TK":  {hold_timeout_ms: 150, quick_tap_timeout_ms: 160, prior_idle_time_ms: 120, unilateral_tap: false, opposite_hand_hold: true, mode: "PermissiveHold"}
 };
 def profile_of($spot): "HRM_\($spot.finger)_v1_TK";
 
