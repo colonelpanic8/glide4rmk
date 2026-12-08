@@ -586,8 +586,8 @@ index = 1
 hold_timeout_ms = 180
 quick_tap_ms = 300
 prior_idle_ms = 30
-unilateral_tap = true
-opposite_hand_hold = false
+unilateral_tap = false
+opposite_hand_hold = true
 mode = "permissive-hold"
 
 [behavior.morse.profiles.HRM_middle_v1_TK]
@@ -595,8 +595,8 @@ index = 2
 hold_timeout_ms = 210
 quick_tap_ms = 300
 prior_idle_ms = 80
-unilateral_tap = true
-opposite_hand_hold = false
+unilateral_tap = false
+opposite_hand_hold = true
 mode = "permissive-hold"
 
 [behavior.morse.profiles.HRM_pinky_v1_TK]
@@ -604,8 +604,8 @@ index = 3
 hold_timeout_ms = 270
 quick_tap_ms = 300
 prior_idle_ms = 80
-unilateral_tap = true
-opposite_hand_hold = false
+unilateral_tap = false
+opposite_hand_hold = true
 mode = "permissive-hold"
 
 [behavior.morse.profiles.HRM_ring_v1_TK]
@@ -613,8 +613,8 @@ index = 4
 hold_timeout_ms = 240
 quick_tap_ms = 300
 prior_idle_ms = 30
-unilateral_tap = true
-opposite_hand_hold = false
+unilateral_tap = false
+opposite_hand_hold = true
 mode = "permissive-hold"
 
 [behavior.morse.profiles.autoshift_v1_TK]

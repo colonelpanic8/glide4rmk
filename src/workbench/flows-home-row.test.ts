@@ -87,7 +87,7 @@ describe("Home-row mods: best-practice tuning", () => {
       const run = await io.runFlow(flows.hrm_timing, { preset: "3", nudge_ms: 20 }, env);
       expect(run).toMatchObject({ ok: true, message: "Timing updated." });
       expect(lines(run)).toEqual(["Updated the timing of 6 of 6 home-row timing profiles", "Nudged the hold timeout by 20 ms (slower)"]);
-      expect(profile(state(), "HRM_index_v1_TK")!.profile).toMatchObject({ hold_timeout_ms: 350, quick_tap_timeout_ms: 450, prior_idle_time_ms: 180, mode: "PermissiveHold", unilateral_tap: true });
+      expect(profile(state(), "HRM_index_v1_TK")!.profile).toMatchObject({ hold_timeout_ms: 350, quick_tap_timeout_ms: 450, prior_idle_time_ms: 180, mode: "PermissiveHold", unilateral_tap: false, opposite_hand_hold: true });
       expect(profile(state(), "autoshift_v1_TK")!.profile.hold_timeout_ms).toBe(180);
       expect(state().history.past).toHaveLength(1);
     });
