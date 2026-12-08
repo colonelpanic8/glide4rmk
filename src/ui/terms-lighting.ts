@@ -158,14 +158,16 @@ export const LIGHTING_TERMS = {
     technical: "Replaces {layer}'s scene cells and status lights. LEDs the effect leaves dark show the effects and layers below.",
     friendly: "Replaces {layer}'s own key lights. Keys the effect leaves dark show the effects and layers below.",
   },
+  // After Put (todo 65): what changed, consequence first; {replaced} is "" or studio.putReplaced.
   "studio.put": {
-    technical: "Sent to the keyboard: {effect} is on {layer}, {count} scene cells",
-    friendly: "Sent to the keyboard: {effect} is on {layer}, {count} keys lit",
+    technical: "Put {count} scene cells on {layer}{replaced}: {effect} is on the keyboard",
+    friendly: "Put {count} lights on {layer}{replaced}: {effect} is on the keyboard",
   },
   "studio.putDraft": {
-    technical: "Added to the draft, press Send: {effect} goes on {layer}, {count} scene cells",
-    friendly: "Added to the draft, press Send: {effect} goes on {layer}, {count} keys lit",
+    technical: "Put {count} scene cells on {layer}{replaced} in the draft: press Send",
+    friendly: "Put {count} lights on {layer}{replaced} in the draft: press Send",
   },
+  "studio.putReplaced": { technical: ", in place of its {count}", friendly: ", in place of its {count}" },
   // RGB Studio on firmware without the Custom effect: said, not a quiet fallback. {effects} is "12 effects" or "no effects".
   "studio.noCustom": {
     technical: "This firmware has {effects}; Custom needs a build with it. Until then the effect goes on a layer's scene cells, drawn over the running effect.",
