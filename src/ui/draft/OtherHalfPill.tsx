@@ -1,10 +1,13 @@
 // Beside the connection chip, after lights were sent to a split keyboard: the
 // other half still shows its old lights, or is not linked, as the keyboard
 // last said (state.device.otherHalf, checked by the send; workbench/draft/other-half.ts).
+// On a phone it is a warning sign and Check again, its words in the title, as
+// the try-out chip (TryOutPill.tsx) does, so the 390 px bar keeps it whole.
 
 import { useState } from "react";
 import { useWorkbench } from "../state";
 import { useTerms } from "../terms";
+import { WarningIcon } from "../icons";
 
 export function OtherHalfPill() {
   const { state, io } = useWorkbench();
@@ -21,10 +24,12 @@ export function OtherHalfPill() {
     <span
       role="status"
       title={term(behind ? "send.otherHalfBehindWhy" : "send.otherHalfUnlinkedWhy")}
-      className="flex h-8 items-center gap-1 rounded-full border border-warn/60 bg-warn/10 pr-1 pl-3 text-body text-ink"
+      aria-label={term(behind ? "send.otherHalfBehind" : "send.otherHalfUnlinked")}
+      className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-warn/60 bg-warn/10 pr-1 pl-3 text-body whitespace-nowrap text-ink"
       data-other-half={otherHalf}
     >
-      {term(behind ? "send.otherHalfBehind" : "send.otherHalfUnlinked")}
+      <WarningIcon size={13} className="text-warn sm:hidden" />
+      <span className="max-sm:hidden">{term(behind ? "send.otherHalfBehind" : "send.otherHalfUnlinked")}</span>
       <button
         type="button"
         disabled={asking}

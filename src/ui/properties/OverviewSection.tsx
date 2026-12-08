@@ -102,6 +102,7 @@ export function OverviewSection() {
         key="status"
         id="status"
         name={what}
+        tab="status"
         line={rules.length > 0 ? term("rgb.statusLine", { rules: rules.length, keys }) : "None"}
         built={builtRules > 0 ? term("rgb.compiled", { count: builtRules }) : undefined}
         action={rules.length > 0 && <SourceButton onClick={() => void clear()}>Clear…</SourceButton>}

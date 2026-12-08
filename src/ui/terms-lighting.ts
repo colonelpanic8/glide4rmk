@@ -5,7 +5,7 @@
 import type { Term } from "./terms";
 
 export const LIGHTING_TERMS = {
-  // RGB Lighting → Advanced, on a board whose status setups are Flows (ADR 0035). {board} is its name.
+  // The Status lights tab, on a board whose status setups are Flows (ADR 0035). {board} is its name.
   "lighting.setupsInFlows": {
     technical: "{board} status setups in Flows",
     friendly: "Status lights for your {board}, in Flows",
@@ -91,6 +91,22 @@ export const LIGHTING_TERMS = {
   "rgb.copied": { technical: "{from}'s scene cells copied to {to} {where}", friendly: "{from}'s lights copied to {to} {where}" },
   "rgb.layerSettings": { technical: "Scene settings", friendly: "How layers light" },
   "rgb.open": { technical: "Open {tab}", friendly: "Open {tab}" },
+  // Layout properties' Status lights tab (ADR 0068): the rules, the status setups in Flows, what the firmware lights on its own.
+  "rgb.statusHelp": {
+    technical: "Conditional rules: lights that follow a lock, the battery, a connection or a layer. Compiled rules are read-only.",
+    friendly: "Lights that show a lock, the battery, a connection or a layer. Built-in ones can't be changed here.",
+  },
+  "rgb.statusRules": { technical: "Conditional rules", friendly: "Your status lights" },
+  "rgb.statusRulesLine": {
+    technical: "Stored on the keyboard · {rules}/{capacity} rules · applied top to bottom, later rules win shared keys and override the compiled rules.",
+    friendly: "{rules} of {capacity}, saved on the keyboard. Lower in the list wins a key two of them share, and wins over the built-in ones.",
+  },
+  "rgb.builtIn": { technical: "Compiled rules", friendly: "Built-in lights" },
+  "rgb.builtInLine": {
+    technical: "Read-only from keyboard.toml · {total} cells · {active} active in this preview",
+    friendly: "Built into the keyboard's firmware, so they can't be changed here: {total} key lights, {active} showing now.",
+  },
+  "rgb.builtInGroups": { technical: "Show {count} rule groups", friendly: "Show the {count} kinds" },
   // Where a change from the Overview went, after "{what} cleared " or "{what} turned off ".
   "rgb.cleared": { technical: "{what} cleared {where}", friendly: "{what} cleared {where}" },
   "rgb.turnedOff": { technical: "{what} turned off {where}", friendly: "{what} turned off {where}" },
