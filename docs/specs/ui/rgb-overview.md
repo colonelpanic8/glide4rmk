@@ -50,4 +50,4 @@ The first lighting tab of Layout properties (ADR 0068): the keyboard's one Light
 
 ## Tests
 
-`src/ui/properties/OverviewSection.test.tsx` (both voices), `src/ui/properties/OverviewSection.click.test.tsx` (each source removed, on the simulated Glove80 and the Go60), `src/model/lighting/sources.test.ts`, `src/operations/lighting.test.ts`.
+`src/ui/properties/OverviewSection.test.tsx` (both voices), `src/ui/properties/OverviewSection.click.test.tsx` (each source removed, on the simulated Glove80 and the Go60), `src/model/lighting/sources.test.ts`, `src/operations/lighting.test.ts`. That every source can also be removed from its own tab, on the Glove80 and the Go60: `src/ui/every-light-removed.click.test.tsx`.
