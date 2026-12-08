@@ -32,7 +32,7 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0013](0013-one-history-one-gate.md) | One document, one history, one gate: adopted module by module | Accepted; amended by 0018 |
 | [0014](0014-themes-preferences-key-faces.md) | GLIDE's themes, Settings and key faces | Accepted |
 | [0015](0015-layout-properties.md) | Layout properties, as in GLIDE | Accepted |
-| [0016](0016-rgb-lighting-the-glide-way.md) | RGB lighting the GLIDE way | Accepted; amended by 0024 |
+| [0016](0016-rgb-lighting-the-glide-way.md) | RGB lighting the GLIDE way | Accepted; amended by 0024, 0068 |
 | [0017](0017-a-core-for-the-workbench.md) | A core for the workbench | Accepted |
 | [0018](0018-the-draft-is-a-wanted-image.md) | The draft is a wanted image beside its base; one history in Draft and Live | Accepted; amended by 0022; replaced in part by 0058 |
 | [0019](0019-operations.md) | Operations: named changes from one image to another | Accepted; amended by 0023, 0046 |
@@ -84,4 +84,5 @@ Why GLIDE4RMK is built the way it is, one page per decision: Context, Decision, 
 | [0065](0065-moergo-json-the-converter-refuses-is-read-first.md) | MoErgo JSON that the converter refuses but means something is read in `config/` first | Accepted |
 | [0066](0066-zmk-key-names-the-converter-refuses.md) | ZMK's other names for a key are read as a name the converter knows | Accepted |
 | [0067](0067-a-new-layout-is-the-boards-template-file.md) | A new layout is the board's template file | Accepted |
+| [0068](0068-rgb-in-five-tabs.md) | RGB in five tabs, led by what is lit | Accepted |
 <!-- /adr-index -->

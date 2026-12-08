@@ -1,5 +1,5 @@
-// The keyboard's lights as a whole: on or off, brightness, and the VIA-style
-// background under every key's own light (mode, HSV, speed). Staged here and
+// The VIA-style background under every key's own light (mode, HSV, speed);
+// the Lights switch and brightness are the RGB Overview's (LightsPanel). Staged here and
 // applied with io.setLightingState: Apply writes to the keyboard at once, or
 // to the draft, as Settings' "RGB Apply" says (ADR 0019). Nothing is written
 // while you drag. In Layout properties' RGB Lighting tab.
@@ -8,11 +8,10 @@ import { useMemo } from "react";
 import type { LightingBackgroundMode } from "../../model/lighting-types";
 import { useBusy, useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
-import { cssRgb, hsvToRgb } from "../../model/lighting/color";
+import { wireHsvCss } from "./decor";
 import { ApplyBar, Segmented, cx } from "../kit";
-import { BigSwitch } from "../properties/BigSwitch";
 import { useTerms } from "../terms";
-import { lightingStateOf, outputModeOf } from "../../model/wanted";
+import { lightingStateOf } from "../../model/wanted";
 
 const MODES: LightingBackgroundMode[] = ["Solid", "Breathe"];
 
@@ -66,11 +65,6 @@ export function Slider({
   );
 }
 
-/** Wire HSV (0–255 each) → CSS color for previews. */
-function wireHsvCss(hue: number, saturation: number, value: number): string {
-  return cssRgb(hsvToRgb({ h: (hue / 255) * 360, s: saturation / 255, v: value / 255 }));
-}
-
 export function BackgroundPanel() {
   const { state, io } = useWorkbench();
   const term = useTerms();
@@ -98,24 +92,7 @@ export function BackgroundPanel() {
 
   return (
     <div className="flex flex-col gap-2">
-      <BigSwitch
-        name="Lights"
-        state={draft.output_enabled ? "On" : "Off: the keyboard stays dark"}
-        on={draft.output_enabled}
-        onChange={(output_enabled) => setDraft({ ...draft, output_enabled })}
-      />
-      {!draft.output_enabled && outputModeOf(state)?.wake_layers ? (
-        <p className="text-small leading-relaxed text-warn">A wake layer still turns the lights on while it is active.</p>
-      ) : null}
-      <div className="mt-1 flex flex-col gap-2">
-        <Slider
-          label="Brightness"
-          value={draft.output_brightness}
-          disabled={!draft.output_enabled}
-          onChange={(v) => setDraft({ ...draft, output_brightness: v })}
-        />
-
-        <label className="mt-1 flex cursor-pointer items-center justify-between text-body text-mute">
+        <label className="flex cursor-pointer items-center justify-between text-body text-mute">
           <span className="flex items-center gap-2">
             Background
             <span
@@ -179,7 +156,6 @@ export function BackgroundPanel() {
             discard={{ label: term("lighting.revert"), onClick: reset }}
           />
         )}
-      </div>
     </div>
   );
 }

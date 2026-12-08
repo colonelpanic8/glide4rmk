@@ -1,7 +1,8 @@
 // Layout properties, as GLIDE's (ui/layoutProperties.jsx there): one large
 // window with its parts as tabs on the left. GLIDE4RMK's parts: Details (name,
 // keyboard, what it holds), Firmware options (keyboard-wide timings), RGB
-// Lighting (the lights as a whole; Advanced: status setups and rules), RGB
+// Overview (the Lights switch, what is lit and how to remove it, ADR 0068), RGB
+// Lighting (the background; Advanced: status setups and rules), RGB
 // Effects (ADR 0016), RGB Studio (ADR 0050) and, with a keyboard attached,
 // Insights (what it does now). Each part saves the way it does elsewhere (the
 // draft, or the keyboard); opened from the sliders by the name.
@@ -14,6 +15,8 @@ import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { useSharedDocumentTransfer } from "../transfer-actions";
 import { DetailsSection } from "./DetailsSection";
+import { OverviewSection } from "./OverviewSection";
+import { TERMS, useTerms, type TermId } from "../terms";
 import { EffectsSection } from "./EffectsSection";
 import { StudioSection } from "./StudioSection";
 import { LightingSection } from "./LightingSection";
@@ -21,17 +24,18 @@ import { FirmwareOptions } from "./FirmwareOptions";
 import { LiveMode } from "../live/LiveMode";
 import { closeProperties, openProperties, usePropertiesTab, type PropertiesTab } from "./store";
 
-const TABS: { id: PropertiesTab; name: string; help: string }[] = [
+const TABS: { id: PropertiesTab; name: string | TermId; help: string | TermId }[] = [
   { id: "details", name: "Details", help: "The layout's name and the keyboard it is for." },
   {
     id: "options",
     name: "Firmware options",
     help: "Keyboard-wide timings. The defaults suit most people; morse entries can override tap timings per key.",
   },
+  { id: "overview", name: "rgb.overview", help: "rgb.overviewHelp" },
   {
     id: "lighting",
     name: "RGB Lighting",
-    help: "The lights as a whole. Each key's own light is set on the key.",
+    help: "The background under every key's light, and how layers and rules light keys.",
   },
   { id: "effects", name: "RGB Effects", help: "The firmware's effects across the whole keyboard." },
   {
@@ -50,12 +54,15 @@ export function LayoutProperties() {
   const offered: Record<PropertiesTab, boolean> = {
     details: true,
     options: true,
+    overview: capabilities.has("lighting.state"),
     lighting: capabilities.has("lighting.state"),
     effects: capabilities.has("lighting.extension"),
     studio: capabilities.has("lighting.scenes") || capabilities.has("lighting.program"),
     insights: bundle.session.kind !== "offline",
   };
-  const tabs = TABS.filter((entry) => offered[entry.id]);
+  const term = useTerms();
+  const said = (text: string | TermId) => (text in TERMS ? term(text as TermId) : text);
+  const tabs = TABS.filter((entry) => offered[entry.id]).map((entry) => ({ ...entry, name: said(entry.name), help: said(entry.help) }));
 
   useEffect(() => {
     if (tab === null) return;
@@ -85,7 +92,7 @@ export function LayoutProperties() {
           <div className="min-w-0">
             <h3 className="truncate text-title font-bold text-ink">Layout properties</h3>
             <div className="truncate text-body text-mute">
-              {workspaceName} · {keyboard} · {bundle.session.kind === "offline" ? "a file" : "on the keyboard"}
+              {workspaceName} · {keyboard} · {bundle.session.kind === "offline" ? "a file" : term("rgb.onKeyboard")}
             </div>
           </div>
           <button type="button" aria-label="Close" onClick={closeProperties} className="shrink-0 cursor-pointer px-2 text-mute hover:text-ink">
@@ -113,7 +120,7 @@ export function LayoutProperties() {
             <div className="mb-4">
               <h4 className="text-ui font-semibold text-ink">{current.name}</h4>
               <p className="mt-0.5 text-body leading-relaxed text-mute">{current.help}</p>
-              {(current.id === "lighting" || current.id === "effects") && (
+              {(current.id === "overview" || current.id === "lighting" || current.id === "effects") && (
                 <button
                   type="button"
                   onClick={() => {
@@ -135,6 +142,11 @@ export function LayoutProperties() {
             {current.id === "options" && (
               <div className="max-w-xl">
                 <FirmwareOptions />
+              </div>
+            )}
+            {current.id === "overview" && (
+              <div className="max-w-xl">
+                <OverviewSection />
               </div>
             )}
             {current.id === "lighting" && (

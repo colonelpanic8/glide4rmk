@@ -86,6 +86,38 @@ describe("clear_layer_lights", () => {
   });
 });
 
+describe("clear_scene_cells", () => {
+  const rules = withStatusLight([], 1, 2, { kind: "usb" });
+  const before = image({ scenes: [cell(0, 0), cell(1, 1), cell(2, 5)], runtimeConditionalScenes: rules });
+
+  it("removes every layer's stored colours and keeps the status lights", () => {
+    const result = runOperation("clear_scene_cells", before, {}, facts);
+    if (!result.ok) throw new Error(result.message);
+    expect(result.image.scenes).toEqual([]);
+    expect(result.image.runtimeConditionalScenes).toBe(rules);
+  });
+
+  it("removes only the layers given", () => {
+    const result = runOperation("clear_scene_cells", before, { layers: [0, 2] }, facts);
+    expect(result.ok && result.image.scenes).toEqual([cell(1, 1)]);
+  });
+
+  it("changes nothing when no layer has lights, even on a keyboard without layer lights", () => {
+    const empty = image();
+    expect(runOperation("clear_scene_cells", empty, {}, { ...facts, sceneCapacity: null })).toEqual({ ok: true, image: empty });
+  });
+
+  it("clears a layout over the limit, since it frees cells", () => {
+    const over = image({ scenes: [cell(0, 0), cell(0, 1), cell(1, 0)] });
+    const result = runOperation("clear_scene_cells", over, {}, { ...facts, sceneCapacity: 2 });
+    expect(result.ok && result.image.scenes).toEqual([]);
+  });
+
+  it("refuses a layer that does not exist", () => {
+    expect(runOperation("clear_scene_cells", before, { layers: [7] }, facts)).toEqual({ ok: false, message: "Layer 7 does not exist" });
+  });
+});
+
 describe("set_layer_lights", () => {
   const blue: LightingEffect = { Breathe: { color: { r: 0, g: 0, b: 255 }, period_ms: 2000, phase_ms: 500, step_ms: 16 } };
 

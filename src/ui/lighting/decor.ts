@@ -3,7 +3,7 @@
 
 import type { LightingEffect } from "../../model/lighting-types";
 import type { KeyDecor } from "../KeyboardCanvas";
-import { cssEmissiveRgb } from "../../model/lighting/color";
+import { cssEmissiveRgb, cssRgb, hsvToRgb } from "../../model/lighting/color";
 import { BLINK_DUTY_MAX, blinkDuty, effectRgb } from "../../model/lighting/effect";
 
 export function effectColor(effect: LightingEffect): string {
@@ -22,4 +22,9 @@ export function effectAnim(effect: LightingEffect): KeyDecor["fillAnim"] {
       delayMs: effect.Breathe.phase_ms,
     };
   return undefined;
+}
+
+/** Wire HSV (0–255 each) → CSS color for previews. */
+export function wireHsvCss(hue: number, saturation: number, value: number): string {
+  return cssRgb(hsvToRgb({ h: (hue / 255) * 360, s: saturation / 255, v: value / 255 }));
 }

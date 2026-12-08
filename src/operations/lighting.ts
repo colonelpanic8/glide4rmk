@@ -101,6 +101,20 @@ export const clearLayerLights: Operation<{ layer: number }> = {
   },
 };
 
+export const clearSceneCells: Operation<{ layers?: readonly number[] }> = {
+  name: "clear_scene_cells",
+  description: "Removes the colours set per key on these layers, every layer when none are given; status lights stay. The firmware's own lights and the effects show again.",
+  inputs: [{ name: "layers", kind: "integer", list: true, min: 0, optional: true, description: "Only these layers; every layer when left out." }],
+  run(image, { layers }, facts) {
+    const missing = layers?.find((layer) => !image.layers[layer]);
+    if (missing !== undefined) return failed(`Layer ${missing} does not exist`);
+    const cleared = layers === undefined ? () => true : (layer: number) => layers.includes(layer);
+    const scenes = image.scenes.filter((cell) => !cleared(cell.layer));
+    if (scenes.length === image.scenes.length) return { ok: true, image };
+    return withLighting(image, facts, { scenes });
+  },
+};
+
 export const setLayerLights: Operation<{ layer: number; cells: ReadonlyArray<{ led: number; effect: LightingEffect }> }> = {
   name: "set_layer_lights",
   description: "Replaces every light set per key on a layer, its colours and its status lights, with these: keys not given one show the firmware's lights and the layers below.",

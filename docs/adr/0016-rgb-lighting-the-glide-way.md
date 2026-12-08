@@ -1,6 +1,6 @@
 # 0016. RGB lighting the GLIDE way
 
-**Status:** Accepted; amended by 0024
+**Status:** Accepted; amended by 0024, 0068
 
 **History:** Accepted (decided with the project owner); built in four stages, all done. Amended by 0024: several keys, picking keys, the effects gallery, exact timing and Try out come back on the keymap.
 
