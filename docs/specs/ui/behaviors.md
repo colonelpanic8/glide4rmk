@@ -17,7 +17,8 @@ Side panel                                  All your behaviors (a section)
 | [ + Create ]  [ Paste ]  search      |    +-----------------------------------------------+
 | row: name   3×   ⋮                   |
 +--------------------------------------+    Editor window: name, description, the kind's
-                                            fields, one picker (BehaviorPicker), Apply/Cancel
+                                            fields, one picker (BehaviorPicker),
+                                            Add to the draft (or Apply to the keyboard)/Cancel
 ```
 
 ## Parts

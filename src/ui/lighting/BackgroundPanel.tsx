@@ -4,6 +4,7 @@
 // to the draft, as Settings' "RGB Apply" says (ADR 0019). Nothing is written
 // while you drag. In Layout properties' RGB Effects tab, under the effects.
 
+import { useApplyLabel } from "../draft/useApplyLabel";
 import { useMemo } from "react";
 import type { LightingBackgroundMode } from "../../model/lighting-types";
 import { useBusy, useWorkbench } from "../state";
@@ -68,6 +69,7 @@ export function Slider({
 export function BackgroundPanel() {
   const { state, io } = useWorkbench();
   const term = useTerms();
+  const applyLabel = useApplyLabel("controls");
   const busy = useBusy();
   const device = lightingStateOf(state);
 
@@ -149,7 +151,7 @@ export function BackgroundPanel() {
             className="pt-1"
             compact
             apply={{
-              label: "Apply",
+              label: applyLabel,
               disabled: busy.lightingBusy,
               onClick: () => io.setLightingState(JSON.parse(JSON.stringify(draft))),
             }}

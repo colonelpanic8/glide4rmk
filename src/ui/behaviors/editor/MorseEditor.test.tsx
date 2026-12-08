@@ -17,7 +17,7 @@ describe("the tap pattern editor", () => {
     expect(html).toContain('value="Home"');
     expect(html.indexOf("Timing")).toBeLessThan(html.indexOf("●"));
     expect(html).toContain("▬");
-    expect(html).toMatch(/<button[^>]*aria-disabled="true"[^>]*title="Nothing changed"[^>]*>Apply/);
+    expect(html).toMatch(/<button[^>]*aria-disabled="true"[^>]*title="Nothing changed"[^>]*>(Apply|Add) to /);
     // Both patterns fit: no more can be added.
     expect(html).toMatch(/aria-disabled="true"[^>]*title="At most 2 patterns fit"/);
   });

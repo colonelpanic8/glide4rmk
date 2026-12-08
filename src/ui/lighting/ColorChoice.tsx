@@ -3,6 +3,7 @@
 // used first; double-click one, or its pencil, to change it on every key),
 // then the browser's colour picker in a circle beside a hex field.
 
+import { useApplyLabel } from "../draft/useApplyLabel";
 import { useEffect, useState } from "react";
 import type { LightingRgb8 } from "../../model/lighting-types";
 import { cssRgb, hexToRgb, LED_PRESETS, rgbToHex } from "../../model/lighting/color";
@@ -130,6 +131,7 @@ export function ColorChoice({
 }) {
   const [editing, setEditing] = useState<LightingRgb8 | null>(null);
   const [hex, setHex] = useState("");
+  const applyLabel = useApplyLabel("stored");
   const startEdit = (color: LightingRgb8) => {
     setEditing(color);
     setHex(rgbToHex(color).toUpperCase());
@@ -199,7 +201,7 @@ export function ColorChoice({
             Used on {counted.keys} key{counted.keys === 1 ? "" : "s"} in {counted.layers} layer{counted.layers === 1 ? "" : "s"}
           </span>
           <button type="button" onClick={applyEdit} className="cursor-pointer rounded bg-accent-fill px-2 py-0.5 text-on-accent">
-            Apply
+            {applyLabel}
           </button>
           <button type="button" onClick={() => setEditing(null)} className="cursor-pointer rounded border border-line-strong px-2 py-0.5">
             Cancel

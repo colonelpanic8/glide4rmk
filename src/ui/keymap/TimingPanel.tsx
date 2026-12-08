@@ -5,6 +5,7 @@
 // the original and the key (operations/key-timing.ts). A tap-hold can also
 // pick another profile here.
 
+import { useApplyLabel } from "../draft/useApplyLabel";
 import { useState } from "react";
 import type { KeyAction } from "../../model/action-types";
 import { copyName, keyTiming } from "../../model/key-behavior";
@@ -39,6 +40,7 @@ export function TimingPanel({
   const { state, io } = useWorkbench();
   const term = useTerms();
   const wording = useWording();
+  const applyLabel = useApplyLabel("stored");
   const timing = keyTiming(action, timingInputOf(state));
   const [draft, setDraft] = useState(() => structuredClone(timing?.profile));
   const shared = timing !== null && timing.source.kind !== "default" && timing.users > 1;
@@ -92,7 +94,7 @@ export function TimingPanel({
       {source.kind === "default" && <p className="text-small text-mute">Saved as a new {kind.toLowerCase()}: <span className="font-mono">{copied}</span></p>}
       <div className="flex gap-2">
         <Button variant="primary" className="flex-1" disabled={!changed} reason="Change a field first" onClick={() => void apply()}>
-          Apply
+          {applyLabel}
         </Button>
         <Button variant="ghost" onClick={onClose}>
           Cancel

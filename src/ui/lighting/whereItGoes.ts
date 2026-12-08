@@ -5,11 +5,13 @@
 
 import { useWorkbench } from "../state";
 import { PREFERENCES, usePreference } from "../preferences";
-import type { TermId } from "../terms";
 
 export type LightingChange = "controls" | "stored";
 
-export function useWhereItGoes(): (change: LightingChange) => TermId {
+/** Where a change goes, as the term that says it. */
+export type WhereItGoes = "rgb.onKeyboard" | "rgb.inDraft" | "rgb.inFile";
+
+export function useWhereItGoes(): (change: LightingChange) => WhereItGoes {
   const { bundle, state } = useWorkbench();
   const realtime = usePreference(PREFERENCES.realtimeLighting);
   return (change) => {

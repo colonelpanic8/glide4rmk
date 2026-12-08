@@ -54,7 +54,7 @@ describe("the background in RGB Effects", () => {
     const box = page.page.querySelector<HTMLInputElement>('[data-background] input[type="checkbox"]')!;
     const was = box.checked;
     await page.click(box);
-    const apply = [...page.page.querySelectorAll("[data-background] button")].find((button) => button.textContent?.trim() === "Apply")!;
+    const apply = [...page.page.querySelectorAll("[data-background] button")].find((button) => button.textContent?.trim() === termFor("apply.keyboard", "technical"))!;
     await page.click(apply);
     await page.until(() => lightingStateOf(page.state())?.background.enabled === !was, "the background changed");
     expect((await page.bench.session.lighting.state()).background.enabled).toBe(!was);

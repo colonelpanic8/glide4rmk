@@ -44,7 +44,7 @@ describe("a profile's keys that can make it a hold", () => {
     await page.click(card(page, "keys"));
     await page.click(page.canvasKey(3, 12));
     const undo = page.state().history.past.length;
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => holdTriggerPositionsOf(page.state()).length === 1, "applied");
     expect(holdTriggerPositionsOf(page.state())).toEqual([{ profile: 2, row: 3, col: 12 }]);
     expect(page.state().history.past.length).toBe(undo + 1);
@@ -55,7 +55,7 @@ describe("a profile's keys that can make it a hold", () => {
     const page = await open("live");
     await page.click(card(page, "keys"));
     await page.click(page.canvasKey(3, 12));
-    await page.click(page.button(/^Apply/));
+    await page.click(page.button(/^(Apply|Add) to /));
     await page.until(() => holdTriggerPositionsOf(page.state()).length === 1, "applied");
     await page.wait(50);
     expect(await sent(page)).toEqual([{ profile: 2, row: 3, col: 12 }]);

@@ -41,6 +41,7 @@ No other size, Tailwind's own (`text-xs`) or free (`text-[11px]`). Fonts: Inter 
 - **Consequence first.** "2 changes sent: the keyboard has them all", "Send overwrites 3 changes made on the keyboard". Not "Error:", not "Successfully". *(No test.)*
 - **Keys by layer and name, never by number** where a name exists: "Nav, which has 12 keys", a combo by its label (ADR 0048). *(No test.)*
 - **A question before what cannot be undone:** `askConfirm` (`src/ui/messages/store.ts`), with a confirm label that says what happens ("Discard", "Send anyway"). **A note that something happened:** `showToast`. Never `window.confirm` or `alert`.
+- **Apply says where it writes:** "Apply to the keyboard", "Add to the draft" or "Apply to the layout", from `useApplyLabel` (`src/ui/draft/useApplyLabel.ts`), never a bare "Apply" (`src/ui/draft/useApplyLabel.click.test.tsx`).
 - **A greyed-out button says why:** `<Button disabled reason="…">` (`src/ui/kit.tsx`), focusable, its reason as its title.
 
 ## Guard's voice (`src/ui/guard/guardIo.test.ts`, `src/workbench/guard.test.ts`, `src/workbench/guard-io.test.ts`, `src/ui/messages/MessageHost.test.tsx`)
