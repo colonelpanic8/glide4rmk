@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// RGB Lighting → Advanced points to the status setups that are Flows (ADR
-// 0035): its button opens the Flows window at "Looks & lighting", where the
+// The Status lights tab points to the status setups that are Flows (ADR 0035,
+// 0068): its button opens the Flows window at "Looks & lighting", where the
 // board's setups are listed.
 
 import { describe, expect, it } from "vitest";
@@ -25,8 +25,7 @@ describe("status setups in Flows", () => {
       </>,
       { board: glove80Board, mode: "draft" },
     );
-    await page.run(() => openProperties("lighting"));
-    await page.click(page.button("Advanced"));
+    await page.run(() => openProperties("status"));
     await page.click(page.button(/status setups in Flows/));
     await page.until(() => page.page.textContent?.includes("MoErgo Magic layer") ?? false, "the MoErgo Magic layer in the list");
     expect(page.page.textContent).toContain("Looks & lighting");
@@ -35,13 +34,12 @@ describe("status setups in Flows", () => {
 
   it("are a Go60's too, and a board without MoErgo's setups has no pointer", async () => {
     const go60 = await mountWorkbench(<LayoutProperties />, { fixture: "go60", mode: "draft" });
-    await go60.run(() => openProperties("lighting"));
-    await go60.click(go60.button("Advanced"));
+    await go60.run(() => openProperties("status"));
     expect(go60.button(/Go60 status setups in Flows/)).toBeTruthy();
+    await go60.unmount();
 
     const other = await mountWorkbench(<LayoutProperties />, { board: ortho60Board, mode: "draft" });
-    await other.run(() => openProperties("lighting"));
-    await other.click(other.button("Advanced"));
+    await other.run(() => openProperties("status"));
     expect(other.page.textContent).not.toContain("status setups in Flows");
   });
 });

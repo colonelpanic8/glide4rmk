@@ -1,5 +1,6 @@
-// The compiled, read-only half of the lighting story: what keyboard.toml put
-// on the board, grouped by rule, plus the output-mode policy it ships with.
+// The compiled, read-only half of the lighting story, in the Status lights tab
+// (ADR 0068): what keyboard.toml put on the board, grouped by rule, plus the
+// output-mode policy it ships with. Nothing here can be changed.
 
 import { useCallback, useMemo } from "react";
 import { keyAddressWithLegend } from "../key-address";
@@ -12,12 +13,14 @@ import { LIVE_VIEW, previewActiveLayers } from "../../model/lighting/preview";
 import { layersInMask } from "../../model/lighting/wake-layers";
 import { lightingKeyLegend } from "./keyLegend";
 import { useTextContext } from "../useKeyText";
+import { useTerms } from "../terms";
 import { layerMetadataOf, lightingControlsOf, outputModeOf } from "../../model/wanted";
 
 export function FirmwareRulesPanel() {
   const { bundle, state } = useWorkbench();
   const device = useDevice();
   const text = useTextContext();
+  const term = useTerms();
   const total = state.compiledScenes.length + state.conditionalScenes.length;
   const activeLayers = useMemo(
     () => previewActiveLayers(LIVE_VIEW, device.activeLayers, state.want.defaultLayer),
@@ -72,10 +75,8 @@ export function FirmwareRulesPanel() {
   const wakeLayerList = layersInMask(wakeLayers, bundle.caps.num_layers);
   return (
     <div>
-      <SectionLabel>Configured firmware rules</SectionLabel>
-      <p className="mt-1 text-small leading-relaxed text-faint">
-        Read-only from keyboard.toml · {total} cells · {activeCount} active in this preview
-      </p>
+      <SectionLabel>{term("rgb.builtIn")}</SectionLabel>
+      <p className="mt-1 text-small leading-relaxed text-faint">{term("rgb.builtInLine", { total, active: activeCount })}</p>
       {(toggleAction !== undefined || wakeLayerList.length > 0) && (
         <p className="mt-1 text-small leading-relaxed text-mute">
           {toggleAction !== undefined && `User${toggleAction} toggles all lighting`}
@@ -103,7 +104,7 @@ export function FirmwareRulesPanel() {
       {groups.length > 0 && (
         <details className="mt-2 rounded-lg border border-line-soft bg-well px-3 py-2">
           <summary className="cursor-pointer text-body font-medium text-mute">
-            Show {groups.length} rule groups
+            {term("rgb.builtInGroups", { count: groups.length })}
           </summary>
           <div className="mt-2 flex flex-col gap-2">
             {groups.map((group) => {

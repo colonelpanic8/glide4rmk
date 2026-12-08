@@ -1,7 +1,7 @@
 // Every screen on every simulated board, as a keyboard and as a file, in both
 // voices of the app's words (src/ui/terms.ts): the whole workbench is drawn
 // with each section open in turn, and every Layout
-// properties tab (with RGB Lighting's Advanced parts) the board offers. A board
+// properties tab the board offers. A board
 // that lacks a surface (no RGB, no Bluetooth, no encoders) must still draw
 // every screen it has; the safety net for moving code out of `ui/`.
 
@@ -21,12 +21,11 @@ import { renderInWorkbench } from "../test/workbench";
 import { speak, VOICES } from "../test/voices";
 import { ALL_SECTIONS, areaOfSection, areasFor, sectionTerm, type SectionId } from "./areas";
 import { openBundle } from "../workbench/open";
-import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
-import { FirmwareRulesPanel } from "./lighting/FirmwareRulesPanel";
 import { DetailsSection } from "./properties/DetailsSection";
 import { EffectsSection } from "./properties/EffectsSection";
 import { FirmwareOptions } from "./properties/FirmwareOptions";
 import { LayerLightsSection } from "./properties/LayerLightsSection";
+import { StatusLightsSection } from "./properties/StatusLightsSection";
 import { LightingSection } from "./properties/LightingSection";
 import { OverviewSection } from "./properties/OverviewSection";
 import { StudioSection } from "./properties/StudioSection";
@@ -139,9 +138,8 @@ describe.each(BOARDS)("%s", (_board, spec) => {
         if (capabilities.has("lighting.extension")) expect(draw(<EffectsSection />)).toContain('role="switch"');
         if (capabilities.has("lighting.scenes") || capabilities.has("lighting.program")) expect(draw(<StudioSection />)).toContain('aria-label="Effect code"');
         expect(draw(<LayerLightsSection />).includes("data-scene-budget")).toBe(capabilities.has("lighting.scenes"));
-        // RGB Lighting's Advanced parts, which open closed.
-        if (capabilities.has("lighting.rules")) draw(<ConditionalRulesPanel />);
-        if (capabilities.has("lighting.compiled")) draw(<FirmwareRulesPanel />);
+        const status = capabilities.has("lighting.rules") || capabilities.has("lighting.compiled");
+        expect(draw(<StatusLightsSection />) !== "").toBe(status);
       });
     });
   });

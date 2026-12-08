@@ -95,13 +95,10 @@ export function ConditionalRulesPanel() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <SectionLabel>Conditional rules</SectionLabel>
+        <SectionLabel>{term("rgb.statusRules")}</SectionLabel>
         {dirty && state.batchMode && <span className="text-caption text-warn">{term("rules.notSent")}</span>}
       </div>
-      <p className="mt-1 text-small leading-relaxed text-faint">
-        Stored on the keyboard · {rules.length}/{ruleTable.slots} rules · applied top to bottom,
-        later rules win shared keys and override the compiled rules above.
-      </p>
+      <p className="mt-1 text-small leading-relaxed text-faint">{term("rgb.statusRulesLine", { rules: rules.length, capacity: ruleTable.slots })}</p>
 
       <RuleList
         rules={rules}
