@@ -18,7 +18,7 @@ import { workbenchStores } from "./workbench-store";
 
 /** Leaves every registered store somewhere other than its start. */
 function leaveStoresBusy() {
-  openProperties("lighting");
+  openProperties("effects");
   openFlows("Looks & lighting");
   lightView.setTryingOut(true);
   hoveredBehavior.enter({ id: "macros:0", places: [] });

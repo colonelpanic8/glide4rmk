@@ -25,4 +25,4 @@ GLIDE has one Layout properties window (sliders by the layout's name): Details (
 
 ## Kept true by
 
-`src/ui/properties/DetailsSection.test.tsx`, `src/ui/properties/LightingSection.test.tsx`
+`src/ui/properties/DetailsSection.test.tsx`, `src/ui/properties/EffectsSection.test.tsx`

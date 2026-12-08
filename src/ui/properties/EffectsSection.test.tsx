@@ -1,6 +1,7 @@
-// Layout properties' RGB Effects tab (ADR 0016) on simulated boards: the big
-// Effects switch first, then the firmware's own effects as cards (and those of
-// the slot over it), and its palettes.
+// Layout properties' RGB Effects tab (ADR 0016, 0068) on simulated boards: the
+// big Effects switch first, then the firmware's own effects as cards (and those
+// of the effect on top), its palettes, what RGB Studio left running, and the
+// background under it all.
 
 import { describe, expect, it } from "vitest";
 import type { ConnectedBundle, WorkbenchState } from "../../model/workbench-state";
@@ -8,8 +9,13 @@ import { mockProvider, type BoardSpec } from "../../session/mock/board";
 import { glove80Board } from "../../session/mock/glove80";
 import { ortho60Board } from "../../session/mock/ortho60";
 import { renderInWorkbench } from "../../test/workbench";
+import { initialWorkbenchState } from "../../workbench";
 import { openBundle } from "../../workbench/open";
 import { EffectsSection } from "./EffectsSection";
+import { plain36Board } from "../../session/mock/plain36";
+import { speak, VOICES } from "../../test/voices";
+import { termFor } from "../terms";
+import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 
 async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void): Promise<void> {
   const session = await mockProvider(spec).connect();
@@ -25,6 +31,7 @@ function draw(bundle: ConnectedBundle, state: Partial<WorkbenchState> = {}): str
 }
 
 const pack = glove80Board.extensionEffects!;
+const OVERLAY = termFor("rgb.overlay", "technical");
 
 /** The cards of the gallery under `label`: each effect's name, and whether it is pressed. */
 function cards(html: string, label: string): Array<{ name: string; pressed: boolean }> {
@@ -65,15 +72,22 @@ describe("RGB Effects", () => {
     });
   });
 
-  it("shows the slot over it as its own cards, with None for leaving it empty", async () => {
+  it.each(VOICES)("names the effect on top in either voice (%s)", async (voice) => {
+    speak(voice);
+    await onBoard(glove80Board, (bundle) => {
+      expect(cards(draw(bundle), termFor("rgb.overlay", voice))[0]?.name).toBe("None");
+    });
+  });
+
+  it("shows the effect on top as its own cards, with None for leaving it empty", async () => {
     await onBoard(glove80Board, (bundle) => {
       const html = draw(bundle);
-      expect(cards(html, "Over it").map((card) => card.name)).toEqual(["None", ...pack.effects]);
-      expect(pressed(html, "Over it")).toEqual([pack.effects[pack.overlay!]]);
+      expect(cards(html, OVERLAY).map((card) => card.name)).toEqual(["None", ...pack.effects]);
+      expect(pressed(html, OVERLAY)).toEqual([pack.effects[pack.overlay!]]);
     });
     await onBoard({ ...glove80Board, extensionEffects: { ...pack, overlay: null } }, (bundle) => {
       const html = draw(bundle);
-      expect(pressed(html, "Over it")).toEqual(["None"]);
+      expect(pressed(html, OVERLAY)).toEqual(["None"]);
       expect(pressed(html, "Effect")).toEqual([pack.effects[pack.initial.effect]]);
     });
   });
@@ -81,7 +95,7 @@ describe("RGB Effects", () => {
   it("has only the effect's cards on firmware without a second slot", async () => {
     await onBoard({ ...glove80Board, extensionEffects: { ...pack, overlay: undefined } }, (bundle) => {
       const html = draw(bundle);
-      expect(html).not.toContain("Over it");
+      expect(html).not.toContain(OVERLAY);
       expect(cards(html, "Effect")).toHaveLength(pack.effects.length);
     });
   });
@@ -95,9 +109,38 @@ describe("RGB Effects", () => {
     });
   });
 
-  it("is not there on a keyboard without the firmware's effects", async () => {
+  it("has the background under the effects, and the background alone on a keyboard without the firmware's effects", async () => {
+    await onBoard(glove80Board, (bundle) => {
+      const html = draw(bundle);
+      expect(html.indexOf("data-background")).toBeGreaterThan(html.indexOf('role="switch"'));
+    });
     await onBoard(ortho60Board, (bundle) => {
+      const html = draw(bundle);
+      expect(html).not.toContain('role="switch"');
+      expect(html).toContain("Background");
+      for (const slider of ["Hue", "Saturation", "Value", "Speed"]) expect(html).toContain(`>${slider}</span>`);
+    });
+  });
+
+  it("is not there on a keyboard without lights", async () => {
+    await onBoard(plain36Board, (bundle) => {
       expect(draw(bundle)).toBe("");
+    });
+  });
+
+  it.each(VOICES)("says when the effect is the one RGB Studio loaded, and whether it waits for Send (%s)", async (voice) => {
+    speak(voice);
+    const custom = pack.effects.indexOf(PROGRAM_EFFECT);
+    if (custom < 0) throw new Error("the simulated Glove80 has no Custom effect");
+    await onBoard(glove80Board, (bundle) => {
+      const start = initialWorkbenchState(bundle);
+      const want = { ...start.want, extension: { ...start.want.extension!, effect: custom } };
+      expect(draw(bundle, { want })).not.toContain("data-studio-runs");
+      const program = [1, 2, 3];
+      const waiting = draw(bundle, { want: { ...want, program }, base: { ...start.base, program: [] } });
+      expect(waiting).toContain(termFor("rgb.studioWaits", voice, { bytes: 3 }).replaceAll("'", "&#x27;"));
+      const running = draw(bundle, { want: { ...want, program }, base: { ...start.base, program } });
+      expect(running).toContain(termFor("rgb.studioRuns", voice, { bytes: 3 }).replaceAll("'", "&#x27;"));
     });
   });
 });

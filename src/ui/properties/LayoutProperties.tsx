@@ -2,8 +2,8 @@
 // window with its parts as tabs on the left. GLIDE4RMK's parts: Details (name,
 // keyboard, what it holds), Firmware options (keyboard-wide timings), RGB
 // Overview (the Lights switch, what is lit and how to remove it, ADR 0068),
-// Layer lights and Status lights (ADR 0068), RGB Lighting (the background), RGB
-// Effects (ADR 0016), RGB Studio (ADR 0050) and, with a keyboard attached,
+// Layer lights and Status lights (ADR 0068), RGB Effects (with the background,
+// ADR 0016, 0068), RGB Studio (ADR 0050) and, with a keyboard attached,
 // Insights (what it does now). Each part saves the way it does elsewhere (the
 // draft, or the keyboard); opened from the sliders by the name.
 
@@ -21,7 +21,6 @@ import { StatusLightsSection } from "./StatusLightsSection";
 import { TERMS, useTerms, type TermId } from "../terms";
 import { EffectsSection } from "./EffectsSection";
 import { StudioSection } from "./StudioSection";
-import { LightingSection } from "./LightingSection";
 import { FirmwareOptions } from "./FirmwareOptions";
 import { LiveMode } from "../live/LiveMode";
 import { closeProperties, openProperties, usePropertiesTab, type PropertiesTab } from "./store";
@@ -36,12 +35,7 @@ const TABS: { id: PropertiesTab; name: string | TermId; help: string | TermId }[
   { id: "overview", name: "rgb.overview", help: "rgb.overviewHelp" },
   { id: "layers", name: "rgb.layers", help: "rgb.layersHelp" },
   { id: "status", name: "rgb.status", help: "rgb.statusHelp" },
-  {
-    id: "lighting",
-    name: "RGB Lighting",
-    help: "The background under every key's light.",
-  },
-  { id: "effects", name: "RGB Effects", help: "The firmware's effects across the whole keyboard." },
+  { id: "effects", name: "rgb.effects", help: "rgb.effectsHelp" },
   {
     id: "studio",
     name: "RGB Studio",
@@ -61,8 +55,7 @@ export function LayoutProperties() {
     overview: capabilities.has("lighting.state"),
     layers: capabilities.has("lighting.scenes"),
     status: capabilities.has("lighting.rules") || capabilities.has("lighting.compiled"),
-    lighting: capabilities.has("lighting.state"),
-    effects: capabilities.has("lighting.extension"),
+    effects: capabilities.has("lighting.extension") || capabilities.has("lighting.state"),
     studio: capabilities.has("lighting.scenes") || capabilities.has("lighting.program"),
     insights: bundle.session.kind !== "offline",
   };
@@ -126,7 +119,7 @@ export function LayoutProperties() {
             <div className="mb-4">
               <h4 className="text-ui font-semibold text-ink">{current.name}</h4>
               <p className="mt-0.5 text-body leading-relaxed text-mute">{current.help}</p>
-              {(current.id === "overview" || current.id === "lighting" || current.id === "effects") && (
+              {(current.id === "overview" || current.id === "effects") && (
                 <button
                   type="button"
                   onClick={() => {
@@ -163,11 +156,6 @@ export function LayoutProperties() {
             {current.id === "status" && (
               <div className="max-w-xl">
                 <StatusLightsSection />
-              </div>
-            )}
-            {current.id === "lighting" && (
-              <div className="max-w-xl">
-                <LightingSection />
               </div>
             )}
             {current.id === "effects" && (

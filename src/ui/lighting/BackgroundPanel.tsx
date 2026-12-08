@@ -2,7 +2,7 @@
 // the Lights switch and brightness are the RGB Overview's (LightsPanel). Staged here and
 // applied with io.setLightingState: Apply writes to the keyboard at once, or
 // to the draft, as Settings' "RGB Apply" says (ADR 0019). Nothing is written
-// while you drag. In Layout properties' RGB Lighting tab.
+// while you drag. In Layout properties' RGB Effects tab, under the effects.
 
 import { useMemo } from "react";
 import type { LightingBackgroundMode } from "../../model/lighting-types";

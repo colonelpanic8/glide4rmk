@@ -107,6 +107,22 @@ export const LIGHTING_TERMS = {
     friendly: "Built into the keyboard's firmware, so they can't be changed here: {total} key lights, {active} showing now.",
   },
   "rgb.builtInGroups": { technical: "Show {count} rule groups", friendly: "Show the {count} kinds" },
+  // Layout properties' RGB Effects tab (ADR 0068): the effects across the keyboard and the background under them.
+  "rgb.effects": { technical: "RGB Effects", friendly: "Effects" },
+  "rgb.effectsHelp": {
+    technical: "The firmware's effects across the whole keyboard, and the background under every key's light.",
+    friendly: "Effects that run across the whole keyboard, and the colour under every key's light.",
+  },
+  "rgb.overlay": { technical: "Overlay effect", friendly: "Effect on top" },
+  "rgb.studioRuns": {
+    technical: "Custom runs the effect program RGB Studio loaded ({bytes} bytes).",
+    friendly: "The effect from RGB Studio is running on the keyboard.",
+  },
+  "rgb.studioWaits": {
+    technical: "Custom will run the effect program RGB Studio put in the draft ({bytes} bytes): press Send.",
+    friendly: "The effect from RGB Studio runs once you press Send.",
+  },
+  "rgb.openStudio": { technical: "Show in RGB Studio", friendly: "Show in RGB Studio" },
   // Where a change from the Overview went, after "{what} cleared " or "{what} turned off ".
   "rgb.cleared": { technical: "{what} cleared {where}", friendly: "{what} cleared {where}" },
   "rgb.turnedOff": { technical: "{what} turned off {where}", friendly: "{what} turned off {where}" },

@@ -169,6 +169,7 @@ export function OverviewSection() {
         key="effect"
         id="effect"
         name="Effect"
+        tab="effects"
         line={!on ? "Off" : overlay === undefined ? effect : term("rgb.withOverlay", { effect, overlay: nameOf(overlay) })}
         action={on && <SourceButton onClick={turnOff}>Turn off</SourceButton>}
       />,
@@ -190,6 +191,7 @@ export function OverviewSection() {
         key="background"
         id="background"
         name="Background"
+        tab="effects"
         line={background.enabled ? background.mode : "Off"}
         swatch={background.enabled ? wireHsvCss(background.hue, background.saturation, background.value) : undefined}
         action={background.enabled && <SourceButton onClick={turnOff}>Turn off</SourceButton>}
