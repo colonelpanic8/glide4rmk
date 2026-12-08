@@ -203,7 +203,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
           <span className="mr-auto">None of these show while the keyboard's lights are off.</span>
           <button
             type="button"
-            onClick={() => openProperties("lighting")}
+            onClick={() => openProperties("overview")}
             className="shrink-0 cursor-pointer rounded-full border border-warn px-3 py-1 text-small font-semibold hover:bg-warn/10"
           >
             RGB settings…
@@ -267,7 +267,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
         <button
           type="button"
           className="mr-auto cursor-pointer text-small text-mute underline-offset-2 hover:text-ink hover:underline"
-          onClick={() => openProperties("lighting")}
+          onClick={() => openProperties("overview")}
         >
           RGB settings…
         </button>

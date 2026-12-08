@@ -30,32 +30,14 @@ function draw(node: ReactElement, bundle: ConnectedBundle, state: Partial<Workbe
   return renderInWorkbench(node, { bundle, state });
 }
 
-/** The big switch's name, whether it is on, and its one line. */
-function bigSwitch(html: string): { name: string; on: boolean; line: string } | null {
-  const match = /role="switch" aria-checked="(true|false)"[^>]*><span[^>]*><span[^>]*>([^<]*)<\/span><span[^>]*>([^<]*)</.exec(html);
-  return match && { name: match[2], on: match[1] === "true", line: match[3] };
-}
-
 describe("RGB Lighting", () => {
-  it("leads with the Lights switch, then brightness, with Advanced closed", async () => {
+  it("shows the background with Advanced closed, and leaves the Lights switch to the RGB Overview", async () => {
     await onBoard(glove80Board, (bundle) => {
       const html = draw(<LightingSection />, bundle);
-      expect(bigSwitch(html)).toEqual({ name: "Lights", on: true, line: "On" });
-      expect(html).toContain("Brightness");
-      expect(html).toContain(`value="${glove80Board.brightness}"`);
+      expect(html).toContain("Background");
+      expect(html).not.toContain('role="switch"');
       expect(html).toMatch(/aria-expanded="false"[^>]*>.*Advanced/);
       expect(html).not.toContain("data-scene-budget");
-    });
-  });
-
-  it("says the keyboard stays dark while the lights are off, and that a wake layer still lights it", async () => {
-    await onBoard(glove80Board, (bundle) => {
-      const html = draw(<LightingSection />, bundle, {
-        lightingState: { ...bundle.lightingState!, output_enabled: false },
-      });
-      expect(bigSwitch(html)).toEqual({ name: "Lights", on: false, line: "Off: the keyboard stays dark" });
-      expect(html).toContain("A wake layer still turns the lights on while it is active.");
-      expect(html).toMatch(/<label class="[^"]*opacity-40[^"]*"><span[^>]*>Brightness/);
     });
   });
 
@@ -71,7 +53,7 @@ describe("RGB Lighting", () => {
   it("leaves Advanced out on a keyboard with no layer lights, rules or firmware lights", async () => {
     await onBoard(stub48Board, (bundle) => {
       const html = draw(<LightingSection />, bundle);
-      expect(bigSwitch(html)?.name).toBe("Lights");
+      expect(html).toContain("Background");
       expect(html).not.toContain("Advanced");
     });
   });

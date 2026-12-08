@@ -31,6 +31,11 @@ export interface ParamBlock {
 /** The value effects come back on at when nothing earlier is known. */
 const ON_VALUE = 128;
 
+/** Keeps the brightness effects had before they go off, so turning them on brings it back. */
+export function rememberEffectsOn(serial: string, value: number): void {
+  if (value > 0) writeSetting(SETTING_KEYS.effectsOnValue(serial), String(value));
+}
+
 export function useEffectsDraft() {
   const { bundle, state, io } = useWorkbench();
   const { lightingBusy, lightingError } = useBusy();
@@ -51,9 +56,9 @@ export function useEffectsDraft() {
   useEffect(() => {
     if (applied > 0 && applied !== lastOn.current) {
       lastOn.current = applied;
-      writeSetting(onKey, String(applied));
+      rememberEffectsOn(bundle.info.serial_number, applied);
     }
-  }, [applied, onKey]);
+  }, [applied, bundle.info.serial_number]);
 
   // Parameters belong to the *staged* effects: the protocol serves any effect's
   // list, so picking one previews its parameters before Apply.

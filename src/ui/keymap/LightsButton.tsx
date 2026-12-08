@@ -1,6 +1,6 @@
 // The Keymap's sun button (ADR 0016): a small menu with Show lights (the
-// layer's lighting on the canvas), RGB settings… and RGB effects… (Layout
-// properties' tabs). The way from the keys to the keyboard-wide lighting.
+// layer's lighting on the canvas), RGB settings… (the RGB Overview, ADR 0068)
+// and RGB effects… (Layout properties' tabs). The way from the keys to the keyboard-wide lighting.
 
 import { useState } from "react";
 import { RowMenu, type MenuEntry } from "../RowMenu";
@@ -22,7 +22,7 @@ export function LightsButton({ shown, onShown }: {
   if (!capabilities.has("lighting.state")) return null;
   const items: MenuEntry[] = [
     ...(shown === undefined ? [] : [{ id: "show", label: shown ? "Hide lights" : "Show lights" }, "-" as const]),
-    { id: "lighting", label: "RGB settings…" },
+    { id: "overview", label: "RGB settings…" },
     ...(capabilities.has("lighting.extension") ? [{ id: "effects", label: "RGB effects…" }] : []),
   ];
 
@@ -53,7 +53,7 @@ export function LightsButton({ shown, onShown }: {
           onClose={() => setMenu(null)}
           onAction={(id) => {
             if (id === "show") onShown(!shown);
-            else if (id === "lighting" || id === "effects") openProperties(id);
+            else if (id === "overview" || id === "effects") openProperties(id);
           }}
         />
       )}

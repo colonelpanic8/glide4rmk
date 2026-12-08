@@ -1,22 +1,26 @@
-// The keyboard's lights on or off, on their own: RGB Effects shows it above the
-// effects (RGB Lighting has it with brightness and background, BackgroundPanel).
-// Staged until Apply, which writes the lighting state with only this changed;
-// nothing is written while you switch.
+// The keyboard's one Lights switch and its brightness, at the top of the RGB
+// Overview (ADR 0068). Staged until Apply, which writes the lighting state with
+// only these changed, to the keyboard or the draft as Settings' "RGB Apply"
+// says (ADR 0019); nothing is written while you drag.
 
 import { useMemo } from "react";
 import { useBusy, useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { ApplyBar } from "../kit";
 import { BigSwitch } from "../properties/BigSwitch";
+import { Slider } from "./BackgroundPanel";
 import { useTerms } from "../terms";
 import { lightingStateOf, outputModeOf } from "../../model/wanted";
 
-export function LightsSwitch() {
+export function LightsPanel() {
   const { state, io } = useWorkbench();
   const term = useTerms();
   const busy = useBusy();
   const device = lightingStateOf(state);
-  const stored = useMemo(() => (device === null ? null : { on: device.output_enabled }), [device]);
+  const stored = useMemo(
+    () => (device === null ? null : { on: device.output_enabled, brightness: device.output_brightness }),
+    [device],
+  );
   const { draft, setDraft, dirty, reset } = useDeviceDraft(stored);
   if (!device || !draft) return null;
 
@@ -26,11 +30,12 @@ export function LightsSwitch() {
         name="Lights"
         state={draft.on ? "On" : "Off: the keyboard stays dark"}
         on={draft.on}
-        onChange={(on) => setDraft({ on })}
+        onChange={(on) => setDraft({ ...draft, on })}
       />
       {!draft.on && outputModeOf(state)?.wake_layers ? (
         <p className="text-small leading-relaxed text-warn">A wake layer still turns the lights on while it is active.</p>
       ) : null}
+      <Slider label="Brightness" value={draft.brightness} disabled={!draft.on} onChange={(brightness) => setDraft({ ...draft, brightness })} />
       {dirty && (
         <ApplyBar
           compact
@@ -38,11 +43,7 @@ export function LightsSwitch() {
             label: "Apply",
             disabled: busy.lightingBusy,
             onClick: () =>
-              io.setLightingState({
-                output_enabled: draft.on,
-                output_brightness: device.output_brightness,
-                background: { ...device.background },
-              }),
+              io.setLightingState({ output_enabled: draft.on, output_brightness: draft.brightness, background: { ...device.background } }),
           }}
           discard={{ label: term("lighting.revert"), onClick: reset }}
         />
