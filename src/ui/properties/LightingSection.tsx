@@ -1,7 +1,7 @@
-// Layout properties' RGB Lighting tab (ADR 0016): the keyboard's lights as a
-// whole (on or off, brightness, background), and under Advanced, closed: how
-// layers light up, where the board's status setups are (Flows), the condition
-// rules and what the firmware lights on its own. Each key's own light, status
+// Layout properties' RGB Lighting tab (ADR 0016, 0068): the background, and
+// under Advanced, closed: where the board's status setups are (Flows), the
+// condition rules and what the firmware lights on its own. How layers light is
+// the Layer lights tab. Each key's own light, status
 // lights and battery bars included, is set on the key, in the key editor's RGB
 // Lighting tab.
 
@@ -9,7 +9,6 @@ import { useState } from "react";
 import { BackgroundPanel } from "../lighting/BackgroundPanel";
 import { ConditionalRulesPanel } from "../lighting/ConditionalRulesPanel";
 import { FirmwareRulesPanel } from "../lighting/FirmwareRulesPanel";
-import { LayerLightingSettings } from "./LayerLightingSettings";
 import { StatusSetupsInFlows } from "../lighting/StatusSetupsInFlows";
 import { ChevronDownIcon } from "../icons";
 import { useWorkbench } from "../state";
@@ -20,7 +19,6 @@ export function LightingSection() {
   const { state } = useWorkbench();
   const capabilities = useCapabilities();
   const rules = capabilities.has("lighting.rules");
-  const layers = capabilities.has("lighting.scenes");
   const firmware = capabilities.has("lighting.compiled");
   const [advanced, setAdvanced] = useState(false);
   const count = state.want.runtimeConditionalScenes.length;
@@ -28,7 +26,7 @@ export function LightingSection() {
   return (
     <div className="flex flex-col gap-4">
       <BackgroundPanel />
-      {(rules || layers || firmware) && (
+      {(rules || firmware) && (
         <div className="border-t border-line-soft pt-3">
           <button
             type="button"
@@ -41,7 +39,6 @@ export function LightingSection() {
           </button>
           {advanced && (
             <div className="mt-3 flex flex-col gap-4 [&>*+*]:border-t [&>*+*]:border-line-soft [&>*+*]:pt-4">
-              {layers && <LayerLightingSettings />}
               {rules && <StatusSetupsInFlows />}
               {rules && <ConditionalRulesPanel />}
               {firmware && <FirmwareRulesPanel />}

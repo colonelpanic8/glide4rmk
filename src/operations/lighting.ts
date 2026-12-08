@@ -1,6 +1,6 @@
 // Lighting: a key's light on a layer (its scene cell or its status rules, a
 // battery bar over several keys), keys each given their own effect, a layer's
-// lights replaced or cleared, the rule table replaced, a connection key and a battery bar for Flows to place, and
+// lights replaced, copied to another or cleared, the rule table replaced, a connection key and a battery bar for Flows to place, and
 // the capacity checks every lighting operation shares (MoErgo's Magic layer:
 // magic-layer.ts). Pure.
 
@@ -112,6 +112,22 @@ export const clearSceneCells: Operation<{ layers?: readonly number[] }> = {
     const scenes = image.scenes.filter((cell) => !cleared(cell.layer));
     if (scenes.length === image.scenes.length) return { ok: true, image };
     return withLighting(image, facts, { scenes });
+  },
+};
+
+export const copyLayerLights: Operation<{ from: number; to: number }> = {
+  name: "copy_layer_lights",
+  description: "Gives a layer the colours set per key on another, in place of its own; its status lights stay, over them.",
+  inputs: [
+    { name: "from", kind: "integer", min: 0, description: "The layer whose colours are copied." },
+    { name: "to", kind: "integer", min: 0, description: "The layer that gets them." },
+  ],
+  run(image, { from, to }, facts) {
+    const missing = [from, to].find((layer) => !image.layers[layer]);
+    if (missing !== undefined) return failed(`Layer ${missing} does not exist`);
+    if (from === to) return { ok: true, image };
+    const copied = image.scenes.filter((cell) => cell.layer === from).map((cell) => ({ ...cell, layer: to }));
+    return withLighting(image, facts, { scenes: [...image.scenes.filter((cell) => cell.layer !== to), ...copied] });
   },
 };
 

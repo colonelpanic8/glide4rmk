@@ -29,7 +29,7 @@ Puts an effect from [RGB Studio](https://moosylog.github.io/rgb_studio/) on the 
 | The tab: code, settings, preview | `src/ui/properties/StudioSection.tsx`, `src/ui/lighting/StudioBoard.tsx` |
 | Its working state: drawing, the loop, the lights a layer would get, the program | `src/ui/properties/useStudio.ts`, `src/ui/lighting/studioRunner.ts`, `studio.worker.ts` |
 | Run on the keyboard, Put on a layer | `src/ui/properties/StudioOutput.tsx`; operations `run_effect_program`, `set_layer_lights` |
-| The scene-cell budget line (also in RGB Lighting → Advanced → Layers) | `src/ui/lighting/SceneBudgetLine.tsx`, `src/model/lighting/scene-budget.ts` |
+| The scene-cell budget line (also in Layer lights) | `src/ui/lighting/SceneBudgetLine.tsx`, `src/model/lighting/scene-budget.ts` |
 | Reading, fitting, compiling (pure) | `src/model/lighting/studio.ts`, `program-*.ts` |
 
 ## States

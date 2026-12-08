@@ -14,6 +14,8 @@ describe("the wording rule itself", () => {
     expect(isWordingChecked("src/ui/behaviors/BehaviorLibrary.tsx")).toBe(true);
     expect(isWordingChecked("src/ui/labels.ts")).toBe(true);
     expect(isWordingChecked("src/ui/terms.ts")).toBe(false);
+    expect(isWordingChecked("src/ui/terms-lighting.ts")).toBe(false);
+    expect(isWordingChecked("src/ui/terms-lighting.test.ts")).toBe(false);
     expect(isWordingChecked("src/ui/terms.test.ts")).toBe(false);
     expect(isWordingChecked("src/model/macros.ts")).toBe(false);
   });
