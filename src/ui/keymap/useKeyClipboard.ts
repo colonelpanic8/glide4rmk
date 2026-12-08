@@ -7,7 +7,9 @@
 // `model/clip.ts`, what this workbench holds `clipStore.ts`; this keeps the
 // gestures and the system clipboard, and pastes through `io`. The bar shows
 // what was copied and a paste ends in a toast; only a refusal goes to the
-// canvas pill, until the next copy or paste.
+// canvas pill, until the next copy or paste. On a board that stores lights a
+// copy carries each key's light, and the key menu's Paste style
+// (`paste_key_style`) pastes only those.
 
 import { useEffect, useRef } from "react";
 import type { MutableRefObject } from "react";
@@ -23,6 +25,7 @@ import {
   planClipboardAction,
   readClip,
   type ClipboardBoard,
+  type KeyLed,
 } from "../../operations";
 import { sameClip, serializeKeyClip } from "../../model/clip";
 import type { MatrixPlace } from "../../model/key-grid";
@@ -34,14 +37,21 @@ import { clipboardText, putOnClipboard } from "../clipboard/useMagicClipboard";
 import { inClipList, keyClipboardShortcut } from "./clipboardShortcut";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";
+import { useCapabilities } from "../use-capabilities";
+import type { MenuItem } from "../RowMenu";
 
 function clipboardBoard(state: WorkbenchState, cols: number): ClipboardBoard {
   return { layers: state.want.layers, cols };
 }
 
+/** Copy, Paste, or Paste style (only the copied keys' lights). */
+export type ClipboardStep = "copy" | "paste" | "pasteStyle";
+
 export interface KeyClipboard {
   /** Copies or pastes for a selection; returns whether it acted. */
-  run: (shortcut: "copy" | "paste", selection: WorkbenchState["selection"]) => boolean;
+  run: (step: ClipboardStep, selection: WorkbenchState["selection"]) => boolean;
+  /** The key menu's Paste style, on a board that stores lights; else null. */
+  styleEntry: MenuItem | null;
   /** What this workbench last copied or pasted. */
   held: HeldClip | null;
   /** The selected keys are what is on the clipboard. */
@@ -61,17 +71,21 @@ export function useKeyClipboard(
   const cols = bundle.caps.num_cols;
   const board = bundle.boardProfile?.id ?? null;
   const held = useHeldClip();
+  const lit = useCapabilities().has("lighting.scenes");
+  // The keys with an LED: a copy carries their lights, Paste style lands on them.
+  const leds: KeyLed[] = lit ? bundle.model.keys.flatMap(({ row, col, ledId }) => (ledId === undefined ? [] : [{ row, col, led: ledId }])) : [];
 
-  const run = (shortcut: "copy" | "paste", selection: WorkbenchState["selection"]): boolean => {
+  const run = (step: ClipboardStep, selection: WorkbenchState["selection"]): boolean => {
     const snapshot = latestStateRef.current;
-    const plan = planClipboardAction(shortcut, selection, snapshot.uiLayer, clipboardBoard(snapshot, cols));
+    const style = step === "pasteStyle";
+    const plan = planClipboardAction(style ? "paste" : step, selection, snapshot.uiLayer, clipboardBoard(snapshot, cols));
     if (plan.kind === "ignore") return false;
     report(null);
     const target = plan.target;
     const { layer, row, col } = target;
 
     if (plan.kind === "copy") {
-      const clip = copyKeys(snapshot.want, { board, cols, labels: snapshot.labels }, layer, plan.keys);
+      const clip = copyKeys(snapshot.want, { board, cols, labels: snapshot.labels }, layer, plan.keys, leds);
       const text = serializeKeyClip(clip);
       magicClipboard.copied(heldKeys(clip, text, plan.keys.map(({ row, col }) => ({ row, col }))));
       putOnClipboard(text);
@@ -100,15 +114,22 @@ export function useKeyClipboard(
         report("Paste cancelled because the selected key changed.");
         return;
       }
-      const result = await io.apply("paste_keys", { layer, row, col, text: text as string });
+      const result = style
+        ? await io.apply("paste_key_style", { layer, row, col, text: text as string, leds })
+        : await io.apply("paste_keys", { layer, row, col, text: text as string });
       if (!result.ok) {
         report(result.message);
         return;
       }
-      magicClipboard.pasted(heldKeys(clip, text as string, landed?.ok ? landed.keys : [{ row, col }]));
-      if (landed?.ok && landed.keys.length > 1) {
-        dispatch({ type: "select", selection: selectionWith(null, landed.keys, "add") });
-        showToast(term("clip.pasted", { count: landed.keys.length, layer: keyText.layer(layer) }), { tone: "ok" });
+      const pasted = landed?.ok ? landed.keys : [{ row, col }];
+      const count = pasted.length;
+      magicClipboard.pasted(heldKeys(clip, text as string, pasted));
+      if (count > 1) dispatch({ type: "select", selection: selectionWith(null, pasted, "add") });
+      if (style) {
+        const where = keyText.layer(layer);
+        showToast(count > 1 ? term("clip.pastedStyleMany", { count, layer: where }) : term("clip.pastedStyleOne", { layer: where }), { tone: "ok" });
+      } else if (count > 1) {
+        showToast(term("clip.pasted", { count, layer: keyText.layer(layer) }), { tone: "ok" });
       } else {
         showToast(`Pasted ${keyText.describe(clip.keys[0].action)} to ${keyText.layer(layer)}, r${row} c${col}.`, { tone: "ok" });
       }
@@ -135,12 +156,27 @@ export function useKeyClipboard(
   const selectionCopied =
     held?.kind === "keys" &&
     selection !== null &&
-    sameClip(copyKeys(state.want, { board, cols, labels: state.labels }, state.uiLayer, selectedKeys(selection)), held.clip);
+    sameClip(copyKeys(state.want, { board, cols, labels: state.labels }, state.uiLayer, selectedKeys(selection), leds), held.clip);
   const pasteTargets = (): MatrixPlace[] => {
     if (held?.kind !== "keys" || !selection || !clipFits(held.clip, board)) return [];
     const landed = clipLanding(held.clip, boardGrid(board, state.want, cols), selection);
     return landed.ok ? landed.keys : [];
   };
 
-  return { run, held, selectionCopied, pasteTargets };
+  const heldKeysClip = held?.kind === "keys" ? held.clip : null;
+  const styleReason = !heldKeysClip
+    ? pasteBlocked(held, "keys", term)
+    : heldKeysClip.keys.some((key) => key.light !== undefined)
+      ? null
+      : term("clip.styleNoLights");
+  const styleEntry: MenuItem | null = lit
+    ? {
+        id: "pasteStyle",
+        label: (held?.count ?? 0) > 1 ? term("clip.pasteStyleMany", { count: held?.count ?? 0 }) : term("clip.pasteStyleOne"),
+        disabled: styleReason !== null,
+        reason: styleReason ?? undefined,
+      }
+    : null;
+
+  return { run, held, selectionCopied, pasteTargets, styleEntry };
 }

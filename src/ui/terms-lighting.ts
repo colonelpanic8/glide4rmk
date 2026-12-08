@@ -28,6 +28,18 @@ export const LIGHTING_TERMS = {
     technical: "This doesn't fit: {used} of {capacity} scene cells with this, all layers. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
     friendly: "This doesn't fit: {used} of {capacity} key lights with this, all layers together. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
   },
+  // Paste style in the key menu: only the copied keys' lights, not what they do.
+  "clip.pasteStyleOne": { technical: "Paste style (scene cell)", friendly: "Paste its light only" },
+  "clip.pasteStyleMany": { technical: "Paste style of {count} keys (scene cells)", friendly: "Paste the lights of {count} keys only" },
+  "clip.styleNoLights": { technical: "Copied without scene cells", friendly: "Copied without their lights" },
+  "clip.pastedStyleOne": {
+    technical: "Pasted the scene cell on {layer}; the binding is unchanged.",
+    friendly: "Pasted the key's light on {layer}; what it does is unchanged.",
+  },
+  "clip.pastedStyleMany": {
+    technical: "Pasted {count} scene cells on {layer}; the bindings are unchanged.",
+    friendly: "Pasted the lights of {count} keys on {layer}; what they do is unchanged.",
+  },
   // The connection chip, when the keyboard still shows try-out lights (the overlay) while Try out is off.
   "tryOut.leftover": { technical: "Try-out lights on", friendly: "Tried-out lights still on" },
   "tryOut.leftoverWhy": {
