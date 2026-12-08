@@ -1,6 +1,7 @@
 // What GLIDE4RMK Guard says about its findings: consequence first, with
 // counts; names and places go behind Show details (ADR 0011).
 
+import { getWording, termFor } from "../terms";
 import type { GuardFinding, Ref } from "../../domain";
 import type { SyncItem } from "../../sync";
 import type { ConfirmRequest } from "../messages/store";
@@ -70,9 +71,9 @@ export function itemName(item: SyncItem, names: GuardNames): string {
     case "layerMetadata":
       return `${names.layerName(item.layer)}: name`;
     case "lighting":
-      return `${names.layerName(item.layer)}: RGB Lighting`;
+      return termFor("rgb.layersOn", getWording(), { layer: names.layerName(item.layer) });
     case "rules":
-      return "Lock and battery lights";
+      return termFor("rgb.status", getWording());
     case "morseProfile":
       return `Tap-hold profile ${item.index + 1}`;
     case "effectParam":

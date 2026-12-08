@@ -1,4 +1,4 @@
-// The colour field of Key Lighting, as GLIDE's ColorChoice: "dark" first when
+// The colour field of Key lighting, as GLIDE's ColorChoice: "dark" first when
 // it means something, the presets, your colours (those lit in the layout, most
 // used first; double-click one, or its pencil, to change it on every key),
 // then the browser's colour picker in a circle beside a hex field.

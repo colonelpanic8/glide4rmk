@@ -10,7 +10,7 @@ export const LIGHTING_TERMS = {
     technical: "{board} status setups in Flows",
     friendly: "Status lights for your {board}, in Flows",
   },
-  // The scene-cell budget (RGB Lighting → Layers, RGB Studio): every layer's per-key lights share one table.
+  // The scene-cell budget (Layer lights, RGB Studio): every layer's per-key lights share one table.
   "lighting.budget": {
     technical: "{used} of {capacity} scene cells, all layers",
     friendly: "{used} of {capacity} key lights, all layers together",
@@ -123,6 +123,11 @@ export const LIGHTING_TERMS = {
     friendly: "The effect from RGB Studio runs once you press Send.",
   },
   "rgb.openStudio": { technical: "Show in RGB Studio", friendly: "Show in RGB Studio" },
+  // The same names elsewhere (ADR 0068): the key editor's tab, the sun menu, Review & send and Undo.
+  "rgb.keyLight": { technical: "Key lighting", friendly: "Key light" },
+  "rgb.keyLightMore": { technical: "and {count} more for Key lighting", friendly: "and {count} more for Key light" },
+  "rgb.controls": { technical: "RGB settings", friendly: "Lights and effects" },
+  "rgb.layersOn": { technical: "Layer scenes on {layer}", friendly: "Layer lights on {layer}" },
   // Where a change from the Overview went, after "{what} cleared " or "{what} turned off ".
   "rgb.cleared": { technical: "{what} cleared {where}", friendly: "{what} cleared {where}" },
   "rgb.turnedOff": { technical: "{what} turned off {where}", friendly: "{what} turned off {where}" },

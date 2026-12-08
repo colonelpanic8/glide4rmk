@@ -12,6 +12,7 @@ import { renderInWorkbench } from "../../test/workbench";
 import { openBundle } from "../../workbench/open";
 import { initialWorkbenchState } from "../../workbench";
 import { LightsButton } from "./LightsButton";
+import { termFor } from "../terms";
 
 async function onBoard(spec: BoardSpec, run: (bundle: ConnectedBundle) => void): Promise<void> {
   const session = await mockProvider(spec).connect();
@@ -38,7 +39,7 @@ describe("the Keymap's lights button", () => {
       const html = draw(bundle, undefined);
       expect(html).toContain('aria-label="Lights"');
       expect(html).toContain('aria-expanded="false"');
-      expect(html).not.toContain("RGB settings…");
+      expect(html).not.toContain(`${termFor("rgb.overview", "technical")}…`);
     });
   });
 

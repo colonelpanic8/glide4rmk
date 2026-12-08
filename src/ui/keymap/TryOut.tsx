@@ -1,4 +1,4 @@
-// "Try out (not saved)" in the RGB Lighting tab: a switch, and while it is on
+// "Try out (not saved)" in the Key lighting tab: a switch, and while it is on
 // what makes plain that the lights are not saved, how long each stays on, and
 // keeping them on the layer shown or clearing them off the keyboard.
 

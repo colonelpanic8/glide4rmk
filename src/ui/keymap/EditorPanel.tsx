@@ -11,12 +11,13 @@ import type { KeyGlyph } from "../labels";
 import { PREFERENCES, usePreference } from "../preferences";
 import { CloseIcon, KeymapIcon, LightingIcon, MenuIcon, SlidersIcon } from "../icons";
 import type { EditorTab } from "./editorTabs";
+import { TERMS, useTerms, type TermId } from "../terms";
 
-const TABS: Record<EditorTab, { label: string; Icon: (props: { size?: number }) => ReactNode }> = {
+const TABS: Record<EditorTab, { label: string | TermId; Icon: (props: { size?: number }) => ReactNode }> = {
   pick: { label: "Pick Key", Icon: KeymapIcon },
   layer: { label: "Switch Layer", Icon: MenuIcon },
   behaviors: { label: "Other Behaviors", Icon: SlidersIcon },
-  lighting: { label: "Key Lighting", Icon: LightingIcon },
+  lighting: { label: "rgb.keyLight", Icon: LightingIcon },
 };
 
 /** The editor's parts stacked, as on a narrow screen and beside the keyboard. */
@@ -72,6 +73,8 @@ export function EditorPanel({
   children: ReactNode;
 }) {
   const beside = useEditorBeside();
+  const term = useTerms();
+  const said = (label: string | TermId) => (label in TERMS ? term(label as TermId) : label);
   return (
     <Frame size={size} className={cx("min-h-0 max-lg:flex-col", !beside && "overflow-hidden")}>
       <div className={cx(STACKED.side, !beside && "lg:w-[360px] lg:overflow-y-auto lg:border-r lg:border-b-0")}>
@@ -83,7 +86,8 @@ export function EditorPanel({
         className={cx(STACKED.tabs, !beside && "lg:w-[84px] lg:flex-col lg:overflow-x-visible lg:border-r lg:border-b-0")}
       >
         {tabs.map((id) => {
-          const { label, Icon } = TABS[id];
+          const { Icon } = TABS[id];
+          const label = said(TABS[id].label);
           return (
             <button
               key={id}

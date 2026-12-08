@@ -10,7 +10,7 @@ import { CloseIcon, SpinnerIcon } from "../icons";
 import type { DraftGroup } from "../../workbench/draft/changes";
 import type { LayerStructure } from "../../model/layer-structure";
 import { useDraft } from "./useDraft";
-import { useTerms, type TermId } from "../terms";
+import { useTerms, type TermId, type TermValues } from "../terms";
 import { layerMetadataOf } from "../../model/wanted";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -27,7 +27,7 @@ function structureText(structure: LayerStructure, count: number): { title: strin
   return { title: `Layers: ${parts.join(", ")}`, count: `${plural(count, "change")}, the moved layers' keys and lights and what names them` };
 }
 
-function groupText(group: DraftGroup, name: (layer: number) => string, term: (id: TermId) => string): { title: string; count: string } {
+function groupText(group: DraftGroup, name: (layer: number) => string, term: (id: TermId, values?: TermValues) => string): { title: string; count: string } {
   const on = group.layer === undefined ? "" : ` on ${name(group.layer)}`;
   switch (group.area) {
     case "keys":
@@ -41,9 +41,9 @@ function groupText(group: DraftGroup, name: (layer: number) => string, term: (id
     case "forks":
       return { title: term("section.forks"), count: plural(group.count, "fork") };
     case "lighting":
-      return { title: `Lighting${on}`, count: plural(group.count, "key") };
+      return { title: group.layer === undefined ? term("rgb.layers") : term("rgb.layersOn", { layer: name(group.layer) }), count: plural(group.count, "key") };
     case "lightRules":
-      return { title: "Lock and battery lights", count: plural(group.count, "key") };
+      return { title: term("rgb.status"), count: plural(group.count, "key") };
     case "macros":
       return { title: term("section.macros"), count: "changed" };
     case "layers":
@@ -57,7 +57,7 @@ function groupText(group: DraftGroup, name: (layer: number) => string, term: (id
     case "settings":
       return { title: "Keyboard settings", count: plural(group.count, "setting") };
     case "lightingControls":
-      return { title: "RGB Lighting settings", count: plural(group.count, "setting") };
+      return { title: term("rgb.controls"), count: plural(group.count, "setting") };
   }
 }
 

@@ -4,9 +4,9 @@
 // of its own, written by model/key-slots' plan, or the fork that makes it).
 // The gear on a slot opens the key's timing (TimingPanel).
 // The tabs fill the active slot: Pick Key, Switch Layer, Other Behaviors (your
-// macros and tap patterns, one-shot modifiers), and Key Lighting, with the
+// macros and tap patterns, one-shot modifiers), and Key lighting, with the
 // lighting keys that show their own state at its foot. With several keys
-// selected it edits the last one; only Key Lighting reaches all.
+// selected it edits the last one; only Key lighting reaches all.
 // As in GLIDE, it follows the selection: another key (clicked, moved to by
 // keyboard, or on another layer) or another slot opens the tab its value
 // belongs to, with that value's tile bordered and scrolled to (pickCurrent.ts).
@@ -49,12 +49,14 @@ import { forkDoubleTap, keyTiming, withForkDoubleTap } from "../../model/key-beh
 import { labelAt } from "../../model/behavior-labels";
 import { SwitchLayer, type LayerKind } from "./SwitchLayer";
 import { useKeyText } from "../useKeyText";
+import { useTerms } from "../terms";
 
 export function KeyEditor({ size = 310 }: { size?: number }) {
   const keyText = useKeyText();
   const { bundle, state, dispatch, io } = useWorkbench();
   const faceContext = useFaceContext();
   const capabilities = useCapabilities();
+  const term = useTerms();
   const [tab, setTab] = useState<EditorTab>("pick");
   const [slot, setSlot] = useState<Slot>("tap");
   const [timingOpen, setTimingOpen] = useState(false);
@@ -139,7 +141,7 @@ export function KeyEditor({ size = 310 }: { size?: number }) {
       <EditorHeading
         glyph={glyph}
         title={keyPlaceName(addressable)}
-        detail={`Key ${keyAddressLabel(addressable).replace("-", " ")}${others > 0 ? ` · and ${others} more for RGB Lighting` : ""}`}
+        detail={`Key ${keyAddressLabel(addressable).replace("-", " ")}${others > 0 ? ` · ${term("rgb.keyLightMore", { count: others })}` : ""}`}
         onDone={() => dispatch({ type: "select", selection: null })}
         doneLabel="Done with this key"
       />
