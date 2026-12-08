@@ -1,12 +1,19 @@
-// Layout properties' RGB Effects tab (ADR 0016): the firmware's effects across
-// the keyboard. One big Effects switch (the Lights switch is the RGB
-// Overview's, ADR 0068), then the effect (and the effect
-// over it, where the firmware has a second slot) picked from a gallery of
-// cards, then palette, brightness, speed and the picked effects' own settings.
-// Applied to the keyboard in one go.
+// Layout properties' RGB Effects tab (ADR 0016, 0068): the firmware's effects
+// across the keyboard, and the background under every key's light. One big
+// Effects switch (the Lights switch is the RGB Overview's), then the effect
+// (and the effect on top, with None, where the firmware has a second slot)
+// picked from a gallery of cards, then palette, brightness, speed and the
+// picked effects' own settings, applied in one go; when the effect is the one
+// RGB Studio's Run loaded, a line says so. Below, the background, applied on
+// its own (BackgroundPanel).
 
 import { ApplyBar, Button, ErrorBanner, cx } from "../kit";
-import { Slider } from "../lighting/BackgroundPanel";
+import { BackgroundPanel, Slider } from "../lighting/BackgroundPanel";
+import { useCapabilities } from "../use-capabilities";
+import { useWorkbench } from "../state";
+import { openProperties } from "./store";
+import { same } from "../../model/deep-equal";
+import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
 import { BigSwitch } from "./BigSwitch";
 import { useTerms } from "../terms";
 import { EffectGallery } from "./EffectGallery";
@@ -37,6 +44,40 @@ function PaletteSelect({ names, value, onChange }: {
 }
 
 export function EffectsSection() {
+  const capabilities = useCapabilities();
+  const effects = capabilities.has("lighting.extension");
+  const background = capabilities.has("lighting.state");
+  if (!effects && !background) return null;
+  return (
+    <div className="flex flex-col gap-4">
+      {effects && <EffectsPanel />}
+      {background && (
+        <div className={cx(effects && "border-t border-line-soft pt-4")} data-background>
+          <BackgroundPanel />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** What RGB Studio's Run left running: the effect is Custom and a program is loaded. */
+function StudioLine({ effect }: { effect: number }) {
+  const { bundle, state } = useWorkbench();
+  const term = useTerms();
+  const program = state.want.program ?? [];
+  if (program.length === 0 || bundle.extensionEffectNames[effect] !== PROGRAM_EFFECT) return null;
+  const waits = !same(program, state.base.program ?? []);
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 rounded-lg border border-line-soft bg-well px-3 py-2 text-small text-mute" data-studio-runs>
+      <span className="min-w-0 flex-1">{term(waits ? "rgb.studioWaits" : "rgb.studioRuns", { bytes: program.length })}</span>
+      <button type="button" onClick={() => openProperties("studio")} className="cursor-pointer font-semibold text-accent hover:underline">
+        {term("rgb.openStudio")} →
+      </button>
+    </div>
+  );
+}
+
+function EffectsPanel() {
   const fx = useEffectsDraft();
   const term = useTerms();
   const { draft, setDraft } = fx;
@@ -48,9 +89,10 @@ export function EffectsSection() {
 
       <fieldset disabled={!fx.on} className={cx("flex min-w-0 flex-col gap-3", !fx.on && "opacity-50")}>
         <EffectGallery label="Effect" names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} />
+        <StudioLine effect={draft.effect} />
         {fx.hasOverlaySlot && (
           <EffectGallery
-            label="Over it"
+            label={term("rgb.overlay")}
             names={fx.effects}
             value={fx.overlayDraft}
             onPick={fx.setOverlayDraft}

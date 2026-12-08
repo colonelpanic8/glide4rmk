@@ -14,8 +14,8 @@ The first lighting tab of Layout properties (ADR 0068): the keyboard's one Light
 | Status lights ›    On 4 keys          [Clear…] |
 | Tried-out lights   None                        |
 | Layer lights ›     On Base (30)       [Clear…] |
-| Effect             Rainbow, Sparkle on top [Turn off] |
-| Background ●       Solid              [Turn off] |
+| Effect ›           Rainbow, Sparkle on top [Turn off] |
+| Background › ●     Solid              [Turn off] |
 | WHAT THE KEYBOARD HOLDS                        |
 | 30 of 160 key lights, all layers together      |
 | 2 of 64 different lights                       |
@@ -38,7 +38,7 @@ The first lighting tab of Layout properties (ADR 0068): the keyboard's one Light
 - **Each source, top first**, listed only where the keyboard has it: status lights (`lighting.rules`, or rules compiled into the firmware), tried-out lights (`lighting.overlay`, a keyboard only), layer lights (`lighting.scenes`, or compiled scenes), the effect (`lighting.extension`), the background (`lighting.state`). One with nothing to show says "None" or "Off" and has no button.
 - **Built into the firmware**: a second line under status or layer lights, "{N} built in, always there" (RMK: "{N} compiled, read-only"); never removable here.
 - **Actions**: Clear… on status lights (`set_rules` with none) and layer lights (`clear_scene_cells`) asks first ("Undo brings them back"); Clear on tried-out lights clears the overlay at once; Turn off on the effect (value 0, the effect on top kept) and the background goes through `io` as their own tabs write them.
-- **A source's tab**: the name of a source that has a tab of its own (Layer lights, Status lights) opens it.
+- **A source's tab**: the name of a source that has a tab of its own (Layer lights, Status lights; the effect and the background open RGB Effects) opens it.
 - **Limits**: the budget line, the different lights where the board's build says how many it keeps (`build.sceneEffects`), and the other half where the keyboard has said (ADR 0064).
 - **Not offered** on a keyboard without lights.
 

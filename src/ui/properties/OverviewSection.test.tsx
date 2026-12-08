@@ -75,7 +75,7 @@ describe("the RGB Overview", () => {
       expect(source(html, "layers")).toContain(termFor("rgb.layersLine", voice, { used: 2, layers: "Base (2)" }));
       expect(source(html, "layers")).toContain("Clear…");
       expect(source(html, "tryOut")).toContain(">None<");
-      expect(source(html, "tryOut")).not.toContain("<button");
+      expect(source(html, "tryOut")).not.toContain("data-remove");
       expect(html).toContain(termFor("rgb.pool", voice, { used: 2, capacity: 64 }));
     });
     speak("technical");
@@ -98,7 +98,8 @@ describe("the RGB Overview", () => {
     await onBoard(glove80Board, (bundle) => {
       const html = draw(bundle, (state) => ({ want: { ...state.want, extension: { ...state.want.extension!, value: 0 } } }));
       expect(source(html, "effect")).toContain(">Off<");
-      expect(source(html, "effect")).not.toContain("<button");
+      expect(source(html, "effect")).not.toContain("data-remove");
+      expect(source(html, "effect")).toContain('data-open-tab="effects"');
       expect(source(html, "background")).toContain(">Off<");
     });
   });

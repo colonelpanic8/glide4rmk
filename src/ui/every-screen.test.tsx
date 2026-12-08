@@ -26,7 +26,6 @@ import { EffectsSection } from "./properties/EffectsSection";
 import { FirmwareOptions } from "./properties/FirmwareOptions";
 import { LayerLightsSection } from "./properties/LayerLightsSection";
 import { StatusLightsSection } from "./properties/StatusLightsSection";
-import { LightingSection } from "./properties/LightingSection";
 import { OverviewSection } from "./properties/OverviewSection";
 import { StudioSection } from "./properties/StudioSection";
 import { initialWorkbenchState } from "../workbench";
@@ -134,7 +133,7 @@ describe.each(BOARDS)("%s", (_board, spec) => {
         const lit = capabilities.has("lighting.state");
         expect(lit).toBe(spec.capabilities.lighting_enabled);
         if (lit) expect(draw(<OverviewSection />)).toContain('role="switch"');
-        if (lit) expect(draw(<LightingSection />)).toContain("Background");
+        if (lit) expect(draw(<EffectsSection />)).toContain("Background");
         if (capabilities.has("lighting.extension")) expect(draw(<EffectsSection />)).toContain('role="switch"');
         if (capabilities.has("lighting.scenes") || capabilities.has("lighting.program")) expect(draw(<StudioSection />)).toContain('aria-label="Effect code"');
         expect(draw(<LayerLightsSection />).includes("data-scene-budget")).toBe(capabilities.has("lighting.scenes"));
