@@ -246,6 +246,16 @@ export const TERMS = {
     friendly: "The other half is not connected to this one, so it still shows its old lights. It gets the new ones when it connects again.",
   },
   "send.otherHalfCheck": { technical: "Check again", friendly: "Check again" },
+  // The connection chip, when the keyboard still shows try-out lights (the overlay) while Try out is off.
+  "tryOut.leftover": { technical: "Try-out lights on", friendly: "Tried-out lights still on" },
+  "tryOut.leftoverWhy": {
+    technical: "The keyboard shows try-out lights from earlier, over the stored lights, so clearing a layer does not reach them. They go at a restart, or with Clear.",
+    friendly: "Lights you tried out earlier still show, over your saved lights, so clearing a layer won't remove them. They go when the keyboard restarts, or with Clear.",
+  },
+  "tryOut.clearFailed": {
+    technical: "The try-out lights are still on: the keyboard did not clear the overlay.",
+    friendly: "The tried-out lights are still on: the keyboard didn't clear them.",
+  },
   "send.storing": {
     technical: "The keyboard is storing {total} scene cells…",
     friendly: "The keyboard is saving {total} key lights…",
