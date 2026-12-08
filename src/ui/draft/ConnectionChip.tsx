@@ -4,7 +4,8 @@
 // - in Draft, how many changes are not on the keyboard yet, with Review & send
 //   and Discard, or "Up to date"; while sending, how many are left; in Live the
 //   same once a send left changes behind;
-// - a draft kept from an earlier visit, to restore or forget.
+// - a draft kept from an earlier visit, to restore or forget;
+// - try-out lights the keyboard still shows, to clear (TryOutPill.tsx).
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -14,6 +15,8 @@ import { cx } from "../kit";
 import { ChevronDownIcon, SpinnerIcon, UndoIcon } from "../icons";
 import { useEarlierDraft, useRestoreEarlier } from "./earlier";
 import { OtherHalfPill } from "./OtherHalfPill";
+import { TryOutPill } from "./TryOutPill";
+import { useClearTryOutOnClose } from "./useClearTryOutOnClose";
 import { ReviewWindow } from "./ReviewWindow";
 import { useDraft } from "./useDraft";
 import { useLink } from "./link";
@@ -94,6 +97,7 @@ export function ConnectionChip() {
   const [menu, setMenu] = useState<DOMRect | null>(null);
   const [review, setReview] = useState(false);
   const link = useLink();
+  useClearTryOutOnClose();
 
   if (draft.offline) {
     return (
@@ -182,6 +186,7 @@ export function ConnectionChip() {
       )}
 
       {!link.lost && !draft.sending && <OtherHalfPill />}
+      {!link.lost && !draft.sending && <TryOutPill />}
       {menu && <ModeMenu at={menu} onClose={() => setMenu(null)} />}
       {review && <ReviewWindow onClose={() => setReview(false)} />}
     </div>
