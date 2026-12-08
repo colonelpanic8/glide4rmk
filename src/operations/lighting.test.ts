@@ -107,6 +107,11 @@ describe("clear_scene_cells", () => {
     expect(runOperation("clear_scene_cells", empty, {}, { ...facts, sceneCapacity: null })).toEqual({ ok: true, image: empty });
   });
 
+  it("clears only the keys given, on the layers given", () => {
+    const result = runOperation("clear_scene_cells", before, { layers: [0, 1], leds: [0] }, facts);
+    expect(result.ok && result.image.scenes).toEqual([cell(1, 1), cell(2, 5)]);
+  });
+
   it("clears a layout over the limit, since it frees cells", () => {
     const over = image({ scenes: [cell(0, 0), cell(0, 1), cell(1, 0)] });
     const result = runOperation("clear_scene_cells", over, {}, { ...facts, sceneCapacity: 2 });

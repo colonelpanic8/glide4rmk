@@ -151,3 +151,51 @@ export function effectiveAction(
   }
   return "No";
 }
+
+/** One source lighting a key, as "Why is this key lit?" lists it (ADR 0068). */
+export type KeySource =
+  /** The editable condition rules on this key: `count` of them. */
+  | { kind: "status"; count: number }
+  /** Condition rules compiled into the firmware on this key. */
+  | { kind: "builtInStatus"; count: number }
+  /** A try-out light (the overlay), until a restart. */
+  | { kind: "tryOut"; effect: LightingEffect }
+  /** The key's stored light on the layer. */
+  | { kind: "layer"; layer: number; effect: LightingEffect }
+  /** The firmware's own light for the key on the layer. */
+  | { kind: "builtInLayer"; layer: number; effect: LightingEffect }
+  /** The effect, under every key's own light. */
+  | { kind: "effect" }
+  /** The background, under everything. */
+  | { kind: "background" };
+
+export interface KeySourceParts {
+  rules: readonly Pick<RuntimeLightingRule, "cell">[];
+  builtInRules: readonly Pick<LightingConditionalSceneCell, "led_id">[];
+  overlay: Readonly<Record<number, Pick<LightingOverlayCell, "effect">>>;
+  scenes: readonly LightingSceneCell[];
+  compiledScenes: readonly LightingSceneCell[];
+  /** The effect is rendering (its value is not 0). */
+  effectOn: boolean;
+  backgroundOn: boolean;
+}
+
+/** What lights the key on `led` with `layer` shown, top first: each source
+ *  covers the ones below it (the order `compositeScenes` composes them in).
+ *  A status light shows only while its condition holds; the rest always. */
+export function keySources(led: number, layer: number, parts: KeySourceParts): KeySource[] {
+  const out: KeySource[] = [];
+  const rules = parts.rules.filter((rule) => rule.cell.led_id === led).length;
+  if (rules > 0) out.push({ kind: "status", count: rules });
+  const builtIn = parts.builtInRules.filter((cell) => cell.led_id === led).length;
+  if (builtIn > 0) out.push({ kind: "builtInStatus", count: builtIn });
+  const tried = parts.overlay[led];
+  if (tried) out.push({ kind: "tryOut", effect: tried.effect });
+  const stored = parts.scenes.find((cell) => cell.layer === layer && cell.led_id === led);
+  if (stored) out.push({ kind: "layer", layer, effect: stored.effect });
+  const compiled = parts.compiledScenes.find((cell) => cell.layer === layer && cell.led_id === led);
+  if (compiled) out.push({ kind: "builtInLayer", layer, effect: compiled.effect });
+  if (parts.effectOn) out.push({ kind: "effect" });
+  if (parts.backgroundOn) out.push({ kind: "background" });
+  return out;
+}

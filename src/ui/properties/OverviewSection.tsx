@@ -10,13 +10,11 @@ import { useWorkbench } from "../state";
 import { useCapabilities, useCapability } from "../use-capabilities";
 import { useTerms } from "../terms";
 import { askConfirm, showToast } from "../messages/store";
-import type { IoWriteResult } from "../../workbench";
 import { LightsPanel } from "../lighting/LightsPanel";
 import { wireHsvCss } from "../lighting/decor";
 import { SceneBudgetLine } from "../lighting/SceneBudgetLine";
-import { useWhereItGoes, type LightingChange } from "../lighting/whereItGoes";
+import { useLightActions } from "../lighting/useLightActions";
 import { useTryOut } from "../keymap/useTryOut";
-import { rememberEffectsOn } from "./useEffectsDraft";
 import { openProperties, type PropertiesTab } from "./store";
 import { layerShares, sceneBudget } from "../../model/lighting/scene-budget";
 import { differentLights, ruleKeys } from "../../model/lighting/sources";
@@ -67,7 +65,8 @@ export function OverviewSection() {
   const { bundle, state, io } = useWorkbench();
   const term = useTerms();
   const capabilities = useCapabilities();
-  const where = useWhereItGoes();
+  const actions = useLightActions();
+  const said = actions.said;
   const tryOut = useTryOut();
   const scenes = useCapability("lighting.scenes");
   const lighting = lightingStateOf(state);
@@ -75,10 +74,6 @@ export function OverviewSection() {
   const overlay = extensionLayersOf(state)?.overlay;
   const metadata = layerMetadataOf(state);
 
-  const said = (result: IoWriteResult, done: "rgb.cleared" | "rgb.turnedOff", what: string, change: LightingChange) => {
-    if (result.ok) showToast(term(done, { what, where: term(where(change)) }), { tone: "ok" });
-    else if (!result.guarded) showToast(`Nothing changed: ${result.message}`, { tone: "danger" });
-  };
 
   // Top first: each covers the ones below it.
   const sources: ReactNode[] = [];
@@ -158,12 +153,6 @@ export function OverviewSection() {
     const nameOf = (index: number) => effects[index] ?? `Effect ${index}`;
     const on = extension.state.value > 0;
     const effect = nameOf(extension.state.effect);
-    const turnOff = () => {
-      rememberEffectsOn(bundle.info.serial_number, extension.state.value);
-      // Off is a value of 0, what the firmware's RGB toggle does; the effect on top is kept.
-      io.setExtensionState({ ...extension.state, value: 0 }, [], overlay);
-      said({ ok: true }, "rgb.turnedOff", "Effect", "controls");
-    };
     sources.push(
       <Source
         key="effect"
@@ -171,21 +160,13 @@ export function OverviewSection() {
         name="Effect"
         tab="effects"
         line={!on ? "Off" : overlay === undefined ? effect : term("rgb.withOverlay", { effect, overlay: nameOf(overlay) })}
-        action={on && <SourceButton onClick={turnOff}>Turn off</SourceButton>}
+        action={on && <SourceButton onClick={actions.turnOffEffect}>Turn off</SourceButton>}
       />,
     );
   }
 
   if (lighting) {
     const background = lighting.background;
-    const turnOff = () => {
-      io.setLightingState({
-        output_enabled: lighting.output_enabled,
-        output_brightness: lighting.output_brightness,
-        background: { ...background, enabled: false },
-      });
-      said({ ok: true }, "rgb.turnedOff", "Background", "controls");
-    };
     sources.push(
       <Source
         key="background"
@@ -194,7 +175,7 @@ export function OverviewSection() {
         tab="effects"
         line={background.enabled ? background.mode : "Off"}
         swatch={background.enabled ? wireHsvCss(background.hue, background.saturation, background.value) : undefined}
-        action={background.enabled && <SourceButton onClick={turnOff}>Turn off</SourceButton>}
+        action={background.enabled && <SourceButton onClick={actions.turnOffBackground}>Turn off</SourceButton>}
       />,
     );
   }

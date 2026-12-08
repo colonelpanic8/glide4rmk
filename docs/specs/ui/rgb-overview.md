@@ -30,6 +30,7 @@ The first lighting tab of Layout properties (ADR 0068): the keyboard's one Light
 | The tab | `src/ui/properties/OverviewSection.tsx` |
 | Lights and brightness (staged, Apply) | `src/ui/lighting/LightsPanel.tsx` |
 | Where a change went, for its message | `src/ui/lighting/whereItGoes.ts` |
+| Turning the effect and the background off (shared with "Why is this key lit?") | `src/ui/lighting/useLightActions.ts` |
 | Counting keys and different lights (pure) | `src/model/lighting/sources.ts`, `src/model/lighting/scene-budget.ts` |
 | Clearing every layer's colours | operation `clear_scene_cells` (`src/operations/lighting.ts`) |
 
