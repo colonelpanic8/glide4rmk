@@ -14,6 +14,8 @@ import {
   makeWorkbenchReducer,
 } from "../workbench";
 import { TopBar } from "./TopBar";
+import { CodeDock } from "./keymap/CodeDock";
+import { useCodeDockOpen } from "./keymap/codeDockStore";
 import { KeymapCenter } from "./keymap/KeymapCenter";
 import { KeymapInspector } from "./keymap/SideInspector";
 import { DraftKeeper } from "./draft/DraftKeeper";
@@ -94,22 +96,36 @@ function SectionTabs({
   );
 }
 
-/** The keymap, as GLIDE lays it out: the keyboard, the key editor below it.
+/** The keymap, as GLIDE lays it out: the keyboard, the key editor below it,
+ *  and the optional read-only code dock beside the canvas.
  *  A combo open in Focus Mode swaps both for its canvas and its editor.
  *  A trackpad or an encoder opens a side panel with its settings. */
-function KeymapScreen() {
+export function KeymapScreen() {
   const { state } = useWorkbench();
+  const term = useTerms();
   const combo = useComboFocus();
   const selected = state.selection?.type;
   const side = selected === "encoder" || selected === "pointing";
   const beside = useEditorBeside();
+  const codeDockOpen = useCodeDockOpen();
   const heightPane = usePaneSize(SETTING_KEYS.keyEditorHeight, 310, 180, 640);
   const widthPane = usePaneSize(SETTING_KEYS.keyEditorWidth, 480, 360, 760);
+  const codeDockPane = usePaneSize(SETTING_KEYS.codeDockWidth, 380, 260, 720);
   const editorPane = beside ? widthPane : heightPane;
   return (
     <>
       <div className={cx("flex min-h-0 min-w-0 flex-1 flex-col", beside && "lg:flex-row")}>
-        {combo ? <ComboFocusCanvas focus={combo} /> : <KeymapCenter />}
+        <div className="flex min-h-0 min-w-0 flex-1 max-lg:flex-col">
+          {combo ? <ComboFocusCanvas focus={combo} /> : <KeymapCenter />}
+          {codeDockOpen && (
+            <>
+              <div className="flex max-lg:hidden">
+                <ResizeHandle edge="left" label={term("codeDock.resize")} pane={codeDockPane} />
+              </div>
+              <CodeDock width={codeDockPane.size} />
+            </>
+          )}
+        </div>
         {selected !== "encoder" && selected !== "pointing" && (
           <>
             <div className="flex max-lg:hidden">

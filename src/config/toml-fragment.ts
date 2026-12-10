@@ -64,9 +64,15 @@ export function table(text: string, name: string): string | null {
   return block ? trimmed(block.lines) : null;
 }
 
+/** The `[[layer]]` entry of `layer` (in file order), with any `layer.*` sub-tables, or null. */
+export function layerEntry(text: string, layer: number): string | null {
+  if (layer < 0) return null;
+  return arrayEntries(text, "layer")[layer] ?? null;
+}
+
 /** The token of one key: layer `layer` (in file order), matrix offset `offset`. */
 export function keyToken(text: string, layer: number, offset: number): string | null {
-  const entry = arrayEntries(text, "layer")[layer];
+  const entry = layerEntry(text, layer);
   const keys = entry ? /keys\s*=\s*"""([\s\S]*?)"""/.exec(entry)?.[1] : undefined;
   if (keys === undefined) return null;
   return splitKeys(keys)[offset] ?? null;

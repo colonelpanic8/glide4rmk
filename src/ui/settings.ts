@@ -12,6 +12,7 @@ export const SETTING_KEYS = {
   sidePanelWidth: "rynk:side-panel-width",
   keyEditorWidth: "rynk:key-editor-width",
   keyEditorHeight: "rynk:key-editor-height",
+  codeDockWidth: "rynk:code-dock-width",
   canvasHintDismissed: "rynk:canvas-hint-dismissed",
   comboView: "rynk:combo-view",
   /** Preferences (ui/preferences.ts). */

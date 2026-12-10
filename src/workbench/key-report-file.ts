@@ -1,9 +1,10 @@
-// A key's report as the layout file writes it (the RMK voice of Key details,
-// ADR 0041): the key's own token, then the tables it uses, cut from the file a
-// save would write now. The renderer decides the text; this only picks pieces.
+// Key and layer text as the layout file writes them (Key details' RMK view,
+// ADR 0041, and the read-only code dock beside the canvas): cut from the file
+// a save would write now. The renderer decides the text; this only picks pieces.
 
-import { arrayEntries, keyToken, table } from "../config/toml-fragment";
+import { arrayEntries, keyToken, layerEntry, table } from "../config/toml-fragment";
 import { comboIsEmpty } from "../model/combos";
+import { layerName } from "../model/layer-names";
 import { forkIsEmpty } from "../model/slots";
 import { rynkNotation } from "../model/rynk-notation";
 import type { KeyboardImage } from "../sync";
@@ -45,4 +46,29 @@ export function keyFromFile(report: KeyReport, text: string, want: Pick<Keyboard
     if (piece) parts.push(piece);
   }
   return parts.join("\n\n");
+}
+
+/** The open layer's `[[layer]]` entry cut from `text`, a rendered layout file
+ *  of this state (with any `layer.*` sub-tables). Null when the file has no
+ *  entry for that layer index. */
+export function layerFromFile(text: string, layer: number): string | null {
+  return layerEntry(text, layer);
+}
+
+/** Rynk's values for one layer, row by row, for a board whose layouts are not files. */
+export function layerAsRynk(want: Pick<KeyboardImage, "layers" | "metadata">, cols: number, layer: number): string {
+  const name = layerName(want.metadata.length > 0 ? want.metadata : null, layer);
+  const actions = want.layers[layer] ?? [];
+  const lines = [`# ${name}`];
+  if (cols > 0) {
+    for (let offset = 0; offset < actions.length; offset += cols) {
+      lines.push(
+        actions
+          .slice(offset, offset + cols)
+          .map((action) => rynkNotation(action))
+          .join(" "),
+      );
+    }
+  }
+  return lines.join("\n");
 }

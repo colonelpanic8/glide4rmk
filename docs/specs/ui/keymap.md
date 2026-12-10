@@ -33,6 +33,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 | Key editor: the key, its behavior line, slots; tabs Pick Key, Switch Layer, Other Behaviors, Key lighting (Friendly: Key light) | `src/ui/keymap/EditorPanel.tsx`, `KeyEditor.tsx`, `KeyBehavior.tsx`, `editorTabs.ts`, `PickKey.tsx`, `SwitchLayer.tsx`, `OtherBehaviors.tsx`, `LayerLighting.tsx` |
 | Why is this key lit? (the Key lighting tab's foot): the key's sources top first, each removed or turned off from its row | `src/ui/keymap/WhyLit.tsx`, `src/model/lighting/compositor.ts` (`keySources`), `src/ui/lighting/useLightActions.ts` |
 | Key details window (Friendly, RMK, JSON) | `src/ui/keymap/KeyDetails.tsx`, `key-details` |
+| Read-only code dock beside the canvas (open layer's TOML entry, or Rynk notation on boards without layout files; Copy and resizable pane) | `src/ui/keymap/CodeDock.tsx`, `src/ui/keymap/codeDockStore.ts`, `src/workbench/key-report-file.ts`, `src/config/toml-fragment.ts` |
 | Combo focus (a combo edited on the board) | `src/ui/keymap/ComboFocusCanvas.tsx`, `ComboEditor.tsx`, `combo-focus` |
 
 ## States
@@ -41,6 +42,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 - **A move under way:** the pill says so (a key picked up with Space: what Space and Escape do next); changing the layer cancels it.
 - **Something on the clipboard:** the bar takes the hint's place.
 - **No layer lighting on this keyboard:** no Key lighting tab and no colour in the key menu.
+- **Read-only code dock open:** toggled from the top bar; sits beside the canvas with a resize handle (`ui/panes.tsx`, width remembered in `SETTING_KEYS.codeDockWidth`). Shows the open layer's `[[layer]]` entry cut from the rendered TOML file and updates live when switching layers or editing keys; boards without document tools fall back to Rynk notation row by row with a note. Copy writes to the system clipboard and never touches the key clipboard or layout.
 - **Why is this key lit?** For the key the editor shows, on the layer shown: its status lights (Remove: those rules go), built-in status lights, its try-out light (Clear), its light on the layer (Remove: `clear_scene_cells` on that key; status lights stay), the built-in light, the effect and the background (Turn off: on every key, as the RGB Overview does). Built-in ones have no action. Nothing asks first; the message says "{source} removed from this key {where}". A key nothing lights says so.
 - **What the keyboard lacks, the key picker leaves out:** no Lighting tab and no lighting keys without lighting, no Bluetooth output keys without Bluetooth, no combo toggle without combos, no Macros or Tap patterns tab without them; a lighting key on a board without lighting opens on Keys (`ActionEditor.tabs.test.tsx`).
 
@@ -56,4 +58,4 @@ Board geometry and labels come from the board's profile (`src/model/boards/`); t
 
 ## Tests
 
-`src/ui/keymap/KeymapCenter.click.test.tsx`, `key-editor-follows.click.test.tsx`, `paste-keys.click.test.tsx`, `clipboard.click.test.tsx`, `KeyDetails.click.test.tsx`, `KeyEditor.test.tsx`, `KeyHoverCard.test.tsx`, `LayerLighting.click.test.tsx`, `WhyLit.click.test.tsx`, `ComboLayers.click.test.tsx`, `useKeySelection.test.ts`; `src/ui/clipboard/ClipboardBar.click.test.tsx`; `src/ui/every-screen.test.tsx`.
+`src/ui/keymap/KeymapCenter.click.test.tsx`, `key-editor-follows.click.test.tsx`, `paste-keys.click.test.tsx`, `clipboard.click.test.tsx`, `KeyDetails.click.test.tsx`, `CodeDock.test.tsx`, `CodeDock.click.test.tsx`, `KeyEditor.test.tsx`, `KeyHoverCard.test.tsx`, `LayerLighting.click.test.tsx`, `WhyLit.click.test.tsx`, `ComboLayers.click.test.tsx`, `useKeySelection.test.ts`; `src/ui/clipboard/ClipboardBar.click.test.tsx`; `src/ui/every-screen.test.tsx`.

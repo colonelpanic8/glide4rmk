@@ -28,6 +28,7 @@ What GLIDE4RMK took from GLIDE, feature by feature: GLIDE's files (in `moosylog/
 | `key-details` | Key details (Show details…) | `dev/ui/keyDetails.jsx` `dev/core/zmk/keyReport.js` | `src/ui/keymap/KeyDetails.tsx` `src/ui/keymap/keyDetailsText.ts` `src/workbench/key-report.ts` `src/workbench/key-report-file.ts` | 49f3102 | #58 |
 | `key-clipboard` | The Magic Clipboard: keys (groups keeping their shape), layers, combos and behaviors, with what they use; groups picked in the lists; the clipboard bar and the paste-target outline | `dev/core/integrity/clipboard.js` `dev/core/integrity/clipboardMulti.js` `dev/core/boards/keyGrid.js` `dev/ui/groupClip.js` `dev/ui/keyMenu.jsx` `dev/ui/layerMenu.jsx` `dev/ui/comboMenu.jsx` `docs/specs/magic-clipboard.md` | `src/model/clip.ts` `src/model/key-grid.ts` `src/operations/clipboard.ts` `src/operations/clip-behaviors.ts` `src/operations/paste-keys.ts` `src/model/clip-groups.ts` `src/operations/clip-layers.ts` `src/operations/paste-layers.ts` `src/operations/paste-combos.ts` `src/operations/clips.ts` `src/ui/keymap/useKeyClipboard.ts` `src/ui/clipboard/` | c92e5a4 | #62, #64, #65 |
 | `crash-screen` | Crash screen: the error to copy, the layout to download | `dev/ui/crashScreen.jsx` | `src/ui/CrashScreen.tsx` `src/ui/crash-kept.ts` `src/workbench/save-file.ts` | 7b34297 | #128 |
+| `code-dock` | Read-only code dock beside the canvas: the open layer's layout file text, with Rynk fallback and Copy | `dev/ui/codeDock.jsx` | `src/ui/keymap/CodeDock.tsx` `src/ui/keymap/codeDockStore.ts` `src/workbench/key-report-file.ts` `src/config/toml-fragment.ts` | unknown | feat/read-only-code-dock |
 
 ## Not ported yet
 
@@ -46,7 +47,6 @@ What RMK allows for each; the order to build them is `docs/todo.md`, "GLIDE pari
 | Theme editor | `dev/ui/themeEditor.jsx` | All of it: themes are data (ADR 0014) | 34 |
 | A layout's language | `dev/core/locale/` | All of it: key faces already follow a language | 35 |
 | GitHub import | `dev/ui/githubImport.jsx` | Layout files only; RMK's `keyboard.toml` has no includes to follow | 36 |
-| Code dock | `dev/ui/codeDock.jsx` | Read-only: the layout file. Editing would be the file read back through Guard on every change | 37 |
 | Other-layout conversion | `dev/ui/convertOther.jsx` `dev/core/convert/` | A parser per format | 38 |
 | Feature catalog and `offer()` | `dev/core/policy/offer.js` | Capabilities are the RMK half of it | 14 |
 | ZMK Studio | `dev/ui/studio*.jsx` | Not ported: GLIDE4RMK's session talks to RMK directly | — |

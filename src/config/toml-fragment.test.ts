@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { arrayEntries, keyToken, splitKeys, table } from "./toml-fragment";
+import { arrayEntries, keyToken, layerEntry, splitKeys, table } from "./toml-fragment";
 
 const TAILORKEY = readFileSync(new URL("fixtures/tailorkey-v52-bilateral.toml", import.meta.url), "utf8");
 
@@ -36,5 +36,38 @@ describe("pieces of a layout file", () => {
     );
     expect(table(TAILORKEY, "behavior.morse")).not.toContain("default_profile");
     expect(table(TAILORKEY, "nothing.here")).toBeNull();
+  });
+
+  it("extracts a single layer entry with any layer sub-tables, or null out of range", () => {
+    const base = layerEntry(TAILORKEY, 0);
+    expect(base).toMatch(/^\[\[layer\]\]\nid = "base"\nname = "Base \(QWERTY\)"/);
+    expect(base).toContain("MT(KC_A, LGui, hrm_pinky)");
+    expect(base).not.toContain('id = "typing"');
+
+    const cursor = layerEntry(TAILORKEY, 4);
+    expect(cursor).toMatch(/^\[\[layer\]\]\nid = "cursor"\nname = "Cursor"/);
+    expect(cursor).toContain("MACRO(4)");
+
+    expect(layerEntry(TAILORKEY, -1)).toBeNull();
+    expect(layerEntry(TAILORKEY, 99)).toBeNull();
+
+    const withSub = [
+      '[[layer]]',
+      'name = "Nav"',
+      'keys = """',
+      'KC_A KC_B',
+      '"""',
+      '[layer.pointing]',
+      'mode = "scroll"',
+      '',
+      '[[layer]]',
+      'name = "Next"',
+      'keys = """',
+      'KC_C KC_D',
+      '"""',
+    ].join("\n");
+    expect(layerEntry(withSub, 0)).toContain("[layer.pointing]\nmode = \"scroll\"");
+    expect(layerEntry(withSub, 0)).not.toContain('name = "Next"');
+    expect(layerEntry(withSub, 1)).toMatch(/^\[\[layer\]\]\nname = "Next"/);
   });
 });

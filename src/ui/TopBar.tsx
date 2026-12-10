@@ -12,6 +12,7 @@ import { useCapability } from "./use-capabilities";
 import {
   SlidersIcon,
   BatteryGlyph,
+  CodeIcon,
   CombinatorIcon,
   DeviceIcon,
   FlowsIcon,
@@ -23,6 +24,7 @@ import {
   Wordmark,
 } from "./icons";
 import { openFlows, useFlowsOpen } from "./flows/store";
+import { toggleCodeDock, useCodeDockOpen } from "./keymap/codeDockStore";
 import { FileMenus } from "./FileMenus";
 import { useTerms } from "./terms";
 import { layerName } from "./layer-names";
@@ -200,6 +202,7 @@ export function TopBar({
         <div className="flex shrink-0 items-center gap-3 max-sm:gap-2 sm:order-1">
           {!offline && <BatteryReadout battery={device.battery} split={split} />}
           <div className="h-6 w-px bg-line-soft" />
+          <CodeDockButton onKeymap={onKeymap} />
           <SettingsPanel />
           <FlowsButton />
           {offline && (
@@ -271,6 +274,30 @@ function FlowsButton() {
     >
       <FlowsIcon size={16} className="shrink-0 text-accent" />
       <span className="max-sm:hidden">Flows</span>
+    </button>
+  );
+}
+
+/** Toggles the read-only code dock beside the canvas. */
+function CodeDockButton({ onKeymap }: { onKeymap: () => void }) {
+  const open = useCodeDockOpen();
+  const term = useTerms();
+  return (
+    <button
+      type="button"
+      data-testid="code-dock-toggle"
+      onClick={() => {
+        if (toggleCodeDock()) onKeymap();
+      }}
+      aria-pressed={open}
+      aria-label={term("codeDock.title")}
+      title={term("codeDock.toggle")}
+      className={cx(
+        "flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150",
+        open ? "bg-raised text-accent" : "text-mute hover:bg-hover hover:text-ink",
+      )}
+    >
+      <CodeIcon size={17} />
     </button>
   );
 }

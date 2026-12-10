@@ -458,3 +458,12 @@ export function InfoIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** Code brackets (`</>`): the read-only code dock beside the canvas. */
+export function CodeIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M5.2 4.5 2 8l3.2 3.5M10.8 4.5 14 8l-3.2 3.5M9.2 3.2 6.8 12.8" />
+    </svg>
+  );
+}

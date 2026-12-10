@@ -301,6 +301,27 @@ export const TERMS = {
   "clip.whereLayers": { technical: "under the layer list", friendly: "under the layer list" },
   "clip.whereCombos": { technical: "in the combo list", friendly: "in the combo list" },
   "clip.whereBehaviors": { technical: "in the Behavior Library", friendly: "in the Behavior Library" },
+  // Read-only code dock beside the canvas (ui/keymap/CodeDock.tsx).
+  "codeDock.title": { technical: "TOML code", friendly: "Layout file" },
+  "codeDock.toggle": { technical: "Show or hide the open layer's TOML code", friendly: "Show or hide the open layer's layout file" },
+  "codeDock.close": { technical: "Close TOML code dock", friendly: "Close layout file dock" },
+  "codeDock.resize": { technical: "Code dock width", friendly: "Layout file width" },
+  "codeDock.readOnly": { technical: "Read-only", friendly: "Read-only" },
+  "codeDock.copy": { technical: "Copy layer TOML", friendly: "Copy layer file text" },
+  "codeDock.writing": { technical: "Preparing the layout file…", friendly: "Preparing the layout file…" },
+  "codeDock.noFile": {
+    technical: "This board has no layout file; showing Rynk notation for this layer.",
+    friendly: "This keyboard has no layout file; showing raw key values for this layer.",
+  },
+  "codeDock.layerNotInFile": {
+    technical: "This empty layer is omitted from the saved file; showing Rynk notation.",
+    friendly: "This empty layer is left out of the saved file; showing raw key values.",
+  },
+  "codeDock.copied": { technical: "Layer TOML copied", friendly: "Layer file text copied" },
+  "codeDock.copyFailed": {
+    technical: "Could not copy the layer text: select it and copy it yourself.",
+    friendly: "Could not copy the layer text: select it and copy it yourself.",
+  },
 } as const satisfies Record<string, Term>;
 
 export type TermId = keyof typeof TERMS;
