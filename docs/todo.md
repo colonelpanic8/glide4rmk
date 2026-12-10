@@ -56,7 +56,7 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 34. **Theme editor.** Why: your own colours. Where: `ui/theme/themes.ts`. Done when: a theme can be made, undone and saved, with contrast warnings. M.
 35. **A layout's language.** Why: symbol layers converted for another typing language. Where: `ui/locale.ts`, an operation. Done when: the top bar shows and changes it. M.
 36. **GitHub import.** Why: open a layout file by pasting its link. Where: the document tools' import. Done when: a public TOML or MoErgo JSON opens from its URL. M.
-37. **Read-only code dock.** Why: see the layout file beside the canvas. Where: `workbench/key-report-file.ts`. Done when: it shows the open layer's file text. S.
+37. ~~**Read-only code dock.** Why: see the layout file beside the canvas. Where: `workbench/key-report-file.ts`. Done when: it shows the open layer's file text. S.~~ #159
 38. **Other-layout conversion.** Why: bring a layout from another keyboard. Where: a parser per format. Done when: one format other than MoErgo's opens. L.
 
 ## Product
