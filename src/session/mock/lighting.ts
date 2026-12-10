@@ -5,7 +5,6 @@
 // everywhere, on a board built without lighting).
 
 import type {
-  LightingConditionalSceneStatus,
   LightingExtension,
   LightingExtensionLayers,
   LightingExtensionParam,
@@ -17,7 +16,6 @@ import type {
   LightingOutputModeState,
   LightingRuntimeConditionalSceneStatus,
   LightingSceneCell,
-  LightingSceneStatus,
   LightingState,
   TopicEvent,
 } from "../../vendor/rynk-wasm/rynk_wasm";
@@ -28,12 +26,16 @@ import { mockProgramOps } from "./program";
 import {
   SCENE_CHUNK_CAPACITY,
   compiledSceneStatus,
+  conditionalSceneStatusOf,
+  distinctLightCount,
   effectParamSpecs,
   requireCompiledScenes,
   requireConditionalScenes,
   requireExtensionEffects,
   requireRuntimeConditional,
   requireScenes,
+  sceneStatusOf,
+  sceneStyleStatusOf,
   checkConditionalCell,
   checkExtendedConditionalCell,
   checkExtensionState,
@@ -42,12 +44,6 @@ import {
 } from "./lighting-checks";
 import { latency } from "./latency";
 import type { BoardSpec } from "./spec";
-
-/** One text for one light, whatever order its fields were written in, as the firmware compares them. */
-const sameLight = (effect: unknown): string =>
-  JSON.stringify(effect, (_, value: unknown) =>
-    value && typeof value === "object" && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1))) : value,
-  );
 
 // Conditional cells are much wider on the wire than scene cells, so the
 // firmware pages them far more coarsely (LIGHTING_CONDITIONAL_SCENE_CHUNK_SIZE).
@@ -216,7 +212,8 @@ export class MockLighting {
     setExtensionParam: (effect, index, value) => this.setExtensionParamValue(effect, index, value),
     ...mockProgramOps(() => this.spec.extensionEffects?.programs === true),
     scenes: {
-      sceneStatus: () => latency(() => this.sceneStatus()),
+      sceneStatus: () => latency(() => sceneStatusOf(this.spec, this.revision, this.sceneTable.size, this.layerPolicy)),
+      sceneStyleStatus: () => latency(() => sceneStyleStatusOf(this.spec, this.revision, this.sceneTable.values())),
       readScenes: () =>
         latency(() => {
           requireScenes(this.spec);
@@ -245,10 +242,10 @@ export class MockLighting {
           // The firmware holds each different light once, in a pool of its own
           // size, and refuses a table that needs more (rmk
           // lighting/standard/scenes.rs, SceneTable::set, SCENE_STYLE_CAP).
-          const effects = new Set([...next.values()].map((cell) => sameLight(cell.effect))).size;
+          const effects = distinctLightCount(next.values());
           const effectCapacity = this.spec.sceneEffectCapacity;
           if (effectCapacity !== undefined && effects > effectCapacity) {
-            throw new Error(`scene table full: ${effects} different lights, capacity ${effectCapacity}`);
+            throw new Error(`SceneStyleFull: ${effects} different lights, capacity ${effectCapacity}`);
           }
           this.sceneTable.clear();
           for (const [key, cell] of next) this.sceneTable.set(key, cell);
@@ -266,7 +263,7 @@ export class MockLighting {
           requireCompiledScenes(this.spec);
           return this.spec.compiledScenes!.map(cloneScene);
         }),
-      conditionalStatus: () => latency(() => this.conditionalSceneStatus()),
+      conditionalStatus: () => latency(() => conditionalSceneStatusOf(this.spec, this.outputModeState)),
       readConditionalScenes: () =>
         latency(() => {
           requireConditionalScenes(this.spec);
@@ -413,34 +410,6 @@ export class MockLighting {
         this.extensionOverlay = overlay;
       };
     });
-  }
-
-  private sceneStatus(): LightingSceneStatus {
-    requireScenes(this.spec);
-    return {
-      revision: this.revision,
-      capacity: this.spec.sceneCapacity!,
-      scene_len: this.sceneTable.size,
-      policy: this.layerPolicy,
-      chunk_capacity: SCENE_CHUNK_CAPACITY,
-    };
-  }
-
-  private conditionalSceneStatus(): LightingConditionalSceneStatus {
-    requireConditionalScenes(this.spec);
-    const controls = structuredClone(
-      this.spec.lightingControls ?? {
-        output_toggle_user_action: undefined,
-        wake_layers: 0,
-      },
-    );
-    if (this.outputModeState !== null) controls.wake_layers = this.outputModeState.wake_layers;
-    return {
-      topology_revision: this.spec.topology.revision,
-      cell_len: this.spec.conditionalScenes?.length ?? 0,
-      chunk_capacity: SCENE_CHUNK_CAPACITY,
-      controls,
-    };
   }
 
   private runtimeConditionalStatus(): LightingRuntimeConditionalSceneStatus {

@@ -127,7 +127,7 @@ export async function sendStaged(deps: SendDeps, options: SendOptions = {}): Pro
  *  read back from the keyboard once it is connected again. */
 export function stoppedMessage(error: SyncStopped): string {
   const part = failedPart(error.step);
-  if (!(error.cause instanceof RequestTimeout)) return `${part} did not reach the keyboard: ${error.message}`;
+  if (!(error.cause instanceof RequestTimeout)) return `${part} did not reach the keyboard: ${errorMessage(error.cause ?? error)}`;
   const seconds = Math.round(error.cause.timeoutMs / 1000);
   const lead = error.done === 0 ? "Nothing was saved" : "Only part of the draft was saved";
   return (

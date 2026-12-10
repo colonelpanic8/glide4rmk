@@ -24,7 +24,7 @@
 import type { DeviceCapabilities } from "../vendor/rynk-wasm/rynk_wasm";
 import type { Violation } from "./boundaries";
 
-const FIELDS = "sceneStatus|runtimeConditionalStatus|compiledSceneStatus|lightingExtension|pointingConfig|lightingState|lightingOutputMode";
+const FIELDS = "sceneStatus|sceneStyleStatus|runtimeConditionalStatus|compiledSceneStatus|lightingExtension|pointingConfig|lightingState|lightingOutputMode";
 
 /** Every field of the firmware's capability record, sorted: the board's shape,
  *  or something a screen would decide a feature from. Typed by the record, so a

@@ -10,6 +10,8 @@ import { hasConnectionEffectsConditions, hasLayerIndicatorConditions, hasLightin
 export interface FirmwareFacts {
   /** Capacity of the on-device layer scene table; null when the firmware has none. */
   sceneSlots: number | null;
+  /** Capacity of the scene table's distinct-effect style pool; null when unreported or scenes are absent. */
+  sceneStyles: number | null;
   /** Capacity of the runtime lighting rule table; null when the firmware has none. */
   ruleSlots: number | null;
   /** What the rules can test besides a layer and a battery (`lighting-features.ts`). */
@@ -59,6 +61,7 @@ export interface FirmwareFacts {
  *  workbench state. Structural on purpose, so neither has to be imported. */
 export interface FactSource {
   sceneStatus: { capacity: number } | null;
+  sceneStyleStatus?: { capacity: number } | null;
   runtimeConditionalStatus: { capacity: number } | null;
   /** The firmware's lighting feature bits; null when it has no lighting. */
   lightingCaps: { features: number } | null;
@@ -96,6 +99,7 @@ export interface FactSource {
 export function firmwareFactsOf(source: FactSource): FirmwareFacts {
   return {
     sceneSlots: source.sceneStatus?.capacity ?? null,
+    sceneStyles: source.sceneStatus !== null ? (source.sceneStyleStatus?.capacity ?? null) : null,
     ruleSlots: source.runtimeConditionalStatus?.capacity ?? null,
     ruleConnections: hasConnectionEffectsConditions(source.lightingCaps),
     ruleIndicators: hasLayerIndicatorConditions(source.lightingCaps),
@@ -132,7 +136,13 @@ export function resolveCapabilities(facts: FirmwareFacts): CapabilitySet {
     add({ id: "lighting.state", reach: "device", readOnly: false });
   }
   if (facts.sceneSlots !== null) {
-    add({ id: "lighting.scenes", slots: facts.sceneSlots, reach: "device", readOnly: false });
+    add({
+      id: "lighting.scenes",
+      slots: facts.sceneSlots,
+      ...(facts.sceneStyles !== null ? { styles: facts.sceneStyles } : {}),
+      reach: "device",
+      readOnly: false,
+    });
   }
   if (facts.ruleSlots !== null) {
     add({ id: "lighting.rules", slots: facts.ruleSlots, reach: "device", readOnly: false });

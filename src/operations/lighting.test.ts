@@ -183,6 +183,16 @@ describe("set_layer_lights", () => {
       message: "These lights don't fit: the layout would need 9 scene cells and the keyboard holds 8, all layers together. Used by Layer 1 (9): clear a layer's lights, or light fewer keys, to free 1.",
     });
   });
+
+  it("refuses distinct lights beyond sceneStyleCapacity even when sceneCapacity has room", () => {
+    const shade = (r: number): LightingEffect => ({ Solid: { color: { r, g: 0, b: 0 } } });
+    const fourDistinct = Array.from({ length: 4 }, (_, led) => ({ led, effect: shade(led + 1) }));
+    const refused = runOperation("set_layer_lights", image(), { layer: 0, cells: fourDistinct }, { ...facts, sceneCapacity: 16, sceneStyleCapacity: 3 });
+    expect(refused.ok).toBe(false);
+    if (!refused.ok) expect(refused.message).toContain("4 different lights and the keyboard holds 3");
+    const shared = Array.from({ length: 4 }, (_, led) => ({ led, effect: shade((led % 3) + 1) }));
+    expect(runOperation("set_layer_lights", image(), { layer: 0, cells: shared }, { ...facts, sceneCapacity: 16, sceneStyleCapacity: 3 }).ok).toBe(true);
+  });
 });
 
 describe("set_rules", () => {

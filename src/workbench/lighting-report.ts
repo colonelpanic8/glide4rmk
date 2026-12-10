@@ -8,6 +8,7 @@
 import { firmwareFactsOf, resolveCapabilities } from "../capabilities";
 import type { ConnectedBundle, WorkbenchState } from "../model/workbench-state";
 import { PROGRAM_EFFECT } from "../model/lighting/program-format";
+import { differentLights } from "../model/lighting/sources";
 import { ledNodesOf } from "./apply";
 
 const version = ({ major, minor, patch }: { major: number; minor: number; patch?: number }) =>
@@ -41,6 +42,9 @@ export function lightingReport(bundle: ConnectedBundle, state: Pick<WorkbenchSta
       ? `effects ${effects.length}, Custom ${effects.includes(PROGRAM_EFFECT) ? "yes" : "no"}, programs ${program ? `up to ${program.bytes} bytes` : "no"}`
       : "effects none",
     scenes ? `scene cells ${state.base.scenes.length} stored of ${scenes.slots}, ${state.want.scenes.length} wanted` : "scene cells none",
+    scenes?.styles !== undefined
+      ? `scene styles ${differentLights(state.base.scenes)} stored of ${scenes.styles}, ${differentLights(state.want.scenes)} wanted`
+      : null,
     halves(bundle, state.base.scenes),
     bundle.caps.is_split ? "firmware version from the central half only" : null,
   ];

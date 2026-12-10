@@ -1,0 +1,184 @@
+From 61d3b6e41a3233ba301bf34692789c9014268d32 Mon Sep 17 00:00:00 2001
+From: Ivan Malison <IvanMalison@gmail.com>
+Date: Wed, 9 Dec 2026 23:52:11 -0800
+Subject: [PATCH] rynk-wasm: expose get_lighting_scene_style_status and
+ SceneStyleFull
+
+Carry the GetLightingSceneStyleStatus (0x095A) command, LightingSceneStyleStatus
+payload, LightingError::SceneStyleFull variant, and rynk-wasm client binding
+so GLIDE4RMK can read the scene style pool capacity and surface pool-full
+errors distinctly before flake.lock bumps rmk.
+---
+ rmk-types/src/protocol/rynk/command.rs        | 21 +++++++++-------
+ .../src/protocol/rynk/payload/lighting.rs     | 24 +++++++++++++++++++
+ rynk/rynk-wasm/src/client.rs                  |  3 ++-
+ rynk/src/api.rs                               | 16 +++++++++----
+ 4 files changed, 51 insertions(+), 13 deletions(-)
+
+diff --git a/rmk-types/src/protocol/rynk/command.rs b/rmk-types/src/protocol/rynk/command.rs
+index 022f9380a..1f2bcff53 100644
+--- a/rmk-types/src/protocol/rynk/command.rs
++++ b/rmk-types/src/protocol/rynk/command.rs
+@@ -60,14 +60,14 @@ use crate::protocol::rynk::{
+     LightingRoutesPageResult, LightingRuleStatusResult, LightingRulesPageResult,
+     LightingRuntimeConditionalScenePageRequest, LightingRuntimeConditionalSceneStatusResult,
+     LightingRuntimeConditionalSceneTransactionResult, LightingRuntimeConditionalScenesPageResult,
+-    LightingScenePageRequest, LightingSceneStatusResult, LightingSceneTransactionResult, LightingScenesPageResult,
+-    LightingStateResult, LightingUnitResult, LightingZoneMembershipsPageResult, LightingZonesPageResult,
+-    PutLightingAdvancedRuntimeConditionalSceneChunkRequest, PutLightingOverlayChunkRequest,
+-    PutLightingProgramChunkRequest, PutLightingRuleChunkRequest, PutLightingRuntimeConditionalSceneChunkRequest,
+-    PutLightingSceneChunkRequest, SetLightingExtensionLayersRequest, SetLightingExtensionParamRequest,
+-    SetLightingExtensionStateRequest, SetLightingLayerPolicyRequest, SetLightingOutputModeRequest,
+-    SetLightingOverlayRequest, SetLightingSceneCellRequest, SetLightingStateRequest, SetLightingWakeLayersRequest,
+-    UnsetLightingOverlayRequest, UnsetLightingSceneCellRequest,
++    LightingScenePageRequest, LightingSceneStatusResult, LightingSceneStyleStatusResult,
++    LightingSceneTransactionResult, LightingScenesPageResult, LightingStateResult, LightingUnitResult,
++    LightingZoneMembershipsPageResult, LightingZonesPageResult, PutLightingAdvancedRuntimeConditionalSceneChunkRequest,
++    PutLightingOverlayChunkRequest, PutLightingProgramChunkRequest, PutLightingRuleChunkRequest,
++    PutLightingRuntimeConditionalSceneChunkRequest, PutLightingSceneChunkRequest, SetLightingExtensionLayersRequest,
++    SetLightingExtensionParamRequest, SetLightingExtensionStateRequest, SetLightingLayerPolicyRequest,
++    SetLightingOutputModeRequest, SetLightingOverlayRequest, SetLightingSceneCellRequest, SetLightingStateRequest,
++    SetLightingWakeLayersRequest, UnsetLightingOverlayRequest, UnsetLightingSceneCellRequest,
+ };
+ #[cfg(all(feature = "_ble", feature = "split"))]
+ use crate::protocol::rynk::{SplitCentralLatencyPolicy, SplitCentralLatencyState};
+@@ -670,6 +670,11 @@ endpoints! {
+     /// contents are refused, leaving the loaded one in place.
+     #[cfg(feature = "lighting")]
+     CommitLightingProgram = 0x0959: CommitLightingProgramRequest => LightingProgramStatusResult;
++    /// Distinct-effect style pool limits and occupancy for layer scenes.
++    /// Separate from `GetLightingSceneStatus` so its wire layout stays stable;
++    /// older firmware answers `UnknownCmd`.
++    #[cfg(feature = "lighting")]
++    GetLightingSceneStyleStatus = 0x095A: () => LightingSceneStyleStatusResult;
+ 
+     // Pointing (0x0Axx).
+     /// Every pad's behavior in one read, including its layer overrides.
+diff --git a/rmk-types/src/protocol/rynk/payload/lighting.rs b/rmk-types/src/protocol/rynk/payload/lighting.rs
+index 446a33973..c99f7cca2 100644
+--- a/rmk-types/src/protocol/rynk/payload/lighting.rs
++++ b/rmk-types/src/protocol/rynk/payload/lighting.rs
+@@ -588,6 +588,20 @@ pub struct LightingSceneStatus {
+     }
+ }
+ 
++wire_type! {
++    /// Distinct-effect style pool limits and current occupancy for the mutable
++    /// layer-scene table. Kept in its own endpoint so [`LightingSceneStatus`]'s
++    /// postcard layout stays unchanged for existing hosts.
++    pub struct LightingSceneStyleStatus {
++        /// Current [`LightingState::revision`]; scene mutations advance it.
++        pub revision: u32,
++        /// Maximum distinct effects the scene style pool holds at once.
++        pub capacity: u16,
++        /// Distinct effects currently held in the scene style pool.
++        pub style_len: u16,
++    }
++}
++
+ wire_type! {
+     /// Occupancy of the immutable board-compiled layer-scene source.
+     ///
+@@ -1898,6 +1912,8 @@ wire_type! {
+         NodeUnavailable { node: LightingNodeId },
+         /// A rule names a predicate tag this firmware cannot parse.
+         UnknownPredicate { tag: u8 },
++        /// The scene table's distinct-effect style pool is full.
++        SceneStyleFull { capacity: u16 },
+     }
+ }
+ 
+@@ -1915,6 +1931,7 @@ pub type LightingRoutesPageResult = LightingResult<LightingRoutesPage>;
+ pub type LightingOverlayPageResult = LightingResult<LightingOverlayPage>;
+ pub type LightingOverlayTransactionResult = LightingResult<LightingOverlayTransaction>;
+ pub type LightingSceneStatusResult = LightingResult<LightingSceneStatus>;
++pub type LightingSceneStyleStatusResult = LightingResult<LightingSceneStyleStatus>;
+ pub type LightingScenesPageResult = LightingResult<LightingScenesPage>;
+ pub type LightingCompiledSceneStatusResult = LightingResult<LightingCompiledSceneStatus>;
+ pub type LightingCompiledScenesPageResult = LightingResult<LightingCompiledScenesPage>;
+@@ -2024,6 +2041,7 @@ const _: () = {
+     assert_endpoint_fits!(LightingProgramChunkRequest, LightingProgramChunkResult);
+     assert_endpoint_fits!(PutLightingProgramChunkRequest, LightingUnitResult);
+     assert_endpoint_fits!(CommitLightingProgramRequest, LightingProgramStatusResult);
++    assert_endpoint_fits!((), LightingSceneStyleStatusResult);
+ };
+ 
+ #[cfg(test)]
+@@ -2136,6 +2154,11 @@ mod tests {
+             policy: LightingLayerPolicy::ActiveStack,
+             chunk_capacity: LIGHTING_SCENE_CHUNK_SIZE as u8,
+         });
++        round_trip(&LightingSceneStyleStatus {
++            revision: u32::MAX,
++            capacity: 64,
++            style_len: 12,
++        });
+         round_trip(&LightingCompiledSceneStatus {
+             topology_revision: u32::MAX,
+             scene_len: 12,
+@@ -2148,6 +2171,7 @@ mod tests {
+         });
+         round_trip(&LightingError::UnknownLayer { layer: 9 });
+         round_trip(&LightingError::SceneFull { capacity: 256 });
++        round_trip(&LightingError::SceneStyleFull { capacity: 64 });
+     }
+ 
+     #[test]
+diff --git a/rynk/rynk-wasm/src/client.rs b/rynk/rynk-wasm/src/client.rs
+index 8e90509df..a7115f38a 100644
+--- a/rynk/rynk-wasm/src/client.rs
++++ b/rynk/rynk-wasm/src/client.rs
+@@ -40,7 +40,7 @@ use rynk::rmk_types::protocol::rynk::{
+     LightingProgramStatus, LightingReplicaStatus, LightingRoutesPage, LightingRule, LightingRulePredicate,
+     LightingRuleStatus, LightingRulesPage, LightingRuntimeConditionalScenePageRequest,
+     LightingRuntimeConditionalSceneStatus, LightingRuntimeConditionalSceneTransaction,
+-    LightingRuntimeConditionalScenesPage, LightingScenePageRequest, LightingSceneStatus, LightingSceneTransaction,
++    LightingRuntimeConditionalScenesPage, LightingScenePageRequest, LightingSceneStatus, LightingSceneStyleStatus, LightingSceneTransaction,
+     LightingScenesPage, LightingState, LightingZoneMembershipsPage, LightingZonesPage, LockStatus, MaintenanceMode,
+     MatrixState, MorseHoldTriggerPositionState, MorseProfileState, PeripheralStatus, PointingCapabilities,
+     PointingConfig, ProtocolVersion, PutLightingAdvancedRuntimeConditionalSceneChunkRequest,
+@@ -355,6 +355,7 @@ endpoints! {
+     get_lighting_extension_params(request: LightingExtensionParamsRequest) -> LightingExtensionParamsPage,
+     set_lighting_extension_param(request: SetLightingExtensionParamRequest) -> LightingState,
+     get_lighting_scene_status() -> LightingSceneStatus,
++    get_lighting_scene_style_status() -> LightingSceneStyleStatus,
+     get_lighting_scenes(request: LightingScenePageRequest) -> LightingScenesPage,
+     get_lighting_compiled_scene_status() -> LightingCompiledSceneStatus,
+     get_lighting_compiled_scenes(request: LightingPageRequest) -> LightingCompiledScenesPage,
+diff --git a/rynk/src/api.rs b/rynk/src/api.rs
+index bb0f7d844..2e9dfa4a8 100644
+--- a/rynk/src/api.rs
++++ b/rynk/src/api.rs
+@@ -44,10 +44,10 @@ use rmk_types::protocol::rynk::{
+     LightingRoutesPage, LightingRule, LightingRuleStatus, LightingRulesPage,
+     LightingRuntimeConditionalScenePageRequest, LightingRuntimeConditionalSceneStatus,
+     LightingRuntimeConditionalSceneTransaction, LightingRuntimeConditionalScenesPage, LightingScenePageRequest,
+-    LightingSceneStatus, LightingSceneTransaction, LightingScenesPage, LightingState, LightingZone, LightingZoneId,
+-    LightingZoneMembershipsPage, LightingZonesPage, LockStatus, MaintenanceMode, MatrixState,
+-    MorseHoldTriggerPositionState, MorseProfileEntry, MorseProfileState, PeripheralStatus, PointingCapabilities,
+-    PointingConfig, ProtocolVersion, PutLightingAdvancedRuntimeConditionalSceneChunkRequest,
++    LightingSceneStatus, LightingSceneStyleStatus, LightingSceneTransaction, LightingScenesPage, LightingState,
++    LightingZone, LightingZoneId, LightingZoneMembershipsPage, LightingZonesPage, LockStatus, MaintenanceMode,
++    MatrixState, MorseHoldTriggerPositionState, MorseProfileEntry, MorseProfileState, PeripheralStatus,
++    PointingCapabilities, PointingConfig, ProtocolVersion, PutLightingAdvancedRuntimeConditionalSceneChunkRequest,
+     PutLightingExtendedRuntimeConditionalSceneChunkRequest, PutLightingOverlayChunkRequest,
+     PutLightingProgramChunkRequest, PutLightingRuleChunkRequest, PutLightingRuntimeConditionalSceneChunkRequest,
+     PutLightingSceneChunkRequest, SetAutoMouseLayerConfigsRequest, SetComboBulkRequest, SetComboDefinitionBulkRequest,
+@@ -806,6 +806,14 @@ impl Client {
+         Self::flatten_lighting(self.request::<command::GetLightingSceneStatus>(&()).await?)
+     }
+ 
++    /// Read scene distinct-effect style pool limits and occupancy. Older
++    /// firmware answers `UnknownCmd`; firmware without a scene table rejects
++    /// with `Unsupported`.
++    pub async fn get_lighting_scene_style_status(&self) -> Result<LightingSceneStyleStatus, RynkHostError> {
++        self.require_lighting(Cmd::GetLightingSceneStyleStatus)?;
++        Self::flatten_lighting(self.request::<command::GetLightingSceneStyleStatus>(&()).await?)
++    }
++
+     /// Read one page of stored scene cells, pinned to a state revision.
+     pub async fn get_lighting_scenes(
+         &self,
+-- 
+2.56.1
+

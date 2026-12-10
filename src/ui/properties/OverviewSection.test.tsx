@@ -118,6 +118,19 @@ describe("the RGB Overview", () => {
       expect(order(html)).toContain("background");
     });
   });
+
+  it("hides the style pool line when firmware does not report it, and flags overflow in red", async () => {
+    await onBoard({ ...glove80Board, sceneEffectCapacity: undefined }, (bundle) => {
+      expect(draw(bundle)).not.toContain("data-light-pool");
+    });
+    await onBoard({ ...glove80Board, sceneEffectCapacity: 1 }, (bundle) => {
+      const html = draw(bundle, (state) => ({
+        want: { ...state.want, scenes: [{ layer: 0, led_id: 1, effect: red }, { layer: 0, led_id: 2, effect: blue }] },
+      }));
+      expect(html).toMatch(/class="[^"]*text-danger[^"]*" data-light-pool/);
+      expect(html).toContain(termFor("rgb.pool", "technical", { used: 2, capacity: 1 }));
+    });
+  });
 });
 
 function state(bundle: ConnectedBundle) {

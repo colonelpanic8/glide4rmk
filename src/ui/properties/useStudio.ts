@@ -20,7 +20,7 @@ import {
 } from "../../model/lighting/studio";
 import { compileStudioProgram } from "../../model/lighting/program-compile";
 import { PROGRAM_EFFECT } from "../../model/lighting/program-format";
-import { needsRoom, sceneBudget, withLayerCells } from "../../model/lighting/scene-budget";
+import { needsRoom, sceneBudget } from "../../model/lighting/scene-budget";
 import { runStudioProgram } from "../../model/lighting/program-vm";
 import { renderInWorker } from "../lighting/studioRunner";
 import { useCapability } from "../use-capabilities";
@@ -138,11 +138,15 @@ export function useStudio() {
     return loop ? breathingLights(keys, loop, periodMs) : null;
   }, [mode, sample, loop, keys, stillAtMs, periodMs, programFrames]);
 
-  // The keyboard's cells once these lights replace the layer's: what Put needs room for.
+  // The keyboard's cells and distinct lights once these lights replace the layer's: what Put needs room for.
   const [budget, noRoom] = useMemo(() => {
     if (!scenes || !lights || mode === "program") return [null, false] as const;
-    const now = sceneBudget(state.want.scenes, scenes.slots);
-    const after = withLayerCells(now, layer, lights.cells.length);
+    const now = sceneBudget(state.want.scenes, scenes.slots, scenes.styles);
+    const next = [
+      ...state.want.scenes.filter((cell) => cell.layer !== layer),
+      ...lights.cells.map((cell) => ({ layer, led_id: cell.led, effect: cell.effect })),
+    ];
+    const after = sceneBudget(next, scenes.slots, scenes.styles);
     return [after, needsRoom(now, after)] as const;
   }, [scenes, lights, mode, state.want.scenes, layer]);
 

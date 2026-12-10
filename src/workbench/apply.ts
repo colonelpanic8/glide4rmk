@@ -27,6 +27,7 @@ export function factsOf(state: WorkbenchState, context: Pick<IoContext, "cols" |
     bleProfiles: context.features.bleProfiles,
     cols: context.cols,
     sceneCapacity: context.features.sceneCapacity,
+    sceneStyleCapacity: context.features.sceneStyleCapacity,
     ruleCapacity: context.features.conditionalSceneCapacity,
     activeLayers: deviceOf(state).activeLayers.filter((layer) => layer !== state.want.defaultLayer),
     compiledScenes: state.compiledScenes,

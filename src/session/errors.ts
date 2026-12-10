@@ -37,6 +37,8 @@ export class UnsupportedError extends SessionError {
 
 const UNSUPPORTED_WIRE = /UnknownCmd|Unimplemented|Unsupported|does not support/i;
 const BUSY_WIRE = /\bBusy\b/;
+const SCENE_STYLE_FULL_WIRE = /\bSceneStyleFull\s*\{\s*capacity:\s*(\d+)\s*\}/;
+const SCENE_FULL_WIRE = /\bSceneFull\s*\{\s*capacity:\s*(\d+)\s*\}/;
 
 /** The code of a failure, or `undefined` when it is none of the known kinds
  *  (an ordinary failed request). */
@@ -49,8 +51,17 @@ export function classifyError(error: unknown): SessionErrorCode | undefined {
   return undefined;
 }
 
-/** A failure as text for a message: an `Error`'s message, else the value as a string. */
+/** A failure as text for a message: translates known wire rejections into plain
+ *  words, else an `Error`'s message or the value as a string. */
 export function errorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  return String(error);
+  const raw = error instanceof Error ? error.message : String(error);
+  const styleFull = SCENE_STYLE_FULL_WIRE.exec(raw);
+  if (styleFull) {
+    return `the layout uses more different lights than the keyboard's style pool of ${styleFull[1]} holds; reuse colours or effects across keys`;
+  }
+  const sceneFull = SCENE_FULL_WIRE.exec(raw);
+  if (sceneFull) {
+    return `the layout uses more scene cells than the keyboard's table of ${sceneFull[1]} holds; clear a layer's lights or light fewer keys`;
+  }
+  return raw;
 }

@@ -128,6 +128,16 @@ describe("RGB Studio's Put on a layer", () => {
     expect(isDisabled(page.button("Put on "))).toBe(false);
   });
 
+  it("refuses Put when the effect needs more distinct lights than the keyboard's style pool holds", async () => {
+    const page = await open({ board: { ...withoutPrograms, sceneEffectCapacity: 4 }, mode: "draft" });
+    await page.until(
+      () => page.page.querySelector("[data-scene-budget]")?.className.includes("text-danger") ?? false,
+      "the style-pool overflow shown",
+    );
+    expect(page.shows("of 4 scene styles with this")).toBe(true);
+    expect(isDisabled(page.button("Put on "))).toBe(true);
+  });
+
   for (const [name, options] of [
     ["the plain 36", { board: plain36Board }],
     ["a Glove80 file without lighting or pointing", { fixture: "plain", board: { lighting: false, pointing: false } }],

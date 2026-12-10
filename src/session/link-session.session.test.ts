@@ -238,12 +238,35 @@ describe("LinkSession", () => {
     const { session, spies } = harness({
       get_lighting_capabilities: async () => lightingCaps(0),
       get_lighting_scene_status: async () => ({ revision: 1, capacity: 4, scene_len: 0 }),
+      get_lighting_scene_style_status: async () => ({ revision: 1, capacity: 64, style_len: 0 }),
     });
 
     const error = await session.lighting.scenes.sceneStatus().catch((e: unknown) => e);
     expect(isUnsupportedError(error)).toBe(true);
     expect(spies.get_lighting_scene_status).not.toHaveBeenCalled();
+    const styleError = await session.lighting.scenes.sceneStyleStatus().catch((e: unknown) => e);
+    expect(isUnsupportedError(styleError)).toBe(true);
+    expect(spies.get_lighting_scene_style_status).not.toHaveBeenCalled();
     await session.close();
+  });
+
+  it("reads sceneStyleStatus when LAYER_SCENES is advertised and treats UnknownCmd as unsupported", async () => {
+    const { session } = harness({
+      get_lighting_capabilities: async () => lightingCaps(LAYER_SCENES),
+      get_lighting_scene_style_status: async () => ({ revision: 3, capacity: 64, style_len: 5 }),
+    });
+    expect(await session.lighting.scenes.sceneStyleStatus()).toEqual({ revision: 3, capacity: 64, style_len: 5 });
+    await session.close();
+
+    const older = harness({
+      get_lighting_capabilities: async () => lightingCaps(LAYER_SCENES),
+      get_lighting_scene_style_status: async () => {
+        throw Object.assign(new Error("device rejected UnknownCmd"), { name: "Rejected" });
+      },
+    });
+    const olderErr = await older.session.lighting.scenes.sceneStyleStatus().catch((e: unknown) => e);
+    expect(isUnsupportedError(olderErr)).toBe(true);
+    await older.session.close();
   });
 
   it("retries a revision-pinned write once from a fresh revision", async () => {

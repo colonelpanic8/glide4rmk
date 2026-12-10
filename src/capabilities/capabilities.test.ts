@@ -21,6 +21,7 @@ describe("firmwareFactsOf", () => {
   it("reads a null connect-time read as a missing surface", () => {
     expect(firmwareFactsOf(none)).toEqual({
       sceneSlots: null,
+      sceneStyles: null,
       ruleSlots: null,
       ruleConnections: false,
       ruleIndicators: false,
@@ -53,10 +54,14 @@ describe("firmwareFactsOf", () => {
     const facts = firmwareFactsOf({
       ...none,
       sceneStatus: { capacity: 0 },
+      sceneStyleStatus: { capacity: 64 },
       runtimeConditionalStatus: { capacity: 24 },
     });
     expect(facts.sceneSlots).toBe(0);
+    expect(facts.sceneStyles).toBe(64);
     expect(facts.ruleSlots).toBe(24);
+    // Without scenes, a style status is ignored.
+    expect(firmwareFactsOf({ ...none, sceneStyleStatus: { capacity: 64 } }).sceneStyles).toBeNull();
   });
 
   it("reads the lighting subsystem from the lighting state alone", () => {
@@ -104,6 +109,7 @@ describe("resolveCapabilities", () => {
   it("describes each surface with its slots, reach and write access", () => {
     const set = resolveCapabilities({
       sceneSlots: 16,
+      sceneStyles: 64,
       ruleSlots: 24,
       ruleConnections: false,
       ruleIndicators: false,
@@ -130,7 +136,7 @@ describe("resolveCapabilities", () => {
       storage: false,
       bulkTransfer: false,
     });
-    expect(set.get("lighting.scenes")).toEqual({ id: "lighting.scenes", slots: 16, reach: "device", readOnly: false });
+    expect(set.get("lighting.scenes")).toEqual({ id: "lighting.scenes", slots: 16, styles: 64, reach: "device", readOnly: false });
     expect(set.get("lighting.rules")).toEqual({ id: "lighting.rules", slots: 24, reach: "device", readOnly: false });
     expect(set.get("lighting.compiled")).toEqual({ id: "lighting.compiled", reach: "build", readOnly: true });
     expect(set.get("lighting.state")).toEqual({ id: "lighting.state", reach: "device", readOnly: false });

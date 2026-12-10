@@ -28,6 +28,15 @@ export const LIGHTING_TERMS = {
     technical: "This doesn't fit: {used} of {capacity} scene cells with this, all layers. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
     friendly: "This doesn't fit: {used} of {capacity} key lights with this, all layers together. Used by {layers}: clear a layer's lights, or light fewer keys, to free {over}.",
   },
+  // Over the distinct-light style pool (SCENE_STYLE_CAP), consequence first.
+  "lighting.budgetStylesOver": {
+    technical: "Too many for the keyboard: {used} of {capacity} scene styles, all layers. Reuse colours or effects across keys, or clear a layer's lights, to free {over}.",
+    friendly: "Too many for the keyboard: {used} of {capacity} different lights, all layers together. Reuse colours or effects across keys, or clear a layer's lights, to free {over}.",
+  },
+  "lighting.budgetStylesOverWith": {
+    technical: "This doesn't fit: {used} of {capacity} scene styles with this, all layers. Reuse colours or effects across keys, or clear a layer's lights, to free {over}.",
+    friendly: "This doesn't fit: {used} of {capacity} different lights with this, all layers together. Reuse colours or effects across keys, or clear a layer's lights, to free {over}.",
+  },
   // Paste style in the key menu: only the copied keys' lights, not what they do.
   "clip.pasteStyleOne": { technical: "Paste style (scene cell)", friendly: "Paste its light only" },
   "clip.pasteStyleMany": { technical: "Paste style of {count} keys (scene cells)", friendly: "Paste the lights of {count} keys only" },

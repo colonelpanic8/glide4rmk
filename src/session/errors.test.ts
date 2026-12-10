@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyError, SessionError, UnsupportedError } from "./errors";
+import { classifyError, errorMessage, SessionError, UnsupportedError } from "./errors";
 import { isUnsupportedError, unsupported } from "./unsupported";
 
 const rejected = (message: string) => Object.assign(new Error(message), { name: "Rejected" });
@@ -41,5 +41,23 @@ describe("unsupported", () => {
     expect(error.message).toBe("this firmware does not support lighting rules");
     expect(isUnsupportedError(error)).toBe(true);
     expect(isUnsupportedError(new Error("port closed"))).toBe(false);
+  });
+});
+
+describe("errorMessage", () => {
+  it("translates SceneStyleFull distinctly from SceneFull", () => {
+    const styleFull = Object.assign(new Error("lighting command rejected: SceneStyleFull { capacity: 64 }"), {
+      name: "LightingRejected",
+    });
+    const cellFull = Object.assign(new Error("lighting command rejected: SceneFull { capacity: 160 }"), {
+      name: "LightingRejected",
+    });
+    expect(errorMessage(styleFull)).toBe(
+      "the layout uses more different lights than the keyboard's style pool of 64 holds; reuse colours or effects across keys",
+    );
+    expect(errorMessage(cellFull)).toBe(
+      "the layout uses more scene cells than the keyboard's table of 160 holds; clear a layer's lights or light fewer keys",
+    );
+    expect(errorMessage(new Error("port closed"))).toBe("port closed");
   });
 });

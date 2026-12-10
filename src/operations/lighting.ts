@@ -29,8 +29,10 @@ export function withLighting(
   const { scenes, rules } = parts;
   if (scenes && scenes !== image.scenes) {
     if (facts.sceneCapacity === null) return failed("This keyboard cannot store lighting scenes.");
-    const budget = sceneBudget(scenes, facts.sceneCapacity);
-    if (needsRoom(sceneBudget(image.scenes, facts.sceneCapacity), budget)) return failed(overBudgetMessage(budget, image.metadata));
+    const budget = sceneBudget(scenes, facts.sceneCapacity, facts.sceneStyleCapacity);
+    if (needsRoom(sceneBudget(image.scenes, facts.sceneCapacity, facts.sceneStyleCapacity), budget)) {
+      return failed(overBudgetMessage(budget, image.metadata));
+    }
   }
   if (rules && rules !== image.runtimeConditionalScenes) {
     if (facts.ruleCapacity === null) return failed("This keyboard has no rule table.");

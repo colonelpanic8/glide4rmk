@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { layerShares, needsRoom, oneCellPerKey, overBudgetMessage, overBy, sceneBudget, withLayerCells } from "./scene-budget";
+import {
+  isOverBudget,
+  layerShares,
+  needsRoom,
+  oneCellPerKey,
+  overBudgetMessage,
+  overBy,
+  sceneBudget,
+  stylesOverBy,
+  withLayerCells,
+} from "./scene-budget";
 
 const cells = (layer: number, count: number) => Array.from({ length: count }, (_, led_id) => ({ layer, led_id }));
 const names = [{ name: "Base" }, { name: "Lower" }, { name: "" }, { name: "Magic" }];
@@ -69,5 +79,31 @@ describe("the scene-cell budget", () => {
     expect(oneCellPerKey([red, other, blue])).toEqual([other, blue]);
     const unique = [red, other];
     expect(oneCellPerKey(unique)).toEqual(unique);
+  });
+
+  it("counts distinct lights against the style pool and catches rainbow overflow even when cells fit", () => {
+    const shade = (r: number) => ({ Solid: { color: { r, g: 0, b: 0 } } });
+    // 80 cells with 80 distinct colours on a 160-cell, 64-style board (Glove80 rainbow).
+    const rainbow = Array.from({ length: 80 }, (_, i) => ({ layer: 0, led_id: i, effect: shade(i) }));
+    const empty = sceneBudget([], 160, 64);
+    const after = sceneBudget(rainbow, 160, 64);
+    expect(after.used).toBe(80);
+    expect(after.styles).toEqual({ capacity: 64, used: 80 });
+    expect(overBy(after)).toBe(0);
+    expect(stylesOverBy(after)).toBe(16);
+    expect(isOverBudget(after)).toBe(true);
+    expect(needsRoom(empty, after)).toBe(true);
+    // Shedding styles while over capacity is allowed so a layout can be brought back under 64.
+    const fewerStyles = Array.from({ length: 80 }, (_, i) => ({ layer: 0, led_id: i, effect: shade(i % 70) }));
+    expect(needsRoom(after, sceneBudget(fewerStyles, 160, 64))).toBe(false);
+    // Sharing a small set of colours across 80 cells fits easily.
+    const shared = Array.from({ length: 80 }, (_, i) => ({ layer: 0, led_id: i, effect: shade(i % 4) }));
+    const sharedBudget = sceneBudget(shared, 160, 64);
+    expect(sharedBudget.styles).toEqual({ capacity: 64, used: 4 });
+    expect(isOverBudget(sharedBudget)).toBe(false);
+    expect(overBudgetMessage(after, names)).toBe(
+      "These lights don't fit: the layout would need 80 different lights and the keyboard holds 64, all layers together. " +
+        "Used by Base (80): reuse colours or effects across keys, or clear a layer's lights, to free 16.",
+    );
   });
 });

@@ -7,9 +7,14 @@ import type {
   LightingCapabilities,
   LightingCompiledSceneStatus,
   LightingConditionalSceneCell,
+  LightingConditionalSceneStatus,
   LightingExtensionState,
+  LightingLayerPolicy,
   LightingLedId,
+  LightingOutputModeState,
   LightingSceneCell,
+  LightingSceneStatus,
+  LightingSceneStyleStatus,
 } from "../../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeLightingRule } from "../types";
 import {
@@ -204,6 +209,58 @@ export function requireCompiledScenes(spec: BoardSpec): void {
   if (spec.compiledScenes === undefined) {
     throw unsupported("compiled layer-scene readback");
   }
+}
+
+/** One text for one light, whatever order its fields were written in, as the firmware compares them. */
+export const sameLight = (effect: unknown): string =>
+  JSON.stringify(effect, (_, value: unknown) =>
+    value && typeof value === "object" && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1))) : value,
+  );
+
+/** Distinct lights used across scene cells. */
+export const distinctLightCount = (cells: Iterable<Pick<LightingSceneCell, "effect">>): number => {
+  const seen = new Set<string>();
+  for (const cell of cells) seen.add(sameLight(cell.effect));
+  return seen.size;
+};
+
+export function sceneStatusOf(spec: BoardSpec, revision: number, sceneLen: number, policy: LightingLayerPolicy): LightingSceneStatus {
+  requireScenes(spec);
+  return {
+    revision,
+    capacity: spec.sceneCapacity!,
+    scene_len: sceneLen,
+    policy,
+    chunk_capacity: SCENE_CHUNK_CAPACITY,
+  };
+}
+
+export function sceneStyleStatusOf(
+  spec: BoardSpec,
+  revision: number,
+  cells: Iterable<Pick<LightingSceneCell, "effect">>,
+): LightingSceneStyleStatus {
+  requireScenes(spec);
+  const capacity = spec.sceneEffectCapacity;
+  if (capacity === undefined) throw unsupported("scene style pool status");
+  return { revision, capacity, style_len: distinctLightCount(cells) };
+}
+
+export function conditionalSceneStatusOf(
+  spec: BoardSpec,
+  outputMode: LightingOutputModeState | null,
+): LightingConditionalSceneStatus {
+  requireConditionalScenes(spec);
+  const controls = structuredClone(
+    spec.lightingControls ?? { output_toggle_user_action: undefined, wake_layers: 0 },
+  );
+  if (outputMode !== null) controls.wake_layers = outputMode.wake_layers;
+  return {
+    topology_revision: spec.topology.revision,
+    cell_len: spec.conditionalScenes?.length ?? 0,
+    chunk_capacity: SCENE_CHUNK_CAPACITY,
+    controls,
+  };
 }
 
 export function compiledSceneStatus(spec: BoardSpec): LightingCompiledSceneStatus {

@@ -71,6 +71,7 @@ function neutralBundle(): Record<string, unknown> {
     lightingOutputMode: null,
     overlay: [],
     sceneStatus: null,
+    sceneStyleStatus: null,
     scenes: [],
     compiledSceneStatus: null,
     compiledScenes: [],

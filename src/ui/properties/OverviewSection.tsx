@@ -180,7 +180,8 @@ export function OverviewSection() {
     );
   }
 
-  const pool = bundle.boardProfile?.build?.sceneEffects;
+  const pool = scenes?.styles;
+  const poolUsed = pool !== undefined ? differentLights(state.want.scenes) : 0;
   const otherHalf = state.device.otherHalf;
 
   return (
@@ -193,10 +194,16 @@ export function OverviewSection() {
       {(scenes || otherHalf) && (
         <div className="flex flex-col gap-1">
           <SectionLabel>{term("rgb.limits")}</SectionLabel>
-          {scenes && <SceneBudgetLine budget={sceneBudget(state.want.scenes, scenes.slots)} metadata={metadata} />}
+          {scenes && (
+            <SceneBudgetLine
+              budget={sceneBudget(state.want.scenes, scenes.slots, scenes.styles)}
+              metadata={metadata}
+              showPool={false}
+            />
+          )}
           {scenes && pool !== undefined && (
-            <div className="text-small text-faint tnum" data-light-pool>
-              {term("rgb.pool", { used: differentLights(state.want.scenes), capacity: pool })}
+            <div className={poolUsed > pool ? "text-small text-danger tnum" : "text-small text-faint tnum"} data-light-pool>
+              {term("rgb.pool", { used: poolUsed, capacity: pool })}
             </div>
           )}
           {otherHalf && (

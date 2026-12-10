@@ -30,7 +30,7 @@ export function LayerLightsSection() {
   if (!scenes) return null;
 
   const metadata = layerMetadataOf(state);
-  const budget = sceneBudget(state.want.scenes, scenes.slots);
+  const budget = sceneBudget(state.want.scenes, scenes.slots, scenes.styles);
   const countOf = (layer: number) => budget.layers.find((entry) => entry.layer === layer)?.cells ?? 0;
   const builtOf = (layer: number) => state.compiledScenes.filter((cell) => cell.layer === layer).length;
   const nameOf = (layer: number) => layerName(metadata, layer);

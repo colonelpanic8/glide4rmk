@@ -300,7 +300,8 @@ describe("lighting scenes", () => {
       // The firmware pools the different lights its cells use (rmk SCENE_STYLE_CAP).
       const shades = (count: number) => Array.from({ length: count }, (_, led) => ({ layer: led % 2, led_id: led, effect: { Solid: { color: { r: led, g: 0, b: 0 } } } }));
       const pool = glove80Board.sceneEffectCapacity!;
-      await expect(session.lighting.scenes.replaceScenes(shades(pool + 1))).rejects.toThrow(`${pool + 1} different lights, capacity ${pool}`);
+      expect(await session.lighting.scenes.sceneStyleStatus()).toMatchObject({ capacity: pool, style_len: 1 });
+      await expect(session.lighting.scenes.replaceScenes(shades(pool + 1))).rejects.toThrow(`SceneStyleFull: ${pool + 1} different lights, capacity ${pool}`);
       const status = await session.lighting.scenes.sceneStatus();
       const tooMany = Array.from({ length: status.capacity + 1 }, () => sceneCell(0, 0));
       await expect(session.lighting.scenes.replaceScenes(tooMany)).rejects.toThrow(/capacity/);
@@ -313,6 +314,7 @@ describe("lighting scenes", () => {
     await withSession(ortho60Board, async (session) => {
       expect((await session.lighting.capabilities()).features & (1 << 6)).toBe(0);
       await expect(session.lighting.scenes.sceneStatus()).rejects.toThrow(/does not support/);
+      await expect(session.lighting.scenes.sceneStyleStatus()).rejects.toThrow(/does not support/);
       await expect(session.lighting.scenes.readScenes()).rejects.toThrow(/does not support/);
       await expect(session.lighting.scenes.replaceScenes([])).rejects.toThrow(/does not support/);
       await expect(session.lighting.scenes.setLayerPolicy("ActiveStack")).rejects.toThrow(

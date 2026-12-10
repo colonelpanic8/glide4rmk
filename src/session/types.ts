@@ -62,6 +62,7 @@ import type {
   LightingRuntimeConditionalSceneStatus,
   LightingSceneCell,
   LightingSceneStatus,
+  LightingSceneStyleStatus,
   LightingState,
   LightingZone,
   LightingZoneId,
@@ -247,6 +248,8 @@ export type CellProgress = (left: number) => void;
 
 export interface LightingSceneOps {
   sceneStatus(): Promise<LightingSceneStatus>;
+  /** Distinct-effect style pool occupancy and capacity; rejects as unsupported on older firmware or without scenes. */
+  sceneStyleStatus(): Promise<LightingSceneStyleStatus>;
   /** Read the whole stored scene table (paging is the backend's job). */
   readScenes(): Promise<LightingSceneCell[]>;
   /** Atomically replace the whole scene table (wraps the chunked transaction).

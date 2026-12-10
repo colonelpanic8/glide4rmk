@@ -92,6 +92,8 @@
           # The replication status the firmware already answers, so Send can
           # say when the right half did not get the lights.
           ./nix/patches/rmk-rynk-wasm-replica-status.patch
+          # Scene style-pool status and distinct SceneStyleFull error (todo 56).
+          ./nix/patches/rmk-rynk-scene-style-status.patch
         ];
         rynk-wasm = rustPlatform.buildRustPackage {
           pname = "rynk-wasm";

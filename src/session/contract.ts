@@ -159,8 +159,14 @@ export const SESSION_CONTRACT: readonly ContractPromise[] = [
         expect(cells.every((cell) => cell.layer < caps.num_layers), "a scene cell names a layer the keyboard does not have");
         const places = new Set(cells.map((cell) => `${cell.layer}:${cell.led_id}`));
         expect(places.size === cells.length, `${cells.length - places.size} scene cells name a key already lit on their layer`);
+        const styles = await answers("lighting.scenes.sceneStyleStatus()", () => session.lighting.scenes.sceneStyleStatus());
+        if (styles) {
+          expect(styles.value.style_len <= styles.value.capacity, `${styles.value.style_len} scene styles; the pool capacity is ${styles.value.capacity}`);
+          expect(styles.value.style_len <= cells.length, `${styles.value.style_len} scene styles for ${cells.length} cells`);
+        }
       } else if (!scenes) {
         await rejectsUnsupported("lighting.scenes.readScenes()", () => session.lighting.scenes.readScenes());
+        await rejectsUnsupported("lighting.scenes.sceneStyleStatus()", () => session.lighting.scenes.sceneStyleStatus());
       }
       const rules = await answers("lighting.conditionalScenes.status()", () => session.lighting.conditionalScenes.status());
       if (rules) {

@@ -184,6 +184,7 @@ export interface IoFeatures {
   /** The peripheral halves beside the central one; 0 on a board that is not split. */
   splitHalves: number;
   sceneCapacity: number | null;
+  sceneStyleCapacity: number | null;
   conditionalSceneCapacity: number | null;
   scenesSupported: boolean;
   conditionalScenesSupported: boolean;
@@ -201,6 +202,7 @@ export const NO_IO_FEATURES: IoFeatures = {
   bleProfiles: 0,
   splitHalves: 0,
   sceneCapacity: null,
+  sceneStyleCapacity: null,
   conditionalSceneCapacity: null,
   scenesSupported: false,
   conditionalScenesSupported: false,
@@ -220,6 +222,7 @@ export function ioFeaturesFor(bundle: ConnectedBundle): IoFeatures {
     bleProfiles: bleProfilesOf(capabilities),
     splitHalves: capabilities.get("split")?.slots ?? 0,
     sceneCapacity: capabilities.get("lighting.scenes")?.slots ?? null,
+    sceneStyleCapacity: capabilities.get("lighting.scenes")?.styles ?? null,
     conditionalSceneCapacity: capabilities.get("lighting.rules")?.slots ?? null,
     scenesSupported: capabilities.has("lighting.scenes"),
     conditionalScenesSupported: capabilities.has("lighting.rules"),

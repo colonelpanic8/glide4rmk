@@ -11,6 +11,7 @@ function legacy(bundle: Pick<ConnectedBundle, "caps" | "sceneStatus" | "runtimeC
     // Added with the device settings (ADR 0056): the bundles here are not split.
     splitHalves: 0,
     sceneCapacity: bundle.sceneStatus?.capacity ?? null,
+    sceneStyleCapacity: null,
     conditionalSceneCapacity: bundle.runtimeConditionalStatus?.capacity ?? null,
     scenesSupported: bundle.sceneStatus !== null,
     conditionalScenesSupported: bundle.runtimeConditionalStatus !== null,
@@ -64,5 +65,24 @@ describe("ioFeaturesFor", () => {
       morseProfileCapacity: 0,
     } as unknown as ConnectedBundle;
     expect(ioFeaturesFor(bundle).macroSpace).toEqual({ slots: 16, bytes: 512 });
+  });
+
+  it("carries the scene style pool capacity only when scenes are supported", () => {
+    const base = {
+      runtimeConditionalStatus: null,
+      compiledSceneStatus: null,
+      lightingExtension: null,
+      pointingConfig: null,
+      lightingState: null,
+      lightingOutputMode: null,
+      caps: { max_morses: 0, max_patterns_per_key: 0, max_macros: 0, macro_space_size: 0, macros_writable: false, max_forks: 0 },
+      morseProfileCapacity: 0,
+    };
+    expect(
+      ioFeaturesFor({ ...base, sceneStatus: { capacity: 160 }, sceneStyleStatus: { capacity: 64 } } as unknown as ConnectedBundle).sceneStyleCapacity,
+    ).toBe(64);
+    expect(
+      ioFeaturesFor({ ...base, sceneStatus: null, sceneStyleStatus: { capacity: 64 } } as unknown as ConnectedBundle).sceneStyleCapacity,
+    ).toBeNull();
   });
 });

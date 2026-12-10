@@ -17,6 +17,8 @@ export interface OperationFacts {
   cols: number;
   /** How many scene cells and rules the keyboard holds; null when it has no such table. */
   sceneCapacity: number | null;
+  /** Distinct lights (styles) the scene table's pool holds; null/absent when unreported. */
+  sceneStyleCapacity?: number | null;
   ruleCapacity: number | null;
   /** The layers on now, besides the default one; a layer cannot move while it is on. */
   activeLayers: readonly number[];

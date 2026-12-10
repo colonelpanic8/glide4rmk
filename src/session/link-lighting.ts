@@ -17,6 +17,7 @@ import type {
   LightingRuntimeConditionalSceneStatus,
   LightingSceneCell,
   LightingSceneStatus,
+  LightingSceneStyleStatus,
   LightingState,
   RynkClient,
 } from "../vendor/rynk-wasm/rynk_wasm";
@@ -123,6 +124,7 @@ export function lightingOps(link: LightingLink, run: <T>(operation: () => Promis
       ),
     scenes: {
       sceneStatus: () => run(() => readSceneStatus(link)),
+      sceneStyleStatus: () => run(() => readSceneStyleStatus(link)),
       readScenes: () => run(() => readAllScenes(link)),
       replaceScenes: (cells, onProgress) => run(() => replaceSceneCells(link, cells, onProgress)),
       setLayerPolicy: (policy) =>
@@ -232,6 +234,11 @@ export async function replaceOverlayCells(link: LightingLink, cells: LightingOve
 export async function readSceneStatus(link: LightingLink): Promise<LightingSceneStatus> {
   await link.requireLightingFeature(LAYER_SCENES, "on-device layer scenes");
   return link.client.get_lighting_scene_status();
+}
+
+export async function readSceneStyleStatus(link: LightingLink): Promise<LightingSceneStyleStatus> {
+  await link.requireLightingFeature(LAYER_SCENES, "on-device layer scenes");
+  return link.client.get_lighting_scene_style_status();
 }
 
 export function readAllScenes(link: LightingLink): Promise<LightingSceneCell[]> {

@@ -25,4 +25,34 @@ describe("the scene-cell budget's words", () => {
     const used = { used: 160, capacity: 160 };
     expect(budgetWords(voiced(voice), fits, names, false)).toBe(`${termFor("lighting.budget", voice, used)}: Base (80), Symbol (45), Magic (33) and Cursor (2)`);
   });
+
+  it.each(VOICES)("reports style-pool overflow distinctly when cells fit (%s)", (voice) => {
+    const rainbow = Array.from({ length: 80 }, (_, i) => ({
+      layer: 0,
+      led_id: i,
+      effect: { Solid: { color: { r: i, g: 0, b: 0 } } },
+    }));
+    const overStyles = sceneBudget(rainbow, 160, 64);
+    expect(budgetWords(voiced(voice), overStyles, names, true)).toBe(
+      termFor("lighting.budgetStylesOverWith", voice, { used: 80, capacity: 64, over: 16 }),
+    );
+    expect(budgetWords(voiced(voice), overStyles, names, false)).toBe(
+      termFor("lighting.budgetStylesOver", voice, { used: 80, capacity: 64, over: 16 }),
+    );
+    const fitsStyles = sceneBudget(
+      Array.from({ length: 10 }, (_, i) => ({
+        layer: 0,
+        led_id: i,
+        effect: { Solid: { color: { r: i % 2, g: 0, b: 0 } } },
+      })),
+      160,
+      64,
+    );
+    expect(budgetWords(voiced(voice), fitsStyles, names, false)).toBe(
+      `${termFor("lighting.budget", voice, { used: 10, capacity: 160 })}: Base (10) · ${termFor("rgb.pool", voice, { used: 2, capacity: 64 })}`,
+    );
+    expect(budgetWords(voiced(voice), fitsStyles, names, false, { showPool: false })).toBe(
+      `${termFor("lighting.budget", voice, { used: 10, capacity: 160 })}: Base (10)`,
+    );
+  });
 });

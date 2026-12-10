@@ -40,7 +40,7 @@ The first lighting tab of Layout properties (ADR 0068): the keyboard's one Light
 - **Built into the firmware**: a second line under status or layer lights, "{N} built in, always there" (RMK: "{N} compiled, read-only"); never removable here.
 - **Actions**: Clear… on status lights (`set_rules` with none) and layer lights (`clear_scene_cells`) asks first ("Undo brings them back"); Clear on tried-out lights clears the overlay at once; Turn off on the effect (value 0, the effect on top kept) and the background goes through `io` as their own tabs write them.
 - **A source's tab**: the name of a source that has a tab of its own (Layer lights, Status lights; the effect and the background open RGB Effects) opens it.
-- **Limits**: the budget line, the different lights where the board's build says how many it keeps (`build.sceneEffects`), and the other half where the keyboard has said (ADR 0064).
+- **Limits**: the budget line, the different lights where the firmware reports its style pool (`lighting.scenes` capability's `styles`, from `GetLightingSceneStyleStatus`; red when over), and the other half where the keyboard has said (ADR 0064).
 - **Not offered** on a keyboard without lights.
 
 ## Messages

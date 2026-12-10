@@ -111,8 +111,10 @@ function placed(start: KeyboardImage, facts: OperationFacts, clip: LayerClip, us
     image = done.image;
     emptied += done.emptied;
   }
-  const budget = facts.sceneCapacity === null ? null : sceneBudget(image.scenes, facts.sceneCapacity);
-  if (budget && needsRoom(sceneBudget(start.scenes, budget.capacity), budget)) return failed(`Nothing was pasted: ${overBudgetReason(budget, image.metadata)}`);
+  const budget = facts.sceneCapacity === null ? null : sceneBudget(image.scenes, facts.sceneCapacity, facts.sceneStyleCapacity);
+  if (budget && needsRoom(sceneBudget(start.scenes, budget.capacity, facts.sceneStyleCapacity), budget)) {
+    return failed(`Nothing was pasted: ${overBudgetReason(budget, image.metadata)}`);
+  }
   if (emptied > 0) notes.push(`${plural(emptied, "key")} named a layer this keyboard does not have, so ${emptied === 1 ? "it was" : "they were"} emptied.`);
 
   const combos = [...image.combos];

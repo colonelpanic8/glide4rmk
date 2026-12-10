@@ -34,6 +34,7 @@ import type {
   LightingRuntimeConditionalSceneStatus,
   LightingSceneCell,
   LightingSceneStatus,
+  LightingSceneStyleStatus,
   LightingState,
   ModifierCombination,
   Morse,
@@ -132,6 +133,8 @@ export interface ConnectedBundle {
   overlay: LightingOverlayCell[];
   /** null when the firmware has no layer-scene support (local-preset mode). */
   sceneStatus: LightingSceneStatus | null;
+  /** Distinct-effect style pool status; null when scenes are absent or firmware predates GetLightingSceneStyleStatus. */
+  sceneStyleStatus: LightingSceneStyleStatus | null;
   /** On-device scene table; always empty when sceneStatus is null. */
   scenes: LightingSceneCell[];
   /** Immutable layer scenes compiled into this firmware build. */

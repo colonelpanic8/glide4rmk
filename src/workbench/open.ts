@@ -18,6 +18,7 @@ import type {
   LightingRuntimeConditionalSceneStatus,
   LightingSceneCell,
   LightingSceneStatus,
+  LightingSceneStyleStatus,
   LightingState,
   ModifierCombination,
   PointingCapabilities,
@@ -81,6 +82,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
   let overlay: LightingOverlayCell[] = [];
   let overlayReadSupported = true;
   let sceneStatus: LightingSceneStatus | null = null;
+  let sceneStyleStatus: LightingSceneStyleStatus | null = null;
   let scenes: LightingSceneCell[] = [];
   let compiledSceneStatus: LightingCompiledSceneStatus | null = null;
   let compiledScenes: LightingSceneCell[] = [];
@@ -119,6 +121,12 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
       const status = await session.lighting.scenes.sceneStatus();
       if (status.capacity > 0) {
         sceneStatus = status;
+        const styleStatus = await optionalRead(
+          "lighting scene style status",
+          session.lighting.scenes.sceneStyleStatus(),
+          null,
+        );
+        sceneStyleStatus = styleStatus && styleStatus.capacity > 0 ? styleStatus : null;
         scenes = await requiredRead("lighting scenes", session.lighting.scenes.readScenes(), []);
       }
     } catch (error) {
@@ -330,6 +338,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     lightingOutputMode,
     overlay,
     sceneStatus,
+    sceneStyleStatus,
     scenes,
     compiledSceneStatus,
     compiledScenes,

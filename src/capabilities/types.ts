@@ -67,6 +67,8 @@ export interface Capability {
   bytes?: number;
   /** What one slot can hold, when that is limited: a combo's keys, a morse entry's patterns. */
   perSlot?: number;
+  /** Distinct styles (different lights) the slots share when the firmware interns them in a pool (`lighting.scenes`). */
+  styles?: number;
   /** How far a change goes: live over the link, or only by rebuilding the firmware. */
   reach: "device" | "build";
   /** Whether the surface cannot be written at all. */
