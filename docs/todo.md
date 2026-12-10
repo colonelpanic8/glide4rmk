@@ -64,7 +64,7 @@ In the order to build them. GLIDE's files for each are in `docs/glide-parity.md`
 39. ~~**A new Go60 layout.** Why: New layout always makes a Glove80. Where: `App.tsx`, `ui/ConnectScreen.tsx`; `openOfflineBoard("go60")` is ready. Done when: New layout offers both. S.~~ #99
 40. ~~**Move messages that stay in the canvas pill.** Why: "Move cancelled" and the wait messages stay until another replaces them. Where: `ui/keymap/useKeyMoves.ts`. Done when: the next action clears them, or they are toasts. S.~~ #154
 41. ~~**A macro that runs a macro names it.** Why: its row reads "tap TriggerMacro…". Where: `macroPreview` (`model/macros.ts`). Done when: the row names the macro it runs. S.~~ #119
-42. **The rest of the words into the table.** Why: 13 screens are only partly in both voices. Where: `ui/terms.ts`, `docs/wording.md`. Done when: each screen in `docs/wording.md` says Uses or Plain. S per screen.
+42. ~~**The rest of the words into the table.** Why: 13 screens are only partly in both voices. Where: `ui/terms.ts`, `docs/wording.md`. Done when: each screen in `docs/wording.md` says Uses or Plain. S per screen.~~ #167
 43. **Touch drag-select.** Why: on touch, Select picks one key per tap. Where: `ui/keymap/useKeySelection.ts`. Done when: a drag selects on a touch device. S.
 44. **Layer reachability in the layer manager.** Why: the per-layer list went with the old Usage screen. Where: `workbench/usage.ts`, `ui/sidepanel/`. Done when: decided, and shown or dropped. S.
 45. **The older combo editor.** Why: Behaviors → Combos is the only place to choose action or position matching and see every combo. Where: `ui/advanced/CombosTab.tsx`, the keymap's combo focus. Done when: what it does moves to the keymap and the tab is gone. M.
