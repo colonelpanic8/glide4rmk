@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { keyGrid, landing, relativePlaces } from "./key-grid";
 import { profileById } from "./boards/profiles";
+import { thumbTransferMap } from "./boards/transfer";
 
-const groups = profileById("glove80")!.keyGroups!;
-const glove80 = keyGrid({ rows: 6, cols: 14 }, groups);
+const glove80 = keyGrid({ rows: 6, cols: 14 }, profileById("glove80")!.keyGroups!);
+const go60 = keyGrid({ rows: 5, cols: 14 }, profileById("go60")!.keyGroups!);
 
 describe("a board's keys as rows and columns", () => {
   it("is the matrix on a board without groups", () => {
@@ -42,5 +43,52 @@ describe("a board's keys as rows and columns", () => {
     expect(landing(glove80, places as never, { row: 2, col: 13 })).toEqual({ ok: false, reason: "off", off: ["right", "right"], total: 3 });
     expect(landing(glove80, places as never, { row: 5, col: 0 })).toEqual({ ok: false, reason: "off", off: ["down"], total: 3 });
     expect(landing(glove80, places as never, { row: 2, col: 6 })).toEqual({ ok: false, reason: "thumb-target" });
+  });
+
+  it("names semantic rows from key groups and leaves them null for a plain matrix", () => {
+    expect(glove80.rowNames).toEqual(["function", "numbers", "top", "home", "bottom-letters", "bottom"]);
+    expect(go60.rowNames).toEqual(["numbers", "top", "home", "bottom-letters", "bottom"]);
+    expect(keyGrid({ rows: 2, cols: 3 }, null).rowNames).toBeNull();
+  });
+
+  it("lands across boards with a thumb map and flags groups taller than the target board", () => {
+    const toGo60 = thumbTransferMap("glove80", "go60")!;
+    const toGlove80 = thumbTransferMap("go60", "glove80")!;
+
+    // Glove80 home key + lower thumb -> Go60 home key + Go60 thumb (and mirrored to right hand).
+    const withLowerThumb = relativePlaces(glove80, [{ row: 3, col: 4 }, { row: 3, col: 6 }]);
+    expect(landing(go60, withLowerThumb as never, { row: 2, col: 4 }, { thumb: (t) => toGo60.get(t) })).toEqual({
+      ok: true,
+      keys: [{ row: 2, col: 4 }, { row: 0, col: 6 }],
+    });
+    expect(landing(go60, withLowerThumb as never, { row: 2, col: 9 }, { thumb: (t) => toGo60.get(t) })).toEqual({
+      ok: true,
+      keys: [{ row: 2, col: 9 }, { row: 0, col: 7 }],
+    });
+
+    // Glove80 upper thumb has no counterpart on Go60.
+    const withUpperThumb = relativePlaces(glove80, [{ row: 3, col: 4 }, { row: 0, col: 6 }]);
+    expect(landing(go60, withUpperThumb as never, { row: 2, col: 4 }, { thumb: (t) => toGo60.get(t) })).toEqual({
+      ok: false,
+      reason: "off",
+      off: ["thumb"],
+      total: 2,
+    });
+
+    // Go60 main key + thumbs -> Glove80 main key + Glove80 lower thumbs.
+    const fromGo60 = relativePlaces(go60, [{ row: 2, col: 4 }, { row: 0, col: 6 }, { row: 2, col: 7 }]);
+    expect(landing(glove80, fromGo60 as never, { row: 3, col: 4 }, { thumb: (t) => toGlove80.get(t) })).toEqual({
+      ok: true,
+      keys: [{ row: 3, col: 4 }, { row: 3, col: 6 }, { row: 5, col: 7 }],
+    });
+
+    // 6-row tall Glove80 column exceeds Go60's 5 rows.
+    const tall = relativePlaces(glove80, [0, 1, 2, 3, 4, 5].map((row) => ({ row, col: 2 })));
+    expect(landing(go60, tall as never, { row: 0, col: 2 }, { thumb: (t) => toGo60.get(t) })).toEqual({
+      ok: false,
+      reason: "off",
+      off: ["tall"],
+      total: 6,
+    });
   });
 });

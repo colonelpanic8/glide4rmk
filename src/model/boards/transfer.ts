@@ -1,6 +1,6 @@
 import type { ImportNote, RuntimeSnapshot } from "../../config/document";
 import type { KeyboardModel } from "../keyboard";
-import { resolveBoardProfile } from "./profiles";
+import { profileById, resolveBoardProfile } from "./profiles";
 import type { DeviceInfo } from "../../vendor/rynk-wasm/rynk_wasm";
 import type { KeyAction } from "../../vendor/rynk-wasm/rynk_wasm";
 import {
@@ -194,6 +194,46 @@ function keyNote(
 
 function transferMap(source: MoErgoBoard): ReadonlyMap<string, MatrixPosition> {
   return source === "go60" ? GO60_TO_GLOVE80 : GLOVE80_TO_GO60;
+}
+
+/** Whether two boards share a physical key-transfer mapping (the same board,
+ *  or a known pair such as Glove80 ↔ Go60). */
+export function canTransferBetween(from: string | null, to: string | null): boolean {
+  if (from === to) return true;
+  if (from === null || to === null) return false;
+  return from in BOARD_MODELS && to in BOARD_MODELS;
+}
+
+/** The matrix position on `to` that corresponds to `pos` on `from`, or
+ *  `undefined` when the boards have no mapping or the key has no counterpart. */
+export function transferPosition(
+  from: string | null,
+  to: string | null,
+  pos: MatrixPosition,
+): MatrixPosition | undefined {
+  if (from === to) return pos;
+  if (!canTransferBetween(from, to)) return undefined;
+  return transferMap(from as MoErgoBoard).get(at(pos));
+}
+
+/** Maps each 0-based thumb index (within a hand) on `from` to its counterpart
+ *  thumb index on `to`, derived from the boards' physical transfer map and key
+ *  groups. Returns `null` when the boards have no transfer map. */
+export function thumbTransferMap(
+  from: string | null,
+  to: string | null,
+): ReadonlyMap<number, number> | null {
+  if (!canTransferBetween(from, to)) return null;
+  const fromThumbs = from === null ? [] : (profileById(from)?.keyGroups?.thumbs.filter((spot) => spot.hand === "left") ?? []);
+  const toThumbs = to === null ? [] : (profileById(to)?.keyGroups?.thumbs.filter((spot) => spot.hand === "left") ?? []);
+  const map = new Map<number, number>();
+  fromThumbs.forEach((spot, index) => {
+    const dest = transferPosition(from, to, spot);
+    if (!dest) return;
+    const target = toThumbs.findIndex((each) => each.row === dest.row && each.col === dest.col);
+    if (target >= 0) map.set(index, target);
+  });
+  return map;
 }
 
 function targetLedMap(model: KeyboardModel): ReadonlyMap<string, number> {

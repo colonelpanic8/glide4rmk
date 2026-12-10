@@ -92,7 +92,7 @@ export function ClipboardBar({ held, selected, copied, onCopy, onPaste, onPrevie
   const term = useTerms();
   const { bundle } = useWorkbench();
   const closed = useClipBarClosed();
-  const words = clipBarWords({ held, selected, copied }, term);
+  const words = clipBarWords({ held, selected, copied, board: bundle.boardProfile?.id ?? null }, term);
   // A paste closes the bar while the pointer is still on Paste: the outline goes with it.
   useEffect(() => {
     if (closed) onPreview(false);

@@ -149,3 +149,187 @@ describe("pasting keys", () => {
     expect(ok(paste(source(), one, { layer: 1, row: 0, col: 0 })).image.layers[1][0]).toEqual(key("B"));
   });
 });
+
+describe("pasting keys between Glove80 and Go60", () => {
+  const COLS = 14;
+  const blank = (rows: number) => Array.from({ length: rows * COLS }, () => "No" as KeyAction);
+  const boardFacts = (board: "glove80" | "go60", withLabels: BehaviorLabels = noLabels()): OperationFacts => ({
+    ...facts(withLabels),
+    board,
+    cols: COLS,
+  });
+  const setAt = (layer: KeyAction[], rowIndex: number, colIndex: number, action: KeyAction) => {
+    layer[rowIndex * COLS + colIndex] = action;
+  };
+  const at = (image: KeyboardImage, rowIndex: number, colIndex: number) => image.layers[0][rowIndex * COLS + colIndex];
+
+  function glove80Image(): KeyboardImage {
+    const layer = blank(6);
+    setAt(layer, 0, 0, key("F1"));
+    setAt(layer, 0, 6, key("Escape"));
+    setAt(layer, 1, 2, key("Kc2"));
+    setAt(layer, 2, 1, key("Q"));
+    setAt(layer, 2, 2, key("W"));
+    setAt(layer, 3, 1, tapHold("A", 0));
+    setAt(layer, 3, 2, { Morse: 0 } as KeyAction);
+    setAt(layer, 3, 4, key("F"));
+    setAt(layer, 3, 5, key("G"));
+    setAt(layer, 3, 8, key("H"));
+    setAt(layer, 3, 6, key("Backspace"));
+    setAt(layer, 4, 6, key("Delete"));
+    setAt(layer, 5, 6, key("Space"));
+    setAt(layer, 3, 7, key("Enter"));
+    setAt(layer, 5, 0, key("Grave"));
+    setAt(layer, 5, 1, key("Home"));
+    setAt(layer, 5, 2, key("End"));
+    setAt(layer, 5, 3, key("Left"));
+    setAt(layer, 5, 4, key("Right"));
+    return layout()
+      .layer("Base", layer)
+      .morse(runsMacro(0))
+      .morse(emptyMorse())
+      .with({
+        macroOps: [macro("H")],
+        morseProfiles: [{ index: 0, name: "hrm", profile: slow }, null],
+        holdTriggerPositions: [
+          { profile: 0, row: 0, col: 9 }, // F6: Glove80-only, omitted on Go60
+          { profile: 0, row: 2, col: 9 }, // U -> Go60 (1, 9)
+          { profile: 0, row: 3, col: 7 }, // right lower thumb -> Go60 (0, 7)
+        ],
+      })
+      .build();
+  }
+
+  function go60Image(): KeyboardImage {
+    const layer = blank(5);
+    setAt(layer, 2, 4, tapHold("F", 0));
+    setAt(layer, 0, 6, key("Tab"));
+    setAt(layer, 1, 6, key("Backspace"));
+    setAt(layer, 2, 7, key("Space"));
+    return layout()
+      .layer("Base", layer)
+      .morse(emptyMorse())
+      .morse(emptyMorse())
+      .with({
+        macroOps: [],
+        morseProfiles: [{ index: 0, name: "go_hrm", profile: slow }, null],
+        holdTriggerPositions: [
+          { profile: 0, row: 1, col: 9 }, // -> Glove80 (2, 9)
+          { profile: 0, row: 0, col: 7 }, // -> Glove80 (3, 7)
+        ],
+      })
+      .build();
+  }
+
+  it("pastes a Glove80 shape with lower thumbs, behaviors and hold-trigger positions onto Go60", () => {
+    const g80 = glove80Image();
+    const g80Labels = withLabel(withLabel(noLabels(), "morse", 0, { name: "dance", description: "" }), "macros", 0, { name: "hi", description: "" });
+    const text = serializeKeyClip(
+      copyKeys(g80, { board: "glove80", cols: COLS, labels: g80Labels }, 0, [
+        { row: 2, col: 1 },
+        { row: 2, col: 2 },
+        { row: 3, col: 1 },
+        { row: 3, col: 2 },
+        { row: 3, col: 6 },
+        { row: 3, col: 7 },
+      ]),
+    );
+    const go = layout()
+      .layer("Base", blank(5))
+      .morse(emptyMorse())
+      .with({ macroOps: [], morseProfiles: [null, null], holdTriggerPositions: [] })
+      .build();
+
+    const { image, labels: after } = ok(paste(go, text, { layer: 0, row: 1, col: 1 }, boardFacts("go60")));
+    expect(at(image, 1, 1)).toEqual(key("Q"));
+    expect(at(image, 1, 2)).toEqual(key("W"));
+    expect(at(image, 2, 1)).toEqual(tapHold("A", 0));
+    expect(at(image, 2, 2)).toEqual({ Morse: 0 });
+    expect(at(image, 0, 6)).toEqual(key("Backspace"));
+    expect(at(image, 0, 7)).toEqual(key("Enter"));
+    expect(image.morse[0]).toEqual(runsMacro(0));
+    expect(image.macroOps?.[0]).toEqual(macro("H"));
+    expect(image.morseProfiles?.[0]).toEqual({ index: 0, name: "hrm", profile: slow });
+    expect(image.holdTriggerPositions).toEqual([
+      { profile: 0, row: 1, col: 9 },
+      { profile: 0, row: 0, col: 7 },
+    ]);
+    expect(after?.morse[0].name).toBe("dance");
+    expect(after?.macros[0].name).toBe("hi");
+  });
+
+  it("pastes a Glove80 cross-split pair and lower thumb cluster onto Go60, and pastes a single F-row key anywhere", () => {
+    const g80 = glove80Image();
+    const go = layout().layer("Base", blank(5)).build();
+
+    const split = serializeKeyClip(copyKeys(g80, { board: "glove80", cols: COLS, labels: noLabels() }, 0, [{ row: 3, col: 5 }, { row: 3, col: 8 }]));
+    const splitResult = ok(paste(go, split, { layer: 0, row: 2, col: 5 }, boardFacts("go60")));
+    expect([at(splitResult.image, 2, 5), at(splitResult.image, 2, 8)]).toEqual([key("G"), key("H")]);
+
+    const thumbs = serializeKeyClip(copyKeys(g80, { board: "glove80", cols: COLS, labels: noLabels() }, 0, [{ row: 3, col: 6 }, { row: 4, col: 6 }, { row: 5, col: 6 }]));
+    const thumbsRight = ok(paste(go, thumbs, { layer: 0, row: 0, col: 7 }, boardFacts("go60")));
+    expect([at(thumbsRight.image, 0, 7), at(thumbsRight.image, 1, 7), at(thumbsRight.image, 2, 7)]).toEqual([key("Backspace"), key("Delete"), key("Space")]);
+
+    const oneF = serializeKeyClip(copyKeys(g80, { board: "glove80", cols: COLS, labels: noLabels() }, 0, [{ row: 0, col: 0 }]));
+    expect(at(ok(paste(go, oneF, { layer: 0, row: 0, col: 0 }, boardFacts("go60"))).image, 0, 0)).toEqual(key("F1"));
+  });
+
+  it("refuses Glove80 keys whole on Go60 when too tall, using an upper thumb, hitting a bottom-row gap, or targeting a thumb", () => {
+    const g80 = glove80Image();
+    const go = layout().layer("Base", blank(5)).build();
+
+    // 6 rows tall exceeds Go60's 5 rows.
+    const tall = serializeKeyClip(copyKeys(g80, { board: "glove80", cols: COLS, labels: noLabels() }, 0, [0, 1, 2, 3, 4, 5].map((r) => ({ row: r, col: 2 }))));
+    expect(paste(go, tall, { layer: 0, row: 0, col: 2 }, boardFacts("go60"))).toEqual({
+      ok: false,
+      message: "1 of the 6 keys would land off the keyboard, so nothing was pasted. This keyboard does not have enough rows for them.",
+    });
+
+    // Upper thumb has no Go60 counterpart.
+    const upperThumb = serializeKeyClip(copyKeys(g80, { board: "glove80", cols: COLS, labels: noLabels() }, 0, [{ row: 3, col: 4 }, { row: 0, col: 6 }]));
+    expect(paste(go, upperThumb, { layer: 0, row: 2, col: 4 }, boardFacts("go60"))).toEqual({
+      ok: false,
+      message: "1 of the 2 keys would land off the keyboard, so nothing was pasted. This keyboard has no thumb key there for them.",
+    });
+
+    // 5 bottom-row keys hit Go60's bottom-row gaps.
+    const bottomFive = serializeKeyClip(copyKeys(g80, { board: "glove80", cols: COLS, labels: noLabels() }, 0, [0, 1, 2, 3, 4].map((c) => ({ row: 5, col: c }))));
+    expect(paste(go, bottomFive, { layer: 0, row: 4, col: 2 }, boardFacts("go60"))).toEqual({
+      ok: false,
+      message: "2 of the 5 keys would land off the keyboard, so nothing was pasted. There are no keys there for them: select another key.",
+    });
+
+    // Main keys cannot land on a thumb key.
+    const pair = serializeKeyClip(copyKeys(g80, { board: "glove80", cols: COLS, labels: noLabels() }, 0, [{ row: 2, col: 1 }, { row: 2, col: 2 }]));
+    expect(paste(go, pair, { layer: 0, row: 0, col: 6 }, boardFacts("go60"))).toEqual({
+      ok: false,
+      message: "The top-left copied key is on a main row: select a key on a main row for it, not a thumb key.",
+    });
+  });
+
+  it("pastes Go60 keys, thumbs and hold-trigger positions onto Glove80", () => {
+    const go = go60Image();
+    const text = serializeKeyClip(
+      copyKeys(go, { board: "go60", cols: COLS, labels: noLabels() }, 0, [
+        { row: 2, col: 4 },
+        { row: 0, col: 6 },
+        { row: 1, col: 6 },
+        { row: 2, col: 7 },
+      ]),
+    );
+    const g80 = layout()
+      .layer("Base", blank(6))
+      .with({ morseProfiles: [null, null], holdTriggerPositions: [] })
+      .build();
+
+    const { image } = ok(paste(g80, text, { layer: 0, row: 3, col: 4 }, boardFacts("glove80")));
+    expect(at(image, 3, 4)).toEqual(tapHold("F", 0));
+    expect(at(image, 3, 6)).toEqual(key("Tab"));
+    expect(at(image, 4, 6)).toEqual(key("Backspace"));
+    expect(at(image, 5, 7)).toEqual(key("Space"));
+    expect(image.holdTriggerPositions).toEqual([
+      { profile: 0, row: 2, col: 9 },
+      { profile: 0, row: 3, col: 7 },
+    ]);
+  });
+});

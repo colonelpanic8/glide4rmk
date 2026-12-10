@@ -7,12 +7,33 @@
 
 import type { LightingSceneCell } from "../vendor/rynk-wasm/rynk_wasm";
 import { mapKeyActionSlots } from "../domain";
-import { parseKeyClip } from "../model/clip";
+import { canTransferBetween, transferPosition } from "../model/boards/transfer";
+import { parseKeyClip, type KeyClip } from "../model/clip";
 import { carried } from "./clip-behaviors";
 import { boardGrid, clipFits, clipLanding, landingMessage, type KeyLed } from "./clipboard";
 import { withLighting } from "./lighting";
 import { withKeys } from "./keys";
 import { failed, type Operation } from "./types";
+
+/** Behaviors prepared for `board`: on the same board, hold-trigger positions
+ *  stay; between two mapped boards they translate through the board map; on an
+ *  unmapped board they are not carried. */
+function preparedBehaviors(clip: KeyClip, board: string | null): { behaviors: KeyClip["behaviors"]; positions: boolean } {
+  if (clip.board === board) return { behaviors: clip.behaviors, positions: true };
+  if (!canTransferBetween(clip.board, board)) return { behaviors: clip.behaviors, positions: false };
+  const behaviors = clip.behaviors.map((item) =>
+    item.kind === "profiles" && item.positions
+      ? {
+          ...item,
+          positions: item.positions.flatMap((pos) => {
+            const dest = transferPosition(clip.board, board, pos);
+            return dest ? [dest] : [];
+          }),
+        }
+      : item,
+  );
+  return { behaviors, positions: true };
+}
 
 export const pasteKeys: Operation<{ layer: number; row: number; col: number; text: string }> = {
   name: "paste_keys",
@@ -29,9 +50,10 @@ export const pasteKeys: Operation<{ layer: number; row: number; col: number; tex
     if (!clip) return failed("The clipboard does not contain GLIDE4RMK keys.");
     if (!image.layers[layer]) return failed(`Layer ${layer} does not exist`);
     if (!clipFits(clip, facts.board)) return failed("These keys were copied on another keyboard, so nothing was pasted. Copy them on this keyboard.");
-    const landed = clipLanding(clip, boardGrid(facts.board, image, facts.cols), { row, col });
+    const landed = clipLanding(clip, boardGrid(facts.board, image, facts.cols), { row, col }, facts.board);
     if (!landed.ok) return failed(landingMessage(landed));
-    const carry = carried(image, facts, clip.behaviors, clip.board === facts.board);
+    const { behaviors, positions } = preparedBehaviors(clip, facts.board);
+    const carry = carried(image, facts, behaviors, positions);
     if (typeof carry === "string") return failed(`Nothing was pasted: ${carry}.`);
     const keys = landed.keys.map((at, i) => ({ layer, ...at, action: mapKeyActionSlots(clip.keys[i].action, carry.change) }));
     const next = withKeys(carry.image, facts.cols, keys);
@@ -57,7 +79,7 @@ export const pasteKeyStyle: Operation<{ layer: number; row: number; col: number;
     if (facts.sceneCapacity === null) return failed("This keyboard cannot store lighting scenes, so nothing was pasted.");
     if (!clip.keys.some((key) => key.light !== undefined)) return failed("These keys were copied without their lights, so nothing was pasted.");
     if (!clipFits(clip, facts.board)) return failed("These keys were copied on another keyboard, so nothing was pasted. Copy them on this keyboard.");
-    const landed = clipLanding(clip, boardGrid(facts.board, image, facts.cols), { row, col });
+    const landed = clipLanding(clip, boardGrid(facts.board, image, facts.cols), { row, col }, facts.board);
     if (!landed.ok) return failed(landingMessage(landed));
     const given = landed.keys.flatMap((at, i) => {
       const light = clip.keys[i].light;

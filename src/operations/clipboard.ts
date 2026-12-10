@@ -11,6 +11,7 @@ import { selectedKeys } from "../model/key-selection";
 import { keyGrid, landing, relativePlaces, type KeyGrid, type Landing, type MatrixPlace } from "../model/key-grid";
 import type { ClipKey, KeyClip } from "../model/clip";
 import { profileById } from "../model/boards/profiles";
+import { canTransferBetween, thumbTransferMap } from "../model/boards/transfer";
 import type { KeyboardImage } from "../sync/image";
 import { usedBehaviors } from "./clip-behaviors";
 import type { KeyPlace, KeySet } from "./keys";
@@ -102,15 +103,18 @@ export function copyKeys(
   return { board: facts.board, keys: copied, behaviors: usedBehaviors(image, facts.labels, copied.map((key) => key.action)) };
 }
 
-/** Whether a clip's keys keep their shape here: copied on this board, or one key. */
+/** Whether a clip's keys can keep their shape on this board: one key, copied
+ *  on this board, or between two boards with a key-transfer mapping. */
 export function clipFits(clip: KeyClip, board: string | null): boolean {
-  return clip.keys.length === 1 || clip.board === board;
+  return clip.keys.length === 1 || canTransferBetween(clip.board, board);
 }
 
-/** Where a clip's keys land when the top-left one goes on `to`; one key lands on `to`. */
-export function clipLanding(clip: KeyClip, grid: KeyGrid, to: MatrixPlace): Landing {
+/** Where a clip's keys land when the top-left one goes on `to`; one key lands
+ *  on `to`. Across two mapped boards, thumb keys translate through their map. */
+export function clipLanding(clip: KeyClip, grid: KeyGrid, to: MatrixPlace, board: string | null = clip.board): Landing {
   if (clip.keys.length === 1) return { ok: true, keys: [{ row: to.row, col: to.col }] };
-  return landing(grid, clip.keys.map((key) => key.place), to);
+  const thumbs = clip.board === board ? null : thumbTransferMap(clip.board, board);
+  return landing(grid, clip.keys.map((key) => key.place), to, thumbs ? { thumb: (t) => thumbs.get(t) } : undefined);
 }
 
 const AWAY = { left: "further right", right: "further left", down: "higher up", up: "lower down" } as const;
@@ -120,12 +124,20 @@ export function landingMessage(landed: Exclude<Landing, { ok: true }>): string {
   if (landed.reason === "target") return "Select a key on the keyboard for the top-left copied key, then paste.";
   if (landed.reason === "thumb-target") return "The top-left copied key is on a main row: select a key on a main row for it, not a thumb key.";
   const n = landed.off.length;
+  const tall = landed.off.includes("tall");
+  const wide = landed.off.includes("wide");
   const ways = [...new Set(landed.off.flatMap((way) => (way in AWAY ? [AWAY[way as keyof typeof AWAY]] : [])))];
-  const hint = ways.length > 0
-    ? `Select a key ${ways.join(" and ")} for the top-left key.`
-    : landed.off.includes("thumb")
-      ? "This keyboard has no thumb key there for them."
-      : "There are no keys there for them: select another key.";
+  const hint = tall && wide
+    ? "This keyboard is too small for them."
+    : tall
+      ? "This keyboard does not have enough rows for them."
+      : wide
+        ? "This keyboard does not have enough columns for them."
+        : landed.off.includes("thumb")
+          ? "This keyboard has no thumb key there for them."
+          : ways.length > 0
+            ? `Select a key ${ways.join(" and ")} for the top-left key.`
+            : "There are no keys there for them: select another key.";
   const count = n === landed.total ? `All ${n} keys` : `${n} of the ${landed.total} keys`;
   return `${count} would land off the keyboard, so nothing was pasted. ${hint}`;
 }

@@ -21,11 +21,18 @@ export type GridPlace = { row: number; col: number; hand?: Hand } | { thumb: num
  *  columns away from it, or a thumb on its hand or the other one. */
 export type RelativePlace = { row: number; col: number } | { thumb: number; side: "same" | "other" };
 
+/** Semantic main-row names, top to bottom, from a board's key groups. */
+export type GridRowName = "function" | "numbers" | "top" | "home" | "bottom-letters" | "bottom";
+
+const ROW_ORDER: readonly GridRowName[] = ["function", "numbers", "top", "home", "bottom-letters", "bottom"];
+
 export interface KeyGrid {
   /** Each key's place, by matrix `row,col`. */
   places: ReadonlyMap<string, GridPlace>;
   /** Each grid place's key: `row,col` of the grid, or `L3`/`R3` for a thumb. */
   keys: ReadonlyMap<string, MatrixPlace>;
+  /** Semantic name of each main row, top to bottom; null for a plain matrix without groups. */
+  rowNames: readonly (GridRowName | null)[] | null;
   rows: number;
   width: number;
 }
@@ -35,8 +42,23 @@ const isThumb = (place: GridPlace): place is { thumb: number; hand: Hand } => "t
 const thumbAt = (hand: Hand, thumb: number) => `${hand === "left" ? "L" : "R"}${thumb}`;
 const other = (hand: Hand): Hand => (hand === "left" ? "right" : "left");
 
+/** Semantic row name for each matrix row in a board's key groups. */
+function groupRowNames(groups: KeyGroups): Map<number, GridRowName> {
+  const names = new Map<number, GridRowName>();
+  for (const spot of groups.function) names.set(spot.row, "function");
+  for (const spot of groups.numbers) names.set(spot.row, "numbers");
+  const letterRows: number[] = [];
+  for (const spot of groups.letters) if (!letterRows.includes(spot.row)) letterRows.push(spot.row);
+  const letterNames: readonly GridRowName[] = ["top", "home", "bottom-letters"];
+  letterRows.forEach((row, i) => {
+    if (i < letterNames.length) names.set(row, letterNames[i]);
+  });
+  for (const spot of groups.bottom) names.set(spot.row, "bottom");
+  return names;
+}
+
 /** The grid of a board: every matrix place a key (a board without groups), or
- *  the keys its groups name. */
+ *  the keys its groups name, main rows ordered by semantic row name. */
 export function keyGrid(matrix: { rows: number; cols: number }, groups?: KeyGroups | null): KeyGrid {
   const thumbs = groups?.thumbs ?? [];
   const hands = new Map<string, Hand>();
@@ -50,7 +72,13 @@ export function keyGrid(matrix: { rows: number; cols: number }, groups?: KeyGrou
   } else {
     for (let row = 0; row < matrix.rows; row += 1) for (let col = 0; col < matrix.cols; col += 1) mains.push({ row, col });
   }
-  const rows = [...new Set(mains.map((key) => key.row))].sort((a, b) => a - b);
+  const byName = groups ? groupRowNames(groups) : null;
+  const rank = (row: number) => {
+    const name = byName?.get(row);
+    return name === undefined ? ROW_ORDER.length : ROW_ORDER.indexOf(name);
+  };
+  const rows = [...new Set(mains.map((key) => key.row))].sort((a, b) => rank(a) - rank(b) || a - b);
+  const rowNames = byName ? rows.map((row) => byName.get(row) ?? null) : null;
   const cols = [...new Set(mains.map((key) => key.col))].sort((a, b) => a - b);
   const places = new Map<string, GridPlace>();
   const keys = new Map<string, MatrixPlace>();
@@ -65,7 +93,7 @@ export function keyGrid(matrix: { rows: number; cols: number }, groups?: KeyGrou
       keys.set(thumbAt(hand, thumb), { row: spot.row, col: spot.col });
     });
   }
-  return { places, keys, rows: rows.length, width: cols.length };
+  return { places, keys, rowNames, rows: rows.length, width: cols.length };
 }
 
 /** The top-left of these keys: the highest main row, then the leftmost key on
@@ -93,8 +121,14 @@ export function relativePlaces(grid: KeyGrid, keys: readonly MatrixPlace[]): (Re
   });
 }
 
-/** Why a key has no place: off an edge, no key there, no such thumb. */
-export type Off = "left" | "right" | "up" | "down" | "gap" | "thumb";
+/** Why a key has no place: off an edge, taller or wider than the board, no key there, no such thumb. */
+export type Off = "left" | "right" | "up" | "down" | "tall" | "wide" | "gap" | "thumb";
+
+export interface LandingOptions {
+  /** Translates a source board's thumb index to the destination board's, or
+   *  `undefined` when that thumb has no counterpart on the destination board. */
+  thumb?: (thumb: number) => number | undefined;
+}
 
 export type Landing =
   | { ok: true; keys: MatrixPlace[] }
@@ -104,18 +138,25 @@ export type Landing =
 
 /** Where keys placed relative to the top-left one land when it goes on `to`:
  *  every main key keeps its row and column distance, every thumb key goes to
- *  the same thumb on the hand the group lands on. All or nothing. */
-export function landing(grid: KeyGrid, relative: readonly RelativePlace[], to: MatrixPlace): Landing {
+ *  the same (or mapped) thumb on the hand the group lands on. All or nothing. */
+export function landing(grid: KeyGrid, relative: readonly RelativePlace[], to: MatrixPlace, options?: LandingOptions): Landing {
   const target = grid.places.get(at(to));
   if (!target) return { ok: false, reason: "target" };
-  const mains = relative.some((place) => !("thumb" in place));
-  if (mains && isThumb(target)) return { ok: false, reason: "thumb-target" };
+  const mainPlaces = relative.filter((place): place is { row: number; col: number } => !("thumb" in place));
+  if (mainPlaces.length > 0 && isThumb(target)) return { ok: false, reason: "thumb-target" };
+  const tooTall =
+    mainPlaces.length > 0 &&
+    Math.max(...mainPlaces.map((p) => p.row)) - Math.min(...mainPlaces.map((p) => p.row)) + 1 > grid.rows;
+  const tooWide =
+    mainPlaces.length > 0 &&
+    Math.max(...mainPlaces.map((p) => p.col)) - Math.min(...mainPlaces.map((p) => p.col)) + 1 > grid.width;
   const keys: MatrixPlace[] = [];
   const off: Off[] = [];
   for (const place of relative) {
     if ("thumb" in place) {
       const hand = target.hand ?? "left";
-      const there = grid.keys.get(thumbAt(place.side === "same" ? hand : other(hand), place.thumb));
+      const mapped = options?.thumb ? options.thumb(place.thumb) : place.thumb;
+      const there = mapped === undefined ? undefined : grid.keys.get(thumbAt(place.side === "same" ? hand : other(hand), mapped));
       if (there) keys.push(there);
       else off.push("thumb");
       continue;
@@ -123,7 +164,9 @@ export function landing(grid: KeyGrid, relative: readonly RelativePlace[], to: M
     const { row: r, col: c } = target as { row: number; col: number };
     const row = r + place.row;
     const col = c + place.col;
-    const way: Off | null = row < 0 ? "up" : row >= grid.rows ? "down" : col < 0 ? "left" : col >= grid.width ? "right" : null;
+    const rowOff: Off | null = row < 0 ? (tooTall ? "tall" : "up") : row >= grid.rows ? (tooTall ? "tall" : "down") : null;
+    const colOff: Off | null = col < 0 ? (tooWide ? "wide" : "left") : col >= grid.width ? (tooWide ? "wide" : "right") : null;
+    const way = rowOff === "tall" ? rowOff : colOff === "wide" ? colOff : (rowOff ?? colOff);
     const there = way ? undefined : grid.keys.get(`${row},${col}`);
     if (there) keys.push(there);
     else off.push(way ?? "gap");

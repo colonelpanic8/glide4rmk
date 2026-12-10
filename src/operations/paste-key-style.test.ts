@@ -70,4 +70,44 @@ describe("pasting a key's style", () => {
     const text = copied(source(), [{ row: 0, col: 1 }, { row: 0, col: 2 }]);
     expect(pasteStyle(source(), text, { layer: 1, row: 0, col: 2 })).toMatchObject({ ok: false, message: expect.stringContaining("off the keyboard") });
   });
+
+  it("pastes lights from Glove80 onto Go60 keeping shape and lower thumbs, and refuses upper thumbs whole", () => {
+    const COLS = 14;
+    const gloveLeds: KeyLed[] = [
+      { row: 3, col: 1, led: 31 },
+      { row: 3, col: 6, led: 3 },
+      { row: 0, col: 6, led: 0 },
+    ];
+    const goLeds: KeyLed[] = [
+      { row: 2, col: 1, led: 24 },
+      { row: 0, col: 6, led: 0 },
+    ];
+    const glove = layout()
+      .layer("Base", Array.from({ length: 6 * COLS }, () => "No" as const))
+      .with({ scenes: [{ layer: 0, led_id: 31, effect: red }, { layer: 0, led_id: 3, effect: blue }] })
+      .build();
+    const go = layout()
+      .layer("Base", Array.from({ length: 5 * COLS }, () => "No" as const))
+      .with({ scenes: [] })
+      .build();
+    const goFacts: OperationFacts = { ...facts(16), board: "go60", cols: COLS };
+
+    const text = serializeKeyClip(
+      copyKeys(glove, { board: "glove80", cols: COLS, labels: noLabels() }, 0, [{ row: 3, col: 1 }, { row: 3, col: 6 }], gloveLeds),
+    );
+    const pasted = runOperation("paste_key_style", go, { layer: 0, row: 2, col: 1, text, leds: goLeds }, goFacts);
+    if (!pasted.ok) throw new Error(pasted.message);
+    expect(cellsOn(pasted.image, 0)).toEqual([
+      { layer: 0, led_id: 24, effect: red },
+      { layer: 0, led_id: 0, effect: blue },
+    ]);
+
+    const withUpper = serializeKeyClip(
+      copyKeys(glove, { board: "glove80", cols: COLS, labels: noLabels() }, 0, [{ row: 3, col: 1 }, { row: 0, col: 6 }], gloveLeds),
+    );
+    expect(runOperation("paste_key_style", go, { layer: 0, row: 2, col: 1, text: withUpper, leds: goLeds }, goFacts)).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("no thumb key there"),
+    });
+  });
 });

@@ -109,7 +109,7 @@ export function useKeyClipboard(
       }
       // Reading the clipboard is asynchronous, so the keys may have moved on.
       const latest = latestStateRef.current;
-      const landed = clipFits(clip, board) ? clipLanding(clip, boardGrid(board, latest.want, cols), target) : null;
+      const landed = clipFits(clip, board) ? clipLanding(clip, boardGrid(board, latest.want, cols), target, board) : null;
       if (!pasteStillTargets(target, clipboardBoard(latest, cols))) {
         report("Paste cancelled because the selected key changed.");
         return;
@@ -159,16 +159,18 @@ export function useKeyClipboard(
     sameClip(copyKeys(state.want, { board, cols, labels: state.labels }, state.uiLayer, selectedKeys(selection), leds), held.clip);
   const pasteTargets = (): MatrixPlace[] => {
     if (held?.kind !== "keys" || !selection || !clipFits(held.clip, board)) return [];
-    const landed = clipLanding(held.clip, boardGrid(board, state.want, cols), selection);
+    const landed = clipLanding(held.clip, boardGrid(board, state.want, cols), selection, board);
     return landed.ok ? landed.keys : [];
   };
 
   const heldKeysClip = held?.kind === "keys" ? held.clip : null;
   const styleReason = !heldKeysClip
     ? pasteBlocked(held, "keys", term)
-    : heldKeysClip.keys.some((key) => key.light !== undefined)
-      ? null
-      : term("clip.styleNoLights");
+    : !clipFits(heldKeysClip, board)
+      ? term("clip.otherBoard")
+      : heldKeysClip.keys.some((key) => key.light !== undefined)
+        ? null
+        : term("clip.styleNoLights");
   const styleEntry: MenuItem | null = lit
     ? {
         id: "pasteStyle",

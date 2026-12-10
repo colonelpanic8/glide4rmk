@@ -38,6 +38,12 @@ describe("what the clipboard bar says", () => {
     expect(clipBarWords({ held: held(1), selected: 0, copied: false }, term).pasteReason).toBe("Select a key to paste on");
     expect(clipBarWords({ held: held(2), selected: 1, copied: false }, term).pasteReason).toBeNull();
   });
+
+  it("allows Glove80 keys on Go60 and greys Paste on an unmapped board, except for one key", () => {
+    expect(clipBarWords({ held: held(2), selected: 1, copied: false, board: "go60" }, term).pasteReason).toBeNull();
+    expect(clipBarWords({ held: held(2), selected: 1, copied: false, board: null }, term).pasteReason).toBe(term("clip.otherBoard"));
+    expect(clipBarWords({ held: held(1), selected: 1, copied: false, board: null }, term).pasteReason).toBeNull();
+  });
 });
 
 describe("the bar's picture", () => {

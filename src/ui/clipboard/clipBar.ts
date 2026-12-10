@@ -5,7 +5,7 @@
 // the clipboard pastes, and which keys the bar's small picture lights. The
 // words come from the terms table (`ui/terms.ts`) in the voice given. Pure.
 
-import type { ClipKind } from "../../operations";
+import { clipFits, type ClipKind } from "../../operations";
 import type { TermId, TermValues } from "../terms";
 import type { HeldClip } from "./clipStore";
 
@@ -68,6 +68,8 @@ export interface ClipBarState {
   selected: number;
   /** The selected keys are what is on the clipboard. */
   copied: boolean;
+  /** The board currently open, to check whether keys from another board fit. */
+  board?: string | null;
 }
 
 export interface ClipBarWords {
@@ -84,17 +86,24 @@ export interface ClipBarWords {
   pasteReason: string | null;
 }
 
-export function clipBarWords({ held, selected, copied }: ClipBarState, term: Term): ClipBarWords {
+export function clipBarWords({ held, selected, copied, board }: ClipBarState, term: Term): ClipBarWords {
   const many = held.count > 1;
   const what = clipWhat(held.kind, held.count, term);
   const keys = held.kind === "keys";
+  const incompatible = keys && board !== undefined && !clipFits(held.clip, board);
   return {
     what,
     chip: term("clip.chip", { what }),
     uses: held.uses === 0 ? null : held.uses === 1 ? term("clip.usesOne") : term("clip.uses", { count: held.uses }),
     copy: selected === 0 || copied ? null : selected > 1 ? term("clip.copyMany", { count: selected }) : term("clip.copyOne"),
     paste: pasteLabel(held.kind, held.count, term),
-    pasteReason: !keys || selected > 0 ? null : many ? term("clip.pasteWhere") : term("clip.pasteWhereOne"),
+    pasteReason: incompatible
+      ? term("clip.otherBoard")
+      : !keys || selected > 0
+        ? null
+        : many
+          ? term("clip.pasteWhere")
+          : term("clip.pasteWhereOne"),
   };
 }
 

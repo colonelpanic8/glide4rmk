@@ -8,6 +8,11 @@
 
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { serializeKeyClip } from "../../model/clip";
+import { selectedKeys } from "../../model/key-selection";
+import { copyKeys } from "../../operations";
+import { offlineBoard } from "../../session/offline/board";
+import { withTestWorkbench } from "../../test/harness";
 import { isDisabled, mountWorkbench, type Mounted } from "../../test/mount";
 import { speak, VOICES } from "../../test/voices";
 import { getMessages, resetMessages } from "../messages/store";
@@ -122,5 +127,52 @@ describe("the clipboard bar", () => {
     await page.until(() => page.shows("would land off the keyboard"), "the refusal");
     await page.key("c", { ctrl: true });
     expect(page.shows("would land off the keyboard")).toBe(false);
+  });
+
+  it("pastes Glove80 keys onto Go60 with shape and thumb preview, and refuses upper thumbs whole", async () => {
+    let gloveText = "";
+    let upperThumbText = "";
+    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ state }) => {
+      const facts = { board: "glove80", cols: 14, labels: state().labels };
+      gloveText = serializeKeyClip(copyKeys(state().want, facts, 0, [{ row: 3, col: 1 }, { row: 3, col: 2 }, { row: 3, col: 6 }]));
+      upperThumbText = serializeKeyClip(copyKeys(state().want, facts, 0, [{ row: 3, col: 1 }, { row: 0, col: 6 }]));
+    });
+
+    const page = await mountWorkbench(<KeymapCenter />, { board: offlineBoard("go60"), mode: "draft" });
+    await page.dispatch({ type: "uiLayer", layer: 0 });
+    const before = page.state().want.layers;
+
+    // Paste Glove80 main keys + lower thumb onto Go60 home row.
+    clipboard = gloveText;
+    await page.click(page.canvasKey(2, 1));
+    await page.key("v", { ctrl: true });
+    await page.until(() => selectedKeys(page.state().selection).length === 3, "the pasted Go60 keys");
+    expect(selectedKeys(page.state().selection)).toEqual([{ row: 2, col: 1 }, { row: 2, col: 2 }, { row: 0, col: 6 }]);
+
+    // Open the clipboard bar: shows the Glove80 badge and outlines cross-board landing keys on hover.
+    await page.click(chip()!);
+    expect(document.querySelector("[data-testid=clip-board]")?.textContent).toBe("Glove80");
+    await page.click(page.canvasKey(2, 9));
+    point(true);
+    expect(outlined()).toEqual(["0,7", "2,10", "2,9"]);
+    point(false);
+    expect(outlined()).toEqual([]);
+
+    // Edge key on Go60 outlines nothing.
+    await page.click(page.canvasKey(2, 13));
+    point(true);
+    expect(outlined()).toEqual([]);
+    point(false);
+
+    // Undo restores Go60 in one step.
+    expect(await page.bench.io.travel("undo")).toEqual({ ok: true });
+    expect(page.state().want.layers).toEqual(before);
+
+    // Glove80 upper thumb is refused whole on Go60.
+    clipboard = upperThumbText;
+    await page.click(page.canvasKey(2, 1));
+    await page.key("v", { ctrl: true });
+    await page.until(() => page.shows("no thumb key there"), "the cross-board refusal");
+    expect(page.state().want.layers).toEqual(before);
   });
 });

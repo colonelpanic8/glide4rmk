@@ -265,6 +265,10 @@ export const TERMS = {
     technical: "Select the key where the top-left copied binding goes",
     friendly: "Select the key where the top-left copied key goes",
   },
+  "clip.otherBoard": {
+    technical: "These bindings were copied on another keyboard and cannot be pasted here",
+    friendly: "These keys were copied on another keyboard and cannot be pasted here",
+  },
   "clip.clear": { technical: "Clear clipboard", friendly: "Clear clipboard" },
   "clip.close": { technical: "Close the clipboard bar", friendly: "Close the clipboard bar" },
   "clip.open": { technical: "Show the clipboard", friendly: "Show the clipboard" },
