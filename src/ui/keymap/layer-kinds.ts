@@ -1,18 +1,19 @@
-// How a key or step switches a layer, in the words GLIDE uses: shared by
-// Switch Layer, the layers Pick Key lists and the slot picker. No React.
-//
-// Not offered: "make default" (DefaultLayer, PersistentDefaultLayer). Bound to a
-// key it can leave the keyboard starting on a layer with no way back, so the
-// app never offers it. A layout that already has one still shows it, imports,
-// round-trips and can be cleared or replaced; Guard judges it as before.
+// Screen wording for the offered layer-switch kinds: shared by Switch Layer,
+// the layers Pick Key lists and the slot picker. Stays in `ui/` because it
+// maps the model's kinds (`model/layer-kinds.ts`, which holds the offered ids,
+// the "no make default" rule and `layerAction`) to the screen's two-voice terms
+// (`ui/terms.ts`). No React.
 
-import type { Action } from "../../model/action-types";
+import {
+  LAYER_ACTION_KIND_IDS,
+  LAYER_KIND_IDS,
+  layerAction,
+  type LayerActionKind,
+  type LayerKind,
+} from "../../model/layer-kinds";
 import type { TermId } from "../terms";
 
-export type LayerKind = "LayerOn" | "HoldTap" | "OneShotLayer" | "LayerToggle" | "LayerToggleOnly";
-
-/** A way of switching that is one action (not "hold layer, tap key", which is a whole key). */
-export type LayerActionKind = Exclude<LayerKind, "HoldTap">;
+export { layerAction, type LayerActionKind, type LayerKind };
 
 /** A way of switching, with its name and hint in the app's two voices (terms.ts). */
 export interface LayerKindOption<K extends LayerKind = LayerKind> {
@@ -23,19 +24,7 @@ export interface LayerKindOption<K extends LayerKind = LayerKind> {
 
 const option = <K extends LayerKind>(id: K): LayerKindOption<K> => ({ id, label: `layerKind.${id}`, hint: `layerKind.${id}.hint` });
 
-export const LAYER_KINDS: ReadonlyArray<LayerKindOption> = [
-  option("LayerOn"),
-  option("HoldTap"),
-  option("OneShotLayer"),
-  option("LayerToggle"),
-  option("LayerToggleOnly"),
-];
+export const LAYER_KINDS: ReadonlyArray<LayerKindOption> = LAYER_KIND_IDS.map((id) => option(id));
 
 /** The ways a single action can switch a layer: for a behavior's slot or a macro step. */
-export const LAYER_ACTION_KINDS = LAYER_KINDS.filter(
-  (kind): kind is LayerKindOption<LayerActionKind> => kind.id !== "HoldTap",
-);
-
-export function layerAction(kind: LayerActionKind, layer: number): Action {
-  return { [kind]: layer } as Record<LayerActionKind, number> as Action;
-}
+export const LAYER_ACTION_KINDS: ReadonlyArray<LayerKindOption<LayerActionKind>> = LAYER_ACTION_KIND_IDS.map((id) => option(id));

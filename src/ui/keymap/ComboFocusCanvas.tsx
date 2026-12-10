@@ -8,7 +8,7 @@ import { actionThrough, comboHasKey } from "../../model/combos";
 import { BoardWell, KeyboardCanvas, type KeyDecor } from "../KeyboardCanvas";
 import { Button } from "../kit";
 import { WarningIcon } from "../icons";
-import { keyAddressLabel } from "../key-address";
+import { keyAddressLabel } from "../../model/key-address";
 
 import { useWorkbench } from "../state";
 import type { ComboFocus } from "./useComboFocus";

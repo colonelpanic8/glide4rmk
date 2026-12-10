@@ -5,7 +5,7 @@
 
 import type { Action, HidKeyCode } from "../../model/action-types";
 import { HID_CODES, NOT_KEYS } from "../../model/hid-codes";
-import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "./action-catalog";
+import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "../../model/action-catalog";
 import { actionTile, keyTile, type Tile, type TileGroup } from "./pickTiles";
 
 const numbered = (prefix: string, label: string, count: number) =>

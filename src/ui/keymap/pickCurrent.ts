@@ -8,7 +8,7 @@ import { noModifiers } from "../../model/slots";
 import type { KeySlots, Slot } from "../../model/key-slots";
 import { KEY_OF_MODIFIER } from "../../model/modifier-keys";
 import type { EditorTab } from "./editorTabs";
-import { LAYER_ACTION_KINDS, type LayerKind } from "./layer-kinds";
+import { layerActionOf, type LayerKind } from "../../model/layer-kinds";
 import type { Pick, Tile, TileGroup } from "./pickTiles";
 import { MODIFIER_ORDER, type Modifier } from "../keyface/modifiers";
 
@@ -25,12 +25,10 @@ const record = (value: Pick | null): Record<string, unknown> | null =>
 
 /** How a value switches a layer, as Switch Layer offers it; a layer held in On Hold is "hold layer, tap key". */
 export function layerChoice(value: Pick | null, slot: Slot): { kind: LayerKind; layer: number } | null {
-  const action = record(value);
-  if (!action) return null;
-  const kind = LAYER_ACTION_KINDS.find((option) => typeof action[option.id] === "number");
-  if (!kind) return null;
-  const layer = action[kind.id] as number;
-  return kind.id === "LayerOn" && slot === "hold" ? { kind: "HoldTap", layer } : { kind: kind.id, layer };
+  if (value === null || value === "Transparent" || (typeof value === "object" && "Morse" in value)) return null;
+  const found = layerActionOf(value);
+  if (!found) return null;
+  return found.kind === "LayerOn" && slot === "hold" ? { kind: "HoldTap", layer: found.layer } : found;
 }
 
 /** The tab a value is picked in: a layer switch in Switch Layer, a macro, tap

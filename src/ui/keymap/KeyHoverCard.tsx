@@ -6,7 +6,7 @@ import type { KeyView } from "../../model/keyboard";
 import { comboIsPositions, samePosition } from "../../model/combos";
 import { slotsOf } from "../../model/key-slots";
 
-import { keyAddressLabel } from "../key-address";
+import { keyAddressLabel } from "../../model/key-address";
 import { useWorkbench } from "../state";
 import { useKeyText } from "../useKeyText";
 import { useTerms } from "../terms";

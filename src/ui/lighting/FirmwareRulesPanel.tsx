@@ -3,7 +3,7 @@
 // output-mode policy it ships with. Nothing here can be changed.
 
 import { useCallback, useMemo } from "react";
-import { keyAddressWithLegend } from "../key-address";
+import { keyAddressWithLegend } from "../../model/key-address";
 import { layerName } from "../layer-names";
 import { useDevice, useWorkbench } from "../state";
 import { SectionLabel } from "../kit";

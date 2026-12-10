@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyView } from "../../model/keyboard";
 import { planKeyDrop, type KeyPlace } from "../../model/key-moves";
-import { keyAddressLabel } from "../key-address";
+import { keyAddressLabel } from "../../model/key-address";
 
 import { showToast } from "../messages/store";
 import { useWorkbench } from "../state";

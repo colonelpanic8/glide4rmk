@@ -8,7 +8,7 @@ import { keyActionIsBound } from "../../domain";
 import type { KeyAction } from "../../model/action-types";
 import type { ConnectedBundle } from "../../workbench";
 import { guardKeyWrites, guardOf, type Judge, type KeyWriteVoice, type WorkbenchIo, type WorkbenchState } from "../../workbench";
-import { keyAtPosition, keyPlaceName } from "../key-address";
+import { keyAtPosition, keyPlaceName } from "../../model/key-address";
 import { layerName } from "../layer-names";
 import { askConfirm, showToast } from "../messages/store";
 import { layerMetadataOf } from "../../model/wanted";

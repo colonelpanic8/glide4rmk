@@ -12,7 +12,7 @@ import {
   keyAddressLabel,
   keyAtPosition,
   keyHoverTitle,
-} from "../key-address";
+} from "../../model/key-address";
 import { ActionEditor } from "../keymap/ActionEditor";
 import { SlotPicker } from "../keymap/SlotPicker";
 import { useWorkbench } from "../state";

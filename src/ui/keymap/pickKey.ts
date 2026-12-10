@@ -24,7 +24,7 @@ import type { Os } from "../preferences";
 import { modifierLook } from "../keyface/modifiers";
 import { noModifiers } from "../../model/slots";
 import { pickedHidAction } from "./actions";
-import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "./action-catalog";
+import { LIGHT_ACTIONS, SYSTEM_ACTIONS } from "../../model/action-catalog";
 import { moreGroups } from "./pickKeyMore";
 import { DEFAULT_WORDING, termFor, type Wording } from "../terms";
 

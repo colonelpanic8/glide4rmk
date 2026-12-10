@@ -15,7 +15,7 @@ import { keyFace, specialKind } from "../keyface/keyFace";
 import { PREFERENCES, detectOs, usePreference } from "../preferences";
 import { appShortcut } from "../keyface/modifiers";
 import { useFaceContext } from "../keyface/useFaceContext";
-import { keyAddressLabel } from "../key-address";
+import { keyAddressLabel } from "../../model/key-address";
 
 import { isDrafted, lightingBaseFor, lightingDraftFor, pointingDraftDirty } from "../../workbench";
 import { useWorkbench } from "../state";

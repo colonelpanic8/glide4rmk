@@ -1,15 +1,25 @@
-// The curated system and lighting actions, with plain-language hints: shared
-// by the key editor's Pick Key and the full action editor.
+// The curated system and lighting actions exposed by RMK, with plain-language
+// labels, hints, and danger flags: companion to `model/hid-codes.ts`, shared by
+// the key pickers, action editor, and non-screen callers. Pure.
 
-import type { KeyboardAction, LightAction } from "../../model/action-types";
+import type { KeyboardAction, LightAction } from "./action-types";
 
-/** System control actions, curated with plain-language hints. */
-export const SYSTEM_ACTIONS: Array<{
-  id: KeyboardAction;
-  label: string;
-  hint: string;
-  danger?: boolean;
-}> = [
+export interface SystemActionEntry {
+  readonly id: KeyboardAction;
+  readonly label: string;
+  readonly hint: string;
+  readonly danger?: boolean;
+}
+
+export interface LightActionEntry {
+  readonly id: LightAction;
+  readonly label: string;
+  readonly hint: string;
+}
+
+/** System control actions, curated with plain-language hints. ClearEeprom is
+ *  intentionally omitted: one press wipes everything the keyboard stores. */
+export const SYSTEM_ACTIONS = [
   { id: "OutputUsb", label: "Output · USB", hint: "Prefer typing over USB" },
   { id: "OutputBluetooth", label: "Output · Bluetooth", hint: "Prefer typing over BLE" },
   { id: "ComboToggle", label: "Combos · toggle", hint: "Enable/disable combo processing" },
@@ -18,10 +28,10 @@ export const SYSTEM_ACTIONS: Array<{
   { id: "CapsWordToggle", label: "Caps Word", hint: "Capitalize until the next word break" },
   { id: "Bootloader", label: "Bootloader", hint: "Reboot into flashing mode", danger: true },
   { id: "Reboot", label: "Reboot", hint: "Restart the keyboard", danger: true },
-];
+] as const satisfies readonly SystemActionEntry[];
 
 /** Every lighting action currently exposed by the generated RMK protocol. */
-export const LIGHT_ACTIONS: Array<{ id: LightAction; label: string; hint: string }> = [
+export const LIGHT_ACTIONS = [
   { id: "BacklightOn", label: "Output on", hint: "Select the always-on output policy" },
   { id: "BacklightOff", label: "Output off", hint: "Select the always-off output policy" },
   { id: "BacklightToggle", label: "Output toggle", hint: "Toggle all composed lighting" },
@@ -51,4 +61,9 @@ export const LIGHT_ACTIONS: Array<{ id: LightAction; label: string; hint: string
   { id: "RgbModeGradient", label: "Mode · gradient", hint: "Select gradient when the installed extension supports it" },
   { id: "RgbModeRgbtest", label: "Mode · RGB test", hint: "Select RGB test when the installed extension supports it" },
   { id: "RgbModeTwinkle", label: "Mode · twinkle", hint: "Select twinkle when the installed extension supports it" },
-];
+] as const satisfies readonly LightActionEntry[];
+
+// A lighting action RMK adds and this catalog lacks fails the typecheck here.
+type MissingLightAction = Exclude<LightAction, (typeof LIGHT_ACTIONS)[number]["id"]>;
+const allLightActionsCataloged: [MissingLightAction] extends [never] ? true : MissingLightAction = true;
+void allLightActionsCataloged;

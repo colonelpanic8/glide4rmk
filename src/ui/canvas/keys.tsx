@@ -8,7 +8,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent
 import type { Key } from "../../model/keyboard";
 import type { KeyView } from "../../model/keyboard";
 
-import { keyHoverTitle } from "../key-address";
+import { keyHoverTitle } from "../../model/key-address";
 import { same } from "../../model/deep-equal";
 
 import type { KeyDecor } from "./decor";

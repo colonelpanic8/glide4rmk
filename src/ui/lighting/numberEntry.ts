@@ -3,7 +3,10 @@
 // value is committed once it settles: after a pause, on Enter, or on leaving
 // the field, where it is first brought within the bounds. Commits run one at a
 // time, so a later one waits for an earlier one to land. A refused commit
-// leaves what was typed in the field.
+// leaves what was typed in the field. Stays in `ui/` because it manages
+// interactive text-input state (typed draft text, debounce timer, blur/Enter/
+// unmount settling); the pure numeric bounds and parsing rule (`typedWithin`,
+// `timingBounds`) live in `model/lighting/effect.ts`.
 
 import { typedWithin } from "../../model/lighting/effect";
 

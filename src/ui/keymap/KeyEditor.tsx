@@ -16,7 +16,7 @@ import type { Action, KeyAction } from "../../model/action-types";
 
 import { keyFace } from "../keyface/keyFace";
 import { useFaceContext } from "../keyface/useFaceContext";
-import { keyAddressLabel, keyPlaceName } from "../key-address";
+import { keyAddressLabel, keyPlaceName } from "../../model/key-address";
 import { isDrafted } from "../../workbench";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";

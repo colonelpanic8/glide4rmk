@@ -1,8 +1,13 @@
 // Pick Key's search: the key groups narrowed to what you type, with the layers
 // and your own behaviors whose names match, as in GLIDE. A typed character's
-// own tile comes first. No React.
+// own tile comes first. Stays in `ui/` because it builds and filters Pick Key's
+// screen `Tile` / `TileGroup` presentation (`pickTiles.ts`) with UI headings
+// and labels; non-screen callers read layers, behaviors and actions directly
+// from `workbench/behavior-rows.ts`, `model/layer-kinds.ts` and
+// `model/action-catalog.ts`. No React.
 
 import type { Action, Morse } from "../../model/action-types";
+import { layerAction } from "../../model/layer-kinds";
 import { morseIsEmpty } from "../../model/slots";
 import { actionTile, type Tile, type TileGroup } from "./pickTiles";
 
@@ -71,9 +76,9 @@ export function layerTiles(layers: Array<{ index: number; name: string }>, query
   const tiles = layers
     .filter((layer) => `${layer.name} layer ${layer.index}`.toLowerCase().includes(q))
     .flatMap((layer) => [
-      actionTile(`layer-on:${layer.index}`, `While held: ${layer.name}`, { LayerOn: layer.index } as Action, ""),
-      actionTile(`layer-toggle:${layer.index}`, `Toggle ${layer.name}`, { LayerToggle: layer.index } as Action, ""),
-      actionTile(`layer-to:${layer.index}`, `Switch to ${layer.name}`, { LayerToggleOnly: layer.index } as Action, ""),
+      actionTile(`layer-on:${layer.index}`, `While held: ${layer.name}`, layerAction("LayerOn", layer.index), ""),
+      actionTile(`layer-toggle:${layer.index}`, `Toggle ${layer.name}`, layerAction("LayerToggle", layer.index), ""),
+      actionTile(`layer-to:${layer.index}`, `Switch to ${layer.name}`, layerAction("LayerToggleOnly", layer.index), ""),
     ]);
   return tiles.length > 0 ? { id: "layers", name: "Layers", tiles } : null;
 }

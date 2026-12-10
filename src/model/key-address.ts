@@ -1,4 +1,9 @@
-import type { KeyView } from "../model/keyboard";
+// Physical key addresses and places in words: support-friendly board addresses
+// (such as "RH-C1R3" or "Left hand · row 3, column 4"), matrix fallbacks, and
+// position lookup against a board model. Pure, so Guard, reports, Flows and
+// screens share the same key names without importing React.
+
+import type { KeyView } from "./keyboard";
 
 export type AddressableKey = Pick<KeyView, "row" | "col"> &
   Partial<Pick<KeyView, "address" | "label">>;
