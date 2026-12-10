@@ -95,10 +95,12 @@ describe("MoErgo Magic layer on the Go60", () => {
       expect(run).toMatchObject({ ok: true, message: expect.stringContaining("Go60's Magic layer") });
       const at = (row: number, col: number) => row * 14 + col;
       const after = state().want.layers[3];
-      // The factory keys stay; R and its neighbours become Backlight's, Z the maintenance lock,
-      // and B, MoErgo's fourth profile, is unbound: the Go60's RMK firmware has three.
+      // The factory keys stay (including B, MoErgo's fourth profile, already left
+      // unbound on import since the Go60's RMK firmware has three); R and its
+      // neighbours become Backlight's, and Z the maintenance lock.
       const changed = after.flatMap((action, offset) => (JSON.stringify(action) === JSON.stringify(before[offset]) ? [] : [offset]));
-      expect(changed).toEqual([at(1, 4), at(1, 5), at(2, 4), at(3, 1), at(3, 5)]);
+      expect(changed).toEqual([at(1, 4), at(1, 5), at(2, 4), at(3, 1)]);
+      expect(before[at(3, 5)]).toBe("No");
       expect(after[at(3, 5)]).toBe("No");
       expect(after[at(3, 1)]).toEqual({ Single: { KeyboardControl: "MaintenanceModeToggle" } });
 
