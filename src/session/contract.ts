@@ -348,11 +348,4 @@ export async function runContract(session: RynkSession, options: { writes?: bool
   return results;
 }
 
-/** Whether a connected workbench offers `rynkContract()` on the page: set by hand, never by the app. */
-export function contractEnabled(): boolean {
-  try {
-    return typeof localStorage !== "undefined" && localStorage.getItem("rynk:contract") === "1";
-  } catch {
-    return false;
-  }
-}
+export { contractEnabled } from "./contract-flag";

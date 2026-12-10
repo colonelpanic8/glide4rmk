@@ -2,7 +2,7 @@
 // other screens, history, settings), the side panel of layers and combos, and
 // the keymap; the other screens open in its place with their own tabs.
 
-import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { keepingCurrent, ledNodesOf, type ConnectedBundle } from "../workbench";
 import { firmwareFactsOf, resolveCapabilities } from "../capabilities";
@@ -28,11 +28,32 @@ import { useComboFocus } from "./keymap/useComboFocus";
 import { KeyEditor } from "./keymap/KeyEditor";
 import { useEditorBeside } from "./keymap/EditorPanel";
 import { PREFERENCES, usePreference } from "./preferences";
-import { AdvancedSection } from "./advanced/AdvancedMode";
-import { FlowsWindow } from "./flows/FlowsWindow";
 import { useFlowsOpen } from "./flows/store";
-import { DeviceMode } from "./device/DeviceMode";
 import { SidePanel } from "./sidepanel/SidePanel";
+import { SpinnerIcon } from "./icons";
+
+const AdvancedSection = lazy(() =>
+  import("./advanced/AdvancedMode").then((m) => ({ default: m.AdvancedSection })),
+);
+const FlowsWindow = lazy(() =>
+  import("./flows/FlowsWindow").then((m) => ({ default: m.FlowsWindow })),
+);
+const DeviceMode = lazy(() =>
+  import("./device/DeviceMode").then((m) => ({ default: m.DeviceMode })),
+);
+
+function SectionLoading() {
+  return (
+    <div
+      data-testid="section-loading"
+      role="status"
+      className="flex min-h-40 flex-1 items-center justify-center gap-2 text-body text-mute"
+    >
+      <SpinnerIcon size={16} className="text-accent" />
+      <span>Loading…</span>
+    </div>
+  );
+}
 import { LIBRARY_ORDER } from "./behaviors/library";
 import { ResizeHandle, usePaneSize } from "./panes";
 import { SETTING_KEYS } from "./settings";
@@ -144,9 +165,17 @@ function SectionView({ section }: { section: SectionId }) {
     case "profiles":
     case "transforms":
     case "usage":
-      return <AdvancedSection section={section} />;
+      return (
+        <Suspense fallback={<SectionLoading />}>
+          <AdvancedSection section={section} />
+        </Suspense>
+      );
     case "device":
-      return <DeviceMode />;
+      return (
+        <Suspense fallback={<SectionLoading />}>
+          <DeviceMode />
+        </Suspense>
+      );
   }
 }
 
@@ -326,7 +355,11 @@ export function Workbench({
           onKeymap={() => dispatch({ type: "mode", mode: "keymap" })}
           onDrawer={section === "keymap" ? () => setDrawer(true) : undefined}
         />
-        {flowsOpen && <FlowsWindow />}
+        {flowsOpen && (
+          <Suspense fallback={null}>
+            <FlowsWindow />
+          </Suspense>
+        )}
         <div className="flex min-h-0 flex-1">
           {section === "keymap" && (
             <div

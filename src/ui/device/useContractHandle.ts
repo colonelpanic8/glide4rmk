@@ -4,7 +4,8 @@
 // promises the simulated boards keep. Off unless set; nothing on the page shows it.
 
 import { useEffect } from "react";
-import { contractEnabled, runContract } from "../../session/contract";
+import { contractEnabled } from "../../session/contract-flag";
+import type { runContract } from "../../session/contract";
 import type { RynkSession } from "../../session/types";
 
 type ContractHandle = (options?: { writes?: boolean }) => ReturnType<typeof runContract>;
@@ -14,7 +15,8 @@ export function useContractHandle(session: RynkSession): void {
     if (!contractEnabled()) return;
     const page = globalThis as typeof globalThis & { rynkContract?: ContractHandle };
     page.rynkContract = async (options) => {
-      const results = await runContract(session, options);
+      const { runContract: run } = await import("../../session/contract");
+      const results = await run(session, options);
       console.table(results);
       return results;
     };

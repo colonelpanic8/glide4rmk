@@ -7,10 +7,10 @@
 // Insights (what it does now). Each part saves the way it does elsewhere (the
 // draft, or the keyboard); opened from the sliders by the name.
 
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../kit";
-import { CloseIcon } from "../icons";
+import { CloseIcon, SpinnerIcon } from "../icons";
 import { useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { useSharedDocumentTransfer } from "../transfer-actions";
@@ -19,11 +19,27 @@ import { OverviewSection } from "./OverviewSection";
 import { LayerLightsSection } from "./LayerLightsSection";
 import { StatusLightsSection } from "./StatusLightsSection";
 import { TERMS, useTerms, type TermId } from "../terms";
-import { EffectsSection } from "./EffectsSection";
-import { StudioSection } from "./StudioSection";
 import { FirmwareOptions } from "./FirmwareOptions";
-import { LiveMode } from "../live/LiveMode";
 import { closeProperties, openProperties, usePropertiesTab, type PropertiesTab } from "./store";
+
+const EffectsSection = lazy(() =>
+  import("./EffectsSection").then((m) => ({ default: m.EffectsSection })),
+);
+const StudioSection = lazy(() =>
+  import("./StudioSection").then((m) => ({ default: m.StudioSection })),
+);
+const LiveMode = lazy(() =>
+  import("../live/LiveMode").then((m) => ({ default: m.LiveMode })),
+);
+
+function TabLoading() {
+  return (
+    <div role="status" className="flex min-h-32 items-center justify-center gap-2 text-body text-mute">
+      <SpinnerIcon size={16} className="text-accent" />
+      <span>Loading…</span>
+    </div>
+  );
+}
 
 const TABS: { id: PropertiesTab; name: string | TermId; help: string | TermId }[] = [
   { id: "details", name: "Details", help: "The layout's name and the keyboard it is for." },
@@ -132,42 +148,44 @@ export function LayoutProperties() {
                 </button>
               )}
             </div>
-            {current.id === "details" && <DetailsSection />}
-            {current.id === "insights" && (
-              <div className="flex min-h-[480px] flex-1 gap-4 max-lg:flex-col">
-                <LiveMode />
-              </div>
-            )}
-            {current.id === "options" && (
-              <div className="max-w-xl">
-                <FirmwareOptions />
-              </div>
-            )}
-            {current.id === "overview" && (
-              <div className="max-w-xl">
-                <OverviewSection />
-              </div>
-            )}
-            {current.id === "layers" && (
-              <div className="max-w-xl">
-                <LayerLightsSection />
-              </div>
-            )}
-            {current.id === "status" && (
-              <div className="max-w-xl">
-                <StatusLightsSection />
-              </div>
-            )}
-            {current.id === "effects" && (
-              <div className="max-w-xl">
-                <EffectsSection />
-              </div>
-            )}
-            {current.id === "studio" && (
-              <div className="max-w-xl">
-                <StudioSection />
-              </div>
-            )}
+            <Suspense fallback={<TabLoading />}>
+              {current.id === "details" && <DetailsSection />}
+              {current.id === "insights" && (
+                <div className="flex min-h-[480px] flex-1 gap-4 max-lg:flex-col">
+                  <LiveMode />
+                </div>
+              )}
+              {current.id === "options" && (
+                <div className="max-w-xl">
+                  <FirmwareOptions />
+                </div>
+              )}
+              {current.id === "overview" && (
+                <div className="max-w-xl">
+                  <OverviewSection />
+                </div>
+              )}
+              {current.id === "layers" && (
+                <div className="max-w-xl">
+                  <LayerLightsSection />
+                </div>
+              )}
+              {current.id === "status" && (
+                <div className="max-w-xl">
+                  <StatusLightsSection />
+                </div>
+              )}
+              {current.id === "effects" && (
+                <div className="max-w-xl">
+                  <EffectsSection />
+                </div>
+              )}
+              {current.id === "studio" && (
+                <div className="max-w-xl">
+                  <StudioSection />
+                </div>
+              )}
+            </Suspense>
           </div>
         </div>
       </div>

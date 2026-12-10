@@ -40,7 +40,7 @@ import { guardOf } from "./guard";
 import type { LayoutImport } from "../config/transfer";
 import type { LayoutNotes } from "../model/history";
 import { importLayout, type LayoutImported } from "./io-import";
-import { runFlow, type FlowEnvironment, type FlowRun } from "./flows";
+import type { FlowEnvironment, FlowRun } from "./flows";
 import type { Flow } from "../operations/flows";
 import { keyIo } from "./io-keys";
 import { layerIo } from "./io-layers";
@@ -284,7 +284,7 @@ export function makeIo(
     setModules: (modules) => dispatch({ type: "notesSet", notes: { modules } }),
     setKeyGroups: (keyGroups) => dispatch({ type: "notesSet", notes: { keyGroups } }),
     importLayout: (file, notes) => importLayout(context, file, notes),
-    runFlow: (flow, values, env) => runFlow(context, flow, values, env),
+    runFlow: async (flow, values, env) => (await import("./flows")).runFlow(context, flow, values, env),
     realtimeSettled: () => realtime.settled(),
     ...keyIo(context),
     ...layerIo(context),

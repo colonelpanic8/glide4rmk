@@ -20,6 +20,39 @@ const wasmRoots = ["rynk-wasm", "moergo-config-wasm"].map((pkg) =>
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: "flows",
+              test: /[\\/]src[\\/](operations[\\/]flows|workbench[\\/]flow)/,
+              includeDependenciesRecursively: false,
+              priority: 15,
+            },
+            {
+              name: "app-shared",
+              minShareCount: 2,
+              tags: ["$initial"],
+              priority: 10,
+            },
+            {
+              name: "workbench-shared",
+              minShareCount: 2,
+              includeDependenciesRecursively: false,
+              priority: 5,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     // tests/e2e is Playwright's (npm run e2e).
     exclude: [...configDefaults.exclude, "**/.worktrees/**", "tests/e2e/**"],

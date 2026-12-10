@@ -2,11 +2,15 @@
 // name, Open and Save, the screens that open over the keymap, then history,
 // batch, live status, display settings and Close.
 
+import { lazy, Suspense } from "react";
 import type { BatteryStatus } from "../model/device-state";
 import { useDevice, useWorkbench } from "./state";
 import { useSharedDocumentTransfer } from "./transfer-actions";
-import { LayoutProperties } from "./properties/LayoutProperties";
-import { openProperties } from "./properties/store";
+import { openProperties, usePropertiesTab } from "./properties/store";
+
+const LayoutProperties = lazy(() =>
+  import("./properties/LayoutProperties").then((m) => ({ default: m.LayoutProperties })),
+);
 import { Chip, Button, cx } from "./kit";
 import { useCapability } from "./use-capabilities";
 import {
@@ -111,6 +115,7 @@ export function TopBar({
   const offline = bundle.session.kind === "offline";
   const { workspaceName } = useSharedDocumentTransfer();
   const split = useCapability("split") !== undefined;
+  const propertiesOpen = usePropertiesTab() !== null;
   const activeLabel = [...new Set([state.want.defaultLayer, ...device.activeLayers])]
     .sort((a, b) => a - b)
     .join(" | ");
@@ -145,7 +150,11 @@ export function TopBar({
         {/* As in GLIDE: the sliders beside the layout's name open Layout properties. */}
         <PropertiesButton className="max-sm:hidden" />
       </div>
-      <LayoutProperties />
+      {propertiesOpen && (
+        <Suspense fallback={null}>
+          <LayoutProperties />
+        </Suspense>
+      )}
 
       {/* On a phone the tools scroll sideways between the layer and the
           keyboard's status, which stay in view; on wider screens this wrapper

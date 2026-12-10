@@ -24,7 +24,7 @@ The promises every session keeps are listed once, as checks, in `src/session/con
 
 ## Files
 
-`src/session/types.ts`, `contract.ts`, `errors.ts`, `unsupported.ts`; transports in `webhid/`, `webbluetooth/`, `webserial/`, `native/`, `native-ble/`, and their shared core `link-session.ts` with its parts by topic (`link-watchdog.ts`, `link-keymap.ts`, `link-lighting.ts`, `link-lighting-reads.ts`); `mock/`, `offline/`; `src/ui/device/useContractHandle.ts`.
+`src/session/types.ts`, `contract.ts`, `contract-flag.ts`, `errors.ts`, `unsupported.ts`; transports in `webhid/`, `webbluetooth/`, `webserial/`, `native/`, `native-ble/`, and their shared core `link-session.ts` with its parts by topic (`link-watchdog.ts`, `link-keymap.ts`, `link-lighting.ts`, `link-lighting-reads.ts`); `mock/`, `offline/`; `src/ui/device/useContractHandle.ts`.
 
 ## Tests
 

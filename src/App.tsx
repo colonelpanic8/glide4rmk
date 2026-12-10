@@ -1,20 +1,32 @@
 // App root: connect flow → workbench. Hardware providers come from the session
 // registry; simulated providers are loaded only in an explicitly opted-in build.
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { initConfigWasm } from "./config/document";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { sessionProviders } from "./session";
 import { RECONNECT_DELAYS_MS, retryReconnect } from "./session/reconnect";
 import type { RynkSession, SessionProvider, SessionTarget } from "./session/types";
-import { openBundle } from "./workbench/open";
 import type { ConnectAttempt } from "./ui/ConnectScreen";
 import { ConnectScreen } from "./ui/ConnectScreen";
 import { SpinnerIcon } from "./ui/icons";
-import { Workbench } from "./ui/Workbench";
 import { setLink } from "./ui/draft/link";
 import type { ConnectedBundle } from "./workbench";
 import { errorMessage } from "./session/errors";
 import type { MoErgoBoard } from "./model/boards/transfer";
+
+const loadWorkbench = () => import("./ui/Workbench").then((m) => ({ default: m.Workbench }));
+const Workbench = lazy(loadWorkbench);
+const loadOpenBundle = () => import("./workbench/open").then((m) => m.openBundle);
+
+function WorkbenchLoading() {
+  return (
+    <div className="flex h-full items-center justify-center bg-bg" role="status" aria-live="polite">
+      <div className="flex min-w-64 flex-col items-center rounded-2xl border border-line bg-panel px-8 py-7 shadow-2xl">
+        <SpinnerIcon size={24} className="text-accent" />
+        <div className="mt-4 text-title font-semibold text-ink">Opening workbench…</div>
+      </div>
+    </div>
+  );
+}
 
 const MOCKS_ENABLED = import.meta.env.VITE_ENABLE_MOCKS === "1";
 
@@ -87,7 +99,9 @@ export default function App() {
           }
           targetId = targets[0]?.id;
         }
+        void loadWorkbench();
         session = await provider.connect(targetId);
+        const openBundle = await loadOpenBundle();
         adopt(await openBundle(session), index);
       } catch (err) {
         await session?.close().catch(() => {});
@@ -110,7 +124,12 @@ export default function App() {
 
   /** A layout file, or a new layout on a board, opened on its own board without a keyboard. */
   const loadOffline = useCallback(async (source: File | MoErgoBoard): Promise<ConnectedBundle> => {
-    const { openOfflineLayout } = await import("./session/offline/document");
+    void loadWorkbench();
+    const [{ openOfflineLayout }, { initConfigWasm }, openBundle] = await Promise.all([
+      import("./session/offline/document"),
+      import("./config/document"),
+      loadOpenBundle(),
+    ]);
     await initConfigWasm();
     const opened = openOfflineLayout(typeof source === "string" ? source : { name: source.name, text: await source.text() });
     try {
@@ -176,6 +195,7 @@ export default function App() {
               let session: RynkSession | null = null;
               try {
                 session = await provider.reconnect();
+                const openBundle = await loadOpenBundle();
                 return await openBundle(session);
               } catch (error) {
                 await session?.close().catch(() => {});
@@ -221,13 +241,15 @@ export default function App() {
   if (bundle) {
     return (
       <div className="relative h-full">
-        <Workbench
-          key={connectionId}
-          bundle={bundle}
-          onClose={close}
-          onOpenFile={reopenOffline}
-          onUnexpectedDisconnect={unexpectedDisconnect}
-        />
+        <Suspense fallback={<WorkbenchLoading />}>
+          <Workbench
+            key={connectionId}
+            bundle={bundle}
+            onClose={close}
+            onOpenFile={reopenOffline}
+            onUnexpectedDisconnect={unexpectedDisconnect}
+          />
+        </Suspense>
         {reconnectAttempt && (
           <div
             className="absolute inset-0 z-50 flex items-center justify-center bg-bg/72 backdrop-blur-[2px]"

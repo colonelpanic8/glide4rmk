@@ -93,6 +93,12 @@ describe.each(BOARDS)("%s", (_board, spec) => {
     beforeAll(async () => {
       session = memorySession(spec, kind);
       bundle = await openBundle(session);
+      // Prime lazy section boundaries once so synchronous static rendering
+      // exercises AdvancedSection and DeviceMode instead of Suspense fallbacks.
+      drawWorkbench(bundle, "combos");
+      drawWorkbench(bundle, "device");
+      await Promise.all([import("./advanced/AdvancedMode"), import("./device/DeviceMode")]);
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     afterAll(async () => {
       await session.close();
@@ -114,6 +120,7 @@ describe.each(BOARDS)("%s", (_board, spec) => {
         expect(html.includes(`aria-current="page" title="${termFor(shownArea.term, wording)}"`)).toBe(inTopBar);
         expect(html).toContain('data-testid="flows-open"');
         expect(html.includes(`title="${termFor("area.layout", wording)}"`)).toBe(false);
+        expect(html).not.toContain('data-testid="section-loading"');
         expect(selectedSection(html)).toBe(shown !== "keymap" && shownArea.sections.length > 1 ? termFor(sectionTerm(shown), wording) : null);
       });
 
