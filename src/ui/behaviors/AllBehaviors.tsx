@@ -18,6 +18,7 @@ import { allRows, LIBRARY_KINDS, type LibraryRow } from "./library";
 import { isNarrowed, nextSort, NO_QUERY, queryRows, rowKey, type RowQuery, type UsageFilter } from "./all-behaviors";
 import { WordingPill } from "../WordingPill";
 import { clipWhat, copyLabel, listPasteLabel, pasteBlocked, pasteLabel } from "../clipboard/clipBar";
+import { BehaviorDetails } from "../details/RowDetails";
 
 const FILTERS: { value: UsageFilter; label: string }[] = [
   { value: "everything", label: "Everything" },
@@ -88,6 +89,7 @@ export function AllBehaviors() {
   const term = useTerms();
   const [query, setQuery] = useState<RowQuery>(NO_QUERY);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [details, setDetails] = useState<{ kind: LibraryRow["kind"]; index: number } | null>(null);
   const menu = useRowMenu<string>();
 
   const all = allRows(kinds, input);
@@ -187,6 +189,7 @@ export function AllBehaviors() {
             "-",
             { id: "copy", label: copyLabel("behaviors", picked.has(rowKey(atRow)) ? chosen.length : 1, term) },
             { id: "paste", label: listPasteLabel(actions.held, "behaviors", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },
+            { id: "details", label: term("details.show") },
             "-",
             { id: "delete", label: "Delete", danger: true },
           ]}
@@ -194,11 +197,13 @@ export function AllBehaviors() {
             if (id === "open") actions.open(atRow.kind, atRow.index);
             else if (id === "copy") actions.copy(picked.has(rowKey(atRow)) ? chosen : [atRow]);
             else if (id === "paste") void actions.paste();
+            else if (id === "details") setDetails({ kind: atRow.kind, index: atRow.index });
             else void actions.remove(atRow);
           }}
           onClose={menu.close}
         />
       )}
+      {details && <BehaviorDetails kind={details.kind} index={details.index} onClose={() => setDetails(null)} />}
     </div>
   );
 }

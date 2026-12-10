@@ -32,7 +32,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 | Selecting keys (click, ⌘/Ctrl, Shift, drag), arrow keys | `src/ui/keymap/useKeySelection.ts`, `useArrowKeys.ts`, `src/model/key-selection.ts` |
 | Key editor: the key, its behavior line, slots; tabs Pick Key, Switch Layer, Other Behaviors, Key lighting (Friendly: Key light) | `src/ui/keymap/EditorPanel.tsx`, `KeyEditor.tsx`, `KeyBehavior.tsx`, `editorTabs.ts`, `PickKey.tsx`, `SwitchLayer.tsx`, `OtherBehaviors.tsx`, `LayerLighting.tsx` |
 | Why is this key lit? (the Key lighting tab's foot): the key's sources top first, each removed or turned off from its row | `src/ui/keymap/WhyLit.tsx`, `src/model/lighting/compositor.ts` (`keySources`), `src/ui/lighting/useLightActions.ts` |
-| Key details window (Friendly, RMK, JSON) | `src/ui/keymap/KeyDetails.tsx`, `key-details` |
+| Key, layer and combo details windows (Friendly, RMK, JSON) | `src/ui/keymap/KeyDetails.tsx`, `src/ui/details/DetailsDialog.tsx`, `src/ui/details/RowDetails.tsx`, `key-details`, `layer-details`, `combo-details` |
 | Combo focus (a combo edited on the board) | `src/ui/keymap/ComboFocusCanvas.tsx`, `ComboEditor.tsx`, `combo-focus` |
 
 ## States
@@ -47,6 +47,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 ## Actions and messages
 
 - Key menu (right-click, long press): the key's address and what it does, its colour (boards that store lights), Copy, Paste, Paste style (boards that store lights: only the copied keys' lights, each key's scene cell or none, never what the keys do; `paste_key_style`; disabled until keys are copied, or when they were copied without lights), "Show details…", "Same as layer below" (disabled: "It already is"), "Clear key" (disabled: "It does nothing already").
+- Layer and combo row menus (`src/ui/sidepanel/SidePanel.tsx`, `ComboList.tsx`) also offer "Show details…", opening the same Friendly, RMK and JSON window for the layer or combo (`src/workbench/row-reports.ts`, `row-reports-file.ts`).
 - A move that ends without moving anything is a toast: "Nothing moved: the move was cancelled", "Nothing moved: the layer changed", "Nothing moved: the key was dropped where it was"; a swap or copy is a toast naming both keys. The pill keeps only what is under way, and a refused paste until the next copy or paste (`key-moves.click.test.tsx`).
 - Every key write passes Guard; a stop or a question comes from Guard with its label ([STYLE-GUIDE.md](../../STYLE-GUIDE.md)).
 
@@ -56,4 +57,4 @@ Board geometry and labels come from the board's profile (`src/model/boards/`); t
 
 ## Tests
 
-`src/ui/keymap/KeymapCenter.click.test.tsx`, `key-editor-follows.click.test.tsx`, `paste-keys.click.test.tsx`, `clipboard.click.test.tsx`, `KeyDetails.click.test.tsx`, `KeyEditor.test.tsx`, `KeyHoverCard.test.tsx`, `LayerLighting.click.test.tsx`, `WhyLit.click.test.tsx`, `ComboLayers.click.test.tsx`, `useKeySelection.test.ts`; `src/ui/clipboard/ClipboardBar.click.test.tsx`; `src/ui/every-screen.test.tsx`.
+`src/ui/keymap/KeymapCenter.click.test.tsx`, `key-editor-follows.click.test.tsx`, `paste-keys.click.test.tsx`, `clipboard.click.test.tsx`, `KeyDetails.click.test.tsx`, `KeyEditor.test.tsx`, `KeyHoverCard.test.tsx`, `LayerLighting.click.test.tsx`, `WhyLit.click.test.tsx`, `ComboLayers.click.test.tsx`, `useKeySelection.test.ts`; `src/ui/details/RowDetails.test.tsx`, `RowDetails.click.test.tsx`; `src/ui/clipboard/ClipboardBar.click.test.tsx`; `src/ui/every-screen.test.tsx`.

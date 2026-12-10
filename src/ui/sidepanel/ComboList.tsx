@@ -25,6 +25,7 @@ import { ListPaste, PickBar } from "../clipboard/ListClipboard";
 import { onClipKeys } from "../clipboard/listKeys";
 import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
 import { layerMetadataOf } from "../../model/wanted";
+import { ComboDetails } from "../details/RowDetails";
 
 type View = "cards" | "list";
 const comboView = createSetting<View>(SETTING_KEYS.comboView, (raw) => (raw === "list" ? "list" : "cards"));
@@ -61,6 +62,7 @@ export function ComboList() {
   const [query, setQuery] = useState("");
   const [layerFilter, setLayerFilter] = useState<number | null>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
+  const [details, setDetails] = useState<number | null>(null);
   const title = (index: number) => comboTitle(state.labels, index);
   const capacity = useCapability("combos")?.slots ?? 0;
   const editing = state.selection?.type === "combo" ? state.selection.index : null;
@@ -191,6 +193,7 @@ export function ComboList() {
             "-",
             { id: "copy", label: copyLabel("combos", pick.rowsFor(menu.at.id).length, term) },
             { id: "paste", label: listPasteLabel(magic.held, "combos", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },
+            { id: "details", label: term("details.show") },
             "-",
             { id: "delete", label: "Delete", danger: true },
           ]}
@@ -200,11 +203,13 @@ export function ComboList() {
             else if (id === "rename") setRenaming(menu.at.id);
             else if (id === "copy") copy(pick.rowsFor(menu.at.id));
             else if (id === "paste") paste();
+            else if (id === "details") setDetails(menu.at.id);
             else if (id === "delete") remove(menu.at.id);
           }}
           onClose={menu.close}
         />
       )}
+      {details !== null && <ComboDetails slot={details} onClose={() => setDetails(null)} />}
       <p className="px-1 pt-1 text-caption text-faint">
         {used} of {capacity} used
       </p>

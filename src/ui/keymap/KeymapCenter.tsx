@@ -226,7 +226,7 @@ export function KeymapCenter() {
             hint: appShortcut("V", detectOs()),
           },
       ...(clipboard.styleEntry ? [clipboard.styleEntry] : []),
-      { id: "details", label: "Show details…" },
+      { id: "details", label: term("details.show") },
       "-",
       {
         id: "transparent",

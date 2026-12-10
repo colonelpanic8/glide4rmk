@@ -30,6 +30,7 @@ Side panel                                  All your behaviors (a section)
 | A kind's list (Profiles with the default profile's row) | `src/ui/behaviors/KindList.tsx`, `profile-default` |
 | The editor shell and each kind's editor; one picker | `src/ui/behaviors/editor/` (`BehaviorPicker.tsx`, `MacroEditor.tsx`, `MorseEditor.tsx`, `ForkEditor.tsx`, `ProfileEditor.tsx`, `HoldTriggerKeys.tsx`) |
 | Rows built from the usage report | `src/workbench/behavior-rows.ts` (which rows, how used, what they store; `behaviorRowsInputOf` for callers without a screen), worded by `src/ui/behaviors/library.ts` |
+| Behavior details window (Friendly, RMK, JSON) | `src/ui/details/RowDetails.tsx` (`BehaviorDetails`, `behavior-details`), `src/workbench/row-reports.ts`, `row-reports-file.ts` |
 | Names and descriptions kept per keyboard | `src/ui/behaviors/LabelKeeper.tsx`, `src/model/behavior-labels.ts` |
 
 ## States
@@ -41,6 +42,7 @@ Side panel                                  All your behaviors (a section)
 ## Actions and messages
 
 - Filters: "Everything", "Not used", "In use". Usage words from `src/ui/terms.ts`: "{count}×", "not used", "only unused use it" (RMK) / "used only by unused ones" (Friendly), "Select all not used ({count})", "Delete {count} not used".
+- Row menus in the Behavior Library, each kind's list and All your behaviors offer "Show details…", opening the read-only Friendly, RMK and JSON details window for that macro, tap pattern, fork or profile.
 - Every edit is an operation (`add_behavior`, `update_behavior`, `rename_behavior`, `delete_behavior`, `delete_unused_behaviors`, `paste_behaviors`): one Undo step, judged by Guard. Deleting what is still used asks first, with Guard's label and Show me.
 
 ## What adapts
@@ -49,4 +51,4 @@ The kinds come from the capabilities `behaviors.macros`, `.morse`, `.forks`, `.p
 
 ## Tests
 
-`src/ui/behaviors/AllBehaviors.test.tsx`, `BehaviorLibrary.test.tsx`, `BehaviorRows.test.tsx`, `KindList.click.test.tsx`, `usage.click.test.tsx`, `library.test.ts`, `all-behaviors.test.ts`, `hoveredBehavior.test.ts`; `src/ui/behaviors/editor/editors.test.tsx` and the editors' `*.click.test.tsx`.
+`src/ui/behaviors/AllBehaviors.test.tsx`, `BehaviorLibrary.test.tsx`, `BehaviorRows.test.tsx`, `KindList.click.test.tsx`, `usage.click.test.tsx`, `library.test.ts`, `all-behaviors.test.ts`, `hoveredBehavior.test.ts`; `src/ui/details/RowDetails.test.tsx`, `RowDetails.click.test.tsx`; `src/ui/behaviors/editor/editors.test.tsx` and the editors' `*.click.test.tsx`.

@@ -29,6 +29,7 @@ import { ListPaste, PickBar } from "../clipboard/ListClipboard";
 import { onClipKeys, PICKED } from "../clipboard/listKeys";
 import { copyLabel, listPasteLabel, pasteBlocked } from "../clipboard/clipBar";
 import { layerMetadataOf } from "../../model/wanted";
+import { LayerDetails } from "../details/RowDetails";
 
 /** GLIDE's drop line (its .drop-line-before/after): where a dragged layer lands,
  *  a 3 px accent line with a glow in the gap above or below the row. */
@@ -77,6 +78,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
   const pick = usePick<number>();
   const [renaming, setRenaming] = useState<number | null>(null);
   const [name, setName] = useState("");
+  const [details, setDetails] = useState<number | null>(null);
   // A layer added or removed elsewhere ends a rename; a refreshed copy of the
   // same names (switching layer on a keyboard) must not, or double-click never sticks.
   const metadata = layerMetadataOf(state);
@@ -154,6 +156,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
       "-",
       { id: "copy", label: copyLabel("layers", pick.rowsFor(layer).length, term) },
       { id: "paste", label: listPasteLabel(magic.held, "layers", term), disabled: pasteBlock !== null, reason: pasteBlock ?? undefined },
+      { id: "details", label: term("details.show") },
       "-",
       {
         id: "up",
@@ -184,6 +187,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
       setRenaming(layer);
     } else if (id === "copy") copy(pick.rowsFor(layer));
     else if (id === "paste") paste();
+    else if (id === "details") setDetails(layer);
     else if (id === "up") void io.moveLayer(layer, layer - 1);
     else if (id === "down") void io.moveLayer(layer, layer + 1);
     else if (id === "delete") remove(layer);
@@ -300,6 +304,7 @@ function LayerList({ onPicked }: { onPicked?: () => void }) {
           onClose={menu.close}
         />
       )}
+      {details !== null && <LayerDetails layer={details} onClose={() => setDetails(null)} />}
       <ListPaste kind="layers" onPaste={paste} blocked={block ?? noRoom} />
       {busy.layerError && (
         <p role="alert" className="mt-1 px-1 text-small leading-relaxed text-danger">
