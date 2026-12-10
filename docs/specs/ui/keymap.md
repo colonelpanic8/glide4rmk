@@ -29,7 +29,7 @@ With Settings → Key editor on Side, the editor is a column beside the keyboard
 | Keyboard, layer heading, drag-to-move, key menu, hover card | `src/ui/keymap/KeymapCenter.tsx`, `src/ui/KeyboardCanvas.tsx`, `src/ui/canvas/`, `src/ui/keymap/KeyHoverCard.tsx` |
 | Pill over the canvas (a move under way, a paste refused, the hint) | `src/ui/keymap/CanvasPill.tsx` |
 | Clipboard bar (what is copied, Copy and Paste, the keys a paste would overwrite outlined) | `src/ui/clipboard/ClipboardBar.tsx`, `clip-bar` |
-| Selecting keys (click, ⌘/Ctrl, Shift, drag), arrow keys | `src/ui/keymap/useKeySelection.ts`, `useArrowKeys.ts`, `src/model/key-selection.ts` |
+| Selecting keys (click, ⌘/Ctrl, Shift, mouse and touch drag), arrow keys | `src/ui/keymap/useKeySelection.ts`, `useArrowKeys.ts`, `src/model/key-selection.ts` |
 | Key editor: the key, its behavior line, slots; tabs Pick Key, Switch Layer, Other Behaviors, Key lighting (Friendly: Key light) | `src/ui/keymap/EditorPanel.tsx`, `KeyEditor.tsx`, `KeyBehavior.tsx`, `editorTabs.ts`, `PickKey.tsx`, `SwitchLayer.tsx`, `OtherBehaviors.tsx`, `LayerLighting.tsx` |
 | Why is this key lit? (the Key lighting tab's foot): the key's sources top first, each removed or turned off from its row | `src/ui/keymap/WhyLit.tsx`, `src/model/lighting/compositor.ts` (`keySources`), `src/ui/lighting/useLightActions.ts` |
 | Key details window (Friendly, RMK, JSON) | `src/ui/keymap/KeyDetails.tsx`, `key-details` |
