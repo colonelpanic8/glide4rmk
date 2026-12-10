@@ -35,7 +35,7 @@ How to use it: take one item per PR and strike it there, with the PR's number (`
 
 19. ~~**Docs that stay true.** Why: no test fails when a doc names a file or an ADR that no longer exists. Where: `src/architecture/`. Done when: a test checks paths, ADR numbers and Status lines. S.~~ #91
 20. ~~**Faster click tests.** Why: the click tests took more than half the suite's test time, two files mostly asleep. Done when: the suite's test time is down by a third on the same machine (ADR 0059). S.~~ #116
-21. **Split the main chunk.** Why: 1,051 kB in one file. Where: `vite.config.ts`; the Flows window and jq, the effects gallery, the Device screen. Done when: the first chunk is under 600 kB. M.
+21. ~~**Split the main chunk.** Why: 1,051 kB in one file. Where: `vite.config.ts`; the Flows window and jq, the effects gallery, the Device screen. Done when: the first chunk is under 600 kB. M.~~ #160
 22. **Try it in a browser and on a keyboard.** Why: several keys selected, picking keys, the effects gallery, exact timing, Try out, whole-row writes, imports and Live's own send have run only on the simulated boards. Where: a checklist in `tests/` or `docs/specs/`. Done when: each is tried on a Glove80 and the findings are items here. M.
 
 ## GLIDE parity
