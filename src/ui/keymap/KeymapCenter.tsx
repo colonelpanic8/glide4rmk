@@ -213,7 +213,7 @@ export function KeymapCenter() {
     const light: MenuEntry[] =
       led === undefined
         ? []
-        : [{ heading: "Color" }, { key: "light", content: <KeyMenuLight led={led} lights={lights} onPicked={() => setKeyMenu(null)} /> }, "-"];
+        : [{ heading: term("keyLight.color") }, { key: "light", content: <KeyMenuLight led={led} lights={lights} onPicked={() => setKeyMenu(null)} /> }, "-"];
     return [
       { heading: `${keyAddressLabel(key)} · ${keyText.describe(bound)}` },
       ...light,
@@ -226,15 +226,15 @@ export function KeymapCenter() {
             hint: appShortcut("V", detectOs()),
           },
       ...(clipboard.styleEntry ? [clipboard.styleEntry] : []),
-      { id: "details", label: "Show details…" },
+      { id: "details", label: term("keyMenu.details") },
       "-",
       {
         id: "transparent",
-        label: "Same as layer below",
+        label: term("keyMenu.transparent"),
         disabled: bound === "Transparent",
         reason: "It already is",
       },
-      { id: "clear", label: "Clear key", danger: true, disabled: bound === "No", reason: "It does nothing already" },
+      { id: "clear", label: term("keyMenu.clear"), danger: true, disabled: bound === "No", reason: "It does nothing already" },
     ];
   };
 

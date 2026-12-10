@@ -4,23 +4,26 @@ import { useWorkbench } from "../state";
 import { Button, Panel } from "../kit";
 import { WarningIcon } from "../icons";
 import { askConfirm, type ConfirmRequest } from "../messages/store";
+import { useTerms, type TermLookup } from "../terms";
 
 type DangerAction = "bootloader" | "wipe";
 
-const QUESTION: Record<DangerAction, ConfirmRequest> = {
-  bootloader: {
-    title: "Reboot into the bootloader?",
-    body: "The keyboard disconnects and stops typing until it is flashed or switched off and on.",
-    confirmLabel: "Reboot",
+function questionFor(action: DangerAction, term: TermLookup): ConfirmRequest {
+  if (action === "bootloader") {
+    return {
+      title: term("device.bootloaderTitle"),
+      body: term("device.bootloaderBody"),
+      confirmLabel: term("device.bootloaderConfirm"),
+      danger: true,
+    };
+  }
+  return {
+    title: term("device.wipeTitle"),
+    body: term("device.wipeBody"),
+    confirmLabel: term("device.wipeConfirm"),
     danger: true,
-  },
-  wipe: {
-    title: "Wipe everything stored on the keyboard?",
-    body: "Its keymap, layer names, combos, morse, macros, lighting scenes and Bluetooth pairings are erased. It restarts on stock defaults; pair your computers and phones again afterwards.",
-    confirmLabel: "Wipe keyboard",
-    danger: true,
-  },
-};
+  };
+}
 
 function dangerError(action: DangerAction, error: unknown): string {
   const message = errorMessage(error);
@@ -35,6 +38,7 @@ function dangerError(action: DangerAction, error: unknown): string {
 
 export function DangerZone() {
   const { bundle, io } = useWorkbench();
+  const term = useTerms();
   const [busy, setBusy] = useState<DangerAction | null>(null);
   const [error, setError] = useState<{ action: DangerAction; message: string } | null>(null);
   const [done, setDone] = useState<DangerAction | null>(null);
@@ -71,7 +75,7 @@ export function DangerZone() {
         className="mt-3"
         disabled={busy !== null || (action === "wipe" && offline)}
         reason={busy !== null ? "Wait for the action in progress" : "Connect the keyboard to wipe it"}
-        onClick={() => void askConfirm(QUESTION[action]).then((yes) => {
+        onClick={() => void askConfirm(questionFor(action, term)).then((yes) => {
           if (yes) void fire(action);
         })}
       >
@@ -84,25 +88,21 @@ export function DangerZone() {
     <Panel className="border-danger/30 p-4">
       <div className="flex items-center gap-2 text-danger">
         <WarningIcon size={15} />
-        <span className="text-ui font-semibold">Danger zone</span>
+        <span className="text-ui font-semibold">{term("device.dangerZone")}</span>
       </div>
       <p className="mt-2 text-body leading-relaxed text-mute">
-        Reboot the keyboard into its bootloader for firmware flashing. The device will
-        disconnect and stop typing until it is flashed or power-cycled.
+        {term("device.bootloaderDesc")}
       </p>
-      {controls("bootloader", "Reboot to bootloader…", "Rebooting…")}
+      {controls("bootloader", term("device.bootloaderAction"), "Rebooting…")}
       {error?.action === "bootloader" && (
         <div className="mt-2 text-body text-danger">Failed: {error.message}</div>
       )}
 
       <div className="mt-4 border-t border-line-soft pt-4">
         <p className="text-body leading-relaxed text-mute">
-          Wipe everything persisted on the keyboard, including its keymap, layer names,
-          combos, morses, macros, lighting scenes, and Bluetooth pairings. The keyboard
-          reboots on stock defaults and disconnects; paired computers and phones must be
-          paired again. This action is not available in an offline workspace.
+          {term("device.wipeDesc")}
         </p>
-        {controls("wipe", "Wipe stored settings…", "Wiping…")}
+        {controls("wipe", term("device.wipeAction"), "Wiping…")}
         {error?.action === "wipe" && (
           <div className="mt-2 text-body text-danger">Failed: {error.message}</div>
         )}

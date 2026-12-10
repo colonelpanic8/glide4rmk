@@ -7,6 +7,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { KeyAction } from "../model/action-types";
+import { emptyFork } from "../model/slots";
 import { glove80Board } from "../session/mock/glove80";
 import { mountWorkbench } from "../test/mount";
 import { renderOnBoard } from "../test/workbench";
@@ -14,7 +15,9 @@ import { speak, VOICES } from "../test/voices";
 import { NEW_LAYOUT_BOARDS } from "../config/document-board";
 import { ConnectScreen } from "./ConnectScreen";
 import { DeviceMode } from "./device/DeviceMode";
+import { ReviewWindow } from "./draft/ReviewWindow";
 import { ActionEditor } from "./keymap/ActionEditor";
+import { KeymapCenter } from "./keymap/KeymapCenter";
 import { ConditionalRulesPanel } from "./lighting/ConditionalRulesPanel";
 import { termFor, type TermId, type TermValues, type Wording } from "./terms";
 
@@ -71,5 +74,24 @@ describe.each(VOICES)("in the %s voice", (voice) => {
     );
     const boards = NEW_LAYOUT_BOARDS.map((board) => board.name);
     speaks(html, voice, ...boards.map((board): [TermId, TermValues] => ["connect.newLayout", { board }]), ["connect.files", { boards: boards.join(" and ") }]);
+  });
+
+  it("Review & send and the key quick menu speak in both voices", async () => {
+    speak(voice);
+    const review = await mountWorkbench(<ReviewWindow onClose={() => {}} />, { board: glove80Board, mode: "draft" });
+    const keyA: KeyAction = { Single: { Key: { Hid: "A" } } };
+    const keyB: KeyAction = { Single: { Key: { Hid: "B" } } };
+    await review.run(() => void review.bench.io.setKey(0, 0, 0, keyB));
+    await review.run(() => void review.bench.io.setSlot("forks", 0, { ...emptyFork(), trigger: keyA, negative_output: keyA, positive_output: keyB }));
+    await review.run(() => void review.bench.io.setBehavior({ ...review.state().want.behavior!, combo_timeout_ms: 42 }));
+    await review.until(() => review.shows(termFor("review.settings", voice)), "review groups");
+    const reviewText = document.body.textContent ?? "";
+    speaks(reviewText, voice, ["review.keysOn", { layer: "Base" }], "section.forks", "review.forkOne", "review.settings", "review.atOnce");
+
+    const map = await mountWorkbench(<KeymapCenter />, { board: glove80Board, mode: "draft" });
+    const keyButton = map.canvasKey(0, 0);
+    keyButton.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }));
+    await map.until(() => (document.body.textContent ?? "").includes(termFor("keyMenu.details", voice)), "key quick menu");
+    speaks(document.body.textContent ?? "", voice, "keyMenu.details", "keyMenu.transparent", "keyMenu.clear", "keyLight.color");
   });
 });

@@ -13,10 +13,11 @@ import { Button, Segmented, cx } from "../kit";
 import { maskHasLayer, setLayerInMask } from "../../model/lighting/wake-layers";
 import type { LightingOverlayCell } from "../../model/lighting-types";
 import { layerMetadataOf, lightingControlsOf, outputModeOf, scenePolicyOf } from "../../model/wanted";
+import { useTerms, type TermId } from "../terms";
 
-const POLICIES: Array<{ id: LightingLayerPolicy; label: string; hint: string }> = [
-  { id: "EffectiveOnly", label: "Top layer only", hint: "Only the topmost active layer lights" },
-  { id: "ActiveStack", label: "Every active layer", hint: "Every active layer lights, the top one wins" },
+const POLICIES: Array<{ id: LightingLayerPolicy; label: TermId; hint: TermId }> = [
+  { id: "EffectiveOnly", label: "rgb.policyTop", hint: "rgb.policyTopHint" },
+  { id: "ActiveStack", label: "rgb.policyStack", hint: "rgb.policyStackHint" },
 ];
 
 /** What a pre-scene GLIDE4RMK kept in this browser: each layer's lights. */
@@ -31,6 +32,7 @@ function localPresets(serial: string): Record<number, { cells: LightingOverlayCe
 
 export function LayerLightingSettings() {
   const { bundle, state, io } = useWorkbench();
+  const term = useTerms();
   const busy = useBusy();
   const scenes = useCapability("lighting.scenes");
   const wakes = useCapabilities().has("lighting.output");
@@ -54,17 +56,17 @@ export function LayerLightingSettings() {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <div className="text-small text-faint">When several layers are on</div>
+        <div className="text-small text-faint">{term("rgb.layerPolicy")}</div>
         <Segmented
           className="mt-1"
-          items={POLICIES.map((policy) => ({ value: policy.id, label: policy.label, title: policy.hint, disabled: busy.lightingBusy }))}
+          items={POLICIES.map((policy) => ({ value: policy.id, label: term(policy.label), title: term(policy.hint), disabled: busy.lightingBusy }))}
           value={scenePolicyOf(state)}
           onChange={(policy) => io.setScenePolicy(policy)}
         />
       </div>
       {wakes && (
         <div>
-          <div className="text-small text-faint">Wake the lights while they are off</div>
+          <div className="text-small text-faint">{term("rgb.wakeLayers")}</div>
           <div className="mt-1 flex flex-wrap gap-1">
             {Array.from({ length: numLayers }, (_, layer) => {
               const on = maskHasLayer(wakeLayers, layer);

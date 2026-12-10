@@ -6,6 +6,7 @@ import { useWorkbench } from "../state";
 import { useDeviceDraft } from "../device-draft";
 import { SaveBar } from "../write-status";
 import { Button, Chip, Panel, SectionLabel } from "../kit";
+import { useTerms } from "../terms";
 
 /** The three latency knobs as text, so a half-typed number stays editable. */
 interface LatencyDraft {
@@ -25,6 +26,7 @@ function draftOf(state: SplitCentralLatencyState): LatencyDraft {
 
 export function SplitLatencyCard() {
   const { bundle, io } = useWorkbench();
+  const term = useTerms();
   const session = bundle.session;
   const [deviceState, setDeviceState] = useState<SplitCentralLatencyState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -100,19 +102,18 @@ export function SplitLatencyCard() {
   return (
     <Panel className="p-4">
       <div className="flex items-center justify-between gap-3">
-        <SectionLabel>Split link latency</SectionLabel>
+        <SectionLabel>{term("device.splitLatency")}</SectionLabel>
         <Chip tone={deviceState.powered ? "ok" : "neutral"}>
           {deviceState.powered ? "USB powered" : "battery"} · effective {deviceState.effective}
         </Chip>
       </div>
       <p className="mt-2 text-body leading-relaxed text-mute">
-        Maximum BLE connection events the central may skip while active. The runtime override is
-        volatile; leave it blank to follow the current power source.
+        {term("device.splitLatencyHint")}
       </p>
       <div className="mt-3 grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2">
-        {field("powered", "latency-powered", "USB-powered default")}
-        {field("battery", "latency-battery", "Battery default")}
-        {field("override", "latency-override", "Runtime override", "auto")}
+        {field("powered", "latency-powered", term("device.latencyPowered"))}
+        {field("battery", "latency-battery", term("device.latencyBattery"))}
+        {field("override", "latency-override", term("device.latencyOverride"), "auto")}
       </div>
       {!valid && (
         <p className="mt-2 text-small text-danger">Use whole numbers from 0 through 499.</p>
@@ -122,7 +123,7 @@ export function SplitLatencyCard() {
         dirty={dirty}
         writing={busy}
         saveDisabled={!valid}
-        saveLabel="Apply policy"
+        saveLabel={term("device.applyPolicy")}
         writingLabel="Saving…"
         onSave={save}
         onReset={reset}
@@ -133,7 +134,7 @@ export function SplitLatencyCard() {
             disabled={busy}
             onClick={() => setDraft({ ...draft, override: "" })}
           >
-            Restore automatic
+            {term("device.restoreAuto")}
           </Button>
         )}
       </SaveBar>

@@ -29,7 +29,7 @@ export function LightsPanel() {
   return (
     <div className="flex flex-col gap-2">
       <BigSwitch
-        name="Lights"
+        name={term("rgb.lights")}
         state={draft.on ? "On" : "Off: the keyboard stays dark"}
         on={draft.on}
         onChange={(on) => setDraft({ ...draft, on })}
@@ -37,7 +37,7 @@ export function LightsPanel() {
       {!draft.on && outputModeOf(state)?.wake_layers ? (
         <p className="text-small leading-relaxed text-warn">A wake layer still turns the lights on while it is active.</p>
       ) : null}
-      <Slider label="Brightness" value={draft.brightness} disabled={!draft.on} onChange={(brightness) => setDraft({ ...draft, brightness })} />
+      <Slider label={term("rgb.brightness")} value={draft.brightness} disabled={!draft.on} onChange={(brightness) => setDraft({ ...draft, brightness })} />
       {dirty && (
         <ApplyBar
           compact

@@ -53,7 +53,7 @@ export function TimingFields({ value, onChange }: { value: MorseProfile; onChang
       >
         <option value="default">Default</option>
         <option value="on">On</option>
-        <option value="off">Off</option>
+        <option value="off">{term("state.off")}</option>
       </select>
     </label>
   );

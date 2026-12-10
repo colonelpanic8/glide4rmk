@@ -123,7 +123,7 @@ export function ComboList() {
         reason={`All ${capacity} combos are in use: delete one first`}
         className="w-full border-dashed border-line-strong py-2.5 font-semibold text-mute hover:text-ink"
       >
-        <PlusIcon size={12} /> Create {term("section.combos").toLowerCase().replace(/s$/, "")}
+        <PlusIcon size={12} /> {term("combo.create")}
       </Button>
       {used > 0 && (
         <>
@@ -141,7 +141,7 @@ export function ComboList() {
               aria-label="Show combos on"
               className="min-w-0 flex-1 rounded-lg border border-line bg-well px-2 py-1.5 text-body text-ink"
             >
-              <option value="">All Layers</option>
+              <option value="">{term("combo.allLayers")}</option>
               {Array.from({ length: bundle.caps.num_layers }, (_, layer) => (
                 <option key={layer} value={layer}>
                   {layerName(layerMetadataOf(state), layer)}
@@ -156,7 +156,7 @@ export function ComboList() {
       <PickBar kind="combos" count={pick.picked.size} copied={pick.copied} onCopy={() => copy([...pick.picked])} onClear={pick.clear} />
       {used === 0 && editing === null && (
         <p className="px-1 pt-2 text-small leading-relaxed text-faint">
-          No combos yet. A combo does something when several keys are pressed together.
+          {term("combo.empty")}
         </p>
       )}
       {used > 0 && rows.length === 0 && <p className="px-1 pt-2 text-small text-faint">No combos match.</p>}
@@ -206,7 +206,7 @@ export function ComboList() {
         />
       )}
       <p className="px-1 pt-1 text-caption text-faint">
-        {used} of {capacity} used
+        {term("combo.used", { used, capacity })}
       </p>
     </div>
   );

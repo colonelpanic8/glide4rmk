@@ -8,6 +8,7 @@ import type { StudioControl } from "../../model/lighting/studio";
 import { Button, ErrorBanner, Segmented } from "../kit";
 import { StudioBoard, type StudioShow } from "../lighting/StudioBoard";
 import { useWorkbench } from "../state";
+import { useTerms } from "../terms";
 import { StudioOutput } from "./StudioOutput";
 import { useStudio } from "./useStudio";
 
@@ -66,6 +67,7 @@ function ControlField({ name, control, value, onChange }: {
 
 export function StudioSection() {
   const { bundle } = useWorkbench();
+  const term = useTerms();
   const studio = useStudio();
   const [view, setView] = useState<"studio" | "keyboard">("keyboard");
   const show: StudioShow | null =
@@ -79,7 +81,7 @@ export function StudioSection() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-body font-semibold text-ink">{studio.effect?.label ?? "Effect"}</span>
+          <span className="truncate text-body font-semibold text-ink">{studio.effect?.label ?? term("rgb.effect")}</span>
           <div className="flex shrink-0 items-center gap-1">
             <a href={STUDIO_URL} target="_blank" rel="noreferrer" className="px-1.5 text-small text-accent hover:underline">
               Open RGB Studio

@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useWorkbench } from "../state";
-import { KIND_LABEL } from "../session-labels";
+import { sessionKindLabel } from "../session-labels";
 import { cx } from "../kit";
 import { ChevronDownIcon, SpinnerIcon, UndoIcon } from "../icons";
 import { useEarlierDraft, useRestoreEarlier } from "./earlier";
@@ -38,13 +38,13 @@ function ModeMenu({ at, onClose }: { at: DOMRect; onClose: () => void }) {
       <div className="fixed inset-0 z-50" onPointerDown={onClose} aria-hidden />
       <div
         role="dialog"
-        aria-label="Connection"
+        aria-label={term("device.connection")}
         style={{ top: at.bottom + 6, left: Math.max(8, at.left) }}
         className="fixed z-50 flex w-80 flex-col gap-3 rounded-xl border border-line-strong bg-panel p-4 shadow-2xl"
       >
         <div>
           <div className="text-ui font-semibold text-ink">Connected to {bundle.info.product_name || "the keyboard"}</div>
-          <div className="text-small text-mute">{KIND_LABEL[bundle.session.kind] ?? bundle.session.kind}</div>
+          <div className="text-small text-mute">{sessionKindLabel(bundle.session.kind, term)}</div>
         </div>
         <div role="radiogroup" aria-label="When changes go to the keyboard" className="flex flex-col gap-2">
           {MODES.map((mode) => {

@@ -26,9 +26,10 @@ function PaletteSelect({ names, value, onChange }: {
   value: number;
   onChange: (index: number) => void;
 }) {
+  const term = useTerms();
   return (
     <label className="flex items-center justify-between gap-3 text-body text-mute">
-      Palette
+      {term("rgb.palette")}
       <select
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
@@ -87,10 +88,10 @@ function EffectsPanel() {
 
   return (
     <div className="flex flex-col gap-4">
-      <BigSwitch name="Effects" state={fx.on ? fx.effectName(draft.effect) : "Off"} on={fx.on} onChange={fx.setOn} />
+      <BigSwitch name="Effects" state={fx.on ? fx.effectName(draft.effect) : term("state.off")} on={fx.on} onChange={fx.setOn} />
 
       <fieldset disabled={!fx.on} className={cx("flex min-w-0 flex-col gap-3", !fx.on && "opacity-50")}>
-        <EffectGallery label="Effect" names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} />
+        <EffectGallery label={term("rgb.effect")} names={fx.effects} value={draft.effect} onPick={(effect) => setDraft({ ...draft, effect })} />
         <StudioLine effect={draft.effect} />
         {fx.hasOverlaySlot && (
           <EffectGallery

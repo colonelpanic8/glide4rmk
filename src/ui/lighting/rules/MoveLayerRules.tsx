@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { retargetLayer, rulesOnLayer, type Rules } from "../../../model/lighting/rules";
 import { Button } from "../../kit";
+import { useTerms } from "../../terms";
 
 const PICK = "mt-1 w-full rounded-md border border-line bg-raised px-2 py-1.5 text-body text-ink";
 
@@ -18,6 +19,7 @@ export function MoveLayerRules({
   nameOf: (layer: number) => string;
   onRules: (rules: Rules) => void;
 }) {
+  const term = useTerms();
   const [moveFrom, setMoveFrom] = useState<number | null>(null);
   const [moveTo, setMoveTo] = useState(0);
 
@@ -33,7 +35,7 @@ export function MoveLayerRules({
 
   return (
     <div className="mt-2 rounded-lg border border-line-soft bg-well p-2.5">
-      <div className="text-body font-medium text-ink">Move rules between layers</div>
+      <div className="text-body font-medium text-ink">{term("rules.moveTitle")}</div>
       <p className="mt-1 text-caption leading-relaxed text-faint">
         Re-points every rule conditioned on one layer at another, keeping order and the active/inactive sense. Key bindings stay where they are.
       </p>
@@ -65,7 +67,7 @@ export function MoveLayerRules({
         disabled={moveTo === source || count === 0}
         onClick={() => onRules(retargetLayer(rules, source, moveTo))}
       >
-        Move {count} rule{count === 1 ? "" : "s"} to {nameOf(moveTo)}
+        {count === 1 ? term("rules.moveOne", { layer: nameOf(moveTo) }) : term("rules.moveMany", { count, layer: nameOf(moveTo) })}
       </Button>
     </div>
   );

@@ -30,7 +30,7 @@ describe("Status lights", () => {
     await onBoard(glove80Board, (bundle) => {
       const page = draw(bundle);
       expect(page).toContain(html(termFor("rgb.statusRules", voice)));
-      expect(page).toContain("Add rule");
+      expect(page).toContain(html(termFor("rules.add", voice)));
       expect(page).toContain(html(termFor("rgb.builtIn", voice)));
       const total = bundle.compiledScenes.length + bundle.conditionalScenes.length;
       expect(total).toBeGreaterThan(0);

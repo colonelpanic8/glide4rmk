@@ -2,6 +2,7 @@
 // chip per layer, by name. Ticking every chip is the same as every layer.
 
 import { cx, SectionLabel } from "../kit";
+import { useTerms } from "../terms";
 
 export function ComboLayerPicker({
   layers,
@@ -17,6 +18,7 @@ export function ComboLayerPicker({
   onToggle: (layer: number) => void;
   onEveryLayer: (on: boolean) => void;
 }) {
+  const term = useTerms();
   const every = layers === undefined;
   return (
     <div className="flex flex-col gap-1.5" data-testid="combo-layers">
@@ -28,7 +30,7 @@ export function ComboLayerPicker({
           onChange={(event) => onEveryLayer(event.target.checked)}
           className="accent-(--color-accent)"
         />
-        Every layer
+        {term("combo.everyLayer")}
       </label>
       <div className="flex flex-wrap gap-1.5">
         {Array.from({ length: numLayers }, (_, layer) => {

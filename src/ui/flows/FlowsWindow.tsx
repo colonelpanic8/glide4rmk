@@ -25,6 +25,7 @@ import { CloseIcon, FlowsIcon, SearchIcon } from "../icons";
 import { browserJq } from "./browserJq";
 import { FlowResultBar, FlowResultBody } from "./FlowResult";
 import { closeFlows, flowsStartCategory } from "./store";
+import { useTerms } from "../terms";
 
 let jq: JqRunner | null = null;
 const jqRunner = (): JqRunner => (jq ??= browserJq());
@@ -34,11 +35,12 @@ function AdvancedBadge() {
 }
 
 function ChoiceField({ choice, value, onChange }: { choice: FlowChoice; value: unknown; onChange(value: unknown): void }) {
+  const term = useTerms();
   if (choice.type === "number" || choice.type === "text") {
     return <TextInput aria-label={choice.label} value={String(value ?? "")} onChange={(event) => onChange(event.target.value)} />;
   }
   const options = choice.type === "boolean"
-    ? [{ value: true, label: "On" }, { value: false, label: "Off" }]
+    ? [{ value: true, label: "On" }, { value: false, label: term("state.off") }]
     : (choice.options ?? []).map((option, index) => ({ value: option, label: choice.labels?.[index] ?? option }));
   return (
     <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={choice.label}>

@@ -41,7 +41,7 @@ export function ListedLayers({
   return (
     <section data-group="layers" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Caption>Layers</Caption>
+        <Caption>{term("layers.heading")}</Caption>
         <div role="radiogroup" aria-label={term("layerKind.how")} className="flex flex-wrap rounded-lg border border-line bg-raised p-0.5">
           {LAYER_ACTION_KINDS.map((option) => (
             <button

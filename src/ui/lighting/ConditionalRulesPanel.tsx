@@ -118,7 +118,7 @@ export function ConditionalRulesPanel() {
         onClick={add}
       >
         <PlusIcon size={12} />
-        Add rule
+        {term("rules.add")}
       </Button>
 
       <MoveLayerRules rules={rules} numLayers={numLayers} nameOf={nameOf} onRules={setRules} />

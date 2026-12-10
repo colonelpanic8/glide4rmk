@@ -53,10 +53,10 @@ function behaviorLine(used: KeyReport["behaviors"][number], words: DetailsWords)
   return named;
 }
 
-function lightLine(report: KeyReport): string | null {
+function lightLine(report: KeyReport, words: DetailsWords): string | null {
   if (!report.light) return null;
   const light = keyLightOf(report.light.effect);
-  if (light.kind === "off") return "Off";
+  if (light.kind === "off") return words.term("keyLight.off");
   if (light.kind === "color") return `${rgbToHex(light.color).toUpperCase()}${light.effect === "Solid" ? "" : ` · ${light.effect}`}`;
   return null;
 }
@@ -81,7 +81,7 @@ export function keyDetailsSections(report: KeyReport, words: DetailsWords): Deta
     "details.reachedFrom",
     report.reachedFrom.map((from) => ("combo" in from ? `${words.term("section.combos")} ${from.combo}` : `${words.layer(from.layer)}, ${words.where(from.row, from.col)} — ${words.describe(from.action)}`)),
   );
-  add("details.light", [lightLine(report)]);
+  add("details.light", [lightLine(report, words)]);
   return sections;
 }
 

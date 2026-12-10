@@ -10,7 +10,7 @@ import { CloseIcon, SpinnerIcon } from "../icons";
 import type { DraftGroup } from "../../workbench/draft/changes";
 import type { LayerStructure } from "../../model/layer-structure";
 import { useDraft } from "./useDraft";
-import { useTerms, type TermId, type TermValues } from "../terms";
+import { useTerms, type TermLookup } from "../terms";
 import { layerMetadataOf } from "../../model/wanted";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -18,28 +18,42 @@ const quoted = (names: readonly string[]) => names.map((name) => `“${name}”`
 
 /** A layer delete, add or move as one line: what happened to the layers, then how much it rewrites
  *  (the moved layers' keys and lights, and every reference to them; ADR 0062). */
-function structureText(structure: LayerStructure, count: number): { title: string; count: string } {
+function structureText(structure: LayerStructure, count: number, term: TermLookup): { title: string; count: string } {
   const parts = [
     structure.deleted.length > 0 && `${quoted(structure.deleted)} deleted`,
     structure.added.length > 0 && `${quoted(structure.added)} added`,
     structure.moved > 0 && `${plural(structure.moved, "layer")} moved`,
   ].filter(Boolean);
-  return { title: `Layers: ${parts.join(", ")}`, count: `${plural(count, "change")}, the moved layers' keys and lights and what names them` };
+  return {
+    title: term("review.layersChanged", { parts: parts.join(", ") }),
+    count: `${plural(count, "change")}, the moved layers' keys and lights and what names them`,
+  };
 }
 
-function groupText(group: DraftGroup, name: (layer: number) => string, term: (id: TermId, values?: TermValues) => string): { title: string; count: string } {
-  const on = group.layer === undefined ? "" : ` on ${name(group.layer)}`;
+function groupText(group: DraftGroup, name: (layer: number) => string, term: TermLookup): { title: string; count: string } {
   switch (group.area) {
     case "keys":
-      return { title: `Keys${on}`, count: plural(group.count, "key") };
+      return {
+        title: group.layer === undefined ? term("pick.keys") : term("review.keysOn", { layer: name(group.layer) }),
+        count: plural(group.count, "key"),
+      };
     case "encoders":
-      return { title: `Encoders${on}`, count: plural(group.count, "encoder") };
+      return {
+        title: group.layer === undefined ? term("device.encoders") : term("review.encodersOn", { layer: name(group.layer) }),
+        count: group.count === 1 ? term("review.encoderOne") : term("review.encoderMany", { count: group.count }),
+      };
     case "combos":
       return { title: term("section.combos"), count: plural(group.count, "combo") };
     case "morse":
-      return { title: term("section.morse"), count: group.count === 1 ? "1 entry" : `${group.count} entries` };
+      return {
+        title: term("section.morse"),
+        count: group.count === 1 ? term("review.morseOne") : term("review.morseMany", { count: group.count }),
+      };
     case "forks":
-      return { title: term("section.forks"), count: plural(group.count, "fork") };
+      return {
+        title: term("section.forks"),
+        count: group.count === 1 ? term("review.forkOne") : term("review.forkMany", { count: group.count }),
+      };
     case "lighting":
       return { title: group.layer === undefined ? term("rgb.layers") : term("rgb.layersOn", { layer: name(group.layer) }), count: plural(group.count, "key") };
     case "lightRules":
@@ -48,14 +62,14 @@ function groupText(group: DraftGroup, name: (layer: number) => string, term: (id
       return { title: term("section.macros"), count: "changed" };
     case "layers":
       return group.structure
-        ? structureText(group.structure, group.count)
-        : { title: "Layer names and order", count: plural(group.count, "change") };
+        ? structureText(group.structure, group.count, term)
+        : { title: term("review.layerNames"), count: plural(group.count, "change") };
     case "profiles":
-      return { title: "Tap-hold profiles", count: plural(group.count, "change") };
+      return { title: term("review.profiles"), count: plural(group.count, "change") };
     case "pointing":
-      return { title: "Pointing", count: "changed" };
+      return { title: term("review.pointing"), count: "changed" };
     case "settings":
-      return { title: "Keyboard settings", count: plural(group.count, "setting") };
+      return { title: term("review.settings"), count: plural(group.count, "setting") };
     case "lightingControls":
       return { title: term("rgb.controls"), count: plural(group.count, "setting") };
   }

@@ -30,7 +30,7 @@ export function useLightActions() {
       if (!extension) return;
       rememberEffectsOn(bundle.info.serial_number, extension.state.value);
       io.setExtensionState({ ...extension.state, value: 0 }, [], extensionLayersOf(state)?.overlay);
-      said({ ok: true }, "rgb.turnedOff", "Effect", "controls");
+      said({ ok: true }, "rgb.turnedOff", term("rgb.effect"), "controls");
     },
     /** The background off, the lights and brightness as they are. */
     turnOffBackground() {
@@ -41,7 +41,7 @@ export function useLightActions() {
         output_brightness: lighting.output_brightness,
         background: { ...lighting.background, enabled: false },
       });
-      said({ ok: true }, "rgb.turnedOff", "Background", "controls");
+      said({ ok: true }, "rgb.turnedOff", term("rgb.background"), "controls");
     },
   };
 }

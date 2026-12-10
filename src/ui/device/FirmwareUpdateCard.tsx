@@ -14,9 +14,11 @@ import { describeBuild, parseBuildLabel } from "../../session/build-identity";
 import { Button, Chip, Panel, Row, SectionLabel } from "../kit";
 import { errorMessage } from "../../session/errors";
 import { useWorkbench } from "../state";
+import { useTerms } from "../terms";
 
 export function FirmwareUpdateCard() {
   const { bundle, io } = useWorkbench();
+  const term = useTerms();
   const firmware = bundle.boardProfile?.firmware;
   const [release, setRelease] = useState<FirmwareRelease | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -70,15 +72,15 @@ export function FirmwareUpdateCard() {
   return (
     <Panel className="col-span-2 p-4">
       <div className="flex items-center justify-between gap-3">
-        <SectionLabel>Firmware update</SectionLabel>
+        <SectionLabel>{term("device.firmwareUpdate")}</SectionLabel>
         {release && status !== "unidentified" && (
           <Chip tone={current ? "ok" : "accent"}>{current ? "current" : "update available"}</Chip>
         )}
       </div>
       <div className="mt-2 flex flex-col divide-y divide-line-soft">
-        <Row label="Channel">{firmware.source.label}</Row>
-        <Row label="Installed" mono>{(installed && describeBuild(installed)) ?? "unknown"}</Row>
-        <Row label="Latest" mono>{release?.tag ?? (loadError ? "unavailable" : "checking…")}</Row>
+        <Row label={term("device.channel")}>{firmware.source.label}</Row>
+        <Row label={term("device.installed")} mono>{(installed && describeBuild(installed)) ?? "unknown"}</Row>
+        <Row label={term("device.latest")} mono>{release?.tag ?? (loadError ? "unavailable" : "checking…")}</Row>
       </div>
 
       {loadError && <div className="mt-2 text-body text-danger">{loadError}</div>}
@@ -107,7 +109,7 @@ export function FirmwareUpdateCard() {
 
       {automatic && release && !activity && !armed && (
         <Button variant="primary" className="mt-3" onClick={() => setArmed(true)}>
-          {current ? "Reinstall latest firmware…" : "Install latest firmware…"}
+          {current ? term("device.reinstallFirmware") : term("device.installFirmware")}
         </Button>
       )}
       {armed && (

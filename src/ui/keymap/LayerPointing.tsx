@@ -7,6 +7,7 @@ import type {
   PointingMode,
 } from "../../model/action-types";
 import { Button, SectionLabel, Segmented, TextInput, cx } from "../kit";
+import { useTerms } from "../terms";
 import { NumberField } from "../lighting/EffectEditor";
 import {
   ChevronRightIcon,
@@ -276,6 +277,7 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
   const { bundle, state, io } = useWorkbench();
   const busy = useBusy();
   const [open, setOpen] = useState(selectedDeviceId !== undefined);
+  const term = useTerms();
   const selectedCardRef = useRef<HTMLDivElement>(null);
   const [newDeviceId, setNewDeviceId] = useState("0");
   const [overrideDeviceId, setOverrideDeviceId] = useState("");
@@ -354,7 +356,7 @@ export function LayerPointing({ selectedDeviceId }: { selectedDeviceId?: number 
       <button type="button" className="flex w-full cursor-pointer items-center justify-between" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="flex items-center gap-2">
           <ChevronRightIcon size={11} className={cx("text-faint transition-transform duration-120", open && "rotate-90")} />
-          <SectionLabel>Pointing</SectionLabel>
+          <SectionLabel>{term("review.pointing")}</SectionLabel>
           {staged && <span className="text-small text-accent">staged</span>}
         </span>
         <span className="tnum text-small text-faint">{draft.override_count}/{POINTING_OVERRIDE_CAPACITY} overrides</span>

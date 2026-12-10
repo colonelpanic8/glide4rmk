@@ -100,7 +100,7 @@ export function OverviewSection() {
         tab="status"
         line={rules.length > 0 ? term("rgb.statusLine", { rules: rules.length, keys }) : "None"}
         built={builtRules > 0 ? term("rgb.compiled", { count: builtRules }) : undefined}
-        action={rules.length > 0 && <SourceButton onClick={() => void clear()}>Clear…</SourceButton>}
+        action={rules.length > 0 && <SourceButton onClick={() => void clear()}>{term("rgb.clearEllipsis")}</SourceButton>}
       />,
     );
   }
@@ -130,7 +130,7 @@ export function OverviewSection() {
       const yes = await askConfirm({
         title: term("rgb.clearLayersAsk"),
         body: term("rgb.clearLayersBody", { used: budget.used, layers }),
-        confirmLabel: "Clear lights",
+        confirmLabel: term("rgb.clearLightsConfirm"),
         danger: true,
       });
       if (yes) said(await io.apply("clear_scene_cells", {}), "rgb.cleared", what, "stored");
@@ -143,7 +143,7 @@ export function OverviewSection() {
         tab={scenes ? "layers" : undefined}
         line={budget.used > 0 ? term("rgb.layersLine", { used: budget.used, layers }) : "None"}
         built={builtCells > 0 ? term("rgb.compiled", { count: builtCells }) : undefined}
-        action={budget.used > 0 && <SourceButton onClick={() => void clear()}>Clear…</SourceButton>}
+        action={budget.used > 0 && <SourceButton onClick={() => void clear()}>{term("rgb.clearEllipsis")}</SourceButton>}
       />,
     );
   }
@@ -157,9 +157,9 @@ export function OverviewSection() {
       <Source
         key="effect"
         id="effect"
-        name="Effect"
+        name={term("rgb.effect")}
         tab="effects"
-        line={!on ? "Off" : overlay === undefined ? effect : term("rgb.withOverlay", { effect, overlay: nameOf(overlay) })}
+        line={!on ? term("state.off") : overlay === undefined ? effect : term("rgb.withOverlay", { effect, overlay: nameOf(overlay) })}
         action={on && <SourceButton onClick={actions.turnOffEffect}>Turn off</SourceButton>}
       />,
     );
@@ -171,9 +171,9 @@ export function OverviewSection() {
       <Source
         key="background"
         id="background"
-        name="Background"
+        name={term("rgb.background")}
         tab="effects"
-        line={background.enabled ? background.mode : "Off"}
+        line={background.enabled ? background.mode : term("state.off")}
         swatch={background.enabled ? wireHsvCss(background.hue, background.saturation, background.value) : undefined}
         action={background.enabled && <SourceButton onClick={actions.turnOffBackground}>Turn off</SourceButton>}
       />,

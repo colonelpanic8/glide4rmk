@@ -12,7 +12,7 @@ import { useDevice, useWorkbench } from "../state";
 import { useCapabilities } from "../use-capabilities";
 import { cssEmissiveRgb, hsvToRgb } from "../../model/lighting/color";
 import { InspectorShell, Panel, Row, SectionLabel, cx } from "../kit";
-import { KIND_LABEL } from "../session-labels";
+import { sessionKindLabel } from "../session-labels";
 import { compositeScenes, effectiveAction } from "../../model/lighting/compositor";
 import { keyActionHoldsShift, liveKeyActionGlyph, reportedShiftState } from "./characters";
 import { LockIndicators } from "./LockIndicators";
@@ -311,8 +311,8 @@ export function LiveMode() {
             </div>
             {lighting ? (
               <div className="mt-2 flex flex-col divide-y divide-line-soft">
-                <Row label="Brightness">{lighting.output_brightness}</Row>
-                <Row label="Background">
+                <Row label={term("rgb.brightness")}>{lighting.output_brightness}</Row>
+                <Row label={term("rgb.background")}>
                   {bg?.enabled ? (
                     <span className="flex items-center gap-2">
                       <span
@@ -401,11 +401,11 @@ export function LiveMode() {
               <LockIndicators title="Host lock indicators, live from the device" />
             </div>
             <div className="mt-2 flex flex-col divide-y divide-line-soft">
-              <Row label="Product">{bundle.info.product_name}</Row>
-              <Row label="Serial" mono>
+              <Row label={term("device.product")}>{bundle.info.product_name}</Row>
+              <Row label={term("device.serial")} mono>
                 {bundle.info.serial_number || "—"}
               </Row>
-              <Row label="Transport">{KIND_LABEL[bundle.session.kind] ?? bundle.session.kind}</Row>
+              <Row label={term("device.transport")}>{sessionKindLabel(bundle.session.kind, term)}</Row>
               {device.connection && <Row label="Preferred">{device.connection.preferred}</Row>}
               <ModifierRow />
             </div>

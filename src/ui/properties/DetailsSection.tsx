@@ -87,7 +87,7 @@ export function DetailsSection() {
 
       <span className={LABEL}>What this keyboard holds</span>
       <div className="rounded-xl border border-line bg-raised px-3 py-1">
-        <Fact label="Layers">{bundle.caps.num_layers}</Fact>
+        <Fact label={term("layers.heading")}>{bundle.caps.num_layers}</Fact>
         {combos && <Fact label={term("section.combos")}>{combos.slots}</Fact>}
         {morse && <Fact label={term("section.morse")}>{morse.slots}</Fact>}
         {macros && <Fact label={term("section.macros")}>{macros.slots}</Fact>}

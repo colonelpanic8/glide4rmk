@@ -4,6 +4,7 @@
 import type { LightingChargeCondition, LightingConditionalSceneCell, LightingOutputMode } from "../../../model/lighting-types";
 import type { Rule } from "../../../model/lighting/rules";
 import { Segmented } from "../../kit";
+import { useTerms } from "../../terms";
 import { Condition, LevelField, SELECT } from "./fields";
 
 const CHARGE_STATES: LightingChargeCondition[] = ["Any", "Charging", "Discharging", "Unknown"];
@@ -25,6 +26,7 @@ export function CellConditions({
   /** The lighting nodes a battery condition can name: 0 the central half, then each peripheral. */
   nodes: readonly number[];
 }) {
+  const term = useTerms();
   const conditions = rule.cell.conditions;
   const set = (next: Partial<Conditions>) => edit({ ...rule, cell: { ...rule.cell, conditions: { ...conditions, ...next } } });
   const layer = conditions.layer;
@@ -32,7 +34,7 @@ export function CellConditions({
 
   return (
     <>
-      <Condition label="Layer condition" on={layer !== undefined} onToggle={(on) => set({ layer: on ? { layer: 0, active: true } : undefined })}>
+      <Condition label={term("rules.condLayer")} on={layer !== undefined} onToggle={(on) => set({ layer: on ? { layer: 0, active: true } : undefined })}>
         {layer && (
           <div className="flex items-center gap-1.5">
             <select
@@ -61,7 +63,7 @@ export function CellConditions({
       </Condition>
 
       <Condition
-        label="Output-mode condition"
+        label={term("rules.condOutputMode")}
         on={conditions.output_mode !== undefined}
         onToggle={(on) => set({ output_mode: on ? "AlwaysOn" : undefined })}
       >
@@ -75,7 +77,7 @@ export function CellConditions({
       </Condition>
 
       <Condition
-        label="Battery condition"
+        label={term("rules.condBattery")}
         on={battery !== undefined}
         onToggle={(on) =>
           set({ battery: on ? { node: nodes[0] ?? 0, min_level: undefined, max_level: undefined, charge: "Any" } : undefined })
@@ -84,11 +86,11 @@ export function CellConditions({
         {battery && (
           <div className="flex flex-col gap-1.5">
             <label className="flex items-center justify-between gap-3 text-body text-mute">
-              Node
+              {term("rules.node")}
               <select value={battery.node} onChange={(e) => set({ battery: { ...battery, node: Number(e.target.value) } })} className={SELECT}>
                 {nodes.map((node) => (
                   <option key={node} value={node}>
-                    {node === 0 ? "0 · central" : `${node} · peripheral`}
+                    {node === 0 ? term("rules.nodeCentral") : term("rules.nodePeripheral", { node })}
                   </option>
                 ))}
               </select>

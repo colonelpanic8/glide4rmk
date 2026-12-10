@@ -105,8 +105,8 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
         return (
           <Row
             kind={source.kind}
-            name="Effect"
-            line={bundle.extensionEffectNames[extension?.state.effect ?? -1] ?? "Effect"}
+            name={term("rgb.effect")}
+            line={bundle.extensionEffectNames[extension?.state.effect ?? -1] ?? term("rgb.effect")}
             action={button("Turn off", actions.turnOffEffect, term("rgb.everyKey"))}
           />
         );
@@ -115,7 +115,7 @@ export function WhyLit({ led, layer }: { led: number; layer: number }) {
         return (
           <Row
             kind={source.kind}
-            name="Background"
+            name={term("rgb.background")}
             line={background.mode}
             swatch={wireHsvCss(background.hue, background.saturation, background.value)}
             action={button("Turn off", actions.turnOffBackground, term("rgb.everyKey"))}

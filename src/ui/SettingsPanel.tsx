@@ -172,7 +172,7 @@ export function SettingsBody() {
             label="Highlight special keys"
             setting={PREFERENCES.highlightSpecialKeys}
             options={[
-              { value: false, label: "Off" },
+              { value: false, label: term("state.off") },
               { value: true, label: "On" },
             ]}
           />

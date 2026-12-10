@@ -32,18 +32,18 @@ export function ConnectionCondition({ rule, edit }: { rule: Rule; edit: (next: R
   };
 
   return (
-    <Condition label="Connection" on={connection !== undefined} onToggle={(on) => edit({ ...rule, connection: on ? { ...EMPTY_CONNECTION } : undefined })}>
+    <Condition label={term("device.connection")} on={connection !== undefined} onToggle={(on) => edit({ ...rule, connection: on ? { ...EMPTY_CONNECTION } : undefined })}>
       {connection && (
         <div className="flex flex-col gap-1.5 pl-2">
           <OptionalSelect
-            label="Transport"
+            label={term("device.transport")}
             value={connection.transport}
             options={TRANSPORTS}
-            render={(transport) => (transport === "NoneActive" ? "none active" : transport.toLowerCase())}
+            render={(transport) => (transport === "NoneActive" ? "none active" : transport === "Ble" ? term("ble.name").toLowerCase() : transport.toLowerCase())}
             onChange={(transport) => set({ ...connection, transport })}
           />
           <OptionalSelect
-            label="BLE state"
+            label={term("rules.bleState")}
             value={connection.ble_state}
             options={BLE_STATES}
             render={(state) => state.toLowerCase()}
@@ -64,7 +64,7 @@ export function ConnectionCondition({ rule, edit }: { rule: Rule; edit: (next: R
           </label>
           <div className="flex flex-col gap-1.5">
             <label className="flex cursor-pointer items-center justify-between text-body text-mute">
-              Bonded slot
+              {term("rules.bondedSlot")}
               <input
                 type="checkbox"
                 checked={connection.bonded !== undefined}

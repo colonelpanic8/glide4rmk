@@ -43,7 +43,7 @@ export function RuleEditor({
   return (
     <div className="mt-2.5 flex flex-col gap-2.5 rounded-lg border border-line bg-raised p-2.5">
       <div className="flex items-center justify-between">
-        <SectionLabel>Rule {number}</SectionLabel>
+        <SectionLabel>{term("rules.number", { number })}</SectionLabel>
         <button type="button" onClick={onClose} className="cursor-pointer text-caption text-faint hover:text-mute">
           close
         </button>
@@ -74,7 +74,7 @@ export function RuleEditor({
       )}
 
       <div className="border-t border-line-soft pt-2">
-        <SectionLabel>Effect</SectionLabel>
+        <SectionLabel>{term("rgb.effect")}</SectionLabel>
         <div className="mt-1.5">
           <EffectEditor value={rule.cell.effect} onChange={(effect) => edit({ ...rule, cell: { ...rule.cell, effect } })} />
         </div>

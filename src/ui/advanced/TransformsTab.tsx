@@ -11,6 +11,7 @@ import { Button, Chip, Panel, SectionLabel } from "../kit";
 import { CenterScroll } from "./bits";
 import { planOsSwap, planKeyCount, planSize, type TransformPlan } from "../../model/transforms";
 import { macroOpsOf } from "../../model/wanted";
+import { useTerms, useWording } from "../terms";
 
 type RunState =
   | { phase: "idle" }
@@ -20,6 +21,8 @@ type RunState =
 
 export function TransformsTab({ nav }: { nav: ReactNode }) {
   const { bundle, state, io } = useWorkbench();
+  const term = useTerms();
+  const wording = useWording();
   const [run, setRun] = useState<RunState>({ phase: "idle" });
 
   const macroOps = macroOpsOf(state);
@@ -59,7 +62,9 @@ export function TransformsTab({ nav }: { nav: ReactNode }) {
   const planBreakdown = (plan: TransformPlan): string => {
     const keys = planKeyCount(plan);
     const tables = planSize(plan) - keys;
-    return `${keys} key binding${keys === 1 ? "" : "s"}, ${tables} combo/morse/fork/macro write${tables === 1 ? "" : "s"}`;
+    const keyWord = wording === "friendly" ? (keys === 1 ? "key" : "keys") : keys === 1 ? "binding" : "bindings";
+    const tableWord = wording === "friendly" ? (tables === 1 ? "change" : "changes") : tables === 1 ? "write" : "writes";
+    return term("transform.breakdown", { keys, keyWord, tables, tableWord });
   };
 
   return (
@@ -67,11 +72,9 @@ export function TransformsTab({ nav }: { nav: ReactNode }) {
       {nav}
       <CenterScroll>
         <Panel className="p-5">
-          <SectionLabel>Swap Ctrl ↔ GUI</SectionLabel>
+          <SectionLabel>{term("transform.osSwap.title")}</SectionLabel>
           <p className="mt-1.5 text-body leading-relaxed text-faint">
-            Converts a PC-style keymap to its macOS counterpart (and back — the swap is
-            its own inverse). Rewrites every binding that names Ctrl or GUI: keys on all
-            layers, combos, morse slots, forks, and macro steps. One step to undo.
+            {term("transform.osSwap.desc")}
           </p>
           <div className="mt-4 flex items-center gap-2 border-t border-line-soft pt-4">
             <Button
@@ -79,7 +82,7 @@ export function TransformsTab({ nav }: { nav: ReactNode }) {
               disabled={busy || planSize(osPlan) === 0}
               onClick={() => execute({ transform: "ctrl-gui-swap" }, osPlan)}
             >
-              Swap everywhere
+              {term("transform.osSwap.run")}
             </Button>
             <span title={planBreakdown(osPlan)}>
               <Chip tone={planSize(osPlan) === 0 ? "neutral" : "accent"}>
@@ -98,7 +101,7 @@ export function TransformsTab({ nav }: { nav: ReactNode }) {
           </div>
         )}
         {run.phase === "error" && (
-          <div className="text-center text-body text-danger">Transform failed: {run.message}</div>
+          <div className="text-center text-body text-danger">{term("transform.failed", { message: run.message })}</div>
         )}
       </CenterScroll>
     </div>

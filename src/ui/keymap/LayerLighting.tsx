@@ -13,7 +13,7 @@
 // The lights as a whole are in Layout properties, from the RGB Overview.
 
 import { useEffect, useState } from "react";
-import { useTerms } from "../terms";
+import { useTerms, type TermId } from "../terms";
 import { WhyLit } from "./WhyLit";
 import { openProperties } from "../properties/store";
 import type { LightingEffect } from "../../model/lighting-types";
@@ -46,15 +46,15 @@ const choiceOf = (light: KeyLight): Choice =>
   light.kind === "off" || light.kind === "color" || light.kind === "below" ? light.kind : "status";
 
 /** Each choice, with what it starts as when picked. */
-const CHOICES: Array<{ id: Choice; start: KeyLight; title: string; text: string; needsRules?: boolean; stored?: boolean }> = [
-  { id: "off", start: { kind: "off" }, title: "Off", text: "The LED stays dark." },
-  { id: "color", start: { kind: "color", color: RED, effect: "Solid", timing: DEFAULT_TIMING }, title: "Color", text: "One color you pick." },
-  { id: "below", start: { kind: "below" }, title: "Layer below", text: "Shows what the layer below lights.", stored: true },
+const CHOICES: Array<{ id: Choice; start: KeyLight; title: TermId; text: TermId; needsRules?: boolean; stored?: boolean }> = [
+  { id: "off", start: { kind: "off" }, title: "keyLight.off", text: "keyLight.offDesc" },
+  { id: "color", start: { kind: "color", color: RED, effect: "Solid", timing: DEFAULT_TIMING }, title: "keyLight.color", text: "keyLight.colorDesc" },
+  { id: "below", start: { kind: "below" }, title: "keyLight.below", text: "keyLight.belowDesc", stored: true },
   {
     id: "status",
     start: { kind: "lock", lock: "caps_lock", on: RED, off: null },
-    title: "Status light",
-    text: "Shows a lock, the battery, the connection or the lights' own state.",
+    title: "keyLight.status",
+    text: "keyLight.statusDesc",
     needsRules: true,
     stored: true,
   },
@@ -141,7 +141,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
     const yes = await askConfirm({
       title: `Clear every light on ${name}?`,
       body: `${count} key${count === 1 ? " goes" : "s go"} back to what the firmware and the layers below light. Undo brings ${count === 1 ? "it" : "them"} back.`,
-      confirmLabel: "Clear lights",
+      confirmLabel: term("rgb.clearLightsConfirm"),
       danger: true,
     });
     if (!yes) return;
@@ -219,7 +219,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
       {CHOICES.filter((choice) => !choice.needsRules || lights.statusLights).map((choice) => {
         const chosen = choiceOf(shown) === choice.id;
         const notTried = tryOut.on && choice.stored === true;
-        const text = notTried ? "Not for a try-out: it is saved on the layer." : tryOut.on && choice.id === "off" ? "No try-out light: the saved one shows." : choice.text;
+        const text = notTried ? "Not for a try-out: it is saved on the layer." : tryOut.on && choice.id === "off" ? "No try-out light: the saved one shows." : term(choice.text);
         return (
           <div
             key={choice.id}
@@ -247,7 +247,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
                 {chosen && <span className="size-2 rounded-full bg-accent" />}
               </span>
               <span>
-                <span className="block text-ui font-semibold text-ink">{choice.title}</span>
+                <span className="block text-ui font-semibold text-ink">{term(choice.title)}</span>
                 <span className="block text-small text-mute">{text}</span>
               </span>
             </button>
@@ -285,7 +285,7 @@ export function LayerLighting({ ledId }: { ledId: number | undefined }) {
             reason={`No key has a light of its own on ${name}`}
             onClick={() => void clearLayer()}
           >
-            Clear {name}'s lights…
+            {term("keyLight.clearLayer", { layer: name })}
           </Button>
         )}
       </div>

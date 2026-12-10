@@ -131,7 +131,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onDrawer}
-            title="Layers and combos"
+            title={term("sidepanel.title")}
             className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-raised px-2 py-1.5 text-body font-semibold text-ink sm:hidden"
           >
             <MenuIcon size={14} />

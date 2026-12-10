@@ -14,14 +14,14 @@ import { cx } from "../kit";
 import { MoreIcon, WarningIcon } from "../icons";
 import { PICKED } from "../clipboard/listKeys";
 import { useKeyText } from "../useKeyText";
-import { useTerms } from "../terms";
+import { useTerms, type TermLookup } from "../terms";
 import { layerMetadataOf } from "../../model/wanted";
 
-function warningOf(combo: ComboDefinition, twins: number): string | null {
+function warningOf(combo: ComboDefinition, twins: number, term: TermLookup): string | null {
   const needs = comboNeeds(combo);
-  if (needs === "action") return "No action";
-  if (needs === "keys") return "Needs another key";
-  return twins > 0 ? "Duplicate keys" : null;
+  if (needs === "action") return term("combo.noOutput");
+  if (needs === "keys") return term("combo.needsKey");
+  return twins > 0 ? term("combo.duplicateKeys") : null;
 }
 
 function LayerChip({ children }: { children: ReactNode }) {
@@ -93,11 +93,12 @@ export function ComboCard({
   rowProps: object;
 }) {
   const keyText = useKeyText();
+  const term = useTerms();
   const { bundle, state } = useWorkbench();
   const layer = comboLayer(combo);
   const sorted = [...layers].sort((a, b) => (a ?? -1) - (b ?? -1));
-  const warning = warningOf(combo, twins);
-  const action = keyText.glyph(comboOutput(combo)).text || "No action";
+  const warning = warningOf(combo, twins, term);
+  const action = keyText.glyph(comboOutput(combo)).text || term("combo.noOutput");
   // A combo of actions is matched on its own layer, else the default one.
   const actionAt = (row: number, col: number): KeyAction =>
     actionThrough(state.want.layers, layer ?? state.want.defaultLayer, row * bundle.caps.num_cols + col);
@@ -145,7 +146,7 @@ export function ComboCard({
           >
             {action}
           </span>
-          {view === "list" && <span className="shrink-0 text-small text-faint">{comboTriggerCount(combo)} keys</span>}
+          {view === "list" && <span className="shrink-0 text-small text-faint">{term("combo.keyCount", { count: comboTriggerCount(combo) })}</span>}
         </button>
         <button
           type="button"
@@ -175,7 +176,7 @@ export function ComboCard({
       {(view === "cards" || warning) && (
         <div className="flex flex-wrap items-center gap-1.5 pl-1">
           {view === "cards" &&
-            sorted.map((one) => <LayerChip key={one ?? "all"}>{one === undefined ? "All Layers" : layerName(layerMetadataOf(state), one)}</LayerChip>)}
+            sorted.map((one) => <LayerChip key={one ?? "all"}>{one === undefined ? term("combo.allLayers") : layerName(layerMetadataOf(state), one)}</LayerChip>)}
           {warning && (
             <span className="flex items-center gap-1 text-small font-semibold text-warn">
               <WarningIcon size={11} /> {warning}

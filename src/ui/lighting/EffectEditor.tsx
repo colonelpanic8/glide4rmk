@@ -10,6 +10,7 @@ import { ColorPicker } from "./ColorPicker";
 import type { EffectKind, EffectTiming } from "../../model/lighting/effect";
 import { blinkDuty, buildEffect, effectKind, effectRgb, effectTiming, timingBounds } from "../../model/lighting/effect";
 import { numberEntry, type NumberEntryOptions } from "./numberEntry";
+import { useTerms } from "../terms";
 
 export function NumberField({
   label,
@@ -83,6 +84,7 @@ export function EffectTimingFields({
   /** The timing as each number is typed. */
   onTyping?: (timing: EffectTiming) => void;
 }) {
+  const term = useTerms();
   if (kind === "Solid") return null;
   // A blink stored above 100 percent shows, and is written on a change, as the 100 it runs at.
   const shown = { ...timing, duty: blinkDuty(timing.duty) };
@@ -101,9 +103,9 @@ export function EffectTimingFields({
   );
   return (
     <>
-      {field("periodMs", "Period", "ms")}
-      {kind === "Blink" ? field("duty", "Duty", "%") : field("stepMs", "Step", "ms")}
-      {field("phaseMs", "Phase", "ms")}
+      {field("periodMs", term("lightTiming.period"), "ms")}
+      {kind === "Blink" ? field("duty", term("lightTiming.duty"), "%") : field("stepMs", term("lightTiming.step"), "ms")}
+      {field("phaseMs", term("lightTiming.phase"), "ms")}
     </>
   );
 }

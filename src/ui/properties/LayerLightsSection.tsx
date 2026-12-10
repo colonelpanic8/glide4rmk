@@ -45,7 +45,7 @@ export function LayerLightsSection() {
     const yes = await askConfirm({
       title: term("rgb.clearLayerAsk", { layer: nameOf(layer) }),
       body: term("rgb.clearLayerBody", { count: countOf(layer) }),
-      confirmLabel: "Clear lights",
+      confirmLabel: term("rgb.clearLightsConfirm"),
       danger: true,
     });
     if (!yes) return;
@@ -123,7 +123,7 @@ export function LayerLightsSection() {
                         {term("rgb.copyTo")}
                       </Button>
                       <Button variant="outline" className="px-2.5 py-1 text-small" disabled={busy} data-action="clear" onClick={() => void clear(layer)}>
-                        Clear…
+                        {term("rgb.clearEllipsis")}
                       </Button>
                     </>
                   )}

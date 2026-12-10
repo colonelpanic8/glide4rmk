@@ -5,6 +5,7 @@
 import type { LightingIndicatorCondition, LightingSplitForce, LightingSplitLink } from "../../../model/lighting-types";
 import type { Rule } from "../../../model/lighting/rules";
 import { maskHasLayer, setLayerInMask } from "../../../model/lighting/wake-layers";
+import { useTerms } from "../../terms";
 import { Condition, SELECT } from "./fields";
 
 const LOCKS = [
@@ -27,6 +28,7 @@ export function StateConditions({
   /** The table carries the keyboard's own state (maintenance, the split link). */
   deviceState: boolean;
 }) {
+  const term = useTerms();
   const layerSet = rule.layers;
   // No layer named is the same as no condition; collapse it so it reads honestly.
   const setLayerSet = (next: { active: number; inactive: number }) =>
@@ -41,7 +43,7 @@ export function StateConditions({
   return (
     <>
       {/* Effects state: whether the extension band is rendering, which is what RGB_TOG flips. */}
-      <Condition label="Effects state" on={rule.effects !== undefined} onToggle={(on) => edit({ ...rule, effects: on ? { enabled: true } : undefined })}>
+      <Condition label={term("rules.condEffects")} on={rule.effects !== undefined} onToggle={(on) => edit({ ...rule, effects: on ? { enabled: true } : undefined })}>
         <select value={rule.effects?.enabled ? "on" : "off"} onChange={(e) => edit({ ...rule, effects: { enabled: e.target.value === "on" } })} className={SELECT}>
           <option value="on">effects on</option>
           <option value="off">effects off</option>
@@ -49,7 +51,7 @@ export function StateConditions({
       </Condition>
 
       {/* Other layers: every layer marked active must be held and none marked inactive, on top of the layer condition. */}
-      <Condition label="Other layers" on={layerSet !== undefined} onToggle={(on) => edit({ ...rule, layers: on ? { active: 0, inactive: 0 } : undefined })}>
+      <Condition label={term("rules.condOtherLayers")} on={layerSet !== undefined} onToggle={(on) => edit({ ...rule, layers: on ? { active: 0, inactive: 0 } : undefined })}>
         {layerSet && (
           <div className="grid grid-cols-2 gap-x-3 gap-y-1 pl-2">
             {Array.from({ length: Math.min(32, numLayers) }, (_, n) => {
@@ -80,7 +82,7 @@ export function StateConditions({
 
       {/* Lock lights: each named lock must match the state the host reports. */}
       <Condition
-        label="Lock indicators"
+        label={term("rules.condLocks")}
         on={indicators !== undefined}
         onToggle={(on) => edit({ ...rule, indicators: on ? { num_lock: undefined, caps_lock: true, scroll_lock: undefined } : undefined })}
       >
@@ -106,7 +108,7 @@ export function StateConditions({
 
       {deviceState && (
         <Condition
-          label="Maintenance state"
+          label={term("rules.condMaintenance")}
           on={rule.maintenance !== undefined}
           onToggle={(on) => edit({ ...rule, maintenance: on ? { unlocked: true } : undefined })}
         >
@@ -123,7 +125,7 @@ export function StateConditions({
 
       {deviceState && (
         <Condition
-          label="Split transport"
+          label={term("rules.condSplit")}
           on={split !== undefined}
           onToggle={(on) => edit({ ...rule, split_transport: on ? { link: undefined, force: "Auto" } : undefined })}
         >
@@ -140,7 +142,7 @@ export function StateConditions({
                 >
                   <option value="any">any</option>
                   <option value="Wired">wired</option>
-                  <option value="Ble">Bluetooth</option>
+                  <option value="Ble">{term("ble.name")}</option>
                 </select>
               </label>
               <label className="text-small text-faint">

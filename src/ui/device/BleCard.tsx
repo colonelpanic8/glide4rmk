@@ -100,7 +100,7 @@ export function BleCard() {
   return (
     <Panel className="p-4">
       <div className="flex items-center justify-between">
-        <SectionLabel>Bluetooth</SectionLabel>
+        <SectionLabel>{term("ble.name")}</SectionLabel>
         {status && (
           <Chip tone={status.state === "Connected" ? "accent" : "neutral"}>
             <BleIcon size={11} />

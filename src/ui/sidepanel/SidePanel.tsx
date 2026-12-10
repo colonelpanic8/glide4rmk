@@ -44,7 +44,7 @@ function ListSwitch({ value, onChange }: { value: List | null; onChange: (list: 
     <div className="flex gap-1 rounded-lg border border-line bg-raised p-1 shadow-inner">
       {(
         [
-          ["layers", "Layers"],
+          ["layers", term("layers.heading")],
           ["combos", term("section.combos")],
         ] as const
       ).map(([id, label]) => (

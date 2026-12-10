@@ -9,11 +9,12 @@ import { NEW_DELAY_MS, sendStep } from "../../../model/macro-draft";
 import { isEncodableText } from "../../../model/macros";
 import type { Pick } from "../../keymap/pickKey";
 import { Button, cx } from "../../kit";
+import { useTerms, type TermId } from "../../terms";
 import { Heading, SendKindChoice, StepPicker, panelClass } from "./MacroSteps";
 
 type Tab = "step" | "text" | "control";
-const TABS: ReadonlyArray<[Tab, string]> = [
-  ["step", "Step"],
+const TABS: ReadonlyArray<[Tab, string | TermId, true?]> = [
+  ["step", "macro.step", true],
   ["text", "Type text"],
   ["control", "Pause & release"],
 ];
@@ -35,6 +36,7 @@ export function MacroAdd({
   /** Adds steps; `open` selects the first one added. */
   onAdd: (steps: MacroStep[], open?: boolean) => void;
 }) {
+  const term = useTerms();
   const [tab, setTab] = useState<Tab>(startOn);
   const [kind, setKind] = useState<SendKind>("tap");
   const [text, setText] = useState("");
@@ -49,9 +51,9 @@ export function MacroAdd({
     <>
       <Heading>Add to this macro</Heading>
       <div className="flex flex-wrap gap-1.5">
-        {TABS.map(([id, label]) => (
+        {TABS.map(([id, label, isTerm]) => (
           <button key={id} type="button" data-testid={`macro-tab-${id}`} onClick={() => { setTab(id); setNote(""); }} className={chip(tab === id)}>
-            {label}
+            {isTerm ? term(label as TermId) : label}
           </button>
         ))}
       </div>

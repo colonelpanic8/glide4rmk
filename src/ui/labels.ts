@@ -10,6 +10,7 @@ import type {
   Morse,
 } from "../model/action-types";
 import { activeLocale, characterFor, keycapCharacter } from "./locale";
+import { termFor } from "./terms";
 import { DEFAULT_TAP_HOLD_PROFILE } from "../model/morse";
 import { slotsOf } from "../model/key-slots";
 import { heldModifiers, modifierOfKey } from "../model/modifier-keys";
@@ -348,7 +349,7 @@ export function keyActionGlyph(action: KeyAction, morse: readonly Morse[], text:
 
 /** One-line description for the inspector header. */
 export function keyActionDescription(action: KeyAction, text: TextContext): string {
-  if (action === "No") return "No action";
+  if (action === "No") return termFor("combo.noOutput", "technical");
   if (action === "Transparent") return "Transparent — falls through to lower layer";
   if ("Single" in action) return actionDescription(action.Single, text);
   if ("Tap" in action) return `Tap: ${actionDescription(action.Tap, text)}`;
@@ -367,7 +368,7 @@ export function keyActionDescription(action: KeyAction, text: TextContext): stri
 }
 
 export function actionDescription(action: Action, text: TextContext): string {
-  if (action === "No") return "No action";
+  if (action === "No") return termFor("combo.noOutput", "technical");
   if (typeof action === "string") return action;
   if ("Key" in action) return `Key · ${keyCodeLabel(action.Key, text.os)}`;
   if ("Modifier" in action) return `Modifier · ${modifierText(action.Modifier, text.os)}`;

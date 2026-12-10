@@ -6,9 +6,11 @@ import { useWorkbench } from "../state";
 import { useMatrixPoll } from "../matrix-poll";
 import { Button, Panel, SectionLabel } from "../kit";
 import { SpinnerIcon } from "../icons";
+import { useTerms } from "../terms";
 
 export function MatrixTester() {
   const { bundle } = useWorkbench();
+  const term = useTerms();
   const cols = bundle.caps.num_cols;
   const [active, setActive] = useState(false);
   const indices = useMatrixPoll(active);
@@ -17,7 +19,7 @@ export function MatrixTester() {
   return (
     <Panel className="p-4">
       <div className="flex items-center gap-3">
-        <SectionLabel>Matrix tester</SectionLabel>
+        <SectionLabel>{term("device.matrixTester")}</SectionLabel>
         {active && (
           <span className="flex items-center gap-1.5 text-small text-accent">
             <SpinnerIcon size={11} />
@@ -35,7 +37,7 @@ export function MatrixTester() {
           className="py-1"
           onClick={() => setActive((v) => !v)}
         >
-          {active ? "Stop test" : "Test matrix"}
+          {active ? term("device.stopTest") : term("device.testMatrix")}
         </Button>
       </div>
       {active ? (
@@ -56,8 +58,7 @@ export function MatrixTester() {
         </div>
       ) : (
         <p className="mt-2 text-body leading-relaxed text-mute">
-          Poll the live key matrix and light up whatever is physically pressed — handy for
-          checking switches and solder joints.
+          {term("device.matrixTesterHint")}
         </p>
       )}
     </Panel>

@@ -167,18 +167,18 @@ export function CombosTab({
           {editing ? (
             <>
               <span className="text-body text-mute">
-                Click keys to add them to the chord
+                {term("combo.capturePrompt")}
               </span>
               <Chip tone={full ? "accent" : "neutral"} className="tnum">
                 {triggerCount} / {maxKeys} keys
               </Chip>
               <span className="tnum text-small text-faint">
-                capturing from layer {captureLayer}
+                {term("combo.captureLayer", { layer: captureLayer, name: layerName(layerMetadataOf(state), captureLayer) })}
               </span>
             </>
           ) : (
             <span className="text-body text-faint">
-              Select a combo — or add one — to capture its trigger keys on the board.
+              {term("combo.selectPrompt")}
             </span>
           )}
         </div>
@@ -204,14 +204,14 @@ export function CombosTab({
         <div className="flex items-center justify-between">
           <SectionLabel>{term("section.combos")}</SectionLabel>
           <span className="tnum text-small text-faint">
-            {state.want.combos.filter((c) => !comboIsEmpty(c)).length} / {combos?.slots ?? 0} slots
+            {term("combo.slotsUsed", { used: state.want.combos.filter((c) => !comboIsEmpty(c)).length, capacity: combos?.slots ?? 0 })}
           </span>
         </div>
 
         <div className="mt-2 flex flex-col gap-1.5">
           {entries.length === 0 && (
             <div className="rounded-lg border border-line-soft bg-well/50 px-3 py-4 text-center text-body text-faint">
-              No combos yet. A combo fires an action when several keys are pressed together.
+              {term("combo.empty")}
             </div>
           )}
           {entries.map(({ value: combo, index }) => (
@@ -249,7 +249,7 @@ export function CombosTab({
           ))}
           <Button variant="outline" onClick={addNew} disabled={!hasFree || editing}>
             <PlusIcon size={12} />
-            {hasFree ? "Add combo" : "All slots in use"}
+            {hasFree ? term("combo.add") : term("combo.allFull")}
           </Button>
         </div>
 
@@ -257,7 +257,7 @@ export function CombosTab({
           <div className="mt-4 flex min-h-0 flex-col gap-3 border-t border-line-soft pt-3">
             <div>
               <div className="flex items-center justify-between gap-3">
-                <SectionLabel>Trigger keys</SectionLabel>
+                <SectionLabel>{term("combo.triggers")}</SectionLabel>
                 <select
                   value={comboIsActions(draft) ? "actions" : "positions"}
                   onChange={(event) => {
@@ -270,8 +270,8 @@ export function CombosTab({
                   }}
                   className="rounded-lg border border-line bg-well px-2 py-1 text-body text-ink"
                 >
-                  <option value="actions">Match actions</option>
-                  <option value="positions">Match positions</option>
+                  <option value="actions">{term("combo.matchActions")}</option>
+                  <option value="positions">{term("combo.matchPositions")}</option>
                 </select>
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -338,7 +338,7 @@ export function CombosTab({
             />
 
             <div className="text-small text-faint">
-              Chord window: {behaviorOf(state) ? `${behaviorOf(state)?.combo_timeout_ms} ms` : "—"} ·{" "}
+              {term("combo.window")}: {behaviorOf(state) ? `${behaviorOf(state)?.combo_timeout_ms} ms` : "—"} ·{" "}
               <button
                 type="button"
                 className="cursor-pointer underline underline-offset-2 transition-colors duration-120 hover:text-mute"
@@ -349,7 +349,7 @@ export function CombosTab({
             </div>
 
             <div>
-              <SectionLabel>Output</SectionLabel>
+              <SectionLabel>{term("combo.output")}</SectionLabel>
               <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-line bg-raised px-3 py-2">
                 <span className="font-mono text-ui text-ink">
                   {keyText.glyph(comboOutput(draft)).text || "unset"}
@@ -375,7 +375,7 @@ export function CombosTab({
                 disabled={!dirty || triggerCount < 2 || comboOutput(draft) === "No"}
                 onClick={() => io.setSlot("combos", sel, structuredClone(draft))}
               >
-                Save combo
+                {term("combo.save")}
               </Button>
               <Button
                 variant="danger"
@@ -393,7 +393,7 @@ export function CombosTab({
               </Button>
             </div>
             {editing && triggerCount === 1 && (
-              <div className="text-small text-warn">A combo needs at least two trigger keys.</div>
+              <div className="text-small text-warn">{term("combo.minTriggers")}</div>
             )}
           </div>
         )}

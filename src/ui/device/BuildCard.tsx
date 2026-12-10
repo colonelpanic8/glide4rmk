@@ -9,6 +9,7 @@ import {
   revsDiverge,
 } from "../../session/build-identity";
 import { Panel, Row, SectionLabel } from "../kit";
+import { useTerms } from "../terms";
 
 /**
  * What this client and the firmware were each built from.
@@ -21,6 +22,7 @@ import { Panel, Row, SectionLabel } from "../kit";
  * ignore it.
  */
 export function BuildCard({ build }: { build: BuildInfo | null }) {
+  const term = useTerms();
   const parsed = build ? parseBuildLabel(build.label) : null;
   const agreement = parsed ? compareRevs(parsed) : null;
 
@@ -29,13 +31,13 @@ export function BuildCard({ build }: { build: BuildInfo | null }) {
 
   return (
     <Panel className="col-span-2 p-4">
-      <SectionLabel>Build</SectionLabel>
+      <SectionLabel>{term("device.build")}</SectionLabel>
       <div className="mt-2 flex flex-col divide-y divide-line-soft">
-        <Row label="Firmware" mono>
+        <Row label={term("device.firmware")} mono>
           {build ? build.label : "not reported"}
         </Row>
         {CLIENT_REVS.map((pin) => (
-          <Row key={pin.input} label={`This client · ${pin.input}`} mono>
+          <Row key={pin.input} label={term("device.clientRev", { input: pin.input })} mono>
             {pin.rev.slice(0, 8)}
             {agreement && mark(pin.input === "rmk" ? agreement.rmk : agreement.app)}
           </Row>

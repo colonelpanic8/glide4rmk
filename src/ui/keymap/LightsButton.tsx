@@ -24,7 +24,7 @@ export function LightsButton({ shown, onShown }: {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   if (!capabilities.has("lighting.state")) return null;
   const items: MenuEntry[] = [
-    ...(shown === undefined ? [] : [{ id: "show", label: shown ? "Hide lights" : "Show lights" }, "-" as const]),
+    ...(shown === undefined ? [] : [{ id: "show", label: shown ? term("rgb.hideLights") : term("rgb.showLights") }, "-" as const]),
     { id: "overview", label: `${term("rgb.overview")}…` },
     ...(capabilities.has("lighting.extension") ? [{ id: "effects", label: `${term("rgb.effects")}…` }] : []),
   ];
@@ -35,7 +35,7 @@ export function LightsButton({ shown, onShown }: {
         type="button"
         aria-haspopup="menu"
         aria-expanded={menu !== null}
-        aria-label="Lights"
+        aria-label={term("rgb.lights")}
         onClick={(event) => {
           const box = event.currentTarget.getBoundingClientRect();
           setMenu({ x: box.right - 230, y: box.top - 8 - ROW_HEIGHT * items.length });
@@ -51,7 +51,7 @@ export function LightsButton({ shown, onShown }: {
         <RowMenu
           x={menu.x}
           y={menu.y}
-          label="Lights"
+          label={term("rgb.lights")}
           items={items}
           onClose={() => setMenu(null)}
           onAction={(id) => {

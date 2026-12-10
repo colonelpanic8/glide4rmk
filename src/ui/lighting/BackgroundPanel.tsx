@@ -96,7 +96,7 @@ export function BackgroundPanel() {
     <div className="flex flex-col gap-2">
         <label className="flex cursor-pointer items-center justify-between text-body text-mute">
           <span className="flex items-center gap-2">
-            Background
+            {term("rgb.background")}
             <span
               className="size-3 rounded-full border border-line"
               style={{
@@ -135,7 +135,7 @@ export function BackgroundPanel() {
               track={`linear-gradient(to right, white, ${wireHsvCss(bg.hue, 255, 255)})`}
             />
             <Slider
-              label="Value"
+              label={term("rgb.bgValue")}
               value={bg.value}
               onChange={(value) => setBg({ value })}
               track={`linear-gradient(to right, black, ${wireHsvCss(bg.hue, bg.saturation, 255)})`}

@@ -6,7 +6,7 @@ import { useDevice, useWorkbench } from "../state";
 import { useCapability, useOffer } from "../use-capabilities";
 import { Chip, Panel, Row, SectionLabel } from "../kit";
 import { BatteryGlyph } from "../icons";
-import { KIND_LABEL } from "../session-labels";
+import { sessionKindLabel } from "../session-labels";
 import { LockIndicators } from "../live/LockIndicators";
 import { AutoSwitchToggle } from "./AutoSwitchToggle";
 import { BleCard } from "./BleCard";
@@ -18,11 +18,6 @@ import { FirmwareUpdateCard } from "./FirmwareUpdateCard";
 import { MatrixTester } from "./MatrixTester";
 import { SplitLatencyCard } from "./SplitLatencyCard";
 import { useTerms } from "../terms";
-
-const CONNECTION_LABEL: Record<string, string> = {
-  Usb: "USB",
-  Ble: "BLE",
-};
 
 function hex4(n: number): string {
   return `0x${n.toString(16).padStart(4, "0")}`;
@@ -64,20 +59,20 @@ export function DeviceMode() {
 
         <div className="grid grid-cols-2 gap-4">
           <Panel className="p-4">
-            <SectionLabel>Identity</SectionLabel>
+            <SectionLabel>{term("device.identity")}</SectionLabel>
             <div className="mt-2 flex flex-col divide-y divide-line-soft">
-              <Row label="Product">{info.product_name}</Row>
-              <Row label="Manufacturer">{info.manufacturer}</Row>
-              <Row label="Serial" mono>
+              <Row label={term("device.product")}>{info.product_name}</Row>
+              <Row label={term("device.manufacturer")}>{info.manufacturer}</Row>
+              <Row label={term("device.serial")} mono>
                 {info.serial_number || "—"}
               </Row>
-              <Row label="Vendor / product id" mono>
+              <Row label={term("device.vidPid")} mono>
                 {hex4(info.vendor_id)} · {hex4(info.product_id)}
               </Row>
-              <Row label="RMK firmware" mono>
+              <Row label={term("device.rmkFirmware")} mono>
                 v{info.rmk_version.major}.{info.rmk_version.minor}.{info.rmk_version.patch}
               </Row>
-              <Row label="Rynk protocol" mono>
+              <Row label={term("device.rynkProtocol")} mono>
                 v{protocol.major}.{protocol.minor}
               </Row>
             </div>
@@ -93,7 +88,7 @@ export function DeviceMode() {
               <Row label={term("device.matrix")}>
                 {caps.num_rows} × {caps.num_cols}
               </Row>
-              <Row label="Layers">{caps.num_layers}</Row>
+              <Row label={term("layers.heading")}>{caps.num_layers}</Row>
               <Row label={term("device.encoders")}>{caps.num_encoders}</Row>
               {combos && <Row label={term("section.combos")}>{combos.slots}</Row>}
               {macros && <Row label={term("device.macroSpace")}>{macros.bytes ?? 0} B</Row>}
@@ -109,7 +104,7 @@ export function DeviceMode() {
           </Panel>
 
           <Panel className="p-4">
-            <SectionLabel>Battery</SectionLabel>
+            <SectionLabel>{term("device.battery")}</SectionLabel>
             {battery ? (
               <div className="mt-3 flex items-center gap-4">
                 <BatteryGlyph
@@ -136,21 +131,23 @@ export function DeviceMode() {
 
           <Panel className="p-4">
             <div className="flex items-center justify-between">
-              <SectionLabel>Connection</SectionLabel>
+              <SectionLabel>{term("device.connection")}</SectionLabel>
               <LockIndicators />
             </div>
             <div className="mt-2 flex flex-col divide-y divide-line-soft">
-              <Row label="Session">{bundle.session.label}</Row>
-              <Row label="Transport">{KIND_LABEL[bundle.session.kind] ?? bundle.session.kind}</Row>
+              <Row label={term("device.session")}>{bundle.session.label}</Row>
+              <Row label={term("device.transport")}>{sessionKindLabel(bundle.session.kind, term)}</Row>
               {conn ? (
                 <>
                   <Row label="USB">{conn.usb}</Row>
                   {radio && (
-                    <Row label="BLE">
+                    <Row label={term("ble.name")}>
                       {selectedBle(conn).state} · profile {conn.selected}
                     </Row>
                   )}
-                  <Row label={term("device.preferred")}>{CONNECTION_LABEL[conn.preferred] ?? conn.preferred}</Row>
+                  <Row label={term("device.preferred")}>
+                    {conn.preferred === "Usb" ? "USB" : conn.preferred === "Ble" ? term("ble.name") : conn.preferred}
+                  </Row>
                 </>
               ) : (
                 <Row label="Status">unknown</Row>

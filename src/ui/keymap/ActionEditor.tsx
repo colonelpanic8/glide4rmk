@@ -225,7 +225,7 @@ function tabsFor(has: (id: "behaviors.macros" | "behaviors.morse" | "lighting.st
   const out: Array<{ id: Tab; label: string }> = [
     { id: "keys", label: term("pick.keys") },
     { id: "mods", label: term("pick.mods") },
-    { id: "layers", label: "Layers" },
+    { id: "layers", label: term("layers.heading") },
     { id: "behavior", label: term("pick.behavior") },
     { id: "advanced", label: term("behavior.tapHold") },
   ];
