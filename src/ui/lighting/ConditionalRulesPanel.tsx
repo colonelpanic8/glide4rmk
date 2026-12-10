@@ -13,14 +13,14 @@
 
 import { lightingKeyLegend } from "./keyLegend";
 import { LIVE_VIEW } from "../../model/lighting/preview";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDevice, useWorkbench } from "../state";
 import { busyOf } from "../../model/busy-state";
 import { conditionalTablesEqual } from "../../model/lighting/compare";
 import { Button, SectionLabel } from "../kit";
 import { useCapabilities, useCapability } from "../use-capabilities";
 import { PlusIcon } from "../icons";
-import { runtimeConditionalSupported } from "../../model/lighting/firmware-rules";
+import { previewFromDevice, runtimeConditionalRuleMatches, runtimeConditionalSupported } from "../../model/lighting/firmware-rules";
 import { keyAddressWithLegend } from "../key-address";
 import { layerName } from "../layer-names";
 import { appendRule, moveRule, newRule, removeRule, replaceRule, type Rule, type Rules } from "../../model/lighting/rules";
@@ -29,7 +29,7 @@ import { useTerms } from "../terms";
 import { RuleList } from "./rules/RuleList";
 import { MoveLayerRules } from "./rules/MoveLayerRules";
 import { RuleEditor } from "./rules/RuleEditor";
-import { layerMetadataOf } from "../../model/wanted";
+import { extensionOf, layerMetadataOf, outputModeOf } from "../../model/wanted";
 
 const DEFAULT_EFFECT = { Solid: { color: { r: 40, g: 160, b: 255 } } } as const;
 
@@ -41,6 +41,19 @@ export function ConditionalRulesPanel() {
   const ruleTable = useCapability("lighting.rules");
   const capabilities = useCapabilities();
   const [selectedRule, setSelectedRule] = useState<Rule | null>(null);
+  const connected = bundle.session.kind !== "offline";
+  const outputMode = outputModeOf(state)?.mode;
+  const extension = extensionOf(state);
+  const effectsEnabled = extension ? extension.state.value !== 0 : null;
+
+  useEffect(() => {
+    if (connected) void io.refreshDeviceState();
+  }, [connected, io]);
+
+  const preview = useMemo(
+    () => (connected ? previewFromDevice(device, state.want.defaultLayer, { outputMode, effectsEnabled }) : null),
+    [connected, device, state.want.defaultLayer, outputMode, effectsEnabled],
+  );
 
   const ledLabels = useMemo(() => {
     const labels = new Map<number, string>();
@@ -108,6 +121,7 @@ export function ConditionalRulesPanel() {
         onDrop={(index) => setRules(removeRule(rules, index))}
         ledName={ledName}
         nameOf={nameOf}
+        isRuleActive={preview ? (entry) => runtimeConditionalRuleMatches(entry, preview) : undefined}
       />
 
       <Button

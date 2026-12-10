@@ -252,7 +252,7 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
           { mode_flags: 0 },
         );
 
-  const [layerState, battery, connection, peripheralBattery] = await Promise.all([
+  const [layerState, battery, connection, peripheralBattery, maintenanceMode, splitTransport] = await Promise.all([
     session.keymap.layerState(),
     session.device.battery().catch(() => "Unavailable" as const),
     session.device.connectionStatus().catch(() => null),
@@ -262,6 +262,12 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
           .then((status) => status.battery)
           .catch(() => "Unavailable" as const)
       : Promise.resolve("Unavailable" as const),
+    session.kind === "offline"
+      ? Promise.resolve(null)
+      : session.device.maintenanceMode().catch(() => null),
+    session.kind === "offline" || !caps.is_split
+      ? Promise.resolve(null)
+      : session.device.splitTransport().catch(() => null),
   ]);
   const activeLayers = layerState.activeLayers.filter((layer) => layer < caps.num_layers);
   const defaultLayer = layerState.defaultLayer;
@@ -326,6 +332,8 @@ export async function openBundle(session: RynkSession): Promise<ConnectedBundle>
     battery,
     peripheralBattery,
     connection,
+    maintenanceMode,
+    splitTransport,
     lightingState,
     lightingOutputMode,
     overlay,

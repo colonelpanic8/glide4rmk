@@ -6,11 +6,13 @@ import type {
   LightingAdvancedConditionalSceneCell,
   LightingSceneCell,
 } from "../../vendor/rynk-wasm/rynk_wasm";
+import type { RuntimeLightingRule } from "../../session/types";
 import {
   conditionalRuleMatches,
   describeRuleConditions,
   firmwarePreviewCells,
   firmwareRuleGroups,
+  previewFromDevice,
   runtimeConditionalRuleMatches,
 } from "./firmware-rules";
 
@@ -269,5 +271,52 @@ describe("firmware rule groups", () => {
       (layer) => `L${layer}`,
     );
     expect(groups.every((group) => group.active)).toBe(true);
+  });
+});
+
+describe("previewFromDevice", () => {
+  const baseRule: RuntimeLightingRule = {
+    cell: {
+      conditions: { layer: undefined, battery: undefined, output_mode: undefined },
+      led_id: 7,
+      effect: green,
+    },
+    connection: undefined,
+    effects: undefined,
+    layers: undefined,
+    indicators: undefined,
+  };
+
+  const baseDevice = {
+    activeLayers: [0],
+    battery: "Unavailable" as const,
+    peripheralBattery: "Unavailable" as const,
+    connection: null,
+    ledIndicator: null,
+    maintenanceMode: null,
+    splitTransport: null,
+  };
+
+  it("maps live maintenance mode and split transport into rule evaluation", () => {
+    const maintenanceLocked: RuntimeLightingRule = { ...baseRule, maintenance: { unlocked: false } };
+    const splitWired: RuntimeLightingRule = {
+      ...baseRule,
+      split_transport: { link: "Wired", force: "Auto" },
+    };
+
+    const unknown = previewFromDevice(baseDevice, 0);
+    expect(runtimeConditionalRuleMatches(maintenanceLocked, unknown)).toBe(false);
+    expect(runtimeConditionalRuleMatches(splitWired, unknown)).toBe(false);
+
+    const live = previewFromDevice(
+      {
+        ...baseDevice,
+        maintenanceMode: { enabled: false, default_enabled: true },
+        splitTransport: { auto: true, forced: "Auto", cable_detected: true, wired_active: true },
+      },
+      0,
+    );
+    expect(runtimeConditionalRuleMatches(maintenanceLocked, live)).toBe(true);
+    expect(runtimeConditionalRuleMatches(splitWired, live)).toBe(true);
   });
 });

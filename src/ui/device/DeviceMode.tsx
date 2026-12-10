@@ -1,16 +1,17 @@
 // Device mode: identity, capabilities, status, BLE, matrix tester — and the
 // danger zone. Each card is its own file; this one is the page.
 
+import { useEffect, useState } from "react";
 import { KeyboardCanvas } from "../KeyboardCanvas";
 import { useDevice, useWorkbench } from "../state";
 import { useCapability, useOffer } from "../use-capabilities";
-import { Chip, Panel, Row, SectionLabel } from "../kit";
+import { Button, Chip, Panel, Row, SectionLabel } from "../kit";
 import { BatteryGlyph } from "../icons";
 import { KIND_LABEL } from "../session-labels";
 import { LockIndicators } from "../live/LockIndicators";
 import { AutoSwitchToggle } from "./AutoSwitchToggle";
 import { BleCard } from "./BleCard";
-import { selectedBle } from "../../model/device-state";
+import { describeMaintenanceMode, describeSplitTransport, selectedBle } from "../../model/device-state";
 import { BuildCard } from "./BuildCard";
 import { DangerZone } from "./DangerZone";
 import { DiagnosticsCard } from "./DiagnosticsCard";
@@ -29,9 +30,10 @@ function hex4(n: number): string {
 }
 
 export function DeviceMode() {
-  const { bundle } = useWorkbench();
+  const { bundle, io } = useWorkbench();
   const term = useTerms();
   const device = useDevice();
+  const [refreshing, setRefreshing] = useState(false);
   const { info, caps, protocol, build, lightingCaps } = bundle;
   const bluetooth = useCapability("bluetooth");
   const combos = useCapability("combos");
@@ -46,6 +48,16 @@ export function DeviceMode() {
   const firmwareUpdate = useOffer("device.firmwareUpdate");
   const battery = device.battery !== "Unavailable" ? device.battery.Available : null;
   const conn = device.connection;
+  const splitLink = describeSplitTransport(device.splitTransport);
+
+  useEffect(() => {
+    void io.refreshDeviceState();
+  }, [io]);
+
+  const refreshStatus = () => {
+    setRefreshing(true);
+    void io.refreshDeviceState().finally(() => setRefreshing(false));
+  };
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
@@ -135,9 +147,21 @@ export function DeviceMode() {
           </Panel>
 
           <Panel className="p-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <SectionLabel>Connection</SectionLabel>
-              <LockIndicators />
+              <div className="flex items-center gap-2">
+                <LockIndicators />
+                {(device.maintenanceMode || splitLink) && (
+                  <Button
+                    variant="ghost"
+                    className="px-2 py-0.5 text-caption"
+                    disabled={refreshing}
+                    onClick={refreshStatus}
+                  >
+                    Refresh
+                  </Button>
+                )}
+              </div>
             </div>
             <div className="mt-2 flex flex-col divide-y divide-line-soft">
               <Row label="Session">{bundle.session.label}</Row>
@@ -155,6 +179,10 @@ export function DeviceMode() {
               ) : (
                 <Row label="Status">unknown</Row>
               )}
+              {device.maintenanceMode && (
+                <Row label="Maintenance">{describeMaintenanceMode(device.maintenanceMode)}</Row>
+              )}
+              {splitLink && <Row label="Split link">{splitLink}</Row>}
               {radio && <AutoSwitchToggle />}
             </div>
           </Panel>

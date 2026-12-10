@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { glove80Board } from "../session/mock/glove80";
 import { plain36Board } from "../session/mock/plain36";
+import { unsupported } from "../session/unsupported";
 import { withTestWorkbench, type TestBoard } from "../test/harness";
 import { deviceOf } from "../model/device-state";
 
@@ -44,6 +45,69 @@ describe("device settings go through io, outside the draft", () => {
       }
       expect((await io.setSplitLatency({ powered: 1, battery: 1, override_latency: undefined })).ok).toBe(false);
       expect(dispatched.length).toBe(before);
+    });
+  });
+
+  it("refreshes maintenance mode and split transport into state.device and after split-latency writes", async () => {
+    const initialSplit = { auto: true, forced: "Auto" as const, cable_detected: false, wired_active: false };
+    await withTestWorkbench({ ...glove80Board, splitTransport: initialSplit }, { mode: "draft" }, async ({ io, session, state }) => {
+      expect(deviceOf(state()).maintenanceMode).toEqual({ enabled: true, default_enabled: true });
+      expect(deviceOf(state()).splitTransport).toEqual(initialSplit);
+
+      const locked = { enabled: false, default_enabled: true };
+      const wired = { auto: true, forced: "Wired" as const, cable_detected: true, wired_active: true };
+      vi.spyOn(session.device, "maintenanceMode").mockResolvedValue(locked);
+      vi.spyOn(session.device, "splitTransport").mockResolvedValue(wired);
+
+      await io.refreshDeviceState();
+      expect(deviceOf(state()).maintenanceMode).toEqual(locked);
+      expect(deviceOf(state()).splitTransport).toEqual(wired);
+
+      const bleForced = { auto: true, forced: "Ble" as const, cable_detected: true, wired_active: false };
+      vi.spyOn(session.device, "splitTransport").mockResolvedValue(bleForced);
+      const latency = await io.setSplitLatency({ powered: 1, battery: 4, override_latency: undefined });
+      expect(latency.ok).toBe(true);
+      expect(deviceOf(state()).splitTransport).toEqual(bleForced);
+    });
+  });
+
+  it("latches off unsupported refresh reads and preserves state across transient errors", async () => {
+    await withTestWorkbench(glove80Board, { mode: "live" }, async ({ io, session, state }) => {
+      const maintSpy = vi.spyOn(session.device, "maintenanceMode").mockRejectedValue(new Error("transient hiccup"));
+      const splitSpy = vi.spyOn(session.device, "splitTransport").mockRejectedValue(unsupported("split transport"));
+
+      await io.refreshDeviceState();
+      expect(deviceOf(state()).maintenanceMode).toEqual({ enabled: true, default_enabled: true });
+      expect(maintSpy).toHaveBeenCalledTimes(1);
+      expect(splitSpy).toHaveBeenCalledTimes(1);
+
+      // Unsupported splitTransport is latched off; transient maintenanceMode retries and recovers.
+      maintSpy.mockResolvedValue({ enabled: false, default_enabled: true });
+      await io.refreshDeviceState();
+      expect(deviceOf(state()).maintenanceMode).toEqual({ enabled: false, default_enabled: true });
+      expect(maintSpy).toHaveBeenCalledTimes(2);
+      expect(splitSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("does not poll split transport on a non-split board or either endpoint offline", async () => {
+    await withTestWorkbench(plain36Board, { mode: "live" }, async ({ io, session, state }) => {
+      const splitSpy = vi.spyOn(session.device, "splitTransport");
+      vi.spyOn(session.device, "maintenanceMode").mockResolvedValue({ enabled: false, default_enabled: true });
+      await io.refreshDeviceState();
+      expect(deviceOf(state()).maintenanceMode).toEqual({ enabled: false, default_enabled: true });
+      expect(deviceOf(state()).splitTransport).toBeNull();
+      expect(splitSpy).not.toHaveBeenCalled();
+    });
+
+    await withTestWorkbench({ fixture: "plain" }, { mode: "draft" }, async ({ io, session, state }) => {
+      const maintSpy = vi.spyOn(session.device, "maintenanceMode");
+      const splitSpy = vi.spyOn(session.device, "splitTransport");
+      await io.refreshDeviceState();
+      expect(deviceOf(state()).maintenanceMode).toBeNull();
+      expect(deviceOf(state()).splitTransport).toBeNull();
+      expect(maintSpy).not.toHaveBeenCalled();
+      expect(splitSpy).not.toHaveBeenCalled();
     });
   });
 });

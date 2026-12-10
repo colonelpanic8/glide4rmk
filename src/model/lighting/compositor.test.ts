@@ -239,10 +239,32 @@ describe("compositeScenes: the keyboard's own condition rules", () => {
     expect(unknown.has(3)).toBe(false);
   });
 
-  it("leaves a rule on something the host cannot see unlit: maintenance, the split link", () => {
-    const out = composite(table([rule(2, 30, { maintenance: { unlocked: true } }), rule(3, 40, { split_transport: { link: "Wired", force: undefined } })]));
-    expect(out.has(2)).toBe(false);
-    expect(out.has(3)).toBe(false);
+  it("tests maintenance mode and split transport when reported, and leaves them unlit when unknown or non-auto", () => {
+    const rules = [
+      rule(2, 30, { maintenance: { unlocked: false } }),
+      rule(3, 40, { split_transport: { link: "Wired", force: "Auto" } }),
+    ];
+    const unknown = composite(table(rules));
+    expect(unknown.has(2)).toBe(false);
+    expect(unknown.has(3)).toBe(false);
+
+    const live = composite(
+      table(rules, {
+        maintenanceMode: { enabled: false, default_enabled: true },
+        splitTransport: { auto: true, forced: "Auto", cable_detected: true, wired_active: true },
+      }),
+    );
+    expect(live.get(2)).toEqual({ effect: solid(30), source: "rule" });
+    expect(live.get(3)).toEqual({ effect: solid(40), source: "rule" });
+
+    const nonAuto = composite(
+      table(rules, {
+        maintenanceMode: { enabled: true, default_enabled: true },
+        splitTransport: { auto: false, forced: "Auto", cable_detected: false, wired_active: false },
+      }),
+    );
+    expect(nonAuto.has(2)).toBe(false);
+    expect(nonAuto.has(3)).toBe(false);
   });
 
   it("shows only the compiled rules without the table, as before", () => {

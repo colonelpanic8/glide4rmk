@@ -11,7 +11,7 @@ import type {
 } from "../../vendor/rynk-wasm/rynk_wasm";
 import type { RuntimeLightingRule } from "../../session/types";
 import type { TableCapability } from "../../capabilities";
-import { selectedBle } from "../device-state";
+import { selectedBle, type DeviceReports } from "../device-state";
 
 /** Whether this firmware has a mutable ordered conditional table at all.
  *  Firmware without one reports no table (the status read is rejected, which
@@ -43,6 +43,33 @@ export interface FirmwareLightingPreview {
   maintenanceUnlocked?: boolean;
   /** Live automatic split-selector state, when this board has one. */
   splitTransport?: SplitTransportState;
+}
+
+/** Build the lighting-rule preview from the keyboard's live device reports. */
+export function previewFromDevice(
+  device: Pick<
+    DeviceReports,
+    "activeLayers" | "battery" | "peripheralBattery" | "connection" | "ledIndicator" | "maintenanceMode" | "splitTransport"
+  >,
+  defaultLayer: number,
+  options: {
+    outputMode?: LightingOutputMode;
+    effectsEnabled?: boolean | null;
+  } = {},
+): FirmwareLightingPreview {
+  return {
+    activeLayers: new Set([defaultLayer, ...device.activeLayers]),
+    batteries: new Map([
+      [0, device.battery],
+      [1, device.peripheralBattery],
+    ]),
+    outputMode: options.outputMode,
+    connection: device.connection ?? undefined,
+    effectsEnabled: options.effectsEnabled ?? undefined,
+    indicators: device.ledIndicator ?? undefined,
+    maintenanceUnlocked: device.maintenanceMode?.enabled,
+    splitTransport: device.splitTransport ?? undefined,
+  };
 }
 
 /** Bit `layer` of a layer mask. Masks arrive as numbers, like `wake_layers`. */

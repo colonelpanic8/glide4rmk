@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { exportDocument } from "../config/transfer";
 import { mockProvider } from "../session/mock/board";
+import { openOfflineBoard } from "../session/offline/board";
 import { ortho60Board } from "../session/mock/ortho60";
 import { glove80Board } from "../session/mock/glove80";
 import type { RynkSession } from "../session/types";
@@ -70,6 +71,63 @@ describe("connect-time snapshot", () => {
         expect(bundle.incompleteReads).toEqual(["lighting topology: bad page"]);
       },
     );
+  });
+
+  it("reads maintenance mode and split transport at connect on a split board", async () => {
+    const splitTransport = { auto: true, forced: "Auto" as const, cable_detected: true, wired_active: true };
+    const maintenanceMode = { enabled: false, default_enabled: true };
+    const session = await mockProvider({ ...glove80Board, maintenanceMode, splitTransport }).connect();
+    try {
+      const bundle = await openBundle(session);
+      expect(bundle.maintenanceMode).toEqual(maintenanceMode);
+      expect(bundle.splitTransport).toEqual(splitTransport);
+      const state = initialWorkbenchState(bundle);
+      expect(state.device.maintenanceMode).toEqual(maintenanceMode);
+      expect(state.device.splitTransport).toEqual(splitTransport);
+      expect(bundle.incompleteReads).toEqual([]);
+    } finally {
+      await session.close();
+    }
+  });
+
+  it("falls back to null without marking export incomplete when maintenance or split transport is unsupported", async () => {
+    await readBundle(
+      (session) => {
+        vi.spyOn(session.device, "maintenanceMode").mockRejectedValue(unsupported("maintenance mode"));
+        vi.spyOn(session.device, "splitTransport").mockRejectedValue(new Error("UnknownCmd: GetSplitTransport"));
+      },
+      (bundle) => {
+        expect(bundle.maintenanceMode).toBeNull();
+        expect(bundle.splitTransport).toBeNull();
+        expect(bundle.incompleteReads).toEqual([]);
+      },
+    );
+  });
+
+  it("skips split transport on a non-split board and skips both on an offline layout file", async () => {
+    const ortho = await mockProvider(ortho60Board).connect();
+    try {
+      const splitSpy = vi.spyOn(ortho.device, "splitTransport");
+      const bundle = await openBundle(ortho);
+      expect(bundle.maintenanceMode).toEqual({ enabled: true, default_enabled: true });
+      expect(bundle.splitTransport).toBeNull();
+      expect(splitSpy).not.toHaveBeenCalled();
+    } finally {
+      await ortho.close();
+    }
+
+    const offline = openOfflineBoard("glove80");
+    try {
+      const maintSpy = vi.spyOn(offline.device, "maintenanceMode");
+      const splitSpy = vi.spyOn(offline.device, "splitTransport");
+      const bundle = await openBundle(offline);
+      expect(bundle.maintenanceMode).toBeNull();
+      expect(bundle.splitTransport).toBeNull();
+      expect(maintSpy).not.toHaveBeenCalled();
+      expect(splitSpy).not.toHaveBeenCalled();
+    } finally {
+      await offline.close();
+    }
   });
 });
 

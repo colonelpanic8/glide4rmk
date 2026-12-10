@@ -155,6 +155,8 @@ export interface WorkbenchIo {
   setFollowCable(enabled: boolean): Promise<IoWriteResult>;
   /** The split link's latency policy; answers what the keyboard now uses. */
   setSplitLatency(policy: SplitCentralLatencyPolicy): Promise<SplitLatencyResult>;
+  /** Re-reads maintenance mode and the split link into `state.device`; a no-op offline. */
+  refreshDeviceState(): Promise<void>;
   rebootToBootloader(target?: BootloaderTarget): Promise<void>;
   resetStorage(): Promise<void>;
 }

@@ -54,14 +54,19 @@ function contributingLayers(
 }
 
 /** The keyboard's own condition rules (the editable table) and the reports
- *  they can test. A rule on something not reported here (maintenance, the
- *  split link, a bond) does not match: the host cannot see it. */
+ *  they can test. A rule on something not reported here (for instance a bond
+ *  table, or maintenance/split state on firmware that lacks the query) does
+ *  not match: the host cannot see it. */
 export interface RuleTable {
   rules: readonly RuntimeLightingRule[];
   connection: DeviceReports["connection"];
   indicators: DeviceReports["ledIndicator"];
   /** Whether the firmware's effects are rendering (their value is not 0); null when it has none. */
   effectsEnabled: boolean | null;
+  /** Live maintenance state, when reported; null or absent when unknown. */
+  maintenanceMode?: DeviceReports["maintenanceMode"];
+  /** Live automatic split-selector state, when reported; null or absent when unknown. */
+  splitTransport?: DeviceReports["splitTransport"];
 }
 
 /**
@@ -115,6 +120,8 @@ export function compositeScenes(
     connection: table?.connection ?? undefined,
     indicators: table?.indicators ?? undefined,
     effectsEnabled: table?.effectsEnabled ?? undefined,
+    maintenanceUnlocked: table?.maintenanceMode?.enabled,
+    splitTransport: table?.splitTransport ?? undefined,
   };
   for (const cell of conditionalScenes) {
     if (conditionalRuleMatches(cell, preview)) out.set(cell.led_id, { effect: cell.effect, source: "conditional" });

@@ -8,7 +8,9 @@ import type {
   BleStatus,
   ConnectionStatus,
   LedIndicator,
+  MaintenanceMode,
   ModifierCombination,
+  SplitTransportState,
 } from "../vendor/rynk-wasm/rynk_wasm";
 
 // The report types screens use, named here so that screens never import the
@@ -19,8 +21,12 @@ export type {
   BleStatus,
   /** USB state, every BLE profile, the selected one and the preferred transport. */
   ConnectionStatus,
+  /** Live and compiled-default host maintenance policy. */
+  MaintenanceMode,
   /** A split half: whether it is linked, and its battery. */
   PeripheralStatus,
+  /** Live automatic wired/BLE split-link selector state. */
+  SplitTransportState,
 } from "../vendor/rynk-wasm/rynk_wasm";
 
 /** A split keyboard's other half: showing the lights the keyboard holds
@@ -33,6 +39,10 @@ export interface DeviceReports {
    *  topic for it, so it is not kept current while the keyboard is open. */
   peripheralBattery: BatteryStatus;
   connection: ConnectionStatus | null;
+  /** Live host maintenance state; null when unsupported or offline. */
+  maintenanceMode: MaintenanceMode | null;
+  /** Live automatic split-link selector state; null when unsupported, not split or offline. */
+  splitTransport: SplitTransportState | null;
   /** Highest-precedence active layer, derived from `activeLayers`. */
   currentLayer: number;
   activeLayers: number[];
@@ -44,6 +54,28 @@ export interface DeviceReports {
   /** The other half as last checked, after a send that changed lights or on
    *  asking; null before that, or where the keyboard does not say. */
   otherHalf: OtherHalf | null;
+}
+
+/** Human summary of the keyboard's host maintenance lock. */
+export function describeMaintenanceMode(mode: MaintenanceMode): string {
+  const live = mode.enabled ? "unlocked" : "locked";
+  if (mode.enabled === mode.default_enabled) return live;
+  return `${live} · default ${mode.default_enabled ? "unlocked" : "locked"}`;
+}
+
+/** Human summary of an automatic wired/BLE split link; null when the board has none (`!auto`). */
+export function describeSplitTransport(state: SplitTransportState | null): string | null {
+  if (!state || !state.auto) return null;
+  const link = state.wired_active ? "wired" : "Bluetooth";
+  const force =
+    state.forced === "Auto"
+      ? "auto"
+      : state.forced === "Wired"
+        ? "forced wired"
+        : "forced Bluetooth";
+  const parts = [link, force];
+  if (!state.wired_active && state.cable_detected) parts.push("cable detected");
+  return parts.join(" · ");
 }
 
 /** The selected BLE profile: its slot, its state and whether it is bonded. */

@@ -26,4 +26,23 @@ describe("the Device screen and Details offer what the capabilities say", () => 
     expect(report(await renderOnBoard(glove80Board, <DeviceMode />))).toMatch(/^GLIDE4RMK lighting: board Glove80 \(glove80\);.*scene cells \d+ stored of 160/);
     expect(report(await renderOnBoard(plain36Board, <DeviceMode />))).toContain("effects none; scene cells none");
   });
+
+  it("shows live maintenance mode and an automatic split link, and hides split link when not automatic", async () => {
+    const nonAuto = await renderOnBoard(glove80Board, <DeviceMode />);
+    expect(nonAuto).toContain("Maintenance");
+    expect(nonAuto).toContain("unlocked");
+    expect(nonAuto).not.toContain("Split link<");
+
+    const autoSplit = await renderOnBoard(
+      {
+        ...glove80Board,
+        maintenanceMode: { enabled: false, default_enabled: true },
+        splitTransport: { auto: true, forced: "Auto", cable_detected: true, wired_active: true },
+      },
+      <DeviceMode />,
+    );
+    expect(autoSplit).toContain("locked · default unlocked");
+    expect(autoSplit).toContain("Split link");
+    expect(autoSplit).toContain("wired · auto");
+  });
 });

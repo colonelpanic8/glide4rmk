@@ -3,7 +3,7 @@
 // each kind of condition, reorder, move rules between layers, remove, revert.
 // What it edits is the rule table in the draft (io.setRules), checked here.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { mountWorkbench, type Mounted } from "../../test/mount";
 import type { Rule } from "../../model/lighting/rules";
@@ -99,5 +99,55 @@ describe("the condition rules panel", () => {
     await page.click(page.button("Revert"));
     expect(rules()).toEqual(start);
     expect(page.shows("Revert")).toBe(false);
+  });
+
+  it("previews live maintenance-mode and split-link rule matches and updates on refresh", async () => {
+    const page = await mountWorkbench(<ConditionalRulesPanel />, {
+      board: {
+        ...glove80Board,
+        maintenanceMode: { enabled: false, default_enabled: true },
+        splitTransport: { auto: true, forced: "Auto", cable_detected: true, wired_active: true },
+        seedRuntimeConditionalScenes: [
+          {
+            cell: {
+              conditions: { layer: undefined, battery: undefined, output_mode: undefined },
+              led_id: 0,
+              effect: { Solid: { color: { r: 255, g: 0, b: 0 } } },
+            },
+            connection: undefined,
+            effects: undefined,
+            layers: undefined,
+            indicators: undefined,
+            maintenance: { unlocked: false },
+          },
+          {
+            cell: {
+              conditions: { layer: undefined, battery: undefined, output_mode: undefined },
+              led_id: 1,
+              effect: { Solid: { color: { r: 0, g: 255, b: 0 } } },
+            },
+            connection: undefined,
+            effects: undefined,
+            layers: undefined,
+            indicators: undefined,
+            split_transport: { link: "Wired", force: "Auto" },
+          },
+        ],
+      },
+      mode: "draft",
+    });
+
+    const activeBadges = () => [...page.page.querySelectorAll("span")].filter((el) => el.textContent === "active");
+    expect(activeBadges()).toHaveLength(2);
+
+    vi.spyOn(page.bench.session.device, "maintenanceMode").mockResolvedValue({ enabled: true, default_enabled: true });
+    vi.spyOn(page.bench.session.device, "splitTransport").mockResolvedValue({
+      auto: true,
+      forced: "Ble",
+      cable_detected: false,
+      wired_active: false,
+    });
+    await page.run(() => page.bench.io.refreshDeviceState());
+    expect(activeBadges()).toHaveLength(0);
   });
 });

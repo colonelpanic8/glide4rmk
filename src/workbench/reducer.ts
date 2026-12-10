@@ -7,7 +7,7 @@ import type { KeyAction } from "../vendor/rynk-wasm/rynk_wasm";
 import type { WorkbenchAction, WorkbenchState } from "../model/workbench-state";
 import { selectionWith } from "../model/key-selection";
 import { busyOf, withBusy } from "../model/busy-state";
-import { withDevice } from "../model/device-state";
+import { withDevice, type DeviceReports } from "../model/device-state";
 import { draftEditCount } from "./draft/selectors";
 import { sameValue } from "../model/deep-equal";
 import { applyPatch, itemKey, patchBetween, valueAt, withValues, type SyncItem } from "../sync";
@@ -165,6 +165,16 @@ export function makeWorkbenchReducer(cols: number) {
         return withDevice(state, { modifierState: act.modifiers });
       case "otherHalfChecked":
         return withDevice(state, { otherHalf: act.otherHalf });
+      case "deviceStateRefreshed": {
+        const next: Partial<DeviceReports> = {};
+        if (act.maintenanceMode !== undefined && !sameValue(state.device.maintenanceMode, act.maintenanceMode)) {
+          next.maintenanceMode = act.maintenanceMode;
+        }
+        if (act.splitTransport !== undefined && !sameValue(state.device.splitTransport, act.splitTransport)) {
+          next.splitTransport = act.splitTransport;
+        }
+        return Object.keys(next).length > 0 ? withDevice(state, next) : state;
+      }
       default:
         return state;
     }

@@ -273,12 +273,16 @@ export function Workbench({
         dispatch({ type: "topicBattery", battery: event.BatteryStatusChange });
       } else if ("ConnectionChange" in event) {
         dispatch({ type: "topicConnection", connection: event.ConnectionChange });
+        void io.refreshDeviceState();
       } else if ("LightingChange" in event) {
         io.refreshLighting();
+        void io.refreshDeviceState();
       } else if ("LedIndicatorChange" in event) {
         dispatch({ type: "topicLedIndicator", indicator: event.LedIndicatorChange });
       } else if ("ModifierChange" in event) {
         dispatch({ type: "topicModifier", modifiers: event.ModifierChange });
+      } else if ("SleepState" in event) {
+        void io.refreshDeviceState();
       }
     });
     // Subscribe first, then resample state whose topic updates could have

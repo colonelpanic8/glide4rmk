@@ -34,6 +34,7 @@ export function RuleList({
   onDrop,
   ledName,
   nameOf,
+  isRuleActive,
 }: {
   rules: Rules;
   selected: number | null;
@@ -43,6 +44,8 @@ export function RuleList({
   onDrop: (index: number) => void;
   ledName: (id: number) => string;
   nameOf: (layer: number) => string;
+  /** When connected, whether this rule matches the keyboard's live state. */
+  isRuleActive?: (rule: Rule) => boolean;
 }) {
   const { dispatch } = useWorkbench();
   if (rules.length === 0) return null;
@@ -51,6 +54,7 @@ export function RuleList({
       {rules.map((entry, index) => {
         const cell = entry.cell;
         const open = index === selected;
+        const active = isRuleActive?.(entry) ?? false;
         return (
           <div
             key={ruleKey(entry)}
@@ -73,6 +77,7 @@ export function RuleList({
                     {describeRuleConditions(entry, nameOf)} · {describeEffect(cell.effect)}
                   </span>
                 </span>
+                {active && <span className="shrink-0 text-caption font-medium text-ok">active</span>}
               </button>
               <button
                 type="button"

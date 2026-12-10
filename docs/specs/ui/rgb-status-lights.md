@@ -33,7 +33,7 @@ The third lighting tab of Layout properties (ADR 0068): lights that follow a con
 ## States
 
 - **Status setups** only on a board whose setups are Flows (`lighting.statusSetups`).
-- **Your status lights** with the rule table (`lighting.rules`): add, reorder, edit, remove; "waits for Send" while they are in the draft.
+- **Your status lights** with the rule table (`lighting.rules`): add, reorder, edit, remove; "waits for Send" while they are in the draft. On a connected keyboard, matching rules preview as `active` from the keyboard's live reports (including maintenance mode and automatic split-link state when the firmware reports them).
 - **Built-in lights** where the firmware has compiled scenes or rules (`lighting.compiled`): counted, grouped, never editable.
 - **Not offered** on a keyboard with neither.
 
@@ -43,4 +43,4 @@ The third lighting tab of Layout properties (ADR 0068): lights that follow a con
 
 ## Tests
 
-`src/ui/properties/StatusLightsSection.test.tsx` (both voices), `src/ui/properties/StatusLightsSection.click.test.tsx` (a rule removed on the simulated Glove80 and the Go60; the Overview row opens the tab), `src/ui/lighting/ConditionalRulesPanel.click.test.tsx`, `src/ui/lighting/StatusSetupsInFlows.click.test.tsx`, `src/ui/lighting/FirmwareRulesPanel.test.tsx`.
+`src/ui/properties/StatusLightsSection.test.tsx` (both voices), `src/ui/properties/StatusLightsSection.click.test.tsx` (a rule removed on the simulated Glove80 and the Go60; the Overview row opens the tab), `src/ui/lighting/ConditionalRulesPanel.click.test.tsx`, `src/ui/lighting/StatusSetupsInFlows.click.test.tsx`, `src/ui/lighting/FirmwareRulesPanel.test.tsx`, `src/ui/live/LiveMode.test.tsx`.

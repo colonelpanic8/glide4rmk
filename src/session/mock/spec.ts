@@ -27,6 +27,7 @@ import type {
   LightingOutputModeState,
   LightingSceneCell,
   MacroOp,
+  MaintenanceMode,
   Morse,
   MorseHoldTriggerPosition,
   MorseProfileEntry,
@@ -128,6 +129,7 @@ export interface BoardSpec {
   };
   /** Runtime split-link policy; defaults to 0/1/automatic on split BLE boards. */
   splitCentralLatency?: SplitCentralLatencyState;
+  maintenanceMode?: MaintenanceMode;
   splitTransport?: SplitTransportState;
 }
 

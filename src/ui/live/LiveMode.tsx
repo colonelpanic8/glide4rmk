@@ -3,8 +3,9 @@
 // effective key bindings) from the last-known state, and a layer-stack view
 // backed by the firmware's complete active-layer snapshot.
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { ModifierCombination } from "../../model/action-types";
+import { describeMaintenanceMode, describeSplitTransport } from "../../model/device-state";
 import type { KeyView } from "../../model/keyboard";
 import { BoardWell, KeyboardCanvas } from "../KeyboardCanvas";
 import type { KeyDecor } from "../KeyboardCanvas";
@@ -142,13 +143,16 @@ function LayerStack() {
 }
 
 export function LiveMode() {
-  const { bundle, state } = useWorkbench();
+  const { bundle, state, io } = useWorkbench();
   const term = useTerms();
   const device = useDevice();
   const text = useTextContext();
   const layerNames = text.names;
   const capabilities = useCapabilities();
   const cols = bundle.caps.num_cols;
+  useEffect(() => {
+    void io.refreshDeviceState();
+  }, [io]);
   // Only a firmware that cannot report resolved modifiers needs the matrix
   // fallback; on everything else the poll stays off.
   const pressedIndices = useMatrixPoll(device.modifierState === null);
@@ -196,6 +200,8 @@ export function LiveMode() {
           connection: device.connection,
           indicators: device.ledIndicator,
           effectsEnabled: extension ? extension.state.value !== 0 : null,
+          maintenanceMode: device.maintenanceMode,
+          splitTransport: device.splitTransport,
         },
       ),
     [
@@ -213,6 +219,8 @@ export function LiveMode() {
       state.base.runtimeConditionalScenes,
       device.connection,
       device.ledIndicator,
+      device.maintenanceMode,
+      device.splitTransport,
       extension,
     ],
   );
@@ -407,6 +415,12 @@ export function LiveMode() {
               </Row>
               <Row label="Transport">{KIND_LABEL[bundle.session.kind] ?? bundle.session.kind}</Row>
               {device.connection && <Row label="Preferred">{device.connection.preferred}</Row>}
+              {device.maintenanceMode && (
+                <Row label="Maintenance">{describeMaintenanceMode(device.maintenanceMode)}</Row>
+              )}
+              {describeSplitTransport(device.splitTransport) && (
+                <Row label="Split link">{describeSplitTransport(device.splitTransport)}</Row>
+              )}
               <ModifierRow />
             </div>
           </Panel>

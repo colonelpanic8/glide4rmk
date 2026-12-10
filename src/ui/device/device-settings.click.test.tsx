@@ -3,7 +3,7 @@
 // cable go through io at once in either mode; a board without Bluetooth or a
 // split shows none of them.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { glove80Board } from "../../session/mock/glove80";
 import { plain36Board } from "../../session/mock/plain36";
 import { mountWorkbench } from "../../test/mount";
@@ -35,5 +35,28 @@ describe("the Device screen's own settings", () => {
     const page = await mountWorkbench(<DeviceMode />, { fixture: "plain", board: { lighting: false, pointing: false }, mode: "draft" });
     await page.wait(50);
     for (const hidden of [termFor("device.followCable", "technical"), "Split link latency"]) expect(page.shows(hidden)).toBe(false);
+  });
+
+  it("refreshes live maintenance mode and split link on click", async () => {
+    const page = await mountWorkbench(<DeviceMode />, {
+      board: {
+        ...glove80Board,
+        splitTransport: { auto: true, forced: "Auto", cable_detected: false, wired_active: false },
+      },
+      mode: "draft",
+    });
+    await page.until(() => page.shows("Bluetooth · auto"), "initial split link shown");
+    expect(page.shows("unlocked")).toBe(true);
+
+    vi.spyOn(page.bench.session.device, "maintenanceMode").mockResolvedValue({ enabled: false, default_enabled: true });
+    vi.spyOn(page.bench.session.device, "splitTransport").mockResolvedValue({
+      auto: true,
+      forced: "Wired",
+      cable_detected: true,
+      wired_active: true,
+    });
+    await page.click(page.button("Refresh"));
+    await page.until(() => page.shows("locked · default unlocked"), "refreshed maintenance mode shown");
+    expect(page.shows("wired · forced wired")).toBe(true);
   });
 });

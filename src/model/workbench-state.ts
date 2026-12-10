@@ -35,6 +35,7 @@ import type {
   LightingSceneCell,
   LightingSceneStatus,
   LightingState,
+  MaintenanceMode,
   ModifierCombination,
   Morse,
   MorseHoldTriggerPosition,
@@ -43,6 +44,7 @@ import type {
   ProtocolVersion,
   PointingConfig,
   PointingCapabilities,
+  SplitTransportState,
 } from "../vendor/rynk-wasm/rynk_wasm";
 import type {
   LayerMetadata,
@@ -127,6 +129,10 @@ export interface ConnectedBundle {
   battery: BatteryStatus;
   peripheralBattery: BatteryStatus;
   connection: ConnectionStatus | null;
+  /** null when legacy firmware lacks GetMaintenanceMode or on a file. */
+  maintenanceMode: MaintenanceMode | null;
+  /** null when legacy firmware lacks GetSplitTransport, on a non-split board or on a file. */
+  splitTransport: SplitTransportState | null;
   lightingState: LightingState | null;
   lightingOutputMode: LightingOutputModeState | null;
   overlay: LightingOverlayCell[];
@@ -347,4 +353,9 @@ export type WorkbenchAction =
   | { type: "pointingWriteErr"; message: string }
   | { type: "pointingReloaded"; config: PointingConfig }
   | { type: "topicLedIndicator"; indicator: LedIndicator }
-  | { type: "topicModifier"; modifiers: ModifierCombination };
+  | { type: "topicModifier"; modifiers: ModifierCombination }
+  | {
+      type: "deviceStateRefreshed";
+      maintenanceMode?: MaintenanceMode | null;
+      splitTransport?: SplitTransportState | null;
+    };

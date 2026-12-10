@@ -190,7 +190,10 @@ class MockSession implements RynkSession {
     ledIndicator: () => latency(() => ({ ...this.indicator })),
     splitCentralLatency: () => latency(() => this.readSplitLatency()),
     setSplitCentralLatency: (policy) => latency(() => this.writeSplitLatency(policy)),
-    maintenanceMode: () => latency(() => ({ enabled: true, default_enabled: true })),
+    maintenanceMode: () =>
+      latency(() =>
+        structuredClone(this.spec.maintenanceMode ?? { enabled: true, default_enabled: true }),
+      ),
     splitTransport: () =>
       latency(() =>
         structuredClone(
