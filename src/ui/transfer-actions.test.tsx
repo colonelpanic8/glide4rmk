@@ -72,6 +72,7 @@ describe("unregistered board document actions", () => {
       bundle.boardProfile = undefined;
       const state = initialWorkbenchState(bundle);
       const fileText = vi.fn().mockResolvedValue("not parsed");
+      const fetchSpy = vi.spyOn(globalThis, "fetch");
       const download = vi.spyOn(URL, "createObjectURL");
       const readCatalog = vi.spyOn(session.lighting, "extensionParams");
       const writeKey = vi.spyOn(session.keymap, "setKey");
@@ -93,7 +94,9 @@ describe("unregistered board document actions", () => {
       await transfer.importFile({
         target: { files: [{ name: "source.toml", text: fileText }], value: "source.toml" },
       } as unknown as ChangeEvent<HTMLInputElement>);
+      await transfer.importUrl("https://github.com/owner/repo/blob/main/layout.toml");
       expect(fileText).not.toHaveBeenCalled();
+      expect(fetchSpy).not.toHaveBeenCalled();
       expect(readCatalog).not.toHaveBeenCalled();
       expect(writeKey).not.toHaveBeenCalled();
       expect(download).not.toHaveBeenCalled();

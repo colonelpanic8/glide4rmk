@@ -33,7 +33,7 @@ Where each screen stands with the two voices of the app's words (`src/ui/terms.t
 | Crash screen | `ui/CrashScreen.tsx` | Uses (`crash.*`; "Copied" stays a plain word, as in Diagnostics and Flows; the saved voice, as a crash ends the pill's choice with the workbench) | — | — (the text to copy is already the error's own) |
 | Flows | `ui/flows/` | Plain | — | the operations a Flow returned, by name, before they run |
 | Settings | `ui/SettingsPanel.tsx` | Uses | — | — |
-| Open, Save, connect screen, transfer report | `ui/FileMenus.tsx`, `ConnectScreen.tsx`, `TransferReport.tsx`, `transfer-actions.ts` | Plain (Open's question and its failure, New … layout and the files that open, named from the registry, use terms) | — | the format's own name (MoErgo TOML, Layout Editor JSON) is already shown |
+| Open, Save, connect screen, transfer report | `ui/FileMenus.tsx`, `ConnectScreen.tsx`, `UrlImportDialog.tsx`, `TransferReport.tsx`, `transfer-actions.ts` | Plain (Open's question and its failure, URL import (`urlImport.*`), New … layout and the files that open, named from the registry, use terms) | — | the format's own name (MoErgo TOML, Layout Editor JSON) is already shown |
 | Guard and messages | `ui/guard/`, `ui/messages/` | Plain | messages that name a part pass its name in | — |
 
 ## Next

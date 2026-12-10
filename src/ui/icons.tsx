@@ -458,3 +458,13 @@ export function InfoIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** A link: open or import a layout from a web address. */
+export function LinkIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M6.8 9.2a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2L7.7 4.1" />
+      <path d="M9.2 6.8a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1.1-1.1" />
+    </svg>
+  );
+}

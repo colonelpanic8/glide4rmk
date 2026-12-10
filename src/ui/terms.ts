@@ -167,6 +167,34 @@ export const TERMS = {
   },
   "file.openConfirm": { technical: "Open the file", friendly: "Open the file" },
   "file.couldNotOpen": { technical: "Could not open {name}", friendly: "Could not open {name}" },
+  // Opening or importing a layout from a public link (GitHub, Gist, or direct URL).
+  "urlImport.openButton": { technical: "Open from link…", friendly: "Open from link…" },
+  "urlImport.fromFile": { technical: "From a file…", friendly: "From a file…" },
+  "urlImport.fromLink": { technical: "From GitHub or a link…", friendly: "From GitHub or a link…" },
+  "urlImport.fromLinkHint": {
+    technical: "Public GitHub, Gist, or direct .toml / .json URL",
+    friendly: "Paste a public GitHub, Gist, or layout file link",
+  },
+  "urlImport.moreOpen": { technical: "More ways to open", friendly: "More ways to open" },
+  "urlImport.moreImport": { technical: "More ways to import", friendly: "More ways to import" },
+  "urlImport.titleOpen": { technical: "Open layout from a link", friendly: "Open a layout from a link" },
+  "urlImport.titleImport": { technical: "Import layout from a link", friendly: "Import a layout from a link" },
+  "urlImport.description": {
+    technical: "Paste a public GitHub file, GitHub Gist, or direct .toml or .json URL.",
+    friendly: "Paste a link to a public layout file on GitHub, Gist, or the web (.toml or .json).",
+  },
+  "urlImport.label": { technical: "Layout URL", friendly: "Layout link" },
+  "urlImport.placeholder": {
+    technical: "https://github.com/owner/repo/blob/main/layout.toml",
+    friendly: "https://github.com/owner/repo/blob/main/layout.toml",
+  },
+  "urlImport.submitOpen": { technical: "Open layout", friendly: "Open layout" },
+  "urlImport.submitImport": { technical: "Import layout", friendly: "Import layout" },
+  "urlImport.downloading": { technical: "Downloading…", friendly: "Downloading…" },
+  "urlImport.emptyReason": {
+    technical: "Paste a link to a .toml or .json layout file",
+    friendly: "Paste a link to a .toml or .json layout file",
+  },
   // The crash screen: an error while drawing the page (ui/CrashScreen.tsx, as GLIDE's).
   "crash.title": { technical: "Something went wrong", friendly: "Something went wrong" },
   "crash.kept": {

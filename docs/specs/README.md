@@ -10,5 +10,6 @@ One page per module: what it promises, its files and the tests that hold it. Wri
 | Operations and Flows | [operations-and-flows.md](operations-and-flows.md) | `src/operations/`, `src/workbench/flows.ts`, `flows/` |
 | Capabilities: what a keyboard can do | [capabilities.md](capabilities.md) | `src/capabilities/`, `src/ui/use-capabilities.ts` |
 | The session and the promises every one keeps | [session.md](session.md) | `src/session/`, `src/session/contract.ts` |
+| GitHub and URL import: normalizing, downloading and importing a public layout link | [url-import.md](url-import.md) | `src/config/url-import.ts`, `src/ui/UrlImportDialog.tsx`, `src/ui/FileMenus.tsx`, `src/ui/ConnectScreen.tsx` |
 
 Still to write, in this order: Guard (`src/domain/guard.ts`, `src/ui/guard/`), layout files and imports (`src/config/`), board profiles (`src/model/boards/`), the Magic Clipboard (`src/model/clip.ts`, `src/operations/paste-*.ts`), lighting (`src/model/lighting/`), layer rewrites (`src/layers/`), Try out (`src/workbench/io-try-out.ts`).

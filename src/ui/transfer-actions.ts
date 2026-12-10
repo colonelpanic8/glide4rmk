@@ -11,6 +11,7 @@ import type { ChangeEvent } from "react";
 import { FORMAT_LABEL } from "../config/document";
 import type { ConfigFormat, ExtensionCatalog } from "../config/document";
 import type { ImportedLayout, LayoutImport } from "../config/transfer";
+import { fetchLayoutFromUrl, type LayoutText } from "../config/url-import";
 import { documentAdapterFor } from "../config/adapters";
 import { draftEditCount, pointingDraftDirty } from "../workbench";
 import { renderSave } from "../workbench/save-file";
@@ -57,8 +58,15 @@ function importReport(
   };
 }
 
-/** Opens a file in place of the open one, on its own board; throws when it cannot. */
-export type OpenFile = (file: File) => Promise<void>;
+/** A local file picked by the user or layout text already downloaded from a link. */
+export type LayoutSource = File | LayoutText;
+
+/** Opens a file or downloaded layout in place of the open one, on its own board; throws when it cannot. */
+export type OpenFile = (source: LayoutSource) => Promise<void>;
+
+async function readSourceText(source: LayoutSource): Promise<string> {
+  return typeof source.text === "function" ? source.text() : source.text;
+}
 
 export interface DocumentTransfer {
   /** Which direction is running, or null when idle. */
@@ -73,6 +81,8 @@ export interface DocumentTransfer {
   /** Renames it (Layout properties); a file saved later takes this name. */
   renameWorkspace: (name: string) => void;
   importFile: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
+  importSource: (source: LayoutSource) => Promise<void>;
+  importUrl: (url: string) => Promise<void>;
   exportFile: (format: ConfigFormat) => Promise<void>;
 }
 
@@ -111,30 +121,27 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     );
   };
 
-  const openInstead = async (file: File, open: OpenFile) => {
+  const openInstead = async (source: LayoutSource, open: OpenFile) => {
     const edited = state.history.past.length > 0;
     if (edited && !(await askConfirm({
-      title: term("file.openAsk", { name: file.name }),
+      title: term("file.openAsk", { name: source.name }),
       body: term("file.openReplaces", { name: workspaceName }),
       confirmLabel: term("file.openConfirm"),
     }))) return;
     setPhase("importing");
     setReport(null);
     try {
-      await open(file);
+      await open(source);
     } catch (error) {
-      setReport(errorReport(term("file.couldNotOpen", { name: file.name }), error));
+      setReport(errorReport(term("file.couldNotOpen", { name: source.name }), error));
     } finally {
       setPhase(null);
     }
   };
 
-  const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
+  const importSource = async (source: LayoutSource) => {
     if (offline && openFile) {
-      await openInstead(file, openFile);
+      await openInstead(source, openFile);
       return;
     }
     try {
@@ -146,7 +153,7 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     setPhase("importing");
     setReport(null);
     try {
-      const text = await file.text();
+      const text = await readSourceText(source);
       const loadedCatalog = await catalog();
       const codec = requireDocumentTools();
       const format = codec.detectFormat(text);
@@ -161,20 +168,50 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
       const drafting = state.batchMode;
       const { layout, written } = await io.importLayout(parsed, { labels, modules, keyGroups });
       if (!written.ok) {
-        setReport({ outcome: "error", headline: `Could not import ${file.name}`, detail: written.message });
+        setReport({ outcome: "error", headline: `Could not import ${source.name}`, detail: written.message });
         return;
       }
       // A document for the other board cannot safely serve as this board's
       // later export template: its matrix and layer grids have a different
       // shape. Same-board imports still retain labels and editor-owned JSON.
       imported.current = parsed.converted ? null : text;
-      if (offline && !parsed.converted) setWorkspaceName(file.name);
-      setReport(importReport(file.name, parsed, layout, offline ? "this workspace" : drafting ? "the draft" : "the keyboard", drafting && !offline));
+      if (offline && !parsed.converted) setWorkspaceName(source.name);
+      setReport(importReport(source.name, parsed, layout, offline ? "this workspace" : drafting ? "the draft" : "the keyboard", drafting && !offline));
     } catch (error) {
-      setReport(errorReport(`Could not import ${file.name}`, error));
+      setReport(errorReport(`Could not import ${source.name}`, error));
     } finally {
       setPhase(null);
     }
+  };
+
+  const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    await importSource(file);
+  };
+
+  const importUrl = async (url: string) => {
+    if (!(offline && openFile)) {
+      try {
+        requireDocumentTools();
+      } catch (error) {
+        setReport(errorReport("Could not import configuration", error));
+        return;
+      }
+    }
+    setPhase("importing");
+    setReport(null);
+    let fetched: LayoutText;
+    try {
+      fetched = await fetchLayoutFromUrl(url);
+    } catch (error) {
+      setReport(errorReport("Could not open link", error));
+      setPhase(null);
+      return;
+    }
+    setPhase(null);
+    await importSource(fetched);
   };
 
   const migrationTarget = documentTools?.migrationTarget?.name ?? null;
@@ -240,6 +277,8 @@ export function useDocumentTransfer(openFile?: OpenFile): DocumentTransfer {
     workspaceName,
     renameWorkspace: setWorkspaceName,
     importFile,
+    importSource,
+    importUrl,
     exportFile,
   };
 }

@@ -39,8 +39,9 @@ describe("connect screen", () => {
     expect(html).toContain("New Glove80 layout");
   });
 
-  it("offers a new layout for every board whose files open here", () => {
+  it("offers a new layout for every board whose files open here, and opening from a link", () => {
     const html = screen([]);
+    expect(html).toContain("Open from link");
     expect(html).toContain("New Glove80 layout");
     expect(html).toContain("New Go60 layout");
   });

@@ -9,8 +9,10 @@ import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { FORMAT_EXTENSION, FORMAT_LABEL } from "../config/document";
 import { useSharedDocumentTransfer } from "./transfer-actions";
 import { TransferReportPanel } from "./TransferReport";
+import { UrlImportDialog } from "./UrlImportDialog";
 import { useWorkbench } from "./state";
 import { RowMenu, type MenuEntry } from "./RowMenu";
+import { useTerms } from "./terms";
 import { cx } from "./kit";
 import { ChevronDownIcon, DownloadIcon, FolderIcon } from "./icons";
 
@@ -49,16 +51,23 @@ function BarButton({
 
 export function FileMenus() {
   const { bundle, history } = useWorkbench();
+  const term = useTerms();
   const transfer = useSharedDocumentTransfer();
-  const { documentTools, phase, report, dismissReport, importFile, exportFile, migrationTarget, previewMigration } =
+  const { documentTools, phase, report, dismissReport, importFile, importSource, exportFile, migrationTarget, previewMigration } =
     transfer;
   const fileInput = useRef<HTMLInputElement>(null);
+  const [openMenu, setOpenMenu] = useState<{ x: number; y: number } | null>(null);
   const [saveMenu, setSaveMenu] = useState<{ x: number; y: number } | null>(null);
+  const [urlDialogOpen, setUrlDialogOpen] = useState(false);
   if (!documentTools) return null;
 
   const offline = bundle.session.kind === "offline";
   const busy = phase !== null || history.phase !== "idle";
   const [mainFormat] = documentTools.formats;
+  const openItems: MenuEntry[] = [
+    { id: "file", label: term("urlImport.fromFile") },
+    { id: "url", label: term("urlImport.fromLink"), hint: term("urlImport.fromLinkHint") },
+  ];
   const items: MenuEntry[] = [
     { heading: "Save as" },
     ...documentTools.formats.map((format) => ({
@@ -80,14 +89,30 @@ export function FileMenus() {
         className="hidden"
         onChange={importFile}
       />
-      <BarButton
-        title={offline ? "Open a layout file" : documentTools.importHint}
-        disabled={busy}
-        onClick={() => fileInput.current?.click()}
-      >
-        <FolderIcon size={15} />
-        <span className="max-sm:hidden">{phase === "importing" ? "Opening…" : offline ? "Open" : "Import"}</span>
-      </BarButton>
+      <div className="flex items-center">
+        <BarButton
+          title={offline ? "Open a layout file" : documentTools.importHint}
+          disabled={busy}
+          rounded="rounded-l-xl pl-3 pr-1"
+          onClick={() => fileInput.current?.click()}
+        >
+          <FolderIcon size={15} />
+          <span className="max-sm:hidden">{phase === "importing" ? "Opening…" : offline ? "Open" : "Import"}</span>
+        </BarButton>
+        <BarButton
+          title={term(offline ? "urlImport.moreOpen" : "urlImport.moreImport")}
+          disabled={busy}
+          expanded={openMenu !== null}
+          rounded="rounded-r-xl px-1.5"
+          onClick={(event) => {
+            const box = event.currentTarget.getBoundingClientRect();
+            setSaveMenu(null);
+            setOpenMenu(openMenu ? null : { x: box.left - 20, y: box.bottom + 8 });
+          }}
+        >
+          <ChevronDownIcon size={12} className="opacity-60" />
+        </BarButton>
+      </div>
       <div className="flex items-center">
         <BarButton
           title={`Save this layout as ${FORMAT_LABEL[mainFormat]} (.${FORMAT_EXTENSION[mainFormat]})`}
@@ -105,12 +130,27 @@ export function FileMenus() {
           rounded="rounded-r-xl px-1.5"
           onClick={(event) => {
             const box = event.currentTarget.getBoundingClientRect();
+            setOpenMenu(null);
             setSaveMenu(saveMenu ? null : { x: box.left - 60, y: box.bottom + 8 });
           }}
         >
           <ChevronDownIcon size={12} className="opacity-60" />
         </BarButton>
       </div>
+      {openMenu && (
+        <RowMenu
+          x={openMenu.x}
+          y={openMenu.y}
+          width={264}
+          label={offline ? "Open" : "Import"}
+          items={openItems}
+          onClose={() => setOpenMenu(null)}
+          onAction={(id) => {
+            if (id === "file") fileInput.current?.click();
+            else if (id === "url") setUrlDialogOpen(true);
+          }}
+        />
+      )}
       {saveMenu && (
         <RowMenu
           x={saveMenu.x}
@@ -126,6 +166,13 @@ export function FileMenus() {
               if (format) void exportFile(format);
             }
           }}
+        />
+      )}
+      {urlDialogOpen && (
+        <UrlImportDialog
+          mode={offline ? "open" : "import"}
+          onClose={() => setUrlDialogOpen(false)}
+          onLoaded={(fetched) => void importSource({ name: fetched.name, text: fetched.text })}
         />
       )}
       {report && <TransferReportPanel report={report} onDismiss={dismissReport} />}
