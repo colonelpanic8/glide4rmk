@@ -15,6 +15,7 @@ import { useSyncExternalStore } from "react";
 import { SETTING_KEYS, createSetting } from "./settings";
 import { createWorkbenchStore } from "./workbench-store";
 import { LIGHTING_TERMS } from "./terms-lighting";
+import { CHECK_TERMS } from "./terms-check";
 
 export type Wording = "technical" | "friendly";
 
@@ -34,6 +35,7 @@ export interface Term {
 // Area names sit in the narrow rail, so they stay short in both voices.
 export const TERMS = {
   ...LIGHTING_TERMS,
+  ...CHECK_TERMS,
   "area.layout": { technical: "Keymap", friendly: "Layout" },
   "area.behaviors": { technical: "Behaviors", friendly: "Behaviors" },
   "area.device": { technical: "Device", friendly: "Keyboard" },

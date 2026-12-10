@@ -29,6 +29,8 @@ import { KeyEditor } from "./keymap/KeyEditor";
 import { useEditorBeside } from "./keymap/EditorPanel";
 import { PREFERENCES, usePreference } from "./preferences";
 import { AdvancedSection } from "./advanced/AdvancedMode";
+import { CheckLayoutWindow } from "./check/CheckLayoutWindow";
+import { useCheckLayoutOpen } from "./check/store";
 import { FlowsWindow } from "./flows/FlowsWindow";
 import { useFlowsOpen } from "./flows/store";
 import { DeviceMode } from "./device/DeviceMode";
@@ -203,6 +205,7 @@ export function Workbench({
   const area = currentArea ?? areas[0];
   // The phone's side-panel drawer, and the side panel's width elsewhere.
   const [drawer, setDrawer] = useState(false);
+  const checkOpen = useCheckLayoutOpen();
   const flowsOpen = useFlowsOpen();
   const sidePane = usePaneSize(SETTING_KEYS.sidePanelWidth, 300, 220, 440);
   const panelRight = usePreference(PREFERENCES.sidePanelSide) === "right";
@@ -326,6 +329,7 @@ export function Workbench({
           onKeymap={() => dispatch({ type: "mode", mode: "keymap" })}
           onDrawer={section === "keymap" ? () => setDrawer(true) : undefined}
         />
+        {checkOpen && <CheckLayoutWindow />}
         {flowsOpen && <FlowsWindow />}
         <div className="flex min-h-0 flex-1">
           {section === "keymap" && (

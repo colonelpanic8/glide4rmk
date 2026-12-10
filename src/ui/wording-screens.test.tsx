@@ -9,6 +9,7 @@ import { speak, VOICES } from "../test/voices";
 import { AllBehaviors } from "./behaviors/AllBehaviors";
 import { BehaviorLibrary } from "./behaviors/BehaviorLibrary";
 import { BleCard } from "./device/BleCard";
+import { CheckLayoutWindow } from "./check/CheckLayoutWindow";
 import { ConnectionChip } from "./draft/ConnectionChip";
 import { DetailsSection } from "./properties/DetailsSection";
 import { SettingsBody } from "./SettingsPanel";
@@ -51,6 +52,16 @@ describe.each(VOICES)("in the %s voice", (voice) => {
     speak(voice);
     const html = renderInWorkbench(<BleCard />, { bundle: { caps } });
     expect(html).toContain(termFor("ble.profiles", voice));
+  });
+
+  it("Check my layout speaks in the chosen voice", () => {
+    speak(voice);
+    const html = renderInWorkbench(
+      <CheckLayoutWindow />,
+      { bundle: { caps } },
+      { workspaceName: "x", migrationTarget: null },
+    );
+    speaks(html, voice, "check.title", "check.allGood");
   });
 
   it("Settings keeps showing the saved default, whatever a pill chose", () => {

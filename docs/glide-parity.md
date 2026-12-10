@@ -28,6 +28,7 @@ What GLIDE4RMK took from GLIDE, feature by feature: GLIDE's files (in `moosylog/
 | `key-details` | Key details (Show details…) | `dev/ui/keyDetails.jsx` `dev/core/zmk/keyReport.js` | `src/ui/keymap/KeyDetails.tsx` `src/ui/keymap/keyDetailsText.ts` `src/workbench/key-report.ts` `src/workbench/key-report-file.ts` | 49f3102 | #58 |
 | `key-clipboard` | The Magic Clipboard: keys (groups keeping their shape), layers, combos and behaviors, with what they use; groups picked in the lists; the clipboard bar and the paste-target outline | `dev/core/integrity/clipboard.js` `dev/core/integrity/clipboardMulti.js` `dev/core/boards/keyGrid.js` `dev/ui/groupClip.js` `dev/ui/keyMenu.jsx` `dev/ui/layerMenu.jsx` `dev/ui/comboMenu.jsx` `docs/specs/magic-clipboard.md` | `src/model/clip.ts` `src/model/key-grid.ts` `src/operations/clipboard.ts` `src/operations/clip-behaviors.ts` `src/operations/paste-keys.ts` `src/model/clip-groups.ts` `src/operations/clip-layers.ts` `src/operations/paste-layers.ts` `src/operations/paste-combos.ts` `src/operations/clips.ts` `src/ui/keymap/useKeyClipboard.ts` `src/ui/clipboard/` | c92e5a4 | #62, #64, #65 |
 | `crash-screen` | Crash screen: the error to copy, the layout to download | `dev/ui/crashScreen.jsx` | `src/ui/CrashScreen.tsx` `src/ui/crash-kept.ts` `src/workbench/save-file.ts` | 7b34297 | #128 |
+| `check-layout` | Check my layout: unreachable layers, broken references, keys that send nothing, unused behaviors, saved-file check | `dev/core/checks/` | `src/workbench/layout-check.ts` `src/workbench/layout-check-keys.ts` `src/workbench/layout-check-types.ts` `src/workbench/layout-check-saved.ts` `src/ui/check` `src/ui/terms-check.ts` | unknown | feat/check-my-layout |
 
 ## Not ported yet
 
@@ -40,7 +41,6 @@ What RMK allows for each; the order to build them is `docs/todo.md`, "GLIDE pari
 | GLIDE Flows | `dev/flows/shared/` | Most, as operations. Not: what needs a compiled setting (mouse layer scaling), Unicode that needs the host's input method | 26, 27 |
 | Paste style, another board's keys | `dev/ui/groupClip.js` `dev/core/integrity/clipboardMulti.js` | With RMK's fixed slots and layer count: copies take free slots | 28, 29 |
 | Key colours, labels, icons | `dev/ui/appearanceTab.jsx` `dev/ui/iconPicker.jsx` | Only beside the keys: the keyboard and its layout file keep none of it | 30 |
-| Check my layout | `dev/core/checks/` | All of it: Guard's rules, the usage report and the saved-file check find most | 31 |
 | Printing and pictures | `dev/ui/printSheet.jsx` `dev/core/print/` | All of it: the canvas is drawn from data | 32 |
 | Board conversion with your own mapping | `dev/ui/convertBoard.jsx` `dev/ui/boardMapping.jsx` | Partly there: Convert to Go60 | 33 |
 | Theme editor | `dev/ui/themeEditor.jsx` | All of it: themes are data (ADR 0014) | 34 |
